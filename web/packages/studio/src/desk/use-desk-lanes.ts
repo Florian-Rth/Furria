@@ -82,13 +82,7 @@ export const useDeskLanes = (desk: ActDesk, borders: DeskBorders): DeskLaneRows 
   const chosen = paths.filter((path) => editor.selected.includes(path.spotId));
   const shownPaths = chosen.length > 0 ? chosen : paths;
   const keyDrag = useDeskKeyDrag(desk, shownPaths);
-  const rows = timelineRowsOf(
-    screen.studio,
-    paths,
-    countMarks,
-    currentId,
-    focus === 'part' ? partId : null,
-  );
+  const rows = timelineRowsOf(screen.studio, paths, currentId, focus === 'part' ? partId : null);
 
   const videoTargets: DeskTarget[] = takes.bars.map((bar) => ({
     key: `video-${bar.key}`,

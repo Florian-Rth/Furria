@@ -70,7 +70,7 @@ export const useSetupTimeline = (
   const { playback, practice, studio } = screen;
   const { player, length, countMarks, paths, segments } = playback;
   const currentId = practice.step?.stepId ?? null;
-  const rows = timelineRowsOf(studio, paths, countMarks, currentId);
+  const rows = timelineRowsOf(studio, paths, currentId);
   const stepTargets: SetupTarget[] =
     stepTaps === null
       ? []

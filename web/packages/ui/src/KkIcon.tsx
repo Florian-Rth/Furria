@@ -81,6 +81,7 @@ import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsAc
 import OpenInBrowserOutlinedIcon from '@mui/icons-material/OpenInBrowserOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import PanToolOutlinedIcon from '@mui/icons-material/PanToolOutlined';
+import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined';
@@ -183,6 +184,7 @@ export type KkIconName =
   | 'download'
   | 'upload'
   | 'play'
+  | 'pause'
   | 'delete'
   | 'undo'
   | 'redo'
@@ -328,6 +330,7 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   download: FileDownloadOutlinedIcon,
   upload: CloudUploadOutlinedIcon,
   play: PlayArrowRoundedIcon,
+  pause: PauseRoundedIcon,
   delete: DeleteOutlineOutlinedIcon,
   undo: UndoOutlinedIcon,
   redo: RedoOutlinedIcon,

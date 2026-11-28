@@ -31,7 +31,7 @@ const selectedLast = (bars: readonly ActStudioVideoBar[]): ActStudioVideoBar[] =
 export const useVideoLanes = (screen: StudioScreen, takes: ActStudioTakes): VideoLanes => {
   const { playback, practice } = screen;
   const { player, length, countMarks, segments, paths } = playback;
-  const { parts } = timelineRowsOf(screen.studio, paths, countMarks, practice.step?.stepId ?? null);
+  const { parts } = timelineRowsOf(screen.studio, paths, practice.step?.stepId ?? null);
 
   const bars = selectedLast(takes.bars);
   const videoBlocks: TimelineBlock[] = bars.map((bar) => ({

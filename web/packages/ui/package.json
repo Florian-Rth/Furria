@@ -290,13 +290,6 @@
     "./KkRoleMark": "./src/KkRoleMark.tsx",
     "./KkRoster": "./src/KkRoster/KkRoster.tsx",
     "./KkRule": "./src/KkRule.tsx",
-    "./KkScoreDesk": "./src/KkScoreDesk/KkScoreDesk.tsx",
-    "./KkScoreFacts": "./src/KkScoreFacts/KkScoreFacts.tsx",
-    "./KkScoreGlyph": "./src/KkScoreGlyph/KkScoreGlyph.tsx",
-    "./KkScoreManual": "./src/KkScoreManual/KkScoreManual.tsx",
-    "./KkScoreReadiness": "./src/KkScoreReadiness/KkScoreReadiness.tsx",
-    "./KkScoreTransport": "./src/KkScoreTransport/KkScoreTransport.tsx",
-    "./KkScoreYou": "./src/KkScoreYou/KkScoreYou.tsx",
     "./KkScreen": "./src/KkShell/KkScreen.tsx",
     "./KkScreenHeader": "./src/KkScreenHeader/KkScreenHeader.tsx",
     "./KkScreenHeaderSkeleton": "./src/KkScreenHeader/KkScreenHeaderSkeleton.tsx",
@@ -492,7 +485,10 @@
     "./KkFormationLegend": "./src/KkFormationLegend.tsx",
     "./KkRehearsalRooms": "./src/KkRehearsalRooms/KkRehearsalRooms.tsx",
     "./KkRehearsalGuide": "./src/KkRehearsalGuide/KkRehearsalGuide.tsx",
-    "./KkOrderPick": "./src/KkOrderPick/KkOrderPick.tsx"
+    "./KkOrderPick": "./src/KkOrderPick/KkOrderPick.tsx",
+    "./KkRehearsalLanding": "./src/KkRehearsalLanding/KkRehearsalLanding.tsx",
+    "./KkRehearsalSteps": "./src/KkRehearsalSteps/KkRehearsalSteps.tsx",
+    "./KkRehearsalStep": "./src/KkRehearsalStep/KkRehearsalStep.tsx"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

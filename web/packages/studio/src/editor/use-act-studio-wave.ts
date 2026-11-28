@@ -70,12 +70,7 @@ export const useActStudioWave = (screen: StudioWorkScreen): ActStudioWave => {
   return {
     centre,
     regions,
-    rows: timelineRowsOf(
-      screen.studio,
-      playback.paths,
-      playback.countMarks,
-      practice.step?.stepId ?? null,
-    ),
+    rows: timelineRowsOf(screen.studio, playback.paths, practice.step?.stepId ?? null),
     readout: waveReadoutOf(centre.readout, segments),
   };
 };

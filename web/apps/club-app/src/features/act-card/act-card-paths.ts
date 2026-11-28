@@ -4,7 +4,7 @@ import { actScreenLinkOf } from '@/features/acts/act-screens';
 import { ACT_PAGE_PATH, GROUP_HUB_PATH } from '@/features/acts/acts-origin';
 import type { ActScreenSearch } from '@/features/acts/schemas';
 
-export type CardLinkSearch = Record<string, string | number | boolean>;
+export type CardLinkSearch = Record<string, string | number>;
 
 export interface CardLink {
   to: string;

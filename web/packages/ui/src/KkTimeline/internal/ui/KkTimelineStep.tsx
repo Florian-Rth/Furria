@@ -8,12 +8,12 @@ import { focusRing } from '../../../internal/focus-ring';
 import { inkWash } from '../../../internal/ink-wash';
 import { percentOf, SCORE_FIGURES } from '../../../internal/score-paint';
 import { useReducedMotion } from '../../../internal/use-reduced-motion';
-import { KkScoreGlyph } from '../../../KkScoreGlyph/KkScoreGlyph';
 import { kkTokens } from '../../../tokens';
 import { stepsBottom, stepsTop } from '../timeline-paint';
 import type { KkTimelinePan } from '../use-sticky-name';
 import { useStickyName } from '../use-sticky-name';
 import { CUT_LABEL, watchWholeLabel } from '../watch-whole-label';
+import { KkTimelineGlyph } from './KkTimelineGlyph';
 
 export interface KkTimelineStepBlock {
   key: number;
@@ -120,8 +120,8 @@ export const KkTimelineStep: FC<KkTimelineStepProps> = ({
       data-kk-timeline-step-glyphs
       sx={{ gap: 0.375, alignItems: 'center', flexShrink: 0 }}
     >
-      <KkScoreGlyph kind="movement" present={block.movement} size="tiny" />
-      <KkScoreGlyph kind="video" present={block.video} size="tiny" />
+      <KkTimelineGlyph kind="movement" present={block.movement} size="tiny" />
+      <KkTimelineGlyph kind="video" present={block.video} size="tiny" />
     </Stack>
   );
   const face = (

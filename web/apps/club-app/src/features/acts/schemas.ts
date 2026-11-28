@@ -45,12 +45,6 @@ export const ActScreenSearchSchema = z.object({
 });
 export type ActScreenSearch = z.infer<typeof ActScreenSearchSchema>;
 
-export const ActPageSearchSchema = ActScreenSearchSchema.extend({
-  stepId: z.coerce.number().int().positive().optional().catch(undefined),
-  sheet: z.string().optional().catch(undefined),
-});
-export type ActPageSearch = z.infer<typeof ActPageSearchSchema>;
-
 const { StudioPersonSchema, StudioSchema: StudioWorkSchema } = createStudioSchemas({
   MediaUrlSchema,
   PictureSchema,

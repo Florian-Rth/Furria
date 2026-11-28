@@ -263,13 +263,27 @@ Decided while building (2026-11-28):
 - The Probenraum panel sits right below the group's description, above the training times, without a section title (its rows carry "Probenraum · 26/27"). Each current row and the "Noch leer" row have an info button; the info sheet's "Probenraum öffnen" appears when it was opened from a dance. Earlier rows open today's landing (read-only landing follows in phase 10).
 - New `@furria/ui` kits: `KkRehearsalRooms` (panel rows, wave + spot mark, add row, label, earlier rows), `KkRehearsalGuide` (info sheet sketch, points, Beta note), `KkOrderPick` (tap-order list). The `act-card` hub band, tile and copy helpers that only the hub used are gone; the act-card details parts stay until phase 10.
 
-### Phase 10 — Landing, Schritte and Einstellungen
-Goal: the new landing, the step list and settings replace the score desk and the details pages.
-- [ ] Landing (approved design): stage loop, Üben, training tile (date + own answer), next-performance tile (date + place), Schritte row, pencil for editors; read-only for ended sessions (season in the bar, no pencil, no training tile)
-- [ ] `acts/$actId/steps`: list by parts with gap rows, step sheet ("Ab hier üben"), one pencil for editors
+### Phase 10a — Landing and Schritte
+Goal: the new landing and the step list replace the score desk. (Phase 10 was split on 2026-11-28 —
+three new screens, a stage-loop kit and the score/details removal exceed one session; 10a replaces the
+score hub, 10b replaces the details pages.)
+- [x] Landing (approved design): stage loop, Üben, training tile (date + own answer), next-performance tile (date + place), Schritte row, pencil for editors; read-only for ended sessions (season in the bar, no pencil, no training tile)
+- [x] `acts/$actId/steps`: list by parts with gap rows, step sheet ("Ab hier üben"), one pencil for editors
+- [x] Score landing (`act-hub/`, studio `score/`, `KkScore*`) removed
+- [x] Help sheets for landing and Schritte
+
+Decided while building (2026-11-28):
+- `@furria/studio` `rehearsal/`: `rehearsalModelOf(studio, viewerId)` is the one dance model for landing and Schritte — timed steps in time order, each with its end formation (the Aufstellung *when it ends*), the viewer's own way from the previous end (or *Anfang*), eights (`stepEightsOf`, on the shared `countCellsOf` edge tolerance), part and the winning video (`videoForStepOf`); `entries` interleave part headings and gap rows (`danceGapsOf`: music ≥ 0.5 s without a step, before and between steps; the dance ends at its last step). Steps without music stay editor-only. `RehearsalFormation` draws a formation (thumb/card/full) with the own way.
+- Landing: the stage loops through *Anfang* + every distinct step-end formation (3.2 s each, dots glide; pips up to 8, else "Aufstellung n/m"); tapping it practises from the step whose picture shows. The loop pauses under reduced motion until pressed and owns its timer so the page does not re-render. Üben shows "ab Schritt n" from the practice memory; without music editors get "Musik hinzufügen" (→ editor), members a dimmed "Musik fehlt". Training tile = date, time, own answer chip (owed gold "Antworten", yes green) → calendar entry; performance tile = evening title, date, "Nr. n" → event. Ended sessions: title "Name · 25/26", no pencil, no training tile. Meta line "n Tänzer · n Schritte · m:ss" + gold "Platz n" chip; the big hero name stays in the bar (dense UI).
+- Schritte: `acts/$actId/steps` with the sheet as child route `steps/$stepId` (row link pushes, ‹ › replace, close goes back). Rows: end-formation thumb with own way, number, name, eights, gold "du läufst"; the last practised step is marked blue "Zuletzt". Sheet: number, name, part · eights · time, trainer video with the stage as 112 px inset (both layers stay mounted, a sibling swap button trades them), "Du läufst in diesem Schritt" / "Du bleibst auf deinem Platz", "Ab hier üben". Editors: one pencil (opens the editor at the open step); empty list → "Schritte anlegen".
+- Removed: `features/act-hub/`, `ActPage`, `ActPageSearchSchema` (`stepId`/`sheet` search), studio `score/` (its timeline helpers moved to `timeline/timeline-facts.ts` + `timeline-step-copy.ts`; `timelineRowsOf` lost its unused marks argument), `KkScoreDesk/Facts/Manual/Readiness/Transport/You` (`KkScoreGlyph` moved into `KkTimeline` as `KkTimelineGlyph`), `act-card/use-training-answer`. The step-setup route file became `steps_.setup` so it does not nest under Schritte. New `@furria/ui` kits `KkRehearsalLanding`, `KkRehearsalSteps`, `KkRehearsalStep`; shared `internal/rehearsal-paint` + `rehearsal-link` (also used by `KkRehearsalRooms`); icon `pause`.
+- Owed: browser check with a seeded studio (stage loop, rows, sheet) — the dev DB has no dance with steps and the personless admin sees no studio; empty/no-studio states were checked at 420×740 and 390×664, light and dark. Open question for Florian: planners outside the group (and the personless admin) get no studio content from `acts/{id}/studio` (pre-existing rule), so their landing shows only the meta line.
+
+### Phase 10b — Einstellungen
+Goal: settings replace the details pages.
 - [ ] `acts/$actId/settings`: Name, Plätze (holders, "tauschen", "Darf bearbeiten"), Archivieren
-- [ ] Score landing (`act-hub/`, `KkScore*`), details routes/panes and `act-card` details removed
-- [ ] Help sheets for landing, Schritte, Einstellungen
+- [ ] Details routes/panes and `act-card` details removed
+- [ ] Help sheet for Einstellungen
 
 ### Phase 11 — Üben and practice resume on the server
 Goal: the new Üben for everyone, resuming across devices.

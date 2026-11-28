@@ -136,12 +136,7 @@ export const useLesson = (screen: LessonScreen): Lesson => {
       },
     },
     strip: {
-      ...timelineRowsOf(
-        screen.studio,
-        playback.paths,
-        playback.countMarks,
-        practice.step?.stepId ?? null,
-      ),
+      ...timelineRowsOf(screen.studio, playback.paths, practice.step?.stepId ?? null),
       centre,
     },
     ownPath: playback.paths.find((path) => path.spotId === playback.ownSpotId) ?? null,
