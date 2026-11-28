@@ -6,7 +6,6 @@ import {
   JOB_GAP_MARK,
   JOB_GAP_MARK_LABEL,
   JOB_GROUP_LENGTH,
-  JOB_GROUP_MAIN_VIDEO,
   JOB_GROUP_PART_START,
   JOB_GROUP_STEPS,
   JOB_GROUP_TEXT,
@@ -238,21 +237,6 @@ export const useStepsJob = (
         ],
       },
       ...shiftSection,
-      {
-        kind: 'choices',
-        key: 'mainVideo',
-        title: JOB_GROUP_MAIN_VIDEO,
-        aside: null,
-        choices: shown.videos.map((video) => ({
-          key: video.key,
-          text: video.text,
-          label: undefined,
-          current: video.variant === 'contained',
-          disabled: false,
-          reason: null,
-          press: video.press,
-        })),
-      },
       loopSection,
     ];
   };

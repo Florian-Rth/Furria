@@ -23,7 +23,6 @@ export interface DocumentPart {
   name: string;
   firstStepId: number | null;
   lastStepId: number | null;
-  mainVideoId: number | null;
 }
 
 export interface DocumentSpot {
@@ -33,8 +32,6 @@ export interface DocumentSpot {
 export interface DocumentVideo {
   name: string | null;
   startSeconds: number | null;
-  clipStartSeconds: number;
-  clipEndSeconds: number | null;
 }
 
 export interface StudioDocument {

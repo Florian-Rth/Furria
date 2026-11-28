@@ -122,7 +122,7 @@ export const toSpotsMeta = (counts: StudioCounts): string =>
   counts.openSpots === 0 ? 'alle besetzt' : `${counts.openSpots} offen`;
 
 export const toVideosMeta = (counts: StudioCounts): string =>
-  counts.outdatedVideos === 0 ? 'alle aktuell' : `${counts.outdatedVideos} veraltet`;
+  `${counts.placedVideos} auf der Musik`;
 
 export const toSessionLine = (sessionYear: number): string =>
   `Session ${sessionYear}/${String((sessionYear + 1) % 100).padStart(2, '0')}`;

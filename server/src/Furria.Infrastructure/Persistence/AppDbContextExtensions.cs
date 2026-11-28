@@ -32,6 +32,7 @@ public static class AppDbContextExtensions
                 WriteConflictMessages.RunningBeerListEnrollment,
             ["ix_beer_drink_name"] = WriteConflictMessages.DuplicateBeerDrink,
             ["ix_hall_venue_id_name"] = WriteConflictMessages.DuplicateHall,
+            ["ix_act_video_media_item_id"] = WriteConflictMessages.DuplicateActVideo,
             ["pk_table_plan"] = WriteConflictMessages.TablePlanExists,
             ["pk_group_matcher_stance"] = WriteConflictMessages.ChangedMeanwhile,
             ["pk_group_admission_age"] = WriteConflictMessages.ChangedMeanwhile,

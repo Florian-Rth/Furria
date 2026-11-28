@@ -28,7 +28,6 @@ export interface PartSettings {
   name: string;
   firstStepId: number;
   lastStepId: number;
-  mainVideoId: number | null;
 }
 
 export interface PartRange {
@@ -81,7 +80,6 @@ export const partSettingsOf = (part: StudioPart): PartSettings => ({
   name: part.name,
   firstStepId: firstStepOf(part) ?? part.firstStepId,
   lastStepId: part.stepIds.at(-1) ?? part.lastStepId,
-  mainVideoId: part.mainVideoId,
 });
 
 export const partOfStep = (parts: readonly StudioPart[], stepId: number): StudioPart | null =>

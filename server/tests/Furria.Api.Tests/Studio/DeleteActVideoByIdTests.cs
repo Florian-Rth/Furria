@@ -21,28 +21,7 @@ public sealed class DeleteActVideoByIdTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_KeepTheOtherClip_When_AnEditorDeletesOneClipOfASplitVideo()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
-        var actId = await GardetanzAsync(ctx, ct);
-        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
-        await SongOfAsync(_fixture, admin, actId, 120, ct);
-        var videoId = await VideoOfAsync(_fixture, admin, actId, 70, ct);
-        var (_, tailId) = await SplitVideoAsync(admin, actId, videoId, 30);
-
-        var response = await DeleteAsync(admin, actId, videoId);
-
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var tail = Assert.Single((await StudioOfAsync(admin, actId)).Studio!.Videos);
-        Assert.Equal(
-            (tailId, 30.0, 70.0),
-            (tail.VideoId, tail.ClipStartSeconds, tail.ClipEndSeconds!.Value)
-        );
-    }
-
-    [Fact]
-    public async Task Should_DeleteTheFile_When_ItsLastClipIsRemoved()
+    public async Task Should_DeleteTheFile_When_AnEditorRemovesTheVideo()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
@@ -51,17 +30,12 @@ public sealed class DeleteActVideoByIdTests : IClassFixture<ApiTestFixture>
         var mediaItemId = await UploadVideoAsync(admin, actId, ct);
         await _fixture.RenderSongDirectlyAsync(mediaItemId, 70, ct);
         var videoId = await AddVideoAsync(admin, actId, mediaItemId);
-        var (_, tailId) = await SplitVideoAsync(admin, actId, videoId, 30);
-        await DeleteAsync(admin, actId, videoId);
 
-        await DeleteAsync(admin, actId, tailId);
+        var response = await DeleteAsync(admin, actId, videoId);
 
-        var (readded, _) = await admin.POSTAsync<
-            PostActVideo,
-            PostActVideoRequest,
-            PostActVideoResponse
-        >(new() { ActId = actId, MediaItemId = mediaItemId });
-        Assert.Equal(HttpStatusCode.NotFound, readded.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty((await StudioOfAsync(admin, actId)).Studio!.Videos);
+        Assert.False(await _fixture.MediaItemExistsAsync(mediaItemId, ct));
     }
 
     private static Task<HttpResponseMessage> DeleteAsync(

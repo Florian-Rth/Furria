@@ -236,10 +236,17 @@ Decided while building (2026-11-28):
 
 ### Phase 8 — Trainer videos: filmed latest wins
 Goal: per step the right video is chosen without clip editing.
-- [ ] `act_video.preferred_at` + endpoint "Für diese Schritte nehmen"; recording time from the media item (`CapturedAt`, else upload time) in the read model
-- [ ] Clip columns, clip and split endpoints, `act_part.main_video_id` removed; current video page loses clip/split UI
-- [ ] `@furria/studio`: `videoForStepOf` (latest of preferred/filmed among covering videos) used by Üben and the landing
-- [ ] Tests: winner rules incl. a later-filmed video beating an earlier preference; removal of clip data in migration
+- [x] `act_video.preferred_at` + endpoint "Für diese Schritte nehmen"; recording time from the media item (`CapturedAt`, else upload time) in the read model
+- [x] Clip columns, clip and split endpoints, `act_part.main_video_id` removed; current video page loses clip/split UI
+- [x] `@furria/studio`: `videoForStepOf` (latest of preferred/filmed among covering videos) used by Üben and the landing
+- [x] Tests: winner rules incl. a later-filmed video beating an earlier preference; removal of clip data in migration
+
+Decided while building (2026-11-28):
+- `POST acts/{id}/videos/{videoId}/preference` (no body) stamps `preferred_at` with the server clock → 204. There is no "un-prefer": a video filmed later, or another preference, wins next. The studio read model carries `filmedAt` and `preferredAt`; `filmedAt` is the recording time capped at the upload time (a camera clock ahead must not beat a fresh preference), else the upload time.
+- `videoForStepOf`: among playable videos (ready, on the music) covering at least half of the step, the latest of filmed/preferred wins; a tie goes to the later upload. The landing, Üben, the setup step list's poster and the takes list (a part's "Haupt" = wins one of its steps) all use it.
+- The derived *outdated* flag (a newer upload covering an older one, `VideoCoverage`) is gone: older videos drop out per step, and still play where nothing newer covers the music. Üben shows one video per moment — the step's winner where it plays, else the latest video playing there, else the winner as a still — so the take switcher (`KkVideo.Take`) went too.
+- Migration `TheLatestFilmedVideoWins` keeps one row per file (a placed one first, then the oldest) and deletes the other split pieces; clip columns, `ck_act_video_clip` and `act_part.main_video_id` go; `ix_act_video_media_item_id` becomes unique (a racing second add → 409), so removing a video always deletes its file (one statement, by cascade). Rollback is schema-only. A music-replacement undo whose snapshot names a deleted piece is refused by its fingerprint.
+- Current screens: the video desk loses clip/split and "Hauptvideo für" and gains "Für diese Schritte nehmen" (locked while the video covers no step or already wins every step it covers); the editor's part sheet loses its main-video choice; the act card counts videos on the music instead of outdated ones.
 
 ### Phase 9 — Group hub: Probenraum rows, new dance, earlier seasons
 Goal: the Probenraum is reached from the group hub; a group admin creates a dance in two sheets.

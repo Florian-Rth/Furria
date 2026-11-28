@@ -1,4 +1,5 @@
 import { isStepOnTimeline } from '@furria/studio/music-timeline';
+import { videoShelfOf } from '@furria/studio/studio-videos';
 import type { ActStudio, MyAct } from '@/features/acts/schemas';
 import type { AttendanceAnswer } from '@/features/attendance/schemas';
 import type { ActKind } from '@/features/running-order/schemas';
@@ -24,7 +25,7 @@ export interface StudioCounts {
   spots: number;
   openSpots: number;
   videos: number;
-  outdatedVideos: number;
+  placedVideos: number;
 }
 
 export interface HubBand {
@@ -106,7 +107,7 @@ export const studioCountsOf = (studio: ActStudio): StudioCounts => ({
   spots: studio.spots.length,
   openSpots: studio.spots.filter((spot) => spot.person === null).length,
   videos: studio.videos.length,
-  outdatedVideos: studio.videos.filter((video) => video.outdated).length,
+  placedVideos: studio.videos.filter((video) => videoShelfOf(video) === 'placed').length,
 });
 
 export const hubBandOf = (act: MyAct): HubBand => ({

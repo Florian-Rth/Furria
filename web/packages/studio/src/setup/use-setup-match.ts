@@ -113,7 +113,7 @@ export const useSetupMatch = (setup: StepSetup): SetupMatch => {
   }
 
   const startAt = (startSeconds: number): void => {
-    placeAt(clampedVideoStartOf(startSeconds, clip, length));
+    placeAt(clampedVideoStartOf(startSeconds, clip.endSeconds, length));
   };
   const shift =
     (delta: number): (() => void) =>

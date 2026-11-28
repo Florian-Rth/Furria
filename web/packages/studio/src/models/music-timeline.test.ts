@@ -201,7 +201,6 @@ describe('partRangeOf', () => {
     firstStepId: stepIds[0] ?? 0,
     lastStepId: stepIds.at(-1) ?? 0,
     stepIds,
-    mainVideoId: null,
     adrift: false,
   });
   const steps = [step(1, 0, 8), step(2, 8, 16), step(3, null, null)];

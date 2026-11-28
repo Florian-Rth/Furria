@@ -39,14 +39,9 @@ export const LessonPicture: FC<LessonPictureProps> = ({ lesson }) => {
   const swap = plan.swappable ? (
     <KkLesson.Swap aspect={insetAspect} label={picture.swapLabel} onSwap={picture.swap} />
   ) : null;
-  const take =
-    video.take === null ? null : (
-      <KkVideo.Take text={video.take.text} label={video.take.label} onNext={video.take.next} />
-    );
   const keys = main ? (
     <KkVideo.Corner side="end">
       {play}
-      {take}
       <KkVideo.Mirror
         text={PRACTICE_MIRRORED}
         mirrored={video.mirrored}

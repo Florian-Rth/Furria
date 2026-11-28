@@ -11,7 +11,7 @@ import type {
   TimelineWaveLayer,
 } from '@furria/studio/studio-timeline-layers';
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
-import { clipSpanOf, videoNumberOf } from '@furria/studio/studio-videos';
+import { videoNumberOf, videoSpanOf } from '@furria/studio/studio-videos';
 import type { TimelineHandle } from '@furria/studio/Timeline';
 import { timelineRowsOf } from '@furria/studio/timeline-rows';
 import type { CentreScrub } from '@furria/studio/use-centre-scrub';
@@ -129,7 +129,7 @@ export const useSetupTimeline = (
   const nameOf = (shown: StudioVideo): string =>
     videoNameOf(shown.name, videoNumberOf(studio.videos, shown.videoId));
   const blocks = studio.videos.filter(placedOf).flatMap((shown) => {
-    const range = clipSpanOf(shown);
+    const range = videoSpanOf(shown);
     if (range === null) {
       return [];
     }

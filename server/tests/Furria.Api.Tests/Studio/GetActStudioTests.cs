@@ -184,4 +184,35 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
             }
         );
     }
+
+    [Fact]
+    public async Task Should_DateEachVideoByItsRecording_When_TheFileKnowsWhenItWasFilmed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        var uploadedAt = _fixture.TimeProvider.GetUtcNow();
+        var filmedAt = uploadedAt.AddDays(-2);
+        var filmed = await VideoOfAsync(_fixture, admin, actId, 70, ct);
+        await _fixture.StampVideoRecordingDirectlyAsync(
+            (await VideoInStudioAsync(admin, actId, filmed)).MediaItemId,
+            filmedAt,
+            ct
+        );
+        var undated = await VideoOfAsync(_fixture, admin, actId, 70, ct);
+        var misdated = await VideoOfAsync(_fixture, admin, actId, 70, ct);
+        await _fixture.StampVideoRecordingDirectlyAsync(
+            (await VideoInStudioAsync(admin, actId, misdated)).MediaItemId,
+            uploadedAt.AddHours(2),
+            ct
+        );
+
+        var videos = (await StudioOfAsync(admin, actId)).Studio!.Videos;
+
+        Assert.Equal(
+            [(filmed, filmedAt), (undated, uploadedAt), (misdated, uploadedAt)],
+            videos.Select(video => (video.VideoId, video.FilmedAt))
+        );
+    }
 }

@@ -21,7 +21,6 @@ import {
   requestStepName,
   requestStepRemoval,
   requestStepStart,
-  requestVideoClip,
   requestVideoName,
   requestVideoStart,
 } from './requests';
@@ -90,7 +89,6 @@ const performed = async (
               name: write.name,
               firstStepId: write.firstStepId,
               lastStepId: write.lastStepId,
-              mainVideoId: write.mainVideoId,
             },
           },
           accessToken,
@@ -100,8 +98,6 @@ const performed = async (
       return sent(requestVideoName(actId, write, accessToken));
     case 'videoStart':
       return sent(requestVideoStart(actId, write, accessToken));
-    case 'videoClip':
-      return sent(requestVideoClip(actId, write, accessToken));
     case 'tracks': {
       const { version } = await requestChoreographySave(
         actId,

@@ -1,7 +1,7 @@
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import { partOfStep, partRangeOf, stepRangeOf } from '@furria/studio/music-timeline';
 import type { StudioPart, StudioStep, StudioVideo } from '@furria/studio/studio-schemas';
-import { overlapsRange } from '@furria/studio/studio-videos';
+import { latestFirst, overlapsRange, videoForStepOf } from '@furria/studio/studio-videos';
 import { isPlayableVideo, videoSecondsAt } from '@furria/studio/video-sync';
 import { shownStepOf } from './practice-stepping';
 
@@ -68,48 +68,24 @@ const overlaps = (video: StudioVideo, range: TimelineRange): boolean =>
 const coversMoment = (video: StudioVideo, seconds: number): boolean =>
   videoSecondsAt(video, seconds) !== null;
 
-const mainFirst = (videos: readonly StudioVideo[], mainId: number | null): StudioVideo[] => [
-  ...videos.filter((video) => video.videoId === mainId),
-  ...videos.filter((video) => video.videoId !== mainId),
-];
-
-export const partVideosOf = (
+export const practiceVideoOf = (
   videos: readonly StudioVideo[],
   parts: readonly StudioPart[],
   steps: readonly StudioStep[],
   seconds: number,
-): StudioVideo[] => {
+): StudioVideo | null => {
   const step = shownStepOf(steps, seconds);
-  const mainId = step === null ? null : (partOfStep(parts, step.stepId)?.mainVideoId ?? null);
-  const covering = videos.filter((video) => coversMoment(video, seconds));
-
-  if (covering.length > 0) {
-    return mainFirst(covering, mainId);
+  const stepRange = step === null ? null : stepRangeOf(step);
+  const topmost = stepRange === null ? null : videoForStepOf(videos, stepRange);
+  const playing = latestFirst(videos.filter((video) => coversMoment(video, seconds)));
+  if (topmost !== null && playing.includes(topmost)) {
+    return topmost;
   }
 
   const range = step === null ? null : partRangeOfStep(step, parts, steps);
+  const still = range === null ? [] : latestFirst(videos.filter((video) => overlaps(video, range)));
 
-  return range === null
-    ? []
-    : mainFirst(
-        videos.filter((video) => overlaps(video, range)),
-        mainId,
-      );
-};
-
-export const shownVideoIdOf = (
-  choiceIds: readonly number[],
-  chosenId: number | null,
-): number | null =>
-  chosenId !== null && choiceIds.includes(chosenId) ? chosenId : (choiceIds[0] ?? null);
-
-export const nextVideoIdOf = (
-  choiceIds: readonly number[],
-  shownId: number | null,
-): number | null => {
-  const index = shownId === null ? -1 : choiceIds.indexOf(shownId);
-
-  return choiceIds[(index + 1) % choiceIds.length] ?? null;
+  return playing[0] ?? topmost ?? still[0] ?? null;
 };
 
 export const videoSourceOf = (

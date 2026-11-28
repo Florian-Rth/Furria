@@ -4708,10 +4708,6 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("last_step_id");
 
-                    b.Property<int?>("MainVideoId")
-                        .HasColumnType("integer")
-                        .HasColumnName("main_video_id");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -4729,9 +4725,6 @@ namespace Furria.Infrastructure.Migrations
 
                     b.HasIndex("LastStepId")
                         .HasDatabaseName("ix_act_part_last_step_id");
-
-                    b.HasIndex("MainVideoId")
-                        .HasDatabaseName("ix_act_part_main_video_id");
 
                     b.ToTable("act_part", (string)null);
                 });
@@ -4872,14 +4865,6 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
 
-                    b.Property<double?>("ClipEndSeconds")
-                        .HasColumnType("double precision")
-                        .HasColumnName("clip_end_seconds");
-
-                    b.Property<double>("ClipStartSeconds")
-                        .HasColumnType("double precision")
-                        .HasColumnName("clip_start_seconds");
-
                     b.Property<int>("MediaItemId")
                         .HasColumnType("integer")
                         .HasColumnName("media_item_id");
@@ -4888,6 +4873,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("PreferredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("preferred_at");
 
                     b.Property<double?>("StartSeconds")
                         .HasColumnType("double precision")
@@ -4908,6 +4897,7 @@ namespace Furria.Infrastructure.Migrations
                         .HasDatabaseName("ix_act_video_act_id");
 
                     b.HasIndex("MediaItemId")
+                        .IsUnique()
                         .HasDatabaseName("ix_act_video_media_item_id");
 
                     b.HasIndex("StartSourceMediaItemId")
@@ -4915,8 +4905,6 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("act_video", null, t =>
                         {
-                            t.HasCheckConstraint("ck_act_video_clip", "clip_start_seconds >= 0 AND (clip_end_seconds IS NULL OR clip_end_seconds > clip_start_seconds)");
-
                             t.HasCheckConstraint("ck_act_video_start", "(start_source_media_item_id IS NULL) = (start_seconds IS NULL) AND (start_seconds IS NULL OR start_seconds >= 0) AND start_video_seconds >= 0");
                         });
                 });
@@ -8241,19 +8229,11 @@ namespace Furria.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_act_part_act_step_last_step_id");
 
-                    b.HasOne("Furria.Core.Studio.ActVideo", "MainVideo")
-                        .WithMany()
-                        .HasForeignKey("MainVideoId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_act_part_act_video_main_video_id");
-
                     b.Navigation("Act");
 
                     b.Navigation("FirstStep");
 
                     b.Navigation("LastStep");
-
-                    b.Navigation("MainVideo");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.ActSong", b =>

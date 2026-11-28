@@ -45,7 +45,6 @@ export const STUDIO_SONG_REMOVE_SURE = 'Wirklich entfernen';
 export const STUDIO_SONG_PREPARING = 'wird vorbereitet';
 export const STUDIO_SONG_FAILED = 'ließ sich nicht vorbereiten';
 
-export const STUDIO_MAIN_VIDEO_NONE = 'Keins';
 export const STUDIO_FRONT = 'Publikum';
 export const stagePlaceTextOf = (rightMetres: number, backMetres: number): string =>
   `${formatReadoutMetres(rightMetres)} ${rightMetres < 0 ? 'links' : 'rechts'} · ${formatReadoutMetres(backMetres)} hinten`;
@@ -68,7 +67,6 @@ export const STUDIO_TAKES = 'Videos je Teil';
 export const STUDIO_TAKES_WITHOUT_PART = 'Ohne Teil';
 export const STUDIO_MAIN = 'Haupt';
 export const STUDIO_ALTERNATIVE = 'Alternative';
-export const STUDIO_OUTDATED = 'veraltet';
 export const STUDIO_TAKES_ON_MUSIC = 'Auf der Musik';
 
 export const takeGroupNameOf = (partName: string | null, hasParts: boolean): string => {
@@ -78,10 +76,7 @@ export const takeGroupNameOf = (partName: string | null, hasParts: boolean): str
   return hasParts ? STUDIO_TAKES_WITHOUT_PART : STUDIO_TAKES_ON_MUSIC;
 };
 
-export const takeBadgeOf = (outdated: boolean, main: boolean | null): string | null => {
-  if (outdated) {
-    return STUDIO_OUTDATED;
-  }
+export const takeBadgeOf = (main: boolean | null): string | null => {
   if (main === null) {
     return null;
   }
@@ -101,7 +96,7 @@ export const STUDIO_VIDEO_PLACE = 'Auf der Musik';
 export const STUDIO_VIDEO_ALIGN = 'Automatisch anlegen';
 export const STUDIO_VIDEO_ALIGNING = 'Wird angelegt …';
 export const STUDIO_VIDEO_START_HERE = 'Beginnt hier';
-export const STUDIO_VIDEO_MAIN_FOR = 'Hauptvideo für';
+export const STUDIO_VIDEO_PREFER = 'Für diese Schritte nehmen';
 export const STUDIO_VIDEO_REMOVE = 'Video entfernen';
 export const STUDIO_VIDEO_REMOVE_SURE = 'Wirklich entfernen?';
 export const STUDIO_FILM = 'Gewähltes Video';

@@ -39,14 +39,7 @@ public sealed class PutActPartTests : IClassFixture<ApiTestFixture>
         await AddPartAsync(admin, actId, stepIds[0], stepIds[0], "Einmarsch");
         var partId = await AddPartAsync(admin, actId, stepIds[2], stepIds[3], "Ausmarsch");
 
-        var response = await PutAsync(
-            admin,
-            actId,
-            partId,
-            "Ausmarsch",
-            (stepIds[1], stepIds[2]),
-            null
-        );
+        var response = await PutAsync(admin, actId, partId, "Ausmarsch", (stepIds[1], stepIds[2]));
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(
@@ -67,14 +60,7 @@ public sealed class PutActPartTests : IClassFixture<ApiTestFixture>
         await AddPartAsync(admin, actId, stepIds[0], stepIds[0], "Einmarsch");
         var partId = await AddPartAsync(admin, actId, stepIds[2], stepIds[2], "Ausmarsch");
 
-        var response = await PutAsync(
-            admin,
-            actId,
-            partId,
-            "Ausmarsch",
-            (stepIds[0], stepIds[2]),
-            null
-        );
+        var response = await PutAsync(admin, actId, partId, "Ausmarsch", (stepIds[0], stepIds[2]));
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -84,8 +70,7 @@ public sealed class PutActPartTests : IClassFixture<ApiTestFixture>
         int actId,
         int partId,
         string name,
-        (int First, int Last) steps,
-        int? mainVideoId
+        (int First, int Last) steps
     ) =>
         client.PUTAsync<PutActPart, PutActPartRequest>(
             new()
@@ -95,7 +80,6 @@ public sealed class PutActPartTests : IClassFixture<ApiTestFixture>
                 Name = name,
                 FirstStepId = steps.First,
                 LastStepId = steps.Last,
-                MainVideoId = mainVideoId,
             }
         );
 }

@@ -198,7 +198,6 @@ const recorded = (draft: Draft<StudioDocument>, target: StudioDocument, write: S
         name: write.name,
         firstStepId: write.firstStepId,
         lastStepId: write.lastStepId,
-        mainVideoId: null,
       };
       return;
     }
@@ -207,7 +206,6 @@ const recorded = (draft: Draft<StudioDocument>, target: StudioDocument, write: S
         name: write.name,
         firstStepId: write.firstStepId,
         lastStepId: write.lastStepId,
-        mainVideoId: write.mainVideoId,
       };
       return;
     }
@@ -222,14 +220,6 @@ const recorded = (draft: Draft<StudioDocument>, target: StudioDocument, write: S
       const video = itemOf(draft.videos, write.videoId);
       if (video !== null) {
         video.startSeconds = write.startSeconds;
-      }
-      return;
-    }
-    case 'videoClip': {
-      const video = itemOf(draft.videos, write.videoId);
-      if (video !== null) {
-        video.clipStartSeconds = write.startSeconds;
-        video.clipEndSeconds = write.endSeconds;
       }
       return;
     }

@@ -12,7 +12,5 @@ public sealed record StudioPartDetails
 
     public required IReadOnlyList<int> StepIds { get; init; }
 
-    public required int? MainVideoId { get; init; }
-
     public required bool IsAdrift { get; init; }
 }

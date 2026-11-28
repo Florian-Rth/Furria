@@ -11,30 +11,26 @@ export type VideoCorrection =
 
 export const isPlayableVideo = (video: StudioVideo): boolean =>
   video.state === 'ready' &&
-  !video.outdated &&
   video.placement === 'onTimeline' &&
   video.startSeconds !== null &&
-  video.durationSeconds !== null &&
-  video.clipEndSeconds !== null;
+  video.durationSeconds !== null;
 
 export const videoSecondsAt = (video: StudioVideo, seconds: number): number | null => {
-  if (!isPlayableVideo(video) || video.startSeconds === null || video.clipEndSeconds === null) {
+  if (!isPlayableVideo(video) || video.startSeconds === null || video.durationSeconds === null) {
     return null;
   }
 
   const inVideo = seconds - video.startSeconds;
 
-  return inVideo >= video.clipStartSeconds && inVideo < video.clipEndSeconds ? inVideo : null;
+  return inVideo >= 0 && inVideo < video.durationSeconds ? inVideo : null;
 };
 
 export const videoStillAt = (video: StudioVideo, seconds: number): number | null => {
-  if (!isPlayableVideo(video) || video.startSeconds === null || video.clipEndSeconds === null) {
+  if (!isPlayableVideo(video) || video.startSeconds === null || video.durationSeconds === null) {
     return null;
   }
 
-  const inVideo = seconds - video.startSeconds;
-
-  return Math.min(video.clipEndSeconds, Math.max(video.clipStartSeconds, inVideo));
+  return Math.min(video.durationSeconds, Math.max(0, seconds - video.startSeconds));
 };
 
 export const videoCorrectionOf = (

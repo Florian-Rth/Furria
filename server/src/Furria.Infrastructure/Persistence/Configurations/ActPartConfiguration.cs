@@ -36,13 +36,5 @@ public sealed class ActPartConfiguration : IEntityTypeConfiguration<ActPart>
             .HasConstraintName("fk_act_part_act_step_last_step_id")
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(part => part.LastStepId).HasDatabaseName("ix_act_part_last_step_id");
-
-        builder
-            .HasOne(part => part.MainVideo)
-            .WithMany()
-            .HasForeignKey(part => part.MainVideoId)
-            .HasConstraintName("fk_act_part_act_video_main_video_id")
-            .OnDelete(DeleteBehavior.SetNull);
-        builder.HasIndex(part => part.MainVideoId).HasDatabaseName("ix_act_part_main_video_id");
     }
 }

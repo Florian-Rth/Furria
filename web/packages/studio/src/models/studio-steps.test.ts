@@ -20,7 +20,6 @@ const partOf = (partId: number, stepIds: number[], adrift = false): StudioPart =
   firstStepId: stepIds[0] ?? 0,
   lastStepId: stepIds.at(-1) ?? 0,
   stepIds,
-  mainVideoId: null,
   adrift,
 });
 

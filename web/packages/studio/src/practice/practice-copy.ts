@@ -100,8 +100,3 @@ export const stepsRowMetaOf = (start: number, end: number, eights: number | null
 export const stepsRowLabelOf = (name: string): string => `${name}: dorthin springen`;
 
 export const stepsLoopLabelOf = (name: string): string => `${name} wiederholen`;
-
-export const takeTextOf = (index: number, count: number): string => `${index + 1}/${count}`;
-
-export const takeLabelOf = (index: number, count: number): string =>
-  `Aufnahme ${takeTextOf(index, count)}, tippen für die nächste`;

@@ -32,11 +32,9 @@ export type SaveWrite =
       name: string;
       firstStepId: number;
       lastStepId: number;
-      mainVideoId: number | null;
     }
   | { kind: 'videoName'; videoId: number; name: string | null }
   | { kind: 'videoStart'; videoId: number; startSeconds: number }
-  | { kind: 'videoClip'; videoId: number; startSeconds: number; endSeconds: number }
   | { kind: 'tracks'; tracks: readonly SavedTrack[] };
 
 const keptIdsOf = <TItem>(
@@ -304,18 +302,17 @@ const partWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite
       name: part.name,
       firstStepId: part.firstStepId,
       lastStepId: part.lastStepId,
-      mainVideoId: part.mainVideoId,
     };
     if (before === null) {
-      const add: SaveWrite = {
-        kind: 'partAdd',
-        partId,
-        firstStepId: part.firstStepId,
-        lastStepId: part.lastStepId,
-        name: part.name,
-      };
-
-      return part.mainVideoId === null ? [add] : [add, settings];
+      return [
+        {
+          kind: 'partAdd',
+          partId,
+          firstStepId: part.firstStepId,
+          lastStepId: part.lastStepId,
+          name: part.name,
+        },
+      ];
     }
 
     return sameValue(before, part) ? [] : [settings];
@@ -374,18 +371,6 @@ const videoWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrit
       ...(after.startSeconds === null || before.startSeconds === after.startSeconds
         ? []
         : [{ kind: 'videoStart' as const, videoId, startSeconds: after.startSeconds }]),
-      ...(after.clipEndSeconds === null ||
-      (before.clipStartSeconds === after.clipStartSeconds &&
-        before.clipEndSeconds === after.clipEndSeconds)
-        ? []
-        : [
-            {
-              kind: 'videoClip' as const,
-              videoId,
-              startSeconds: after.clipStartSeconds,
-              endSeconds: after.clipEndSeconds,
-            },
-          ]),
     ];
   });
 

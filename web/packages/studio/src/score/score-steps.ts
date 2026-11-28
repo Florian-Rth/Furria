@@ -3,10 +3,9 @@ import type { CountMark, OffTimelinePlacement, TimelineRange } from '@furria/stu
 import { offTimelinePlacementOf, stepRangeOf } from '@furria/studio/music-timeline';
 import { stepNumberOf } from '@furria/studio/step-names';
 import type { Studio, StudioPart, StudioStep, StudioVideo } from '@furria/studio/studio-schemas';
-import { clipSpanOf } from '@furria/studio/studio-videos';
+import { videoForStepOf } from '@furria/studio/studio-videos';
 
 const SAME_PLACE_METRES = 0.05;
-const COVER_SHARE = 0.5;
 const COUNTS_PER_EIGHT = 8;
 
 export type ScoreStepFlag = OffTimelinePlacement;
@@ -74,38 +73,17 @@ export const movesWithin = (paths: readonly SpotPath[], range: TimelineRange): b
     }),
   );
 
-const overlapOf = (video: StudioVideo, range: TimelineRange): number => {
-  const span = clipSpanOf(video);
-  if (video.placement !== 'onTimeline' || span === null || video.state !== 'ready') {
-    return 0;
-  }
-
-  const start = Math.max(range.start, span.start);
-  const end = Math.min(range.end, span.end);
-
-  return Math.max(0, end - start) / (range.end - range.start);
-};
-
-export const coveringVideoOf = (
+const stepVideoOf = (
   videos: readonly StudioVideo[],
   range: TimelineRange,
-  preferredVideoId: number | null,
 ): ScoreStepVideo | null => {
-  const covering = videos
-    .map((video) => ({ video, share: overlapOf(video, range) }))
-    .filter((entry) => entry.share >= COVER_SHARE)
-    .sort(
-      (left, right) =>
-        Number(right.video.videoId === preferredVideoId) -
-          Number(left.video.videoId === preferredVideoId) || right.share - left.share,
-    );
-  const best = covering[0]?.video;
+  const topmost = videoForStepOf(videos, range);
 
-  return best === undefined
+  return topmost === null
     ? null
     : {
-        videoId: best.videoId,
-        offsetSeconds: Math.max(best.clipStartSeconds, range.start - (best.startSeconds ?? 0)),
+        videoId: topmost.videoId,
+        offsetSeconds: Math.max(0, range.start - (topmost.startSeconds ?? 0)),
       };
 };
 
@@ -160,8 +138,6 @@ export const scoreStepsOf = (
   studio.steps.toSorted(stepOrder).map((step) => {
     const range = stepRangeOf(step);
     const part = parts.find((candidate) => candidate.stepIds.includes(step.stepId)) ?? null;
-    const preferred =
-      studio.parts.find((candidate) => candidate.partId === part?.partId)?.mainVideoId ?? null;
     const number = stepNumberOf(studio.steps, step.stepId);
 
     return {
@@ -173,7 +149,7 @@ export const scoreStepsOf = (
       partIndex: part?.index ?? null,
       counts: range === null ? null : countsIn(marks, range),
       movement: range !== null && movesWithin(paths, range),
-      video: range === null ? null : coveringVideoOf(studio.videos, range, preferred),
+      video: range === null ? null : stepVideoOf(studio.videos, range),
       flag: flagOf(step),
     };
   });

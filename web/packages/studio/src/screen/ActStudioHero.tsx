@@ -37,10 +37,6 @@ export const ActStudioHero: FC<ActStudioHeroProps> = ({ screen }) => {
       onToggle={practice.toggle}
     />
   ) : null;
-  const take =
-    video.take === null ? null : (
-      <KkVideo.Take text={video.take.text} label={video.take.label} onNext={video.take.next} />
-    );
 
   return (
     <KkPracticeScreen label={PRACTICE_VIDEO_TITLE} fit="aspect" surface={gestures.surface}>
@@ -55,7 +51,6 @@ export const ActStudioHero: FC<ActStudioHeroProps> = ({ screen }) => {
           />
           <KkVideo.Corner side="end">
             {play}
-            {take}
             <KkVideo.Mirror
               text={PRACTICE_MIRRORED}
               mirrored={video.mirrored}

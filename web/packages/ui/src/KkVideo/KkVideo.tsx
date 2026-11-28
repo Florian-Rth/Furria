@@ -8,7 +8,6 @@ import { KkVideoMirror } from './internal/ui/KkVideoMirror';
 import { KkVideoNote } from './internal/ui/KkVideoNote';
 import { KkVideoPicture } from './internal/ui/KkVideoPicture';
 import { KkVideoPlay } from './internal/ui/KkVideoPlay';
-import { KkVideoTake } from './internal/ui/KkVideoTake';
 
 export type { KkVideoCornerSide } from './internal/layout/KkVideoCorner';
 export type { KkVideoFit } from './internal/layout/KkVideoRoot';
@@ -24,5 +23,4 @@ export const KkVideo = Object.assign(KkVideoRoot, {
   Play: KkVideoPlay,
   Fullscreen: KkVideoFullscreen,
   Mirror: KkVideoMirror,
-  Take: KkVideoTake,
 });

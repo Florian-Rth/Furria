@@ -1,13 +1,12 @@
-import { ActStudioCutLines } from '@furria/studio/ActStudioCutLines';
 import {
   STUDIO_VIDEO_ALIGN,
   STUDIO_VIDEO_ALIGNING,
   STUDIO_VIDEO_DESK,
-  STUDIO_VIDEO_MAIN_FOR,
   STUDIO_VIDEO_NAME,
   STUDIO_VIDEO_NAME_HINT,
   STUDIO_VIDEO_NAME_LENGTH,
   STUDIO_VIDEO_PLACE,
+  STUDIO_VIDEO_PREFER,
   STUDIO_VIDEO_REMOVE,
   STUDIO_VIDEO_REMOVE_SURE,
   STUDIO_VIDEO_START_HERE,
@@ -28,24 +27,9 @@ export const ActStudioVideoDeskBody: FC<ActStudioVideoDeskBodyProps> = ({ desk }
   };
   const alignText = desk.aligning ? STUDIO_VIDEO_ALIGNING : STUDIO_VIDEO_ALIGN;
   const removeText = desk.removing ? STUDIO_VIDEO_REMOVE_SURE : STUDIO_VIDEO_REMOVE;
-  const parts = desk.parts.map((part) => (
-    <KkButton key={part.key} variant={part.variant} size="small" onClick={part.press}>
-      {part.text}
-    </KkButton>
-  ));
-  const mainLine =
-    desk.parts.length === 0 ? null : (
-      <KkStudioDesk.Line>
-        <KkStudioDesk.Title text={STUDIO_VIDEO_MAIN_FOR} />
-        <KkStudioDesk.Controls>{parts}</KkStudioDesk.Controls>
-      </KkStudioDesk.Line>
-    );
-
-  const cutLines = desk.cut === null ? null : <ActStudioCutLines cut={desk.cut} />;
 
   return (
     <KkStudioDesk label={STUDIO_VIDEO_DESK}>
-      {cutLines}
       <KkStudioDesk.Line>
         <KkStudioDesk.Title text={STUDIO_VIDEO_PLACE} />
         <KkStudioDesk.Controls>
@@ -65,12 +49,19 @@ export const ActStudioVideoDeskBody: FC<ActStudioVideoDeskBodyProps> = ({ desk }
           >
             {STUDIO_VIDEO_START_HERE}
           </KkButton>
+          <KkButton
+            variant="outlined"
+            size="small"
+            disabled={desk.preferLocked}
+            onClick={desk.prefer}
+          >
+            {STUDIO_VIDEO_PREFER}
+          </KkButton>
           <KkButton variant="outlined" tone="danger" size="small" onClick={desk.remove}>
             {removeText}
           </KkButton>
         </KkStudioDesk.Controls>
       </KkStudioDesk.Line>
-      {mainLine}
       <KkStudioDesk.Line>
         <KkStudioDesk.Title text={STUDIO_VIDEO_NAME} />
         <KkTextField

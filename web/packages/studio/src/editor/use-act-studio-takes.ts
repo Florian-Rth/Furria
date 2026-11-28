@@ -1,3 +1,4 @@
+import { stepRangeOf } from '@furria/studio/music-timeline';
 import {
   STUDIO_NO_VIDEO_HERE,
   STUDIO_VIDEO_GONE,
@@ -8,14 +9,14 @@ import {
   videoNameOf,
 } from '@furria/studio/studio-copy';
 import { STUDIO_EDIT } from '@furria/studio/studio-mode-copy';
-import type { StudioVideo } from '@furria/studio/studio-schemas';
+import type { StudioPart, StudioStep, StudioVideo } from '@furria/studio/studio-schemas';
 import {
   clampedVideoStartOf,
-  clipOf,
-  clipSpanOf,
   takeGroupsOf,
+  videoForStepOf,
   videoNumberOf,
   videoShelfOf,
+  videoSpanOf,
 } from '@furria/studio/studio-videos';
 import type { StudioWorkScreen } from '@furria/studio/studio-work-screen';
 import { useSheetTarget } from '@furria/studio/use-sheet-target';
@@ -71,8 +72,21 @@ export interface ActStudioTakes {
   closeDesk: () => void;
 }
 
+const stepWinnerIdsOf = (
+  part: StudioPart | null,
+  steps: readonly StudioStep[],
+  videos: readonly StudioVideo[],
+): Set<number> =>
+  new Set(
+    steps
+      .filter((step) => part?.stepIds.includes(step.stepId) ?? false)
+      .map(stepRangeOf)
+      .map((range) => (range === null ? null : videoForStepOf(videos, range)?.videoId))
+      .filter((videoId) => videoId !== null && videoId !== undefined),
+  );
+
 export const placedOf = (video: StudioVideo): boolean =>
-  videoShelfOf(video) === 'placed' && clipSpanOf(video) !== null;
+  videoShelfOf(video) === 'placed' && videoSpanOf(video) !== null;
 
 export const useActStudioTakes = (screen: StudioWorkScreen): ActStudioTakes => {
   const { playback, studio, video, mode } = screen;
@@ -96,12 +110,11 @@ export const useActStudioTakes = (screen: StudioWorkScreen): ActStudioTakes => {
     placed[0] ??
     null;
   const placeAt = (candidate: StudioVideo, start: number): void => {
-    const clip = clipOf(candidate);
-    if (clip !== null) {
+    if (candidate.durationSeconds !== null) {
       work.change({
         kind: 'videoStart',
         videoId: candidate.videoId,
-        startSeconds: clampedVideoStartOf(start, clip, length),
+        startSeconds: clampedVideoStartOf(start, candidate.durationSeconds, length),
       });
     }
   };
@@ -118,7 +131,7 @@ export const useActStudioTakes = (screen: StudioWorkScreen): ActStudioTakes => {
 
   return {
     bars: placed.map((candidate) => {
-      const span = clipSpanOf(candidate);
+      const span = videoSpanOf(candidate);
       const start = span?.start ?? 0;
       const end = span?.end ?? 0;
       return {
@@ -136,7 +149,7 @@ export const useActStudioTakes = (screen: StudioWorkScreen): ActStudioTakes => {
         moveTo: (seconds) => {
           setChosenId(candidate.videoId);
           work.startGesture();
-          placeAt(candidate, seconds - candidate.clipStartSeconds);
+          placeAt(candidate, seconds);
         },
         finish: () => {
           work.endGesture();
@@ -153,25 +166,26 @@ export const useActStudioTakes = (screen: StudioWorkScreen): ActStudioTakes => {
     },
     groups: takeGroupsOf(parts, steps, placed).map(({ part, range, takes }) => {
       const groupKey = part === null ? LOOSE_GROUP_KEY : String(part.partId);
+      const winnerIds = stepWinnerIdsOf(part, steps, studio.videos);
 
       return {
         key: groupKey,
         name: takeGroupNameOf(part?.name ?? null, parts.length > 0),
         aside: takes.length === 0 ? STUDIO_NO_VIDEO_HERE : null,
         rows: takes.map((candidate, index) => {
-          const main = part !== null && candidate.videoId === part.mainVideoId;
+          const main = winnerIds.has(candidate.videoId);
           const isSelected = candidate.videoId === selected?.videoId;
-          const badge = takeBadgeOf(candidate.outdated, part === null ? null : main);
+          const badge = takeBadgeOf(part === null ? null : main);
           return {
             key: `${groupKey}-${candidate.videoId}`,
             lead: String(index + 1),
             title: nameOf(candidate),
-            meta: takeMetaOf(clipSpanOf(candidate)),
+            meta: takeMetaOf(videoSpanOf(candidate)),
             badge: isSelected && onVideo ? STUDIO_EDIT : badge,
-            badgeTone: candidate.outdated ? 'gold' : main || isSelected ? 'ink' : 'quiet',
+            badgeTone: main || isSelected ? 'ink' : 'quiet',
             selected: isSelected,
             press: () => {
-              pressRow(candidate, Math.max(range?.start ?? 0, clipSpanOf(candidate)?.start ?? 0));
+              pressRow(candidate, Math.max(range?.start ?? 0, videoSpanOf(candidate)?.start ?? 0));
             },
           };
         }),

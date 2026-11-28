@@ -209,7 +209,6 @@ const part = (
   name,
   firstStepId,
   lastStepId,
-  mainVideoId: null,
 });
 
 const rangesOf = (result: StudioDocument): Record<string, [number | null, number | null]> =>
@@ -335,14 +334,12 @@ describe('partAdd and partSettings', () => {
         name: 'Neu',
         firstStepId,
         lastStepId,
-        mainVideoId: 4,
       });
 
       expect(result.parts[10]).toEqual({
         name: 'Neu',
         firstStepId: range[0],
         lastStepId: range[1],
-        mainVideoId: 4,
       });
     },
   );

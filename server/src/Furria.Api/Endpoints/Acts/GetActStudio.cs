@@ -136,7 +136,6 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             FirstStepId = part.FirstStepId,
             LastStepId = part.LastStepId,
             StepIds = part.StepIds,
-            MainVideoId = part.MainVideoId,
             Adrift = part.IsAdrift,
         };
 
@@ -157,10 +156,9 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             State = video.State,
             DurationSeconds = video.DurationSeconds,
             StartSeconds = video.StartSeconds,
-            ClipStartSeconds = video.ClipStartSeconds,
-            ClipEndSeconds = video.ClipEndSeconds,
             Placement = video.Placement,
-            Outdated = video.IsOutdated,
+            FilmedAt = video.FilmedAt,
+            PreferredAt = video.PreferredAt,
             Urls = new StudioVideoUrlsDto
             {
                 Video = video.Urls.Video,
@@ -344,8 +342,6 @@ public sealed record StudioPartDto
 
     public required IReadOnlyList<int> StepIds { get; init; }
 
-    public required int? MainVideoId { get; init; }
-
     public required bool Adrift { get; init; }
 }
 
@@ -383,13 +379,11 @@ public sealed record StudioVideoDto
 
     public required double? StartSeconds { get; init; }
 
-    public required double ClipStartSeconds { get; init; }
-
-    public required double? ClipEndSeconds { get; init; }
-
     public required VideoPlacement Placement { get; init; }
 
-    public required bool Outdated { get; init; }
+    public required DateTimeOffset FilmedAt { get; init; }
+
+    public required DateTimeOffset? PreferredAt { get; init; }
 
     public required StudioVideoUrlsDto Urls { get; init; }
 }

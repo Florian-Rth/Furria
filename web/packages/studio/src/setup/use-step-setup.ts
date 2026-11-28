@@ -17,7 +17,7 @@ import {
 } from '@furria/studio/setup-stages';
 import type { AudioPeaks, StudioVideo } from '@furria/studio/studio-schemas';
 import type { StudioScreen } from '@furria/studio/studio-screen';
-import { clipSpanOf } from '@furria/studio/studio-videos';
+import { videoSpanOf } from '@furria/studio/studio-videos';
 import { useState } from 'react';
 
 export interface StepSetupPort {
@@ -59,7 +59,7 @@ export const useStepSetup = (screen: StudioScreen, port: StepSetupPort): StepSet
   const steps = timedStepsOf(playback.steps);
   const [place, setPlace] = useState<SetupPlace>('video');
   const video = studio.videos.find((candidate) => candidate.videoId === videoId) ?? null;
-  const range = video === null ? null : clipSpanOf(video);
+  const range = video === null ? null : videoSpanOf(video);
   const videoSteps = range === null ? [] : stepsInRangeOf(steps, range);
   const progress = setupProgressOf(videoSteps);
   const facts: SetupFacts = {

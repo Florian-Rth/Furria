@@ -132,7 +132,6 @@ export const JOB_PART_NAME = 'Name des Teils';
 export const JOB_GROUP_PART_START = 'Beginn';
 export const JOB_PART_EARLIER = 'Beginnt früher';
 export const JOB_PART_LATER = 'Beginnt später';
-export const JOB_GROUP_MAIN_VIDEO = 'Hauptvideo';
 export const JOB_PART_DISSOLVE = 'Teil auflösen';
 export const partMetaOf = (first: number, last: number, count: number): string =>
   `Schritt ${first}–${last} · ${count === 1 ? '1 Schritt' : `${count} Schritte`}`;

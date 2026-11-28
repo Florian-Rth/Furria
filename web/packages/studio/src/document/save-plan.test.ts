@@ -29,11 +29,11 @@ const saved: StudioDocument = {
     3: { startSeconds: 16, endSeconds: 24, name: '', startNeedsCheck: false, endNeedsCheck: false },
     4: { startSeconds: 24, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: { 10: { name: 'A', firstStepId: 1, lastStepId: 1, mainVideoId: null } },
+  parts: { 10: { name: 'A', firstStepId: 1, lastStepId: 1 } },
   spotOrder: [31, 32],
   spots: { 31: { person: lena }, 32: { person: tom } },
   tracks: { 31: [keyframe] },
-  videos: { 5: { name: null, startSeconds: null, clipStartSeconds: 0, clipEndSeconds: 30 } },
+  videos: { 5: { name: null, startSeconds: null } },
 };
 
 const empty: StudioDocument = { ...saved, steps: {}, parts: {} };
@@ -206,8 +206,8 @@ describe('savePlanOf', () => {
     const withParts: StudioDocument = {
       ...saved,
       parts: {
-        10: { name: 'A', firstStepId: 1, lastStepId: 1, mainVideoId: null },
-        11: { name: 'B', firstStepId: 2, lastStepId: 3, mainVideoId: null },
+        10: { name: 'A', firstStepId: 1, lastStepId: 1 },
+        11: { name: 'B', firstStepId: 2, lastStepId: 3 },
       },
     };
 
@@ -215,9 +215,9 @@ describe('savePlanOf', () => {
       savePlanOf(withParts, {
         ...withParts,
         parts: {
-          10: { name: 'A', firstStepId: 1, lastStepId: 2, mainVideoId: null },
-          11: { name: 'B', firstStepId: 3, lastStepId: 3, mainVideoId: null },
-          12: { name: 'C', firstStepId: 4, lastStepId: 4, mainVideoId: null },
+          10: { name: 'A', firstStepId: 1, lastStepId: 2 },
+          11: { name: 'B', firstStepId: 3, lastStepId: 3 },
+          12: { name: 'C', firstStepId: 4, lastStepId: 4 },
         },
       }).map((write) =>
         write.kind === 'partSettings' || write.kind === 'partAdd'

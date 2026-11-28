@@ -11,7 +11,6 @@ public sealed class ActPartService
 {
     private const string UnknownStepMessage = "Diesen Schritt gibt es im Auftritt nicht.";
     private const string UnknownPartMessage = "Diesen Teil gibt es im Auftritt nicht.";
-    private const string UnknownVideoMessage = "Dieses Video gehört nicht zum Auftritt.";
     private const string StepAdriftMessage =
         "Die Musik dieses Schritts ist nicht mehr da, hier kann kein Teil beginnen oder enden.";
     private const string ReversedMessage =
@@ -77,8 +76,6 @@ public sealed class ActPartService
         );
         if (part is null)
             return Result.NotFound(UnknownPartMessage);
-        if (command.MainVideoId is { } videoId && !await IsVideoOfAsync(command.ActId, videoId, ct))
-            return Result.NotFound(UnknownVideoMessage);
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         var range = new PartRange(part.Id, command.FirstStepId, command.LastStepId);
@@ -96,7 +93,6 @@ public sealed class ActPartService
         }
 
         part.Name = command.Name.Trim();
-        part.MainVideoId = command.MainVideoId;
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
@@ -127,9 +123,6 @@ public sealed class ActPartService
                 && (step.Id == range.FirstStepId || step.Id == range.LastStepId),
             ct
         ) == (range.FirstStepId == range.LastStepId ? 1 : 2);
-
-    private Task<bool> IsVideoOfAsync(int actId, int videoId, CancellationToken ct) =>
-        _dbContext.ActVideos.AnyAsync(video => video.Id == videoId && video.ActId == actId, ct);
 
     [Pure]
     private static Result? RangeRefusalOf(ActTimeline timeline, PartRange range) =>

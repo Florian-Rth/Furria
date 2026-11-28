@@ -1,3 +1,4 @@
+using Furria.Core.Studio;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -29,40 +30,18 @@ public sealed class PutActVideoStartTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_MakeThePlacedVideoTheMainVideo_When_ItsPartHasNone()
+    public async Task Should_PlayTheWholeVideoFromThatMoment_When_AnEditorPlacesIt()
     {
         var ct = TestContext.Current.CancellationToken;
         var (admin, actId) = await MusicAsync(ct);
-        var stepIds = await StepsBetweenAsync(admin, actId, 60);
-        await AddPartAsync(admin, actId, stepIds[0], stepIds[0], "Marsch");
-        await AddPartAsync(admin, actId, stepIds[1], stepIds[1], "Polka");
         var videoId = await VideoOfAsync(_fixture, admin, actId, 50, ct);
 
         await PlaceVideoAsync(admin, actId, videoId, 62);
 
-        var parts = (await StudioOfAsync(admin, actId)).Studio!.Parts;
-        Assert.Equal([null, videoId], parts.Select(part => part.MainVideoId));
-    }
-
-    [Fact]
-    public async Task Should_OutdateTheOlderVideoAndHandOverItsPart_When_ANewerVideoCoversIt()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var (admin, actId) = await MusicAsync(ct);
-        var stepIds = await StepsBetweenAsync(admin, actId, 60);
-        await AddPartAsync(admin, actId, stepIds[0], stepIds[0], "Marsch");
-        await AddPartAsync(admin, actId, stepIds[1], stepIds[1], "Polka");
-        var older = await VideoOfAsync(_fixture, admin, actId, 40, ct);
-        await PlaceVideoAsync(admin, actId, older, 65);
-        var newer = await VideoOfAsync(_fixture, admin, actId, 58, ct);
-
-        await PlaceVideoAsync(admin, actId, newer, 61);
-
-        var studio = (await StudioOfAsync(admin, actId)).Studio!;
+        var video = await VideoInStudioAsync(admin, actId, videoId);
         Assert.Equal(
-            [(older, true), (newer, false)],
-            studio.Videos.Select(video => (video.VideoId, video.Outdated))
+            ((double?)62, VideoPlacement.OnTimeline),
+            (video.StartSeconds, video.Placement)
         );
-        Assert.Equal(newer, studio.Parts[1].MainVideoId);
     }
 }

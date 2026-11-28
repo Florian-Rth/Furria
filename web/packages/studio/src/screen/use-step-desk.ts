@@ -1,22 +1,14 @@
-import { newPartNameOf, STUDIO_MAIN_VIDEO_NONE, videoNameOf } from '@furria/studio/studio-copy';
+import { newPartNameOf } from '@furria/studio/studio-copy';
 import type { StudioPart } from '@furria/studio/studio-schemas';
 import type { StudioScreen } from '@furria/studio/studio-screen';
 import type { PartDeskAnchor, PartSettings, PartShift } from '@furria/studio/studio-steps';
 import { deskPartOf, partSettingsOf, partShiftOf, startsAPart } from '@furria/studio/studio-steps';
 import { useState } from 'react';
 
-export interface StepDeskVideo {
-  key: string;
-  text: string;
-  variant: 'contained' | 'outlined';
-  press: () => void;
-}
-
 export interface StepDeskPart {
   name: string;
   leads: boolean;
   shiftLocked: Record<PartShift, boolean>;
-  videos: StepDeskVideo[];
   rename: (name: string) => void;
   commitName: () => void;
   shift: (direction: PartShift) => void;
@@ -32,10 +24,8 @@ interface Draft {
   name: string;
 }
 
-const NO_VIDEO_KEY = 'none';
-
 export const useStepDesk = (screen: StudioScreen): StepDesk | null => {
-  const { playback, practice, studio } = screen;
+  const { playback, practice } = screen;
   const work = screen.document;
   const { steps, parts } = playback;
   const step = practice.step;
@@ -69,25 +59,11 @@ export const useStepDesk = (screen: StudioScreen): StepDesk | null => {
   const partDeskOf = (target: StudioPart): StepDeskPart => {
     const shiftOf = (direction: PartShift) => partShiftOf(steps, parts, target.partId, direction);
     const name = draft?.partId === target.partId ? draft.name : target.name;
-    const videoOf = (videoId: number | null, text: string): StepDeskVideo => ({
-      key: videoId === null ? NO_VIDEO_KEY : String(videoId),
-      text,
-      variant: target.mainVideoId === videoId ? 'contained' : 'outlined',
-      press: () => {
-        settle(target, { mainVideoId: videoId });
-      },
-    });
 
     return {
       name,
       leads: startsAPart([target], step.stepId) || anchor?.stepId === step.stepId,
       shiftLocked: { earlier: shiftOf('earlier') === null, later: shiftOf('later') === null },
-      videos: [
-        videoOf(null, STUDIO_MAIN_VIDEO_NONE),
-        ...studio.videos.map((video, index) =>
-          videoOf(video.videoId, videoNameOf(video.name, index + 1)),
-        ),
-      ],
       rename: (value) => {
         setDraft({ partId: target.partId, name: value });
       },

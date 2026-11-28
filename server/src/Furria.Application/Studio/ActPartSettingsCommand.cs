@@ -11,6 +11,4 @@ public sealed record ActPartSettingsCommand
     public required int FirstStepId { get; init; }
 
     public required int LastStepId { get; init; }
-
-    public required int? MainVideoId { get; init; }
 }

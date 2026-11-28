@@ -33,11 +33,11 @@ const saved: StudioDocument = {
     2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: false, endNeedsCheck: false },
     3: { startSeconds: 16, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: { 10: { name: 'A', firstStepId: 2, lastStepId: 2, mainVideoId: null } },
+  parts: { 10: { name: 'A', firstStepId: 2, lastStepId: 2 } },
   spotOrder: [31, 32],
   spots: { 31: { person: lena }, 32: { person: null } },
   tracks: { 31: [keyframe] },
-  videos: { 5: { name: null, startSeconds: null, clipStartSeconds: 0, clipEndSeconds: 30 } },
+  videos: { 5: { name: null, startSeconds: null } },
 };
 
 const known: IdMap = withLearnedId(
@@ -156,7 +156,6 @@ describe('savedAfter', () => {
       { kind: 'spotAssign', spotId: -4, person: lena },
       { kind: 'tracks', tracks: { [-4]: [keyframe] } },
       { kind: 'videoStart', videoId: 5, startSeconds: 3 },
-      { kind: 'videoClip', videoId: 5, startSeconds: 1, endSeconds: 9 },
     ];
     for (const change of changes) {
       applyChange(draft, change);

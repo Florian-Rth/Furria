@@ -47,7 +47,6 @@ export const documentOf = (studio: Studio): StudioDocument => ({
         name: part.name,
         firstStepId: part.stepIds.length === 0 ? null : part.firstStepId,
         lastStepId: part.stepIds.length === 0 ? null : part.lastStepId,
-        mainVideoId: part.mainVideoId,
       },
     ]),
   ),
@@ -64,8 +63,6 @@ export const documentOf = (studio: Studio): StudioDocument => ({
       {
         name: video.name,
         startSeconds: video.startSeconds,
-        clipStartSeconds: video.clipStartSeconds,
-        clipEndSeconds: video.clipEndSeconds,
       },
     ]),
   ),
@@ -202,7 +199,6 @@ const projectedPartOf = (
   name: part.name,
   firstStepId: stepIds[0] ?? part.firstStepId ?? base?.firstStepId ?? 0,
   lastStepId: stepIds.at(-1) ?? part.lastStepId ?? base?.lastStepId ?? 0,
-  mainVideoId: part.mainVideoId,
   adrift: base?.adrift ?? false,
   stepIds,
 });

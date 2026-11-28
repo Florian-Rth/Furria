@@ -43,7 +43,6 @@ const base: Studio = {
       firstStepId: 11,
       lastStepId: 11,
       stepIds: [11],
-      mainVideoId: null,
       adrift: false,
     },
     {
@@ -52,7 +51,6 @@ const base: Studio = {
       firstStepId: 12,
       lastStepId: 13,
       stepIds: [12, 13],
-      mainVideoId: null,
       adrift: false,
     },
   ],

@@ -34,7 +34,6 @@ const local: Studio = {
       firstStepId: 11,
       lastStepId: -1,
       stepIds: [11, -1],
-      mainVideoId: null,
       adrift: false,
     },
   ],

@@ -19,7 +19,7 @@ import {
 import { videoNameOf } from '@furria/studio/studio-copy';
 import type { StudioVideo } from '@furria/studio/studio-schemas';
 import type { StudioUploads } from '@furria/studio/studio-uploads';
-import { clipSpanOf, videoNumberOf, videoShelfOf } from '@furria/studio/studio-videos';
+import { videoNumberOf, videoShelfOf, videoSpanOf } from '@furria/studio/studio-videos';
 import type { SetupMatch } from '@furria/studio/use-setup-match';
 import { useSetupMatch } from '@furria/studio/use-setup-match';
 import type { StepSetup } from '@furria/studio/use-step-setup';
@@ -49,7 +49,7 @@ export interface SetupVideo {
 const stateMetaOf = (video: StudioVideo, steps: readonly TimedStep[]): string[] => {
   switch (videoShelfOf(video)) {
     case 'placed': {
-      const range = clipSpanOf(video);
+      const range = videoSpanOf(video);
       const count = range === null ? 0 : stepsInRangeOf(steps, range).length;
       return [
         videoPlacedOf(clockOf(range?.start ?? 0)),
@@ -66,7 +66,7 @@ const stateMetaOf = (video: StudioVideo, steps: readonly TimedStep[]): string[] 
 };
 
 const lengthOf = (video: StudioVideo): number | null => {
-  const range = clipSpanOf(video);
+  const range = videoSpanOf(video);
 
   return range === null ? video.durationSeconds : range.end - range.start;
 };

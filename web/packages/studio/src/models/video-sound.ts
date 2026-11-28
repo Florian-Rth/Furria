@@ -1,11 +1,10 @@
 import type { MusicSegment, TimelineRange } from './music-timeline';
 import type { CutSpan } from './studio-cuts';
 import type { StudioVideo } from './studio-schemas';
-import { clampedVideoStartOf, clipOf } from './studio-videos';
+import { clampedVideoStartOf } from './studio-videos';
 
 export const soundClipOf = (video: StudioVideo): CutSpan | null =>
-  clipOf(video) ??
-  (video.durationSeconds === null ? null : { startSeconds: 0, endSeconds: video.durationSeconds });
+  video.durationSeconds === null ? null : { startSeconds: 0, endSeconds: video.durationSeconds };
 
 export const soundSpanOf = (clip: CutSpan, videoStart: number): TimelineRange => ({
   start: videoStart + clip.startSeconds,
@@ -34,4 +33,4 @@ export const soundSegmentOf = (
 };
 
 export const videoStartOfDrag = (spanStart: number, clip: CutSpan, length: number): number =>
-  clampedVideoStartOf(spanStart - clip.startSeconds, clip, length);
+  clampedVideoStartOf(spanStart - clip.startSeconds, clip.endSeconds, length);

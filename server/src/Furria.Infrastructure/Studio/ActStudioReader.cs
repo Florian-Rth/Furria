@@ -207,45 +207,29 @@ public sealed class ActStudioReader
                 video.StartSourceMediaItemId,
                 video.StartSeconds,
                 video.StartVideoSeconds,
-                video.ClipStartSeconds,
-                video.ClipEndSeconds,
                 video.MediaItem!.State,
-                video.MediaItem.DurationSeconds
+                video.MediaItem.DurationSeconds,
+                video.MediaItem.CapturedAt < video.MediaItem.UploadedAt
+                    ? video.MediaItem.CapturedAt.Value
+                    : video.MediaItem.UploadedAt,
+                video.PreferredAt
             ))
             .ToListAsync(ct);
-
-        var places = rows.ToDictionary(
-            row => row.VideoId,
-            row => row.StartAnchor is { } anchor ? music.LocateVideo(anchor) : (AnchorPlace?)null
-        );
-        var outdated = VideoCoverage.OutdatedOf([
-            .. rows.Select(row =>
-                    VideoCoverage.SpanOf(
-                        row.VideoId,
-                        places[row.VideoId],
-                        row.ClipStartSeconds,
-                        row.ClipEndSeconds
-                    )
-                )
-                .OfType<VideoSpan>(),
-        ]);
 
         return
         [
             .. rows.Select(row =>
-                VideoOf(row, places[row.VideoId], outdated.Contains(row.VideoId), owner)
+                VideoOf(
+                    row,
+                    row.StartAnchor is { } anchor ? music.LocateVideo(anchor) : null,
+                    owner
+                )
             ),
         ];
     }
 
-    private StudioVideoDetails VideoOf(
-        VideoRow row,
-        AnchorPlace? place,
-        bool isOutdated,
-        MediaOwner owner
-    )
-    {
-        return new StudioVideoDetails
+    private StudioVideoDetails VideoOf(VideoRow row, AnchorPlace? place, MediaOwner owner) =>
+        new()
         {
             VideoId = row.VideoId,
             MediaItemId = row.MediaItemId,
@@ -253,10 +237,9 @@ public sealed class ActStudioReader
             State = row.State,
             DurationSeconds = row.DurationSeconds,
             StartSeconds = place?.TimelineSeconds,
-            ClipStartSeconds = row.ClipStartSeconds,
-            ClipEndSeconds = row.ClipEndSeconds,
             Placement = VideoPlacementOf(place),
-            IsOutdated = isOutdated,
+            FilmedAt = row.FilmedAt,
+            PreferredAt = row.PreferredAt,
             Urls = new StudioVideoUrls
             {
                 Video = _signer.UrlOf(row.MediaItemId, owner, MediaRendition.Video),
@@ -265,7 +248,6 @@ public sealed class ActStudioReader
                 Peaks = _signer.UrlOf(row.MediaItemId, owner, MediaRendition.Peaks),
             },
         };
-    }
 
     private async Task<StudioChoreographyDetails?> ChoreographyOfAsync(
         int actId,
@@ -328,7 +310,6 @@ public sealed class ActStudioReader
             FirstStepId = part.FirstStepId,
             LastStepId = part.LastStepId,
             StepIds = stepIds,
-            MainVideoId = part.MainVideoId,
             IsAdrift = adrift,
         };
 
@@ -349,14 +330,12 @@ public sealed class ActStudioReader
         int? StartSourceMediaItemId,
         double? StartSeconds,
         double StartVideoSeconds,
-        double ClipStartSeconds,
-        double? StoredClipEndSeconds,
         MediaItemState State,
-        double? DurationSeconds
+        double? DurationSeconds,
+        DateTimeOffset FilmedAt,
+        DateTimeOffset? PreferredAt
     )
     {
-        public double? ClipEndSeconds => StoredClipEndSeconds ?? DurationSeconds;
-
         public VideoAnchor? StartAnchor =>
             StartSourceMediaItemId is { } source && StartSeconds is { } seconds
                 ? new VideoAnchor(new MusicAnchor(source, seconds), StartVideoSeconds)

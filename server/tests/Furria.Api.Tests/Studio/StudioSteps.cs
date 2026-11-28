@@ -405,45 +405,14 @@ internal static class StudioSteps
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
-    internal static Task<HttpResponseMessage> ClipVideoAsync(
+    internal static Task<HttpResponseMessage> PreferVideoAsync(
         HttpClient client,
         int actId,
-        int videoId,
-        double startSeconds,
-        double endSeconds
+        int videoId
     ) =>
-        client.PUTAsync<PutActVideoClip, PutActVideoClipRequest>(
-            new()
-            {
-                ActId = actId,
-                VideoId = videoId,
-                StartSeconds = startSeconds,
-                EndSeconds = endSeconds,
-            }
+        client.POSTAsync<PostActVideoPreference, PostActVideoPreferenceRequest>(
+            new() { ActId = actId, VideoId = videoId }
         );
-
-    internal static async Task<(HttpResponseMessage Response, int VideoId)> SplitVideoAsync(
-        HttpClient client,
-        int actId,
-        int videoId,
-        double atSeconds
-    )
-    {
-        var (response, result) = await client.POSTAsync<
-            PostActVideoSplit,
-            PostActVideoSplitRequest,
-            PostActVideoSplitResponse
-        >(
-            new()
-            {
-                ActId = actId,
-                VideoId = videoId,
-                AtSeconds = atSeconds,
-            }
-        );
-
-        return (response, response.IsSuccessStatusCode ? result.VideoId : 0);
-    }
 
     internal static async Task<StudioVideoDto> VideoInStudioAsync(
         HttpClient client,

@@ -16,13 +16,9 @@ public sealed class ActPart
 
     public string Name { get; set; } = "";
 
-    public int? MainVideoId { get; set; }
-
     public Act? Act { get; set; }
 
     public ActStep? FirstStep { get; set; }
 
     public ActStep? LastStep { get; set; }
-
-    public ActVideo? MainVideo { get; set; }
 }

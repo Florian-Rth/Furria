@@ -1,6 +1,5 @@
 import type { VideoAlignment } from '@furria/studio/studio-schemas';
 import type { StudioSongSplit } from '@furria/studio/studio-screen';
-import type { VideoSplitInput } from '@furria/studio/studio-videos';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useApiMutation } from '@/lib/api/api-mutation';
 import { useStudioWriteFailure } from './hooks/use-studio-write-failure';
@@ -10,10 +9,10 @@ import {
   requestSongSplit,
   requestVideoAdd,
   requestVideoAlignment,
+  requestVideoPreference,
   requestVideoRemoval,
-  requestVideoSplit,
 } from './requests';
-import type { AddedSong, AddedVideo, SplitSong, SplitVideo } from './schemas';
+import type { AddedSong, AddedVideo, SplitSong } from './schemas';
 import { throughStudioEditor } from './studio-editor-store';
 
 export interface SongMutations {
@@ -56,7 +55,7 @@ export interface VideoMutations {
   align: UseMutationResult<VideoAlignment, Error, number>;
   autoAlign: UseMutationResult<VideoAlignment, Error, number>;
   remove: UseMutationResult<void, Error, number>;
-  split: UseMutationResult<SplitVideo, Error, VideoSplitInput>;
+  prefer: UseMutationResult<void, Error, number>;
 }
 
 export const useVideoMutations = (actId: number): VideoMutations => {
@@ -88,14 +87,13 @@ export const useVideoMutations = (actId: number): VideoMutations => {
     notice: failure,
     key,
   });
-
-  const split = useApiMutation({
-    request: (input: VideoSplitInput, accessToken) =>
-      throughStudioEditor(actId, () => requestVideoSplit(actId, input, accessToken)),
+  const prefer = useApiMutation({
+    request: (videoId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestVideoPreference(actId, videoId, accessToken)),
     changes: ['actVideos'],
     notice: failure,
     key,
   });
 
-  return { add, align, autoAlign, remove, split };
+  return { add, align, autoAlign, remove, prefer };
 };

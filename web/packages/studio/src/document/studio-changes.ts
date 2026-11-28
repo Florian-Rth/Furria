@@ -27,12 +27,10 @@ export type StudioChange =
       name: string;
       firstStepId: number;
       lastStepId: number;
-      mainVideoId: number | null;
     }
   | { kind: 'partRemove'; partId: number }
   | { kind: 'videoName'; videoId: number; name: string | null }
   | { kind: 'videoStart'; videoId: number; startSeconds: number }
-  | { kind: 'videoClip'; videoId: number; startSeconds: number; endSeconds: number }
   | { kind: 'spotAdd'; spotId: number }
   | { kind: 'spotRemove'; spotId: number }
   | { kind: 'spotAssign'; spotId: number; person: StudioPerson | null }
@@ -238,21 +236,17 @@ const stepRemoved: Edit<'stepRemove'> = (draft, { stepId }) => {
 
 const partAdded: Edit<'partAdd'> = (draft, { partId, firstStepId, lastStepId, name }) => {
   if (itemOf(draft.parts, partId) === null && rangeFits(draft, partId, firstStepId, lastStepId)) {
-    draft.parts[partId] = { name, firstStepId, lastStepId, mainVideoId: null };
+    draft.parts[partId] = { name, firstStepId, lastStepId };
   }
 };
 
-const partSet: Edit<'partSettings'> = (
-  draft,
-  { partId, name, firstStepId, lastStepId, mainVideoId },
-) => {
+const partSet: Edit<'partSettings'> = (draft, { partId, name, firstStepId, lastStepId }) => {
   const part = itemOf(draft.parts, partId);
   if (part === null) {
     return;
   }
 
   part.name = name;
-  part.mainVideoId = mainVideoId;
   if (rangeFits(draft, partId, firstStepId, lastStepId)) {
     part.firstStepId = firstStepId;
     part.lastStepId = lastStepId;
@@ -360,14 +354,6 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
       }
       return;
     }
-    case 'videoClip': {
-      const video = itemOf(draft.videos, change.videoId);
-      if (video !== null) {
-        video.clipStartSeconds = change.startSeconds;
-        video.clipEndSeconds = change.endSeconds;
-      }
-      return;
-    }
     case 'spotAdd': {
       if (itemOf(draft.spots, change.spotId) === null) {
         draft.spots[change.spotId] = { person: null };
@@ -401,8 +387,6 @@ export const mergeKeyOf = (change: StudioChange): string | null => {
       return `videoName:${change.videoId}`;
     case 'videoStart':
       return `videoStart:${change.videoId}`;
-    case 'videoClip':
-      return `videoClip:${change.videoId}`;
     case 'tracks':
       return `tracks:${idsOf(change.tracks)
         .sort((left, right) => left - right)

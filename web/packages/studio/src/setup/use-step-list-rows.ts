@@ -16,7 +16,7 @@ import {
 } from '@furria/studio/step-setup-copy';
 import { formationAt } from '@furria/studio/studio-formation';
 import type { StudioScreen } from '@furria/studio/studio-screen';
-import { clipSpanOf } from '@furria/studio/studio-videos';
+import { videoForStepOf } from '@furria/studio/studio-videos';
 import type { JobConfirm } from '@furria/studio/use-job-confirm';
 import type { PartMoves } from '@furria/studio/use-part-moves';
 import type { Dispatch, SetStateAction } from 'react';
@@ -63,14 +63,8 @@ export const useStepListRows = (
   const { playback, practice, studio } = screen;
   const { paths, countMarks } = playback;
   const currentId = practice.step?.stepId ?? null;
-  const readyVideos = studio.videos.filter((video) => video.state === 'ready');
-  const posterAt = (seconds: number): string | null => {
-    const video = readyVideos.find((candidate) => {
-      const span = clipSpanOf(candidate);
-      return span !== null && span.start <= seconds && span.end > seconds;
-    });
-    return video?.urls.poster ?? null;
-  };
+  const posterOf = (step: TimedStep): string | null =>
+    videoForStepOf(studio.videos, { start: step.start, end: step.end })?.urls.poster ?? null;
   const rows: StepListRow[] = timed.map((step, index) => {
     const counts = countsBetweenOf(countMarks, step.start, step.end);
     return {
@@ -81,7 +75,7 @@ export const useStepListRows = (
         clockOf(step.start),
         counts > 0 ? eightsTextOf(counts) : secondsLengthOf(step.end - step.start),
       ),
-      poster: posterAt(step.start + (step.end - step.start) / 2),
+      poster: posterOf(step),
       formation: hasFormationOf(paths, step)
         ? {
             before: pointsOf(formationAt(paths, step.start), screen),

@@ -43,7 +43,6 @@ export const StudioPartSchema = z.object({
   firstStepId: z.int(),
   lastStepId: z.int(),
   stepIds: z.array(z.int()),
-  mainVideoId: z.int().nullable(),
   adrift: z.boolean(),
 });
 export type StudioPart = z.infer<typeof StudioPartSchema>;
@@ -117,10 +116,9 @@ type StudioVideoSchema = z.ZodObject<{
   state: typeof MediaItemStateSchema;
   durationSeconds: z.ZodNullable<z.ZodNumber>;
   startSeconds: z.ZodNullable<z.ZodNumber>;
-  clipStartSeconds: z.ZodNumber;
-  clipEndSeconds: z.ZodNullable<z.ZodNumber>;
   placement: typeof VideoPlacementSchema;
-  outdated: z.ZodBoolean;
+  filmedAt: z.ZodISODateTime;
+  preferredAt: z.ZodNullable<z.ZodISODateTime>;
   urls: z.ZodObject<{
     video: MediaUrlSchema;
     compact: MediaUrlSchema;
@@ -185,10 +183,9 @@ export const createStudioSchemas = ({
     state: MediaItemStateSchema,
     durationSeconds: z.number().nullable(),
     startSeconds: z.number().nullable(),
-    clipStartSeconds: z.number(),
-    clipEndSeconds: z.number().nullable(),
     placement: VideoPlacementSchema,
-    outdated: z.boolean(),
+    filmedAt: z.iso.datetime({ offset: true }),
+    preferredAt: z.iso.datetime({ offset: true }).nullable(),
     urls: z.object({
       video: MediaUrlSchema,
       compact: MediaUrlSchema,

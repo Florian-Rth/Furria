@@ -9,12 +9,7 @@ import type {
   StepNameInput,
   StepSpanInput,
 } from '@furria/studio/studio-steps';
-import type {
-  VideoClipInput,
-  VideoNameInput,
-  VideoSplitInput,
-  VideoStartInput,
-} from '@furria/studio/studio-videos';
+import type { VideoNameInput, VideoStartInput } from '@furria/studio/studio-videos';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
 import type {
@@ -26,7 +21,6 @@ import type {
   ChoreographyVersionPage,
   SavedChoreography,
   SplitSong,
-  SplitVideo,
 } from './schemas';
 import {
   AddedPartSchema,
@@ -37,7 +31,6 @@ import {
   ChoreographyVersionPageSchema,
   SavedChoreographySchema,
   SplitSongSchema,
-  SplitVideoSchema,
 } from './schemas';
 
 const songsPathOf = (actId: number): string => `/api/acts/${actId}/songs`;
@@ -239,7 +232,6 @@ export const requestPartSettings = (
       name: settings.name,
       firstStepId: settings.firstStepId,
       lastStepId: settings.lastStepId,
-      mainVideoId: settings.mainVideoId,
     },
     schema: NoContentSchema,
     accessToken,
@@ -292,27 +284,14 @@ export const requestVideoStart = (
     accessToken,
   });
 
-export const requestVideoClip = (
+export const requestVideoPreference = (
   actId: number,
-  { videoId, startSeconds, endSeconds }: VideoClipInput,
+  videoId: number,
   accessToken: string,
 ): Promise<void> =>
-  apiFetch(`${videosPathOf(actId)}/${videoId}/clip`, {
-    method: 'PUT',
-    body: { startSeconds, endSeconds },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestVideoSplit = (
-  actId: number,
-  { videoId, atSeconds }: VideoSplitInput,
-  accessToken: string,
-): Promise<SplitVideo> =>
-  apiFetch(`${videosPathOf(actId)}/${videoId}/split`, {
+  apiFetch(`${videosPathOf(actId)}/${videoId}/preference`, {
     method: 'POST',
-    body: { atSeconds },
-    schema: SplitVideoSchema,
+    schema: NoContentSchema,
     accessToken,
   });
 

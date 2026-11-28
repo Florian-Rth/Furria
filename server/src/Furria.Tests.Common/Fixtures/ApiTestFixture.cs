@@ -888,6 +888,23 @@ public sealed class ApiTestFixture : IAsyncLifetime
         await db.SaveChangesAsync(ct);
     }
 
+    public async Task StampVideoRecordingDirectlyAsync(
+        int mediaItemId,
+        DateTimeOffset capturedAt,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db
+            .MediaItems.Where(item => item.Id == mediaItemId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(item => item.CapturedAt, capturedAt),
+                ct
+            );
+    }
+
     public async Task AnalyseSongDirectlyAsync(
         int mediaItemId,
         double firstBeatSeconds,
@@ -1085,6 +1102,52 @@ public sealed class ApiTestFixture : IAsyncLifetime
             $"""
             INSERT INTO act_final_track (act_id, media_item_id, version, adopted_at, tempo_bpm)
             VALUES ({actId}, {mediaItemId}, {version}, {adoptedAt}, 128)
+            """,
+            ct
+        );
+    }
+
+    public async Task<int> SplitVideoOnOldSchemaDirectlyAsync(
+        int videoId,
+        double atSeconds,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var inserted = await db
+            .Database.SqlQuery<int>(
+                $"""
+                WITH head AS (
+                    UPDATE act_video SET clip_end_seconds = {atSeconds}
+                    WHERE id = {videoId}
+                    RETURNING *)
+                INSERT INTO act_video (act_id, media_item_id, name, start_source_media_item_id,
+                    start_seconds, start_video_seconds, clip_start_seconds, clip_end_seconds)
+                SELECT act_id, media_item_id, name, start_source_media_item_id, start_seconds,
+                    start_video_seconds, {atSeconds}, NULL
+                FROM head
+                RETURNING id AS "Value"
+                """
+            )
+            .ToListAsync(ct);
+
+        return inserted.Single();
+    }
+
+    public async Task UnplaceVideoOnOldSchemaDirectlyAsync(
+        int videoId,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE act_video SET start_source_media_item_id = NULL, start_seconds = NULL
+            WHERE id = {videoId}
             """,
             ct
         );
