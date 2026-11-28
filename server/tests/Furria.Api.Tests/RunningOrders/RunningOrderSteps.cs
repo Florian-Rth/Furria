@@ -15,7 +15,8 @@ internal static class RunningOrderSteps
         int? groupId = null,
         ActKind? kind = null,
         IReadOnlyList<ActWishDataDto>? wishes = null,
-        int? sessionYear = null
+        int? sessionYear = null,
+        IReadOnlyList<int>? spotHolderIds = null
     )
     {
         var (response, result) = await client.POSTAsync<PostAct, PostActRequest, PostActResponse>(
@@ -26,6 +27,7 @@ internal static class RunningOrderSteps
                 Kind = kind,
                 SessionYear = sessionYear,
                 Wishes = wishes ?? [],
+                SpotHolderIds = spotHolderIds ?? [],
             }
         );
         response.EnsureSuccessStatusCode();

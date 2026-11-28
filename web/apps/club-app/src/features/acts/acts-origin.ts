@@ -10,12 +10,11 @@ import {
 import type { BackStackSpot } from '@/lib/back-stack';
 import { actDetailsLinkOf, actDetailsPathOf } from './act-details';
 import { ACT_DETAILS_LABEL } from './act-page-copy';
-import { ACTS_TITLE, GROUP_ACTS_TITLE } from './acts-copy';
+import { ACTS_TITLE } from './acts-copy';
 import type { ActPageOrigin, ActScreenSearch, ActsSearch } from './schemas';
 
 export const PLANNER_PATH = '/events/$eventId/running-order';
 export const GROUP_HUB_PATH = '/groups/$groupId';
-export const GROUP_ACTS_PATH = '/groups/$groupId/acts';
 export const ACTS_CATALOGUE_PATH = '/acts';
 export const ACT_PAGE_PATH = '/acts/$actId';
 
@@ -23,7 +22,6 @@ export type ActsListState = Omit<ActsSearch, 'act'>;
 
 export type ActPageReturn =
   | { kind: 'catalogue'; list: Record<string, string> }
-  | { kind: 'groupActs'; groupId: number }
   | { kind: 'group'; groupId: number }
   | { kind: 'start' };
 
@@ -44,9 +42,6 @@ const ORIGIN_KEYS: readonly string[] = ['from', 'group', 'event', 'filter', 'per
 
 export const originLinkSearchOf = (previous: KkLinkSearchValues): KkLinkSearchValues =>
   Object.fromEntries(Object.entries(previous).filter(([key]) => ORIGIN_KEYS.includes(key)));
-
-export const groupActsPathOf = (groupId: number): string =>
-  GROUP_ACTS_PATH.replace('$groupId', String(groupId));
 
 const plannerOriginOf = (eventId: number): KkScreenOrigin => ({
   label: 'Ablauf',
@@ -99,9 +94,6 @@ export const actPageReturnOf = (
   if (search.from === 'start' || groupId === null) {
     return { kind: 'start' };
   }
-  if (search.from === 'groupActs') {
-    return { kind: 'groupActs', groupId };
-  }
 
   return { kind: 'group', groupId };
 };
@@ -112,13 +104,6 @@ export const actPageOriginOf = (
 ): KkScreenOrigin => {
   if (target.kind === 'catalogue') {
     return { label: ACTS_TITLE, to: ACTS_CATALOGUE_PATH, search: target.list };
-  }
-  if (target.kind === 'groupActs') {
-    return {
-      label: GROUP_ACTS_TITLE,
-      to: GROUP_ACTS_PATH,
-      params: { groupId: String(target.groupId) },
-    };
   }
   if (target.kind === 'group') {
     const name = act?.group?.groupId === target.groupId ? act.group.name : GROUPS_TITLE;
@@ -166,6 +151,7 @@ export const actsCatalogueOriginOf = (target: ActsCatalogueReturn): KkScreenOrig
       return START_ORIGIN;
   }
 };
+
 export const originTextSearchOf = (search: ActScreenSearch): Record<string, string> => {
   const kept = {
     from: search.from,

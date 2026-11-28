@@ -31,12 +31,7 @@ export const ActsSearchSchema = z.object({
 });
 export type ActsSearch = z.infer<typeof ActsSearchSchema>;
 
-export const GroupActsSearchSchema = z.object({
-  act: z.literal(NEW_ACT).optional().catch(undefined),
-});
-export type GroupActsSearch = z.infer<typeof GroupActsSearchSchema>;
-
-export const ACT_PAGE_ORIGINS = ['catalogue', 'groupActs', 'group', 'start'] as const;
+export const ACT_PAGE_ORIGINS = ['catalogue', 'group', 'start'] as const;
 export const ActPageOriginSchema = z.enum(ACT_PAGE_ORIGINS);
 export type ActPageOrigin = z.infer<typeof ActPageOriginSchema>;
 
@@ -84,24 +79,6 @@ export const ActStudioResponseSchema = z.object({
   studio: ActStudioSchema.nullable(),
 });
 export type ActStudioResponse = z.infer<typeof ActStudioResponseSchema>;
-
-export const GroupActSchema = z.object({
-  actId: z.int(),
-  name: z.string(),
-  kind: ActKindSchema.nullable(),
-  sessionYear: z.int(),
-  closed: z.boolean(),
-  archived: z.boolean(),
-  castSize: z.int(),
-  viewerInCast: z.boolean(),
-});
-export type GroupAct = z.infer<typeof GroupActSchema>;
-
-export const GroupActsResponseSchema = z.object({
-  relevantSessionYear: z.int(),
-  acts: z.array(GroupActSchema),
-});
-export type GroupActsResponse = z.infer<typeof GroupActsResponseSchema>;
 
 export const MyActEveningSchema = z.object({
   eventId: z.int(),

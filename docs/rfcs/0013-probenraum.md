@@ -250,11 +250,18 @@ Decided while building (2026-11-28):
 
 ### Phase 9 — Group hub: Probenraum rows, new dance, earlier seasons
 Goal: the Probenraum is reached from the group hub; a group admin creates a dance in two sheets.
-- [ ] Group acts read model: dances of the relevant session + earlier seasons with own spot, step and video counts
-- [ ] Hub panel: Probenraum row(s) (Beta, info sheet), "Noch leer" + "Neu anlegen", "Weiteren Tanz anlegen", "Frühere Sessionen"
-- [ ] "Neu anlegen": sheet *Name* → sheet *Plätze verteilen* (tap order = spots, "Später") → empty editor; one create request with spots
-- [ ] `/groups/$groupId/acts`, the hub act tiles and `act-card` hub parts removed
-- [ ] Tests: create with spots (backend); read model counts and season split
+- [x] Group acts read model: dances of the relevant session + earlier seasons with own spot, step and video counts
+- [x] Hub panel: Probenraum row(s) (Beta, info sheet), "Noch leer" + "Neu anlegen", "Weiteren Tanz anlegen", "Frühere Sessionen"
+- [x] "Neu anlegen": sheet *Name* → sheet *Plätze verteilen* (tap order = spots, "Später") → empty editor; one create request with spots
+- [x] `/groups/$groupId/acts`, the hub act tiles and `act-card` hub parts removed
+- [x] Tests: create with spots (backend); read model counts and season split
+
+Decided while building (2026-11-28):
+- `GET groups/{groupId}/acts` became `GET groups/{groupId}/dances` → `{relevantSessionYear, current, earlier}`, each `{actId, name, sessionYear, archived, viewerSpot, stepCount, videoCount}`. Only dance acts with a session (a Probenraum exists only for dances); access unchanged. `current` = standing dances of the relevant or a later session (session, then creation order); `earlier` = everything else the viewer may see, newest session first — archived dances (any session) only for those who manage the group, marked *archiviert*, so they stay reachable for un-archiving. `stepCount` counts every step, `videoCount` the videos placed on the music.
+- `POST acts` takes `spotHolderIds` (person ids in tap order → Platz 1…n, saved with the act in one write). Malformed lists (id ≤ 0, a person twice, > 60) → 400; a holder outside the act's group today, or any holder on an act without a group → 422 (shared message `SpotHolderRule`). The catalogue sends `[]`.
+- Who may create from the hub is unchanged (group admins and planners — the server's act scope); "Später" creates the dance without spots. Both go straight to `acts/$actId/edit` (today's editor until phase 12).
+- The Probenraum panel sits right below the group's description, above the training times, without a section title (its rows carry "Probenraum · 26/27"). Each current row and the "Noch leer" row have an info button; the info sheet's "Probenraum öffnen" appears when it was opened from a dance. Earlier rows open today's landing (read-only landing follows in phase 10).
+- New `@furria/ui` kits: `KkRehearsalRooms` (panel rows, wave + spot mark, add row, label, earlier rows), `KkRehearsalGuide` (info sheet sketch, points, Beta note), `KkOrderPick` (tap-order list). The `act-card` hub band, tile and copy helpers that only the hub used are gone; the act-card details parts stay until phase 10.
 
 ### Phase 10 — Landing, Schritte and Einstellungen
 Goal: the new landing, the step list and settings replace the score desk and the details pages.

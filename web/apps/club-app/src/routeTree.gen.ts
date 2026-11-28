@@ -100,7 +100,6 @@ import { Route as AppManageApplicationsMembershipApplicationIdRouteImport } from
 import { Route as AppLabWelcomeCaseRouteImport } from './routes/_app/lab_.welcome.$case'
 import { Route as AppGroupsGroupIdSettingsRouteImport } from './routes/_app/groups_.$groupId_.settings'
 import { Route as AppGroupsGroupIdGroupMatcherRouteImport } from './routes/_app/groups_.$groupId_.group-matcher'
-import { Route as AppGroupsGroupIdActsRouteImport } from './routes/_app/groups_.$groupId_.acts'
 import { Route as AppGalleryAlbumIdSelectionRouteImport } from './routes/_app/gallery_.$albumId_.selection'
 import { Route as AppGalleryAlbumIdEditRouteImport } from './routes/_app/gallery_.$albumId_.edit'
 import { Route as AppEventsEventIdTablePlanRouteImport } from './routes/_app/events_.$eventId_.table-plan'
@@ -632,11 +631,6 @@ const AppGroupsGroupIdGroupMatcherRoute =
     path: '/groups/$groupId/group-matcher',
     getParentRoute: () => AppRoute,
   } as any)
-const AppGroupsGroupIdActsRoute = AppGroupsGroupIdActsRouteImport.update({
-  id: '/groups_/$groupId_/acts',
-  path: '/groups/$groupId/acts',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppGalleryAlbumIdSelectionRoute =
   AppGalleryAlbumIdSelectionRouteImport.update({
     id: '/gallery_/$albumId_/selection',
@@ -1110,7 +1104,6 @@ export interface FileRoutesByFullPath {
   '/events/$eventId/table-plan': typeof AppEventsEventIdTablePlanRoute
   '/gallery/$albumId/edit': typeof AppGalleryAlbumIdEditRoute
   '/gallery/$albumId/selection': typeof AppGalleryAlbumIdSelectionRoute
-  '/groups/$groupId/acts': typeof AppGroupsGroupIdActsRoute
   '/groups/$groupId/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
   '/groups/$groupId/settings': typeof AppGroupsGroupIdSettingsRoute
   '/lab/welcome/$case': typeof AppLabWelcomeCaseRoute
@@ -1264,7 +1257,6 @@ export interface FileRoutesByTo {
   '/events/$eventId/table-plan': typeof AppEventsEventIdTablePlanRoute
   '/gallery/$albumId/edit': typeof AppGalleryAlbumIdEditRoute
   '/gallery/$albumId/selection': typeof AppGalleryAlbumIdSelectionRoute
-  '/groups/$groupId/acts': typeof AppGroupsGroupIdActsRoute
   '/groups/$groupId/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
   '/groups/$groupId/settings': typeof AppGroupsGroupIdSettingsRoute
   '/lab/welcome/$case': typeof AppLabWelcomeCaseRoute
@@ -1425,7 +1417,6 @@ export interface FileRoutesById {
   '/_app/events_/$eventId_/table-plan': typeof AppEventsEventIdTablePlanRoute
   '/_app/gallery_/$albumId_/edit': typeof AppGalleryAlbumIdEditRoute
   '/_app/gallery_/$albumId_/selection': typeof AppGalleryAlbumIdSelectionRoute
-  '/_app/groups_/$groupId_/acts': typeof AppGroupsGroupIdActsRoute
   '/_app/groups_/$groupId_/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
   '/_app/groups_/$groupId_/settings': typeof AppGroupsGroupIdSettingsRoute
   '/_app/lab_/welcome/$case': typeof AppLabWelcomeCaseRoute
@@ -1584,7 +1575,6 @@ export interface FileRouteTypes {
     | '/events/$eventId/table-plan'
     | '/gallery/$albumId/edit'
     | '/gallery/$albumId/selection'
-    | '/groups/$groupId/acts'
     | '/groups/$groupId/group-matcher'
     | '/groups/$groupId/settings'
     | '/lab/welcome/$case'
@@ -1738,7 +1728,6 @@ export interface FileRouteTypes {
     | '/events/$eventId/table-plan'
     | '/gallery/$albumId/edit'
     | '/gallery/$albumId/selection'
-    | '/groups/$groupId/acts'
     | '/groups/$groupId/group-matcher'
     | '/groups/$groupId/settings'
     | '/lab/welcome/$case'
@@ -1898,7 +1887,6 @@ export interface FileRouteTypes {
     | '/_app/events_/$eventId_/table-plan'
     | '/_app/gallery_/$albumId_/edit'
     | '/_app/gallery_/$albumId_/selection'
-    | '/_app/groups_/$groupId_/acts'
     | '/_app/groups_/$groupId_/group-matcher'
     | '/_app/groups_/$groupId_/settings'
     | '/_app/lab_/welcome/$case'
@@ -2618,13 +2606,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGroupsGroupIdGroupMatcherRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/groups_/$groupId_/acts': {
-      id: '/_app/groups_/$groupId_/acts'
-      path: '/groups/$groupId/acts'
-      fullPath: '/groups/$groupId/acts'
-      preLoaderRoute: typeof AppGroupsGroupIdActsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/gallery_/$albumId_/selection': {
       id: '/_app/gallery_/$albumId_/selection'
       path: '/gallery/$albumId/selection'
@@ -3264,7 +3245,6 @@ interface AppRouteChildren {
   AppEventsEventIdTablePlanRoute: typeof AppEventsEventIdTablePlanRoute
   AppGalleryAlbumIdEditRoute: typeof AppGalleryAlbumIdEditRoute
   AppGalleryAlbumIdSelectionRoute: typeof AppGalleryAlbumIdSelectionRoute
-  AppGroupsGroupIdActsRoute: typeof AppGroupsGroupIdActsRoute
   AppGroupsGroupIdGroupMatcherRoute: typeof AppGroupsGroupIdGroupMatcherRoute
   AppGroupsGroupIdSettingsRoute: typeof AppGroupsGroupIdSettingsRoute
   AppLabWelcomeCaseRoute: typeof AppLabWelcomeCaseRoute
@@ -3389,7 +3369,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppEventsEventIdTablePlanRoute: AppEventsEventIdTablePlanRoute,
   AppGalleryAlbumIdEditRoute: AppGalleryAlbumIdEditRoute,
   AppGalleryAlbumIdSelectionRoute: AppGalleryAlbumIdSelectionRoute,
-  AppGroupsGroupIdActsRoute: AppGroupsGroupIdActsRoute,
   AppGroupsGroupIdGroupMatcherRoute: AppGroupsGroupIdGroupMatcherRoute,
   AppGroupsGroupIdSettingsRoute: AppGroupsGroupIdSettingsRoute,
   AppLabWelcomeCaseRoute: AppLabWelcomeCaseRoute,

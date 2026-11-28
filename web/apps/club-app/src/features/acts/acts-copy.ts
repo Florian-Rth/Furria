@@ -1,14 +1,10 @@
-import type { KkChipTone } from '@furria/ui/KkChip';
 import type { KkIconName } from '@furria/ui/KkIcon';
-import { toActKindLabel } from '@/features/running-order/running-order-copy';
 import type { ActKind, ActWishKind, Strength } from '@/features/running-order/schemas';
 import { sessionYearsLabelOf } from '@/lib/club';
 import type { NameIssue } from './act-editor';
-import type { HistoryActMark, SessionPhase } from './act-history';
-import type { ActsFilter, GroupAct } from './schemas';
+import type { ActsFilter } from './schemas';
 
 export const ACTS_TITLE = 'Sessionsauftritte';
-export const GROUP_ACTS_TITLE = 'Sessionsauftritte';
 export const NEW_ACT_LABEL = 'Neuer Sessionsauftritt';
 export const NEW_ACT_TITLE = 'Neuer Sessionsauftritt';
 export const SEARCH_PLACEHOLDER = 'Sessionsauftritt, Gruppe oder Person';
@@ -43,6 +39,7 @@ export const toClosedActNote = (sessionYear: number | null): string =>
 
 export const toClosedSessionNote = (sessionYear: number): string =>
   `Die Session ${sessionYearsLabelOf(sessionYear)} ist vorbei.`;
+
 export const GROUP_TITLE = 'Gruppe';
 export const GROUP_FIELD_LABEL = 'Gruppe';
 export const NO_GROUP_OPTION = 'Keine Gruppe';
@@ -176,46 +173,3 @@ export const toCoEditorGrantedMessage = (name: string): string =>
 
 export const toCoEditorRevokedMessage = (name: string): string =>
   `${name} bearbeitet nicht mehr mit.`;
-
-export const HISTORY_LABEL = 'Sessionsauftritte nach Sessions';
-export const GROUP_ACTS_DENIED =
-  'Die Sessionsauftritte einer Gruppe sehen ihre Mitglieder, die Gruppenleitung und die Ablaufplanung.';
-
-export interface HistoryChip {
-  label: string;
-  tone: KkChipTone;
-}
-
-const PHASE_CHIPS: Record<SessionPhase, HistoryChip | null> = {
-  coming: { label: 'kommt', tone: 'blue' },
-  running: { label: 'läuft', tone: 'green' },
-  over: null,
-};
-
-export const toPhaseChip = (phase: SessionPhase): HistoryChip | null => PHASE_CHIPS[phase];
-
-export const toSessionSeason = (sessionYear: number): string => sessionYearsLabelOf(sessionYear);
-
-export const toEmptySessionNote = (phase: SessionPhase): string =>
-  phase === 'over' ? 'Kein Sessionsauftritt' : 'Noch kein Sessionsauftritt';
-
-export const toHistoryActMeta = (act: GroupAct): string => {
-  const cast = toCastFact(act.castSize);
-
-  return act.kind === null ? cast : `${toActKindLabel(act.kind)}${META_SEPARATOR}${cast}`;
-};
-
-const MARK_HINTS: Record<NonNullable<HistoryActMark>, HistoryChip> = {
-  mine: { label: 'du bist dabei', tone: 'accent' },
-  archived: { label: 'archiviert', tone: 'neutral' },
-};
-
-export const toHistoryActHint = (mark: HistoryActMark): HistoryChip | null =>
-  mark === null ? null : MARK_HINTS[mark];
-
-export const HISTORY_LINK_LABEL = 'Alle Sessions';
-
-export const toHistoryLinkMeta = (recorded: number, firstSessionYear: number | null): string =>
-  firstSessionYear === null
-    ? 'noch kein Sessionsauftritt'
-    : `${countOf(recorded, 'Sessionsauftritt', 'Sessionsauftritte')} seit ${sessionYearsLabelOf(firstSessionYear)}`;

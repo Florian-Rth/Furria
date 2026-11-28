@@ -12,10 +12,9 @@ import {
   requestAudioPeaks,
   requestCoEditorGrant,
   requestCoEditorRevoke,
-  requestGroupActs,
   requestMyActs,
 } from './requests';
-import type { ActStudioResponse, GroupActsResponse, MyActsResponse } from './schemas';
+import type { ActStudioResponse, MyActsResponse } from './schemas';
 
 export interface CoEditorInput {
   personId: number;
@@ -34,17 +33,6 @@ export const useActStudioQuery = (actId: number | null): UseQueryResult<ActStudi
       actId === null
         ? skipToken
         : () => withFreshAccessToken((accessToken) => requestActStudio(actId, accessToken)),
-  });
-
-export const useGroupActsQuery = (
-  groupId: number | null,
-): UseQueryResult<GroupActsResponse, Error> =>
-  useQuery({
-    queryKey: queryKeys.groupActs(groupId ?? 0),
-    queryFn:
-      groupId === null
-        ? skipToken
-        : () => withFreshAccessToken((accessToken) => requestGroupActs(groupId, accessToken)),
   });
 
 export const useMyActsQuery = (mayRead = true): UseQueryResult<MyActsResponse, Error> =>

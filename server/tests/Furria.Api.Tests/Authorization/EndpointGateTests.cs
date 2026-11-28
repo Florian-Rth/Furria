@@ -65,7 +65,7 @@ public sealed class EndpointGateTests : IClassFixture<ApiTestFixture>
         "/api/acts/{actId}/choreography/versions",
         "/api/acts/{actId}/choreography/versions/{version}/restore",
         "/api/acts/mine",
-        "/api/groups/{groupId}/acts",
+        "/api/groups/{groupId}/dances",
         "/api/announcements/{announcementId}",
         "/api/announcements/{announcementId}/withdraw",
         "/api/auth/me/last-seen-announcement",

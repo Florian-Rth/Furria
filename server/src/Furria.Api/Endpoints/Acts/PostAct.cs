@@ -5,6 +5,7 @@ using Furria.Api.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
 using Furria.Core.RunningOrders;
+using Furria.Core.Studio;
 using Furria.Infrastructure.RunningOrders;
 
 namespace Furria.Api.Endpoints.Acts;
@@ -41,7 +42,7 @@ public sealed class PostAct : Endpoint<PostActRequest, PostActResponse>
             return;
         }
 
-        var result = await _actService.CreateAsync(scope, ToFacts(req), ct);
+        var result = await _actService.CreateAsync(scope, ToCommand(req), ct);
         if (!result.IsSuccess)
         {
             await HttpContext.Response.SendFailureAsync(result.Error, ct);
@@ -51,14 +52,18 @@ public sealed class PostAct : Endpoint<PostActRequest, PostActResponse>
         await Send.OkAsync(new PostActResponse { ActId = result.Value }, cancellation: ct);
     }
 
-    private static ActFactsCommand ToFacts(PostActRequest req) =>
+    private static CreateActCommand ToCommand(PostActRequest req) =>
         new()
         {
-            Name = req.Name,
-            GroupId = req.GroupId,
-            Kind = req.Kind,
-            SessionYear = req.SessionYear,
-            Wishes = [.. req.Wishes.Select(wish => wish.ToInput())],
+            Facts = new()
+            {
+                Name = req.Name,
+                GroupId = req.GroupId,
+                Kind = req.Kind,
+                SessionYear = req.SessionYear,
+                Wishes = [.. req.Wishes.Select(wish => wish.ToInput())],
+            },
+            SpotHolderIds = req.SpotHolderIds,
         };
 }
 
@@ -73,6 +78,8 @@ public sealed record PostActRequest
     public required int? SessionYear { get; init; }
 
     public required IReadOnlyList<ActWishDataDto> Wishes { get; init; }
+
+    public required IReadOnlyList<int> SpotHolderIds { get; init; }
 }
 
 public sealed class PostActValidator : Validator<PostActRequest>
@@ -86,6 +93,12 @@ public sealed class PostActValidator : Validator<PostActRequest>
         RuleFor(request => request.Wishes).NotNull();
         RuleFor(request => request.SessionYear)
             .GreaterThanOrEqualTo(ClubSession.EarliestSessionYear);
+        RuleFor(request => request.SpotHolderIds)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(personIds => personIds.Count <= Spot.MostPerAct)
+            .Must(personIds => personIds.Distinct().Count() == personIds.Count);
+        RuleForEach(request => request.SpotHolderIds).GreaterThan(0);
     }
 }
 

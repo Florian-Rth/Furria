@@ -4,6 +4,7 @@ using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Application.Studio;
 using Furria.Core.Club;
+using Furria.Core.RunningOrders;
 using Furria.Core.Ties;
 using Furria.Infrastructure.Authorization;
 using Furria.Infrastructure.Persistence;
@@ -185,53 +186,52 @@ public sealed class ActStudioService
         );
     }
 
-    public async Task<Result<GroupActsDetails>> GetGroupActsAsync(
+    public async Task<Result<GroupDancesDetails>> GetGroupDancesAsync(
         int accountId,
         int groupId,
         CancellationToken ct
     )
     {
         if (!await _dbContext.Groups.AnyAsync(group => group.Id == groupId, ct))
-            return Result<GroupActsDetails>.NotFound(UnknownGroupMessage);
+            return Result<GroupDancesDetails>.NotFound(UnknownGroupMessage);
 
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
         var manages = scope?.Covers(groupId) == true;
         var mayLook =
             manages || await _authorizer.IsGroupMemberOrAdminAsync(accountId, groupId, ct);
         if (!mayLook)
-            return Result<GroupActsDetails>.Forbidden(NoTieMessage);
+            return Result<GroupDancesDetails>.Forbidden(NoTieMessage);
 
         var personId = await _authorizer.ActivePersonIdAsync(accountId, ct);
-        var today = ClubClock.Today(_timeProvider);
-        var acts = await _catalogue.ActsOnAsync(
-            act =>
+        var dances = await _dbContext
+            .Acts.AsNoTracking()
+            .Where(act =>
                 act.GroupId == groupId
+                && act.Kind == ActKind.Dance
                 && act.SessionYear != null
-                && (manages || act.ArchivedAt == null),
-            today,
-            ct
-        );
-
-        return Result<GroupActsDetails>.Success(
-            new GroupActsDetails
+                && (manages || act.ArchivedAt == null)
+            )
+            .Select(act => new GroupDanceSummary
             {
-                RelevantSessionYear = ClubSession.RelevantYearOf(today),
-                Acts =
-                [
-                    .. acts.OrderByDescending(act => act.SessionYear)
-                        .Select(act => new GroupActSummary
-                        {
-                            ActId = act.ActId,
-                            Name = act.Name,
-                            Kind = act.Kind,
-                            SessionYear = act.SessionYear!.Value,
-                            IsClosed = act.IsClosed,
-                            IsArchived = act.IsArchived,
-                            CastSize = act.Cast.Count,
-                            ViewerInCast = act.Cast.Any(member => member.PersonId == personId),
-                        }),
-                ],
-            }
+                ActId = act.Id,
+                Name = act.Name,
+                SessionYear = act.SessionYear!.Value,
+                IsArchived = act.ArchivedAt != null,
+                ViewerSpot = _dbContext
+                    .Spots.Where(spot =>
+                        spot.ActId == act.Id && spot.PersonId != null && spot.PersonId == personId
+                    )
+                    .Select(spot => (int?)spot.Number)
+                    .FirstOrDefault(),
+                StepCount = _dbContext.ActSteps.Count(step => step.ActId == act.Id),
+                VideoCount = _dbContext.ActVideos.Count(video =>
+                    video.ActId == act.Id && video.StartSourceMediaItemId != null
+                ),
+            })
+            .ToListAsync(ct);
+
+        return Result<GroupDancesDetails>.Success(
+            BySession(dances, ClubSession.RelevantYearOf(ClubClock.Today(_timeProvider)))
         );
     }
 
@@ -264,6 +264,34 @@ public sealed class ActStudioService
                 }),
         ];
     }
+
+    [Pure]
+    private static GroupDancesDetails BySession(
+        IReadOnlyList<GroupDanceSummary> dances,
+        int relevantSessionYear
+    ) =>
+        new()
+        {
+            RelevantSessionYear = relevantSessionYear,
+            Current =
+            [
+                .. dances
+                    .Where(dance => IsCurrent(dance, relevantSessionYear))
+                    .OrderBy(dance => dance.SessionYear)
+                    .ThenBy(dance => dance.ActId),
+            ],
+            Earlier =
+            [
+                .. dances
+                    .Where(dance => !IsCurrent(dance, relevantSessionYear))
+                    .OrderByDescending(dance => dance.SessionYear)
+                    .ThenBy(dance => dance.ActId),
+            ],
+        };
+
+    [Pure]
+    private static bool IsCurrent(GroupDanceSummary dance, int relevantSessionYear) =>
+        !dance.IsArchived && dance.SessionYear >= relevantSessionYear;
 
     [Pure]
     private static bool Involves(ActSummary act, ActGlanceViewer viewer) =>

@@ -8,6 +8,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
+using static Furria.Api.Tests.Studio.StudioSteps;
 
 namespace Furria.Api.Tests.RunningOrders;
 
@@ -143,6 +144,86 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Should_GiveTheSpotsInTapOrder_When_TheDanceIsCreatedWithSpotHolders()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGardeAdmin(_fixture.Today), ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        var ben = ctx.Identity.People.IdOf(Ben);
+        var anna = ctx.Identity.People.IdOf(Anna);
+
+        var actId = await CreateActAsync(
+            admin,
+            "Gardetanz",
+            ctx.Groups.Groups.IdOf(Garde),
+            ActKind.Dance,
+            spotHolderIds: [ben, anna]
+        );
+
+        var studio = (await StudioOfAsync(admin, actId)).Studio!;
+        Assert.Equal(
+            [(1, ben), (2, anna)],
+            studio.Spots.Select(spot => (spot.Number, spot.Person!.PersonId))
+        );
+    }
+
+    [Theory]
+    [InlineData(Garde, Clara)]
+    [InlineData(null, Anna)]
+    public async Task Should_RefuseTheDance_When_ASpotHolderIsNotInItsGroup(
+        string? groupAlias,
+        string holderAlias
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        int? groupId = groupAlias is null ? null : ctx.Groups.Groups.IdOf(groupAlias);
+
+        var (response, _) = await PostDanceAsync(
+            client,
+            groupId,
+            [ctx.Identity.People.IdOf(Ben), ctx.Identity.People.IdOf(holderAlias)]
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_RejectTheDance_When_APersonIsNamedForTwoSpots()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var anna = ctx.Identity.People.IdOf(Anna);
+
+        var (response, _) = await PostDanceAsync(
+            client,
+            ctx.Groups.Groups.IdOf(Garde),
+            [anna, ctx.Identity.People.IdOf(Ben), anna]
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private static Task<TestResult<PostActResponse>> PostDanceAsync(
+        HttpClient client,
+        int? groupId,
+        IReadOnlyList<int> spotHolderIds
+    ) =>
+        client.POSTAsync<PostAct, PostActRequest, PostActResponse>(
+            new()
+            {
+                Name = "Gardetanz",
+                GroupId = groupId,
+                Kind = ActKind.Dance,
+                SessionYear = null,
+                Wishes = [],
+                SpotHolderIds = spotHolderIds,
+            }
+        );
+
     private static Task<TestResult<PostActResponse>> PostAsync(
         HttpClient client,
         string name,
@@ -157,6 +238,7 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
                 Kind = null,
                 SessionYear = null,
                 Wishes = wishes,
+                SpotHolderIds = [],
             }
         );
 }

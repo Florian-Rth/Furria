@@ -2,8 +2,11 @@ using System.Diagnostics.Contracts;
 using System.Linq.Expressions;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
+using Furria.Application.Studio;
 using Furria.Core.Club;
 using Furria.Core.RunningOrders;
+using Furria.Core.Studio;
+using Furria.Core.Ties;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -100,23 +103,27 @@ public sealed class ActService
 
     public async Task<Result<int>> CreateAsync(
         ActScope scope,
-        ActFactsCommand facts,
+        CreateActCommand command,
         CancellationToken ct
     )
     {
+        var facts = command.Facts;
         if (!scope.Covers(facts.GroupId))
             return Result<int>.Forbidden(ForeignGroupMessage);
         if (!scope.SetsWishes && facts.Wishes.Count > 0)
             return Result<int>.Forbidden(PlannersWishesMessage);
 
         var today = ClubClock.Today(_timeProvider);
-        var refusal = await RefusalOfAsync(facts, null, today, ct);
+        var refusal =
+            await RefusalOfAsync(facts, null, today, ct)
+            ?? await SpotHolderRefusalOfAsync(facts.GroupId, command.SpotHolderIds, today, ct);
         if (refusal is { } refused)
             return Result<int>.Validation(refused);
 
         var act = new Act();
         Apply(act, facts, today);
         _dbContext.Acts.Add(act);
+        _dbContext.Spots.AddRange(SpotsOf(act, command.SpotHolderIds));
         await _dbContext.SaveChangesAsync(ct);
 
         return Result<int>.Success(act.Id);
@@ -193,6 +200,30 @@ public sealed class ActService
         ?? SessionRefusalOf(facts, today)
         ?? await GroupRefusalOfAsync(facts.GroupId, currentGroupId, ct);
 
+    private async Task<string?> SpotHolderRefusalOfAsync(
+        int? groupId,
+        IReadOnlyList<int> holderIds,
+        DateOnly today,
+        CancellationToken ct
+    )
+    {
+        if (holderIds.Count == 0)
+            return null;
+        if (groupId is null)
+            return SpotHolderRule.NotInGroupMessage;
+
+        var membersHolding = await _dbContext
+            .GroupMemberships.Where(Conferring.GroupMemberships(today))
+            .Where(membership =>
+                membership.GroupId == groupId && holderIds.Contains(membership.PersonId)
+            )
+            .Select(membership => membership.PersonId)
+            .Distinct()
+            .CountAsync(ct);
+
+        return membersHolding == holderIds.Count ? null : SpotHolderRule.NotInGroupMessage;
+    }
+
     private async Task FreezeAsync(int sessionYear, IReadOnlyList<Act> acts, CancellationToken ct)
     {
         var actIds = acts.Select(act => act.Id).ToList();
@@ -226,6 +257,18 @@ public sealed class ActService
             && (act.GroupId == null || !act.Group!.IsManagementGroup)
             && (act.SessionYear == sessionYear || (withTimeless && act.SessionYear == null));
     }
+
+    [Pure]
+    private static IEnumerable<Spot> SpotsOf(Act act, IReadOnlyList<int> holderIds) =>
+        holderIds.Select(
+            (personId, index) =>
+                new Spot
+                {
+                    Act = act,
+                    Number = Spot.FirstNumber + index,
+                    PersonId = personId,
+                }
+        );
 
     [Pure]
     private static bool KeepsTheWishes(Act act, IReadOnlyList<ActWishInput> wishes) =>

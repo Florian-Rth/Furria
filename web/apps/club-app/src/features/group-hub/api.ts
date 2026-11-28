@@ -1,10 +1,13 @@
 import type { KkNoticeRequest } from '@furria/ui/KkNotice';
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import { requestActCreation } from '@/features/running-order/requests';
+import type { ActCreation, CreatedAct } from '@/features/running-order/schemas';
 import { useApiMutation } from '@/lib/api/api-mutation';
 import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import { toIsoDay } from '@/lib/day';
 import { queryKeys } from '@/lib/query/reads';
+import { toWriteErrorMessage } from '@/lib/write-error';
 import type { CalendarEntryWindow } from './group-calendar-entries';
 import {
   GROUP_SETTINGS_SAVED_MESSAGE,
@@ -24,6 +27,7 @@ import {
   requestEndGroupMembership,
   requestGroupArchivalFromHub,
   requestGroupCalendar,
+  requestGroupDances,
   requestGroupHub,
   requestGroupSettingsUpdate,
   requestMyGroups,
@@ -33,6 +37,7 @@ import {
 import type {
   AddedGroupAdmin,
   GroupCalendarResponse,
+  GroupDances,
   GroupHub,
   GroupSettingsForm,
   MyGroupsResponse,
@@ -286,4 +291,17 @@ export const useSetUsualTrainingTimesMutation = (
       requestSetUsualTrainingTimes(groupId, usualTimes, accessToken),
     changes: ['usualTrainingTime'],
     notice: { success: () => USUAL_TIMES_SAVED_MESSAGE },
+  });
+
+export const useGroupDancesQuery = (groupId: number): UseQueryResult<GroupDances, Error> =>
+  useQuery({
+    queryKey: queryKeys.groupDances(groupId),
+    queryFn: () => withFreshAccessToken((accessToken) => requestGroupDances(groupId, accessToken)),
+  });
+
+export const useDanceCreation = (): UseMutationResult<CreatedAct, Error, ActCreation> =>
+  useApiMutation({
+    request: requestActCreation,
+    changes: ['act'],
+    notice: { failure: toWriteErrorMessage },
   });

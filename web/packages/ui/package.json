@@ -489,7 +489,10 @@
     "./welcome-paint": "./src/KkWelcomeStage/internal/welcome-paint.ts",
     "./when-tone": "./src/KkStartTile/internal/when-tone.ts",
     "./KkStageInk": "./src/KkStageInk/KkStageInk.tsx",
-    "./KkFormationLegend": "./src/KkFormationLegend.tsx"
+    "./KkFormationLegend": "./src/KkFormationLegend.tsx",
+    "./KkRehearsalRooms": "./src/KkRehearsalRooms/KkRehearsalRooms.tsx",
+    "./KkRehearsalGuide": "./src/KkRehearsalGuide/KkRehearsalGuide.tsx",
+    "./KkOrderPick": "./src/KkOrderPick/KkOrderPick.tsx"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

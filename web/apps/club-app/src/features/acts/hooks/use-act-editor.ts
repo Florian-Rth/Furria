@@ -240,11 +240,14 @@ export const useActEditor = ({
       const form = actBodyOf(draft);
 
       if (act === null) {
-        mutations.create.mutate(form, {
-          onSuccess: (created) => {
-            onCreated(created.actId, form.sessionYear);
+        mutations.create.mutate(
+          { ...form, spotHolderIds: [] },
+          {
+            onSuccess: (created) => {
+              onCreated(created.actId, form.sessionYear);
+            },
           },
-        });
+        );
         return;
       }
 

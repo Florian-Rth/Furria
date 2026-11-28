@@ -134,6 +134,11 @@ export const ActFormSchema = z.object({
 });
 export type ActForm = z.infer<typeof ActFormSchema>;
 
+export const ActCreationSchema = ActFormSchema.extend({
+  spotHolderIds: z.array(z.number().int().positive()),
+});
+export type ActCreation = z.infer<typeof ActCreationSchema>;
+
 export const CreatedActSchema = z.object({ actId: z.number().int() });
 export type CreatedAct = z.infer<typeof CreatedActSchema>;
 

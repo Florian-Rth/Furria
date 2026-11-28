@@ -233,3 +233,21 @@ export const GroupCalendarResponseSchema = z.object({
   entries: z.array(GroupCalendarEntrySchema),
 });
 export type GroupCalendarResponse = z.infer<typeof GroupCalendarResponseSchema>;
+
+export const GroupDanceSchema = z.object({
+  actId: z.number().int(),
+  name: z.string(),
+  sessionYear: z.number().int(),
+  archived: z.boolean(),
+  viewerSpot: z.number().int().nullable(),
+  stepCount: z.number().int(),
+  videoCount: z.number().int(),
+});
+export type GroupDance = z.infer<typeof GroupDanceSchema>;
+
+export const GroupDancesSchema = z.object({
+  relevantSessionYear: z.number().int(),
+  current: z.array(GroupDanceSchema),
+  earlier: z.array(GroupDanceSchema),
+});
+export type GroupDances = z.infer<typeof GroupDancesSchema>;

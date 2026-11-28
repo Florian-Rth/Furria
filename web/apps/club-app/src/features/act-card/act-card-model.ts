@@ -1,6 +1,6 @@
 import { isStepOnTimeline } from '@furria/studio/music-timeline';
 import { videoShelfOf } from '@furria/studio/studio-videos';
-import type { ActStudio, MyAct } from '@/features/acts/schemas';
+import type { ActStudio } from '@/features/acts/schemas';
 import type { AttendanceAnswer } from '@/features/attendance/schemas';
 import type { ActKind } from '@/features/running-order/schemas';
 import type { PortraitPersonRef } from '@/lib/api/schemas';
@@ -26,13 +26,6 @@ export interface StudioCounts {
   openSpots: number;
   videos: number;
   placedVideos: number;
-}
-
-export interface HubBand {
-  evening: EveningSlot;
-  eveningStartsAt: string | null;
-  training: { startsAt: string; answer: AnswerKey | null } | null;
-  playable: boolean;
 }
 
 const SECONDS_PER_MINUTE = 60;
@@ -109,22 +102,6 @@ export const studioCountsOf = (studio: ActStudio): StudioCounts => ({
   videos: studio.videos.length,
   placedVideos: studio.videos.filter((video) => videoShelfOf(video) === 'placed').length,
 });
-
-export const hubBandOf = (act: MyAct): HubBand => ({
-  evening: eveningSlotOf(act.nextEvening === null ? undefined : act.nextEvening.position),
-  eveningStartsAt: act.nextEvening?.startsAt ?? null,
-  training:
-    act.nextTraining === null
-      ? null
-      : {
-          startsAt: act.nextTraining.startsAt,
-          answer: answerKeyOf(act.nextTraining.viewerAnswer),
-        },
-  playable: act.playable,
-});
-
-export const isOwed = (inCast: boolean, answer: AnswerKey | null): boolean =>
-  inCast && answer === null;
 
 export const isEditorOf = (canEditStudio: boolean, leads: boolean): boolean =>
   canEditStudio || leads;
