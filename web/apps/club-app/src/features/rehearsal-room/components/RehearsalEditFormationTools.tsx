@@ -1,39 +1,23 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
-import { KkSelectionChip } from '@furria/ui/KkSelectionChip';
 import type { FC } from 'react';
 import {
   COPY_FROM,
-  FORMATION_CLOSE,
   FORMATION_MORE,
   FORMATION_RAIL_LABEL,
   FORMATION_TOOLS_LABEL,
-  SELECTION_CLEAR,
   SHAPES,
   WAY,
 } from '../edit-copy';
 import { useFormationTools } from '../hooks/use-formation-tools';
+import { RehearsalEditFormationCaption } from './RehearsalEditFormationCaption';
 import { RehearsalEditStills } from './RehearsalEditStills';
 
 export const RehearsalEditFormationTools: FC = () => {
   const tools = useFormationTools();
-  const side =
-    tools.picked === null ? (
-      <KkRehearsalEditor.Fact text={tools.fact} />
-    ) : (
-      <KkSelectionChip
-        text={tools.picked.text}
-        clearLabel={SELECTION_CLEAR}
-        onClear={tools.picked.clear}
-      />
-    );
 
   return (
     <KkRehearsalEditor.Tools label={FORMATION_TOOLS_LABEL}>
-      <KkRehearsalEditor.Caption>
-        <KkRehearsalEditor.Close label={FORMATION_CLOSE} onPress={tools.leave} />
-        <KkRehearsalEditor.Title text={tools.title} number={tools.number} />
-        {side}
-      </KkRehearsalEditor.Caption>
+      <RehearsalEditFormationCaption tools={tools} />
       <KkRehearsalEditor.Rail label={FORMATION_RAIL_LABEL}>
         <RehearsalEditStills stills={tools.stills} />
       </KkRehearsalEditor.Rail>

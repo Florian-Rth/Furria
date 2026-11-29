@@ -42,6 +42,10 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
   const picks = editorPicksOf(songs, loose, videos);
   useVideoPlacing(screen);
   const { lost, waiting, checked } = useCropRoute(screen, routes);
+  const songsSheetOpen = routes.songsOpen && !screen.wide;
+  const videosSheetOpen = routes.videosOpen && !screen.wide;
+  const looseSheetOpen = loose.listOpen && !screen.wide;
+  const layout = screen.wide ? 'split' : 'column';
   const free = routes.tapsOpen ? (
     <RehearsalEditTaps from={routes.tapsFrom} editor={routes.editor} onLeave={routes.close} />
   ) : (
@@ -53,8 +57,6 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
       loose={loose}
       videos={videos}
       picks={picks}
-      onOpenSongs={routes.openSongs}
-      onOpenVideos={routes.openVideos}
     />
   );
   const pictured =
@@ -98,21 +100,23 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
 
   return (
     <EditorContext value={screen}>
-      <KkRehearsalEditor label={EDITOR_SCREEN_LABEL}>{zones}</KkRehearsalEditor>
+      <KkRehearsalEditor label={EDITOR_SCREEN_LABEL} layout={layout}>
+        {zones}
+      </KkRehearsalEditor>
       <RehearsalEditFilePicks intake={intake} replacement={replacement} />
       <RehearsalEditSongsSheet
-        open={routes.songsOpen}
+        open={songsSheetOpen}
         songs={songs}
         intake={intake}
         onClose={routes.close}
       />
       <RehearsalEditVideosSheet
-        open={routes.videosOpen}
+        open={videosSheetOpen}
         onShow={picks.showVideo}
         onClose={routes.close}
       />
       <RehearsalEditHistorySheet open={routes.historyOpen} onClose={routes.close} />
-      <RehearsalEditLooseSheet loose={loose} />
+      <RehearsalEditLooseSheet open={looseSheetOpen} loose={loose} />
     </EditorContext>
   );
 };

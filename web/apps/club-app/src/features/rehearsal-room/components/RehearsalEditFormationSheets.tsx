@@ -1,16 +1,16 @@
 import type { FC } from 'react';
-import { RehearsalEditCopySheet } from './RehearsalEditCopySheet';
-import { RehearsalEditFacingSheet } from './RehearsalEditFacingSheet';
+import { RehearsalEditCopyPicker } from './RehearsalEditCopyPicker';
+import { RehearsalEditFacingPicker } from './RehearsalEditFacingPicker';
 import { RehearsalEditFormationMenu } from './RehearsalEditFormationMenu';
 import { RehearsalEditHoldersSheet } from './RehearsalEditHoldersSheet';
-import { RehearsalEditShapesSheet } from './RehearsalEditShapesSheet';
+import { RehearsalEditShapesPicker } from './RehearsalEditShapesPicker';
 
 export const RehearsalEditFormationSheets: FC = () => (
   <>
-    <RehearsalEditShapesSheet />
-    <RehearsalEditCopySheet />
+    <RehearsalEditShapesPicker />
+    <RehearsalEditCopyPicker />
     <RehearsalEditFormationMenu />
-    <RehearsalEditFacingSheet />
+    <RehearsalEditFacingPicker />
     <RehearsalEditHoldersSheet />
   </>
 );

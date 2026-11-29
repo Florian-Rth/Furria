@@ -8,11 +8,20 @@ import type { KkIconName } from '@furria/ui/KkIcon';
 import type { VideoPlaceState } from './edit-view';
 import type { UndoAction } from './hooks/use-editor-undo';
 
+export const beatTextOf = (eight: number, count: number): string => `Achter ${eight} · ${count}`;
+
 export const EDITOR_SCREEN_LABEL = 'Bearbeiten';
 export const EDITOR_PICTURE_LABEL = 'Bühne und Trainervideo an der Linie';
 export const EDITOR_TIMELINE_LABEL = 'Der Tanz auf der Musik, ziehen verschiebt die Linie';
 export const EDITOR_TOOLS_LABEL = 'Werkzeuge an der Linie';
 export const EDITOR_MENU_LABEL = 'Mehr zum Bearbeiten';
+export const EDITOR_PANEL_LABEL = 'Werkzeugleiste';
+export const MINI_PICTURE_LABEL = 'Kleines Bild';
+export const LINE_TIME_LABEL = 'Zeit an der Linie';
+export const STEP_MORE_TITLE = 'Schritt';
+export const NAME_CANCEL = 'Abbrechen';
+export const SONGS_CLOSE = 'Songs schließen';
+export const VIDEOS_CLOSE = 'Videos schließen';
 export const HISTORY_TITLE = 'Verlauf';
 export const SONGS_TITLE = 'Songs';
 export const SONGS_OPEN_LABEL = 'Songs ordnen';

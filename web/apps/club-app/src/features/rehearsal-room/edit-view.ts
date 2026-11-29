@@ -20,10 +20,12 @@ import type {
   StudioVideo,
 } from '@furria/studio/studio-schemas';
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
+import type { CountCell } from '@furria/studio/studio-timing';
 import { videoCoversStep } from '@furria/studio/studio-videos';
 import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/Timeline';
 import {
   alsoHoldsOf,
+  beatTextOf,
   FILE_ANALYSING,
   looseNamesOf,
   looseTitleOf,
@@ -582,4 +584,10 @@ export const stepPartsOf = (
     startable: holding === null || holding.stepIds[0] !== stepId,
     ending: holding === null ? before : holding.stepIds.at(-1) === stepId ? null : holding,
   };
+};
+
+export const lineBeatOf = (cells: readonly CountCell[], index: number): string | null => {
+  const cell = cells[index];
+
+  return cell === undefined ? null : beatTextOf(cell.eight + 1, cell.count);
 };

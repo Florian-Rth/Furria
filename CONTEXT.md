@@ -986,7 +986,8 @@ from the previous step's end to its own; a step without its own Aufstellung hold
 one, and nothing moves in music without steps. An editor draws a way with the finger while the step
 plays slowly; where the finger lets go is where the dancer stands at the end, and the way is always
 soft (no corners, soft start and stop). A dancer's **Blick** (facing) at the step end holds like the
-Aufstellung until a later step turns on its own. Phone and tablet offer the same tools (ruled
+Aufstellung until a later step turns on its own. Phone and tablet offer the same tools; on a
+landscape tablet they sit inline in a panel beside the big stage instead of in sheets (ruled
 2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time edit page and the step setup).
 _UI copy_: *Bearbeiten*; Anfang, Aufstellung, *Schritt beginnt hier*, *Schritt endet hier*, Weg,
 *Weg gerade*, Blick, *Wer steht hier*

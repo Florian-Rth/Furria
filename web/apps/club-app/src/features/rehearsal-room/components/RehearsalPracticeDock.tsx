@@ -1,14 +1,18 @@
 import { PRACTICE_BACK, PRACTICE_FORWARD } from '@furria/studio/practice-copy';
 import type { Practice } from '@furria/studio/use-practice';
 import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { DOCK_LABEL, REPEAT_TEXT } from '../practice-copy';
 
 interface RehearsalPracticeDockProps {
   practice: Practice;
+  readout?: ReactNode;
 }
 
-export const RehearsalPracticeDock: FC<RehearsalPracticeDockProps> = ({ practice }) => {
+export const RehearsalPracticeDock: FC<RehearsalPracticeDockProps> = ({
+  practice,
+  readout = null,
+}) => {
   const back = (): void => {
     practice.skip('back');
   };
@@ -54,6 +58,7 @@ export const RehearsalPracticeDock: FC<RehearsalPracticeDockProps> = ({ practice
         disabled={!practice.canLoop}
         onToggle={repeat}
       />
+      {readout}
     </KkRehearsalPractice.Dock>
   );
 };

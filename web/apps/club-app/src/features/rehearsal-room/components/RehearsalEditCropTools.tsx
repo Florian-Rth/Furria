@@ -1,15 +1,20 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { CROP_CANCEL, DONE, EDITOR_TOOLS_LABEL, END_HERE, START_HERE } from '../edit-copy';
 import { useCropReach } from '../hooks/use-crop-reach';
 import type { SongCropTools } from '../hooks/use-song-crop';
 
 interface RehearsalEditCropToolsProps {
   tools: SongCropTools;
+  values?: ReactNode;
   onCancel: () => void;
 }
 
-export const RehearsalEditCropTools: FC<RehearsalEditCropToolsProps> = ({ tools, onCancel }) => {
+export const RehearsalEditCropTools: FC<RehearsalEditCropToolsProps> = ({
+  tools,
+  values = null,
+  onCancel,
+}) => {
   const reach = useCropReach(tools);
 
   return (
@@ -19,6 +24,7 @@ export const RehearsalEditCropTools: FC<RehearsalEditCropToolsProps> = ({ tools,
         <KkRehearsalEditor.Title text={tools.title} />
         <KkRehearsalEditor.Fact text={tools.lengthText} />
       </KkRehearsalEditor.Caption>
+      {values}
       <KkRehearsalEditor.Row>
         <KkRehearsalEditor.Tile
           icon="back"

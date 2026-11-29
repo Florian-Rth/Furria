@@ -1,11 +1,11 @@
 import type { StudioVideo } from '@furria/studio/studio-schemas';
 import type { FC } from 'react';
-import { useEditor } from '../edit-context';
 import { useVideoCheck } from '../hooks/use-video-check';
 import { RehearsalEditCheckPicture } from './RehearsalEditCheckPicture';
 import { RehearsalEditCheckTools } from './RehearsalEditCheckTools';
+import { RehearsalEditFrame } from './RehearsalEditFrame';
+import { RehearsalEditStageMini } from './RehearsalEditStageMini';
 import { RehearsalEditStrip } from './RehearsalEditStrip';
-import { RehearsalPracticeDock } from './RehearsalPracticeDock';
 
 interface RehearsalEditCheckProps {
   video: StudioVideo;
@@ -13,15 +13,18 @@ interface RehearsalEditCheckProps {
 }
 
 export const RehearsalEditCheck: FC<RehearsalEditCheckProps> = ({ video, onLeave }) => {
-  const { practice } = useEditor();
   const check = useVideoCheck(video, onLeave);
 
+  const picture = (
+    <RehearsalEditCheckPicture video={check.draftVideo} title={check.title} sound={check.sound} />
+  );
+
   return (
-    <>
-      <RehearsalEditCheckPicture video={check.draftVideo} title={check.title} sound={check.sound} />
-      <RehearsalEditStrip songs={null} songList={null} videos={check.strip} />
-      <RehearsalPracticeDock practice={practice} />
-      <RehearsalEditCheckTools check={check} onCancel={onLeave} />
-    </>
+    <RehearsalEditFrame
+      picture={picture}
+      mini={<RehearsalEditStageMini />}
+      strip={<RehearsalEditStrip songs={null} songList={null} videos={check.strip} />}
+      tools={<RehearsalEditCheckTools check={check} onCancel={onLeave} />}
+    />
   );
 };

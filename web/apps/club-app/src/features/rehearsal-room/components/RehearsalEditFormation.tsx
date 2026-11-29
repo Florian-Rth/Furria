@@ -3,16 +3,19 @@ import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import { FORMATION_PICTURE_LABEL, WAY_PICTURE_LABEL } from '../edit-copy';
 import { FormationContext } from '../formation-context';
+import { useEditPicture } from '../hooks/use-edit-picture';
 import { useFormationMode } from '../hooks/use-formation-mode';
 import type { RehearsalLink } from '../rehearsal-links';
+import { RehearsalEditFormationPanel } from './RehearsalEditFormationPanel';
 import { RehearsalEditFormationSheets } from './RehearsalEditFormationSheets';
 import { RehearsalEditFormationStage } from './RehearsalEditFormationStage';
 import { RehearsalEditFormationTools } from './RehearsalEditFormationTools';
+import { RehearsalEditFrame } from './RehearsalEditFrame';
+import { RehearsalEditMini } from './RehearsalEditMini';
 import { RehearsalEditStagePicture } from './RehearsalEditStagePicture';
 import { RehearsalEditStrip } from './RehearsalEditStrip';
 import { RehearsalEditWayStage } from './RehearsalEditWayStage';
 import { RehearsalEditWayTools } from './RehearsalEditWayTools';
-import { RehearsalPracticeDock } from './RehearsalPracticeDock';
 
 interface RehearsalEditFormationProps {
   stepId: number | null;
@@ -27,8 +30,9 @@ export const RehearsalEditFormation: FC<RehearsalEditFormationProps> = ({
   editor,
   onLeave,
 }) => {
-  const { practice } = useEditor();
+  const { wide } = useEditor();
   const formation = useFormationMode(stepId, onLeave);
+  const picture = useEditPicture(null);
 
   if (formation === null) {
     return editor === null ? null : (
@@ -36,6 +40,7 @@ export const RehearsalEditFormation: FC<RehearsalEditFormationProps> = ({
     );
   }
 
+  const shapeTools = wide ? <RehearsalEditFormationPanel /> : <RehearsalEditFormationTools />;
   const zone = way
     ? {
         picture: (
@@ -52,16 +57,26 @@ export const RehearsalEditFormation: FC<RehearsalEditFormationProps> = ({
             <RehearsalEditFormationStage />
           </RehearsalEditStagePicture>
         ),
-        tools: <RehearsalEditFormationTools />,
-        sheets: <RehearsalEditFormationSheets />,
+        tools: shapeTools,
+        sheets: wide ? null : <RehearsalEditFormationSheets />,
       };
+  const density = wide ? 'track' : 'strip';
 
   return (
     <FormationContext value={formation}>
-      {zone.picture}
-      <RehearsalEditStrip songs={null} songList={null} pickedStepId={stepId} density="strip" />
-      <RehearsalPracticeDock practice={practice} />
-      {zone.tools}
+      <RehearsalEditFrame
+        picture={zone.picture}
+        mini={<RehearsalEditMini picture={picture} swappable={false} />}
+        strip={
+          <RehearsalEditStrip
+            songs={null}
+            songList={null}
+            pickedStepId={stepId}
+            density={density}
+          />
+        }
+        tools={zone.tools}
+      />
       {zone.sheets}
     </FormationContext>
   );

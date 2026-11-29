@@ -1,12 +1,13 @@
 import { Navigate } from '@tanstack/react-router';
 import type { FC } from 'react';
-import { useEditor } from '../edit-context';
+import { useEditPicture } from '../hooks/use-edit-picture';
 import { useStepTaps } from '../hooks/use-step-taps';
 import type { RehearsalLink } from '../rehearsal-links';
+import { RehearsalEditFrame } from './RehearsalEditFrame';
+import { RehearsalEditMini } from './RehearsalEditMini';
 import { RehearsalEditPicture } from './RehearsalEditPicture';
 import { RehearsalEditStrip } from './RehearsalEditStrip';
 import { RehearsalEditTapTools } from './RehearsalEditTapTools';
-import { RehearsalPracticeDock } from './RehearsalPracticeDock';
 
 interface RehearsalEditTapsProps {
   from: number | null;
@@ -15,8 +16,8 @@ interface RehearsalEditTapsProps {
 }
 
 export const RehearsalEditTaps: FC<RehearsalEditTapsProps> = ({ from, editor, onLeave }) => {
-  const { practice } = useEditor();
   const taps = useStepTaps(from, onLeave);
+  const picture = useEditPicture(null);
 
   if (taps === null) {
     return editor === null ? null : (
@@ -25,11 +26,11 @@ export const RehearsalEditTaps: FC<RehearsalEditTapsProps> = ({ from, editor, on
   }
 
   return (
-    <>
-      <RehearsalEditPicture />
-      <RehearsalEditStrip songs={null} songList={null} draft={taps.draft} />
-      <RehearsalPracticeDock practice={practice} />
-      <RehearsalEditTapTools taps={taps} />
-    </>
+    <RehearsalEditFrame
+      picture={<RehearsalEditPicture picture={picture} />}
+      mini={<RehearsalEditMini picture={picture} />}
+      strip={<RehearsalEditStrip songs={null} songList={null} draft={taps.draft} />}
+      tools={<RehearsalEditTapTools taps={taps} />}
+    />
   );
 };

@@ -434,6 +434,7 @@
     "./tokens": "./src/tokens.ts",
     "./use-is-medium-screen": "./src/use-is-medium-screen.ts",
     "./use-is-mobile": "./src/use-is-mobile.ts",
+    "./use-is-wide-landscape": "./src/use-is-wide-landscape.ts",
     "./use-is-wide-screen": "./src/use-is-wide-screen.ts",
     "./use-kk-color-scheme": "./src/use-kk-color-scheme.ts",
     "./use-kk-fullscreen": "./src/use-kk-fullscreen.ts",

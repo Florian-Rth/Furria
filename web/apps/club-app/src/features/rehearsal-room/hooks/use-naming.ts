@@ -1,4 +1,4 @@
-import { useKkSheetCommands } from '@furria/ui/sheet-store';
+import { useKkSheet } from '@furria/ui/sheet-store';
 import { useState } from 'react';
 import { useEditor } from '../edit-context';
 import {
@@ -86,9 +86,11 @@ export interface Naming {
   saveLabel: string;
   draft: string;
   canSave: boolean;
+  editing: boolean;
   start: (target: NamingTarget) => void;
   rename: (name: string) => void;
   save: () => void;
+  cancel: () => void;
 }
 
 const canSaveOf = (rule: NamingRule | null, trimmed: string): boolean =>
@@ -99,7 +101,7 @@ const canSaveOf = (rule: NamingRule | null, trimmed: string): boolean =>
 
 export const useNaming = (): Naming => {
   const { edits } = useEditor();
-  const sheets = useKkSheetCommands();
+  const sheets = useKkSheet();
   const [target, setTarget] = useState<NamingTarget | null>(null);
   const [draft, setDraft] = useState('');
   const rule = target === null ? null : ruleOf(target);
@@ -111,6 +113,7 @@ export const useNaming = (): Naming => {
     saveLabel: rule?.saveLabel ?? NAME_SAVE,
     draft,
     canSave,
+    editing: sheets.openSheetId === NAME_SHEET_ID,
     start: (next) => {
       setTarget(next);
       setDraft(ruleOf(next).current);
@@ -124,5 +127,6 @@ export const useNaming = (): Naming => {
       rule.save(trimmed, edits);
       sheets.close();
     },
+    cancel: sheets.close,
   };
 };

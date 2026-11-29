@@ -15,6 +15,7 @@ import { useStudioKeys } from '@furria/studio/use-studio-keys';
 import type { StudioPlayback } from '@furria/studio/use-studio-playback';
 import { useStudioPlayback } from '@furria/studio/use-studio-playback';
 import type { KkGroupTone } from '@furria/ui/group-tone';
+import { useIsWideLandscape } from '@furria/ui/use-is-wide-landscape';
 import { useStudioDeveloping } from '@/features/act-studio/hooks/use-studio-developing';
 import { useStudioDocument } from '@/features/act-studio/hooks/use-studio-document';
 import { useStudioHistoryControls } from '@/features/act-studio/hooks/use-studio-history-controls';
@@ -59,6 +60,7 @@ export interface EditorScreen {
   uploads: VideoUploads;
   edits: EditorEdits;
   routes: EditorRoutes;
+  wide: boolean;
 }
 
 export const useEditorScreen = (
@@ -84,6 +86,7 @@ export const useEditorScreen = (
   const writes = useSongWrites(actId);
   const looseWrites = useLooseStepWrites(actId);
   const videoWrites = useVideoWrites(actId);
+  const wide = useIsWideLandscape();
 
   return {
     actId,
@@ -111,5 +114,6 @@ export const useEditorScreen = (
       newLocalId: work.newLocalId,
     },
     routes,
+    wide,
   };
 };

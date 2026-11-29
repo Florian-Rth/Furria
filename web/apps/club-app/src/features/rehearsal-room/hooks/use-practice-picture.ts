@@ -10,9 +10,9 @@ export interface PracticePicture {
   swap: () => void;
 }
 
-export const usePracticePicture = (hero: HeroKind): PracticePicture => {
+export const usePracticePicture = (hero: HeroKind, stageFirst = false): PracticePicture => {
   const [swapped, setSwapped] = useState(false);
-  const plan = practicePictureOf(hero, swapped);
+  const plan = practicePictureOf(hero, swapped !== stageFirst);
 
   return {
     plan,
