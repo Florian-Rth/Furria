@@ -229,6 +229,8 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<ActCoEditor> ActCoEditors => Set<ActCoEditor>();
 
+    public DbSet<PracticePosition> PracticePositions => Set<PracticePosition>();
+
     public DbSet<BeerPot> BeerPots => Set<BeerPot>();
 
     public DbSet<BeerListEnrollment> BeerListEnrollments => Set<BeerListEnrollment>();

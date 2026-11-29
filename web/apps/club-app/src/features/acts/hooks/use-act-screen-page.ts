@@ -20,6 +20,7 @@ export interface ActScreenPage {
   access: ActScreenAccess | null;
   originSearch: ActOriginSearch;
   hubPath: string | null;
+  practicePath: string | null;
   swap: (screen: ActScreen) => void;
 }
 
@@ -65,6 +66,7 @@ export const useActScreenPage = (
     access: studio === undefined ? null : actScreenAccessOf(studio, load.canEditStudio, screen),
     originSearch,
     hubPath,
+    practicePath: actId === null ? null : actScreenPathOf(actId, { kind: 'practice' }),
     swap,
   };
 };

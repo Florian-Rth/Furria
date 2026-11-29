@@ -22,6 +22,8 @@ public sealed class ActStudioService
         "Mitbearbeiten kann nur, wer in der Gruppe des Auftritts ist.";
     private const string NoCoEditorMessage = "Diese Person bearbeitet den Auftritt nicht mit.";
     private const string UnknownGroupMessage = "Diese Gruppe gibt es nicht.";
+    private const string NoPersonMessage = "Dieser Zugang gehört zu keiner Person.";
+    private const string UnknownStepMessage = "Diesen Schritt gibt es im Auftritt nicht.";
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
@@ -87,12 +89,46 @@ public sealed class ActStudioService
                     CanEditSettings = !act.IsClosed && canEditSettings,
                     CanEditStudio = editable && editorship.MayEditStudio,
                     CanGrantCoEditors = editable && editorship.MayGrantCoEditors,
+                    PracticeStepId = seesStudio
+                        ? await PracticeStepIdOfAsync(editorship.PersonId, act.ActId, ct)
+                        : null,
                 },
                 CoEditors = seesStudio ? await CoEditorsOfAsync(act, ct) : [],
                 GroupLeadIds = seesStudio ? await GroupLeadIdsOfAsync(act, ct) : [],
                 Content = seesStudio ? await _reader.ContentOfAsync(act, ct) : null,
             }
         );
+    }
+
+    public async Task<Result> SavePracticePositionAsync(
+        int accountId,
+        SavePracticePositionCommand command,
+        CancellationToken ct
+    )
+    {
+        var act = await _gate.ActAsync(command.ActId, ct);
+        if (act is null)
+            return Result.NotFound(ActStudioGate.UnknownActMessage);
+
+        var practiser = await _gate.PractiserOfAsync(accountId, act, ct);
+        if (!practiser.SeesStudio)
+            return Result.Forbidden(NoTieMessage);
+        if (practiser.PersonId is not { } personId)
+            return Result.Forbidden(NoPersonMessage);
+
+        var saved = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO practice_position (person_id, act_id, step_id)
+            SELECT {personId}, step.act_id, step.id
+            FROM act_step step
+            WHERE step.id = {command.StepId} AND step.act_id = {command.ActId}
+            FOR KEY SHARE OF step
+            ON CONFLICT (person_id, act_id) DO UPDATE SET step_id = excluded.step_id
+            """,
+            ct
+        );
+
+        return saved == 0 ? Result.NotFound(UnknownStepMessage) : Result.Success();
     }
 
     public async Task<Result> GrantCoEditorAsync(
@@ -244,6 +280,20 @@ public sealed class ActStudioService
     ) =>
         act.Group is { } group
         && await _authorizer.IsGroupMemberOrAdminAsync(accountId, group.GroupId, ct);
+
+    private async Task<int?> PracticeStepIdOfAsync(
+        int? personId,
+        int actId,
+        CancellationToken ct
+    ) =>
+        personId is { } id
+            ? await _dbContext
+                .PracticePositions.Where(position =>
+                    position.PersonId == id && position.ActId == actId
+                )
+                .Select(position => (int?)position.StepId)
+                .SingleOrDefaultAsync(ct)
+            : null;
 
     private async Task<IReadOnlyList<int>> GroupLeadIdsOfAsync(
         ActSummary act,

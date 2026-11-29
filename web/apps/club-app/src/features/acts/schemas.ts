@@ -45,6 +45,11 @@ export const ActScreenSearchSchema = z.object({
 });
 export type ActScreenSearch = z.infer<typeof ActScreenSearchSchema>;
 
+export const ActEditSearchSchema = ActScreenSearchSchema.extend({
+  stepId: z.coerce.number().int().positive().optional().catch(undefined),
+});
+export type ActEditSearch = z.infer<typeof ActEditSearchSchema>;
+
 const { StudioPersonSchema, StudioSchema: StudioWorkSchema } = createStudioSchemas({
   MediaUrlSchema,
   PictureSchema,
@@ -63,6 +68,7 @@ export const ActViewerSchema = z.object({
   canEditSettings: z.boolean(),
   canEditStudio: z.boolean(),
   canGrantCoEditors: z.boolean(),
+  practiceStepId: z.int().nullable(),
 });
 export type ActViewer = z.infer<typeof ActViewerSchema>;
 

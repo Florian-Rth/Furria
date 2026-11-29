@@ -14,7 +14,6 @@ import {
   settingsLinkOf,
   stepsLinkOf,
 } from '../rehearsal-links';
-import { rememberedStepIdOf } from '../rehearsal-memory';
 import { useRehearsalAct } from './use-rehearsal-act';
 
 export interface RehearsalLanding {
@@ -44,7 +43,7 @@ export const useRehearsalLanding = (
           editable,
           model,
           myAct,
-          rememberedStepId: rememberedStepIdOf(actId, load.viewerId),
+          rememberedStepId: data.viewer.practiceStepId,
           links: {
             practice: practiceLinkOf(actId, origin),
             editor: editorLinkOf(actId, origin),

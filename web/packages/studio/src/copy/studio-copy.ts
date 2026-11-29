@@ -1,9 +1,9 @@
 import type { MediaItemState } from '@furria/api-client/media-schemas';
 import type { UploadFailure } from '@furria/api-client/upload-failure';
+import { clockOf } from '@furria/studio/clock';
 import { formatReadoutMetres } from '@furria/studio/drag-readout';
 import type { GesturePrecisionTier } from '@furria/studio/gesture-recogniser';
 import type { CountAt, TimelineRange } from '@furria/studio/music-timeline';
-import { clockOf } from '@furria/studio/practice-step-list';
 import type { CutEdge, CutSpan } from '@furria/studio/studio-cuts';
 import type { OutsideMusic } from '@furria/studio/studio-music';
 import type { StudioVideo } from '@furria/studio/studio-schemas';

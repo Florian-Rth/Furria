@@ -6,10 +6,10 @@ import { originSearchOf } from '@/features/acts/acts-origin';
 import type { ActLoad } from '@/features/acts/hooks/use-act-load';
 import { useActLoad } from '@/features/acts/hooks/use-act-load';
 import type { ActScreenSearch } from '@/features/acts/schemas';
+import { usePracticePosition } from '../api';
 import { editableOf } from '../rehearsal-access';
 import type { RehearsalLink } from '../rehearsal-links';
-import { editorLinkOf, practiceLinkOf } from '../rehearsal-links';
-import { rememberStep } from '../rehearsal-memory';
+import { editorAtStepLinkOf, editorLinkOf, practiceLinkOf } from '../rehearsal-links';
 
 export interface RehearsalAct {
   load: ActLoad;
@@ -30,6 +30,7 @@ export const useRehearsalAct = (rawActId: string, search: ActScreenSearch): Rehe
   const studio = data?.studio ?? null;
   const model = studio === null ? null : rehearsalModelOf(studio, viewerId);
   const origin = originSearchOf(search);
+  const savePosition = usePracticePosition(actId, viewerId);
 
   const go = (link: RehearsalLink, replace: boolean): void => {
     void navigate({
@@ -40,11 +41,9 @@ export const useRehearsalAct = (rawActId: string, search: ActScreenSearch): Rehe
       resetScroll: link.resetScroll ?? true,
     });
   };
-  const goFrom = (link: RehearsalLink, stepId: number | null): void => {
-    if (actId !== null && stepId !== null) {
-      rememberStep(actId, viewerId, stepId);
-    }
-    go(link, false);
+  const practise = (practisedActId: number, stepId: number): void => {
+    savePosition(stepId);
+    go(practiceLinkOf(practisedActId, origin), false);
   };
 
   return {
@@ -58,11 +57,14 @@ export const useRehearsalAct = (rawActId: string, search: ActScreenSearch): Rehe
       actId === null || model?.practisable !== true
         ? null
         : (stepId) => {
-            goFrom(practiceLinkOf(actId, origin), stepId);
+            practise(actId, stepId);
           },
     openEditor: (stepId) => {
       if (actId !== null) {
-        goFrom(editorLinkOf(actId, origin), stepId);
+        go(
+          stepId === null ? editorLinkOf(actId, origin) : editorAtStepLinkOf(actId, stepId, origin),
+          false,
+        );
       }
     },
   };

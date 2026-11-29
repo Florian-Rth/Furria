@@ -8,7 +8,6 @@ import type { ActScreenSearch } from '@/features/acts/schemas';
 import { parsePositiveId } from '@/lib/positive-id';
 import type { RehearsalLink } from '../rehearsal-links';
 import { editActionOf, editorLinkOf, stepLinkOf, stepsLinkOf } from '../rehearsal-links';
-import { rememberedStepIdOf } from '../rehearsal-memory';
 import type { StepPicture, StepSheetView, StepsSectionView } from '../steps-view';
 import { stepSheetOf, stepsSectionsOf } from '../steps-view';
 import { useRehearsalAct } from './use-rehearsal-act';
@@ -60,7 +59,7 @@ export const useRehearsalSteps = (rawActId: string, search: ActScreenSearch): Re
       model === null || actId === null
         ? []
         : stepsSectionsOf(model, (stepId) => stepLinkOf(actId, stepId, origin)),
-    latestStepId: actId === null ? null : rememberedStepIdOf(actId, load.viewerId),
+    latestStepId: load.query.data?.viewer.practiceStepId ?? null,
     sheet,
     picture,
     editable,

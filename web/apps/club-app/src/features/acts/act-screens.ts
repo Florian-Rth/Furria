@@ -41,11 +41,3 @@ export const actScreenPathOf = (actId: number, screen: ActScreen): string => {
     link.to,
   );
 };
-
-export const switchedEditingOf = (screen: ActScreen): ActScreen => {
-  if (screen.kind === 'practice') {
-    return { kind: 'edit' };
-  }
-
-  return screen.kind === 'edit' ? { kind: 'practice' } : screen;
-};

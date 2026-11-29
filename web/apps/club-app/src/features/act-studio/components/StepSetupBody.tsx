@@ -1,4 +1,3 @@
-import { ActStudioView } from '@furria/studio/ActStudioView';
 import { StepSetupView } from '@furria/studio/StepSetupView';
 import type { FC } from 'react';
 import type { ActStudio } from '@/features/acts/schemas';
@@ -21,7 +20,7 @@ export const StepSetupBody: FC<StepSetupBodyProps> = ({ page, actId, studio }) =
   const port = useStepSetupPort(screen, page.leave);
 
   if (screen.editor === null) {
-    return <ActStudioView title={page.actName} tone={page.tone} screen={screen} />;
+    return null;
   }
 
   return <StepSetupView title={page.actName} screen={screen} port={port} />;

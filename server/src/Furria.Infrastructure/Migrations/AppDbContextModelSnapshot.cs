@@ -5023,6 +5023,32 @@ namespace Furria.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Furria.Core.Studio.PracticePosition", b =>
+                {
+                    b.Property<int>("PersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("person_id");
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<int>("StepId")
+                        .HasColumnType("integer")
+                        .HasColumnName("step_id");
+
+                    b.HasKey("PersonId", "ActId")
+                        .HasName("pk_practice_position");
+
+                    b.HasIndex("ActId")
+                        .HasDatabaseName("ix_practice_position_act_id");
+
+                    b.HasIndex("StepId")
+                        .HasDatabaseName("ix_practice_position_step_id");
+
+                    b.ToTable("practice_position", (string)null);
+                });
+
             modelBuilder.Entity("Furria.Core.Studio.Spot", b =>
                 {
                     b.Property<int>("Id")
@@ -8346,6 +8372,36 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Choreography");
 
                     b.Navigation("SavedBy");
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.PracticePosition", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_practice_position_act_act_id");
+
+                    b.HasOne("Furria.Core.Identity.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_practice_position_person_person_id");
+
+                    b.HasOne("Furria.Core.Studio.ActStep", "Step")
+                        .WithMany()
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_practice_position_act_step_step_id");
+
+                    b.Navigation("Act");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Step");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.Spot", b =>

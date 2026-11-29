@@ -7,16 +7,6 @@ import { shownStepOf } from './practice-stepping';
 
 export type LoopKind = 'off' | 'step' | 'part';
 export type HeroKind = 'video' | 'stage';
-export type TapZone = 'back' | 'middle' | 'forward';
-export type Drag = 'none' | 'vertical' | 'horizontal';
-
-const MIN_RATE = 0.5;
-const MAX_RATE = 1;
-const RATE_GRAIN = 0.05;
-const RATE_PER_FULL_DRAG = 1;
-const SIDE_ZONE_SHARE = 1 / 3;
-const DRAG_THRESHOLD_PX = 14;
-
 const sameRange = (left: TimelineRange | null, right: TimelineRange | null): boolean =>
   left !== null && right !== null && left.start === right.start && left.end === right.end;
 
@@ -98,69 +88,8 @@ export const videoSourceOf = (
 
 export const heroOf = (video: StudioVideo | null): HeroKind => (video === null ? 'stage' : 'video');
 
-export const swipedRateOf = (rate: number, riseShare: number): number => {
-  const raw = rate + riseShare * RATE_PER_FULL_DRAG;
-  const grained = Math.round(raw / RATE_GRAIN) * RATE_GRAIN;
-
-  return Math.min(MAX_RATE, Math.max(MIN_RATE, Number(grained.toFixed(2))));
-};
-
-export const tapZoneOf = (share: number): TapZone => {
-  if (share < SIDE_ZONE_SHARE) {
-    return 'back';
-  }
-
-  return share > 1 - SIDE_ZONE_SHARE ? 'forward' : 'middle';
-};
-
-export const dragOf = (dx: number, dy: number): Drag => {
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < DRAG_THRESHOLD_PX) {
-    return 'none';
-  }
-
-  return Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
-};
-
-export interface SegmentStep {
-  stepId: number;
-  grow: number;
-}
-
-export interface SegmentGroup {
-  key: string;
-  name: string | null;
-  grow: number;
-  steps: SegmentStep[];
-}
-
 const lengthOf = (step: StudioStep): number =>
   Math.max(0, (step.endSeconds ?? 0) - (step.startSeconds ?? 0));
-
-export const segmentGroupsOf = (
-  steps: readonly StudioStep[],
-  parts: readonly StudioPart[],
-): SegmentGroup[] => {
-  const groups: SegmentGroup[] = [];
-
-  for (const step of steps) {
-    if (step.startSeconds === null || step.endSeconds === null) {
-      continue;
-    }
-    const part = partOfStep(parts, step.stepId);
-    const key = part === null ? `step-${step.stepId}` : `part-${part.partId}`;
-    const segment = { stepId: step.stepId, grow: lengthOf(step) };
-    const last = groups.at(-1);
-
-    if (last !== undefined && last.key === key) {
-      last.grow += segment.grow;
-      last.steps.push(segment);
-    } else {
-      groups.push({ key, name: part?.name ?? null, grow: segment.grow, steps: [segment] });
-    }
-  }
-
-  return groups;
-};
 
 export const fillOf = (step: StudioStep, seconds: number): number => {
   const start = step.startSeconds ?? 0;
@@ -172,10 +101,3 @@ export const fillOf = (step: StudioStep, seconds: number): number => {
 
   return Math.min(1, Math.max(0, (seconds - start) / length));
 };
-
-export const isLooped = (step: StudioStep, loop: TimelineRange | null): boolean =>
-  loop !== null &&
-  step.startSeconds !== null &&
-  step.endSeconds !== null &&
-  step.startSeconds >= loop.start &&
-  step.endSeconds <= loop.end;

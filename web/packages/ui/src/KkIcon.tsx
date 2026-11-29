@@ -44,6 +44,7 @@ import FolderZipOutlinedIcon from '@mui/icons-material/FolderZipOutlined';
 import FormatBoldIcon from '@mui/icons-material/FormatBold';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import FormatSizeOutlinedIcon from '@mui/icons-material/FormatSizeOutlined';
+import FullscreenRoundedIcon from '@mui/icons-material/FullscreenRounded';
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
 import GridViewIcon from '@mui/icons-material/GridView';
 import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
@@ -95,6 +96,7 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import QrCode2OutlinedIcon from '@mui/icons-material/QrCode2Outlined';
 import RedoOutlinedIcon from '@mui/icons-material/RedoOutlined';
 import RemoveOutlinedIcon from '@mui/icons-material/RemoveOutlined';
+import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded';
 import RotateLeftOutlinedIcon from '@mui/icons-material/RotateLeftOutlined';
 import RotateRightOutlinedIcon from '@mui/icons-material/RotateRightOutlined';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
@@ -104,6 +106,8 @@ import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import SensorsOutlinedIcon from '@mui/icons-material/SensorsOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import ShortTextOutlinedIcon from '@mui/icons-material/ShortTextOutlined';
+import SkipNextRoundedIcon from '@mui/icons-material/SkipNextRounded';
+import SkipPreviousRoundedIcon from '@mui/icons-material/SkipPreviousRounded';
 import SportsBarOutlinedIcon from '@mui/icons-material/SportsBarOutlined';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
@@ -185,6 +189,10 @@ export type KkIconName =
   | 'upload'
   | 'play'
   | 'pause'
+  | 'stepBack'
+  | 'stepNext'
+  | 'repeat'
+  | 'fullscreen'
   | 'delete'
   | 'undo'
   | 'redo'
@@ -331,6 +339,10 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   upload: CloudUploadOutlinedIcon,
   play: PlayArrowRoundedIcon,
   pause: PauseRoundedIcon,
+  stepBack: SkipPreviousRoundedIcon,
+  stepNext: SkipNextRoundedIcon,
+  repeat: RepeatRoundedIcon,
+  fullscreen: FullscreenRoundedIcon,
   delete: DeleteOutlineOutlinedIcon,
   undo: UndoOutlinedIcon,
   redo: RedoOutlinedIcon,

@@ -27,6 +27,12 @@ export const practiceLinkOf = (actId: number, search: ActOriginSearch): Rehearsa
 export const editorLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink =>
   linkOf(ACT_EDIT_PATH, actId, search);
 
+export const editorAtStepLinkOf = (
+  actId: number,
+  stepId: number,
+  search: ActOriginSearch,
+): RehearsalLink => linkOf(ACT_EDIT_PATH, actId, { ...search, stepId });
+
 export const stepsLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink =>
   linkOf(STEPS_PATH, actId, search);
 

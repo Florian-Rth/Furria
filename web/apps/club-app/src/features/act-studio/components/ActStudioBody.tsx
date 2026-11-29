@@ -1,5 +1,3 @@
-import { ActStudioView } from '@furria/studio/ActStudioView';
-import type { KkGroupTone } from '@furria/ui/group-tone';
 import type { FC } from 'react';
 import type { ActStudio } from '@/features/acts/schemas';
 import type { CastPerson } from '@/features/running-order/schemas';
@@ -10,7 +8,6 @@ import { ActStudioEditor } from './ActStudioEditor';
 interface ActStudioBodyProps {
   actId: number;
   title: string;
-  tone: KkGroupTone | null;
   studio: ActStudio;
   viewerId: number | null;
   canEdit: boolean;
@@ -21,7 +18,6 @@ interface ActStudioBodyProps {
 export const ActStudioBody: FC<ActStudioBodyProps> = ({
   actId,
   title,
-  tone,
   studio,
   viewerId,
   canEdit,
@@ -30,9 +26,9 @@ export const ActStudioBody: FC<ActStudioBodyProps> = ({
 }) => {
   const screen = useStudioScreen(actId, studio, viewerId, canEdit, cast, context);
 
-  if (screen.editor !== null) {
-    return <ActStudioEditor actId={actId} title={title} studio={studio} screen={screen} />;
+  if (screen.editor === null) {
+    return null;
   }
 
-  return <ActStudioView title={title} tone={tone} screen={screen} />;
+  return <ActStudioEditor actId={actId} title={title} studio={studio} screen={screen} />;
 };

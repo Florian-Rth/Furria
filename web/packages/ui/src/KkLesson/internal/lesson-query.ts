@@ -5,12 +5,7 @@ export const LESSON_PICTURE_CONTAINER = 'kk-lesson-picture';
 
 export const LESSON_WIDE = `@container ${LESSON_CONTAINER} (min-aspect-ratio: 5/4)`;
 export const LESSON_WIDE_TALL = `@container ${LESSON_CONTAINER} (min-aspect-ratio: 5/4) and (min-height: 34rem)`;
-export const LESSON_WIDE_SHORT = `@container ${LESSON_CONTAINER} (min-aspect-ratio: 5/4) and (max-height: 34rem)`;
-export const LESSON_WIDE_LOW = `@container ${LESSON_CONTAINER} (min-aspect-ratio: 5/4) and (max-height: 20rem)`;
-export const LESSON_TALL = `@container ${LESSON_CONTAINER} (max-aspect-ratio: 5/4) and (min-height: 44rem)`;
 export const LESSON_CRAMPED = `@container ${LESSON_CONTAINER} (max-width: 16rem) or (max-height: 16rem)`;
-export const LESSON_NARROW = `@container ${LESSON_CONTAINER} (max-width: 21rem)`;
-export const LESSON_PHONE = `@container ${LESSON_CONTAINER} (max-width: 26rem)`;
 export const LESSON_PICTURE_ROOMY = `@container ${LESSON_PICTURE_CONTAINER} (max-aspect-ratio: 6/5)`;
 
 export const LESSON_PAIRED = '[data-kk-lesson-paired="true"] > &';

@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { FC } from 'react';
-import { ActPracticePage } from '@/features/acts/components/ActPracticePage';
 import { ActScreenSearchSchema } from '@/features/acts/schemas';
+import { RehearsalPracticePage } from '@/features/rehearsal-room/components/RehearsalPracticePage';
 
 const ActPracticeRoute: FC = () => {
   const { actId } = Route.useParams();
   const search = Route.useSearch();
 
-  return <ActPracticePage actId={actId} editing={false} search={search} />;
+  return <RehearsalPracticePage actId={actId} search={search} />;
 };
 
 export const Route = createFileRoute('/_app/acts_/$actId_/practice')({

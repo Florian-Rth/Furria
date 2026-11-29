@@ -97,6 +97,11 @@ public static class ReferencesToPerson
             OnAbsorption.MovesToKeeperUnlessSheHoldsOne,
             OnErasure.ErasedWithHer
         ),
+        Reference<PracticePosition>(
+            nameof(PracticePosition.PersonId),
+            OnAbsorption.MovesToKeeperUnlessSheHoldsOne,
+            OnErasure.ErasedWithHer
+        ),
         Reference<ClubAssistantQuestion>(
             nameof(ClubAssistantQuestion.PersonId),
             OnAbsorption.MovesToKeeper,

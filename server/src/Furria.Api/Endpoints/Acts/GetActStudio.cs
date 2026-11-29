@@ -55,6 +55,7 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
                 CanEditSettings = details.Viewer.CanEditSettings,
                 CanEditStudio = details.Viewer.CanEditStudio,
                 CanGrantCoEditors = details.Viewer.CanGrantCoEditors,
+                PracticeStepId = details.Viewer.PracticeStepId,
             },
             CoEditors =
             [
@@ -232,6 +233,8 @@ public sealed record StudioViewerDto
     public required bool CanEditStudio { get; init; }
 
     public required bool CanGrantCoEditors { get; init; }
+
+    public required int? PracticeStepId { get; init; }
 }
 
 public sealed record CoEditorDto

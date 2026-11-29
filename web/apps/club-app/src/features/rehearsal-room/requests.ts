@@ -13,3 +13,15 @@ export const requestSpotHolders = (
     schema: NoContentSchema,
     accessToken,
   });
+
+export const requestPracticePosition = (
+  actId: number,
+  stepId: number,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`/api/acts/${actId}/practice-position`, {
+    method: 'PUT',
+    body: { stepId },
+    schema: NoContentSchema,
+    accessToken,
+  });

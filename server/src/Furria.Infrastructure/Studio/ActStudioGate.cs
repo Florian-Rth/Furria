@@ -56,12 +56,28 @@ public sealed class ActStudioGate
 
         return new StudioEditorship
         {
+            PersonId = personId,
             InCast = castMemberId is not null,
             IsCoEditor =
                 castMemberId is { } memberId && await IsCoEditorAsync(act.ActId, memberId, ct),
             LeadsGroup = await LeadsGroupAsync(accountId, act, ct),
             EditsEveryDance = await EditsEveryDanceAsync(accountId, ct),
         };
+    }
+
+    public async Task<StudioPractiser> PractiserOfAsync(
+        int accountId,
+        ActSummary act,
+        CancellationToken ct
+    )
+    {
+        var personId = await _authorizer.ActivePersonIdAsync(accountId, ct);
+        var seesStudio =
+            (personId is { } id && act.Cast.Any(member => member.PersonId == id))
+            || await LeadsGroupAsync(accountId, act, ct)
+            || await EditsEveryDanceAsync(accountId, ct);
+
+        return new StudioPractiser { PersonId = personId, SeesStudio = seesStudio };
     }
 
     public async Task<Result> EditableStudioAsync(int accountId, int actId, CancellationToken ct)

@@ -2,6 +2,8 @@ namespace Furria.Infrastructure.Studio;
 
 public sealed record StudioEditorship
 {
+    public required int? PersonId { get; init; }
+
     public required bool InCast { get; init; }
 
     public required bool IsCoEditor { get; init; }
