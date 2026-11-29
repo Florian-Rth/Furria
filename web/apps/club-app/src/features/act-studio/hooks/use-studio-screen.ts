@@ -91,15 +91,6 @@ export const useStudioScreen = (
     tone,
     mode,
     editor: studioEditorOf(stageEditor, mode.editing, wide),
-    songs: {
-      remove: async (songId) => {
-        await music.remove.mutateAsync(songId);
-      },
-      split: async (split) => {
-        await music.split.mutateAsync(split);
-      },
-      splitting: music.split.isPending,
-    },
     cast,
     document: work,
     videos: {

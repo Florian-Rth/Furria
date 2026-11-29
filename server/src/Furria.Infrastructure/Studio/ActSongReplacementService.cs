@@ -45,7 +45,7 @@ public sealed class ActSongReplacementService
         _history = history;
     }
 
-    public async Task<Result<IReadOnlyList<FoundSongSummary>>> MatchAsync(
+    public async Task<Result<SongReplacementMatch>> MatchAsync(
         int accountId,
         ActSongReplacementQuery query,
         CancellationToken ct
@@ -53,30 +53,36 @@ public sealed class ActSongReplacementService
     {
         var editable = await _gate.EditableStudioAsync(accountId, query.ActId, ct);
         if (!editable.IsSuccess)
-            return Result<IReadOnlyList<FoundSongSummary>>.Carrying(editable);
-
-        var newFile = await NewFileAsync(query.ActId, query.MediaItemId, ct);
-        if (!newFile.IsSuccess)
-            return Result<IReadOnlyList<FoundSongSummary>>.Carrying(newFile);
+            return Result<SongReplacementMatch>.Carrying(editable);
 
         var chain = await ChainOfAsync(query.ActId, ct);
         var songIndex = chain.FindIndex(song => song.Snapshot.SongId == query.SongId);
         if (songIndex < 0)
-            return Result<IReadOnlyList<FoundSongSummary>>.NotFound(UnknownSongMessage);
+            return Result<SongReplacementMatch>.NotFound(UnknownSongMessage);
+
+        var newFile = await NewFileOrDevelopingAsync(query.ActId, query.MediaItemId, ct);
+        if (!newFile.IsSuccess)
+            return Result<SongReplacementMatch>.Carrying(newFile);
+        if (newFile.Value is not { } file)
+            return Result<SongReplacementMatch>.Success(SongReplacementMatch.NewFileDeveloping);
 
         var sounds = await AnalysedSoundsOfAsync(chain, ct);
         if (sounds[songIndex] is null)
-            return Result<IReadOnlyList<FoundSongSummary>>.Conflict(MusicDevelopingMessage);
+            return Result<SongReplacementMatch>.Conflict(MusicDevelopingMessage);
 
-        var run = SongMatching.RunAround(newFile.Value.Profile, sounds, songIndex);
+        var run = SongMatching.RunAround(file.Profile, sounds, songIndex);
         IReadOnlyList<ChainSong> runSongs = run is null
             ? [chain[songIndex]]
             : chain.GetRange(run.FirstIndex, run.Songs.Count);
         if (IsAnotherSong(chain, runSongs, query.MediaItemId))
-            return Result<IReadOnlyList<FoundSongSummary>>.Conflict(FileIsAnotherSongMessage);
+            return Result<SongReplacementMatch>.Conflict(FileIsAnotherSongMessage);
 
-        return Result<IReadOnlyList<FoundSongSummary>>.Success(
-            run is null ? [] : SummariesOf(run, runSongs, newFile.Value.LengthSeconds)
+        return Result<SongReplacementMatch>.Success(
+            new SongReplacementMatch
+            {
+                Developing = false,
+                Songs = run is null ? [] : SummariesOf(run, runSongs, file.LengthSeconds),
+            }
         );
     }
 
@@ -163,6 +169,21 @@ public sealed class ActSongReplacementService
         CancellationToken ct
     )
     {
+        var newFile = await NewFileOrDevelopingAsync(actId, mediaItemId, ct);
+        if (!newFile.IsSuccess)
+            return Result<NewFile>.Carrying(newFile);
+
+        return newFile.Value is { } file
+            ? Result<NewFile>.Success(file)
+            : Result<NewFile>.Conflict(DevelopingMessage);
+    }
+
+    private async Task<Result<NewFile?>> NewFileOrDevelopingAsync(
+        int actId,
+        int mediaItemId,
+        CancellationToken ct
+    )
+    {
         var item = await _dbContext
             .MediaItems.AsNoTracking()
             .SingleOrDefaultAsync(
@@ -174,15 +195,15 @@ public sealed class ActSongReplacementService
                 ct
             );
         if (item is null)
-            return Result<NewFile>.NotFound(UnknownFileMessage);
-
-        var length = ReadyLengthOf(item);
-        if (!length.IsSuccess)
-            return Result<NewFile>.Carrying(length);
+            return Result<NewFile?>.NotFound(UnknownFileMessage);
+        if (item.State == MediaItemState.Failed)
+            return Result<NewFile?>.Conflict(FailedMessage);
+        if (item is not { State: MediaItemState.Ready, DurationSeconds: { } lengthSeconds })
+            return Result<NewFile?>.Success(null);
 
         return await _profiles.ProfileOfAsync(item.StorageKey, ct) is { } profile
-            ? Result<NewFile>.Success(new NewFile(item.Id, length.Value, profile))
-            : Result<NewFile>.Conflict(DevelopingMessage);
+            ? Result<NewFile?>.Success(new NewFile(item.Id, lengthSeconds, profile))
+            : Result<NewFile?>.Success(null);
     }
 
     private async Task<Result<MatchedRun>> MatchedRunAsync(
@@ -470,13 +491,6 @@ public sealed class ActSongReplacementService
                     .ToListAsync(ct)
             ).Select(PlacedVideoOf),
         ];
-
-    [Pure]
-    private static Result<double> ReadyLengthOf(MediaItem item) =>
-        item.State == MediaItemState.Failed ? Result<double>.Conflict(FailedMessage)
-        : item is { State: MediaItemState.Ready, DurationSeconds: { } lengthSeconds }
-            ? Result<double>.Success(lengthSeconds)
-        : Result<double>.Conflict(DevelopingMessage);
 
     [Pure]
     private static Result<IReadOnlyList<ChainSong>> SongsToReplaceOf(

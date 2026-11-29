@@ -1,24 +1,19 @@
 import type { VideoAlignment } from '@furria/studio/studio-schemas';
-import type { StudioSongSplit } from '@furria/studio/studio-screen';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useApiMutation } from '@/lib/api/api-mutation';
 import { useStudioWriteFailure } from './hooks/use-studio-write-failure';
 import {
   requestSongAdd,
-  requestSongRemoval,
-  requestSongSplit,
   requestVideoAdd,
   requestVideoAlignment,
   requestVideoPreference,
   requestVideoRemoval,
 } from './requests';
-import type { AddedSong, AddedVideo, SplitSong } from './schemas';
+import type { AddedSong, AddedVideo } from './schemas';
 import { throughStudioEditor } from './studio-editor-store';
 
 export interface SongMutations {
   add: UseMutationResult<AddedSong, Error, number>;
-  remove: UseMutationResult<void, Error, number>;
-  split: UseMutationResult<SplitSong, Error, StudioSongSplit>;
 }
 
 export const useSongMutations = (actId: number): SongMutations => {
@@ -32,22 +27,8 @@ export const useSongMutations = (actId: number): SongMutations => {
     notice: failure,
     key,
   });
-  const remove = useApiMutation({
-    request: (songId: number, accessToken) =>
-      throughStudioEditor(actId, () => requestSongRemoval(actId, songId, accessToken)),
-    changes: ['actMusic'],
-    notice: failure,
-    key,
-  });
-  const split = useApiMutation({
-    request: (input: StudioSongSplit, accessToken) =>
-      throughStudioEditor(actId, () => requestSongSplit(actId, input, accessToken)),
-    changes: ['actMusic'],
-    notice: failure,
-    key,
-  });
 
-  return { add, remove, split };
+  return { add };
 };
 
 export interface VideoMutations {

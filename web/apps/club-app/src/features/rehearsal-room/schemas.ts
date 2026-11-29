@@ -1,0 +1,17 @@
+import { z } from 'zod';
+
+export const FoundSongSchema = z.object({
+  songId: z.int(),
+  startSeconds: z.number(),
+  endSeconds: z.number(),
+});
+export type FoundSong = z.infer<typeof FoundSongSchema>;
+
+export const SongMatchSchema = z.object({
+  developing: z.boolean(),
+  songs: z.array(FoundSongSchema),
+});
+export type SongMatch = z.infer<typeof SongMatchSchema>;
+
+export const ReplacedSongSchema = z.object({ songId: z.int() });
+export type ReplacedSong = z.infer<typeof ReplacedSongSchema>;

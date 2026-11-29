@@ -1,6 +1,6 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
-import { CROP, EDITOR_TOOLS_LABEL, SPLIT, UNSELECT_SONG } from '../edit-copy';
+import { CROP, EDITOR_TOOLS_LABEL, REMOVE, REPLACE, SPLIT, UNSELECT_SONG } from '../edit-copy';
 import type { ChainSong } from '../edit-view';
 import type { EditorSongs } from '../hooks/use-editor-songs';
 import { useSongToolsView } from '../hooks/use-song-tools-view';
@@ -8,10 +8,18 @@ import { useSongToolsView } from '../hooks/use-song-tools-view';
 interface RehearsalEditSongToolsProps {
   songs: EditorSongs;
   selected: ChainSong;
+  onReplace: (chainSong: ChainSong) => void;
 }
 
-export const RehearsalEditSongTools: FC<RehearsalEditSongToolsProps> = ({ songs, selected }) => {
+export const RehearsalEditSongTools: FC<RehearsalEditSongToolsProps> = ({
+  songs,
+  selected,
+  onReplace,
+}) => {
   const view = useSongToolsView(songs, selected);
+  const replace = (): void => {
+    onReplace(selected);
+  };
 
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
@@ -32,6 +40,18 @@ export const RehearsalEditSongTools: FC<RehearsalEditSongToolsProps> = ({ songs,
           text={SPLIT}
           disabled={view.splitLocked}
           onPress={songs.split}
+        />
+        <KkRehearsalEditor.Tile
+          icon="upload"
+          text={REPLACE}
+          disabled={view.cropLocked}
+          onPress={replace}
+        />
+        <KkRehearsalEditor.Tile
+          icon="delete"
+          text={REMOVE}
+          disabled={view.cropLocked}
+          onPress={songs.remove}
         />
       </KkRehearsalEditor.Row>
     </KkRehearsalEditor.Tools>

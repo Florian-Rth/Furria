@@ -106,5 +106,44 @@ export const songSplitOf = (number: number): string => `Song ${number} geteilt`;
 
 export const SONGS_REORDERED = 'Reihenfolge der Songs geändert';
 
+export const ADD_SONG = 'Song hinzufügen';
+export const INSERT_SONG = 'Song hier einfügen';
+export const REPLACE = 'Ersetzen';
+export const REMOVE = 'Entfernen';
+export const MUSIC_END = 'Ende';
+export const NEW_SONG = 'Neuer Song';
+export const SONG_PREPARING = 'Wird vorbereitet …';
+export const FILE_ANALYSING = 'Neue Datei wird ausgewertet …';
+export const REPLACING = 'Wird ersetzt …';
+export const NO_MATCH = 'Passt zu keinem Song';
+export const APPEND_AS_NEW = 'Als neuen Song anfügen';
+export const WITH_REPLACE = 'Mit ersetzen';
+export const REPLACE_CANCEL = 'Ersetzen abbrechen';
+export const UPLOAD_DISMISS = 'Ausblenden';
+export const CROP_LEAVE = 'Zurück zur Musik';
+export const MATCH_TIMED_OUT = 'Die neue Datei ließ sich nicht auswerten.';
+
+export const newSongsTitleOf = (count: number): string =>
+  count === 1 ? NEW_SONG : `${count} neue Songs`;
+
+export const songsAddedOf = (count: number): string =>
+  count === 1 ? 'Song hinzugefügt' : `${count} Songs hinzugefügt`;
+
+export const songRemovedOf = (number: number): string => `Song ${number} entfernt`;
+
+export const songsReplacedOf = (numbers: readonly number[]): string =>
+  `Song ${listedOf([...numbers].sort((left, right) => left - right))} ersetzt`;
+
+export const replaceTitleOf = (name: string): string => `${REPLACE} · ${name}`;
+
+export const alsoHoldsOf = (numbers: readonly number[]): string =>
+  `Enthält auch Song ${listedOf(numbers)} – mit ersetzen?`;
+
+export const onlyThisOf = (number: number): string => `Nur Song ${number}`;
+
+export const removeLabelOf = (name: string): string => `${name} entfernen`;
+
+export const insertLabelOf = (name: string): string => `Song vor ${name} einfügen`;
+
 export const versionRestoredOf = (version: number): string =>
   `Fassung ${version} wiederhergestellt`;

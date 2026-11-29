@@ -50,9 +50,10 @@ public sealed class GetActSongReplacement
         await Send.OkAsync(
             new GetActSongReplacementResponse
             {
+                Developing = result.Value.Developing,
                 Songs =
                 [
-                    .. result.Value.Select(song => new FoundSongSummaryDto
+                    .. result.Value.Songs.Select(song => new FoundSongSummaryDto
                     {
                         SongId = song.SongId,
                         StartSeconds = song.StartSeconds,
@@ -89,6 +90,8 @@ public sealed class GetActSongReplacementValidator : Validator<GetActSongReplace
 
 public sealed record GetActSongReplacementResponse
 {
+    public required bool Developing { get; init; }
+
     public required IReadOnlyList<FoundSongSummaryDto> Songs { get; init; }
 }
 

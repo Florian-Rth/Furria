@@ -5,7 +5,15 @@ export const EDIT_HELP = {
   },
   songs: {
     title: 'Songs',
-    text: 'Tippe einen Song in der Musikspur an, um ihn zuzuschneiden oder an der Linie zu teilen. Das Noten-Symbol links öffnet die Reihenfolge der Songs.',
+    text: 'Tippe einen Song in der Musikspur an, um ihn zuzuschneiden, an der Linie zu teilen, durch eine neue Datei zu ersetzen oder zu entfernen. Das Noten-Symbol links öffnet die Liste der Songs: Reihenfolge, Entfernen und Einfügen.',
+  },
+  add: {
+    title: 'Song hinzufügen',
+    text: 'Am Ende der Musik steht „Song hinzufügen“. Eine Datei öffnet gleich das Zuschneiden, mehrere Dateien kommen ganz und in ihrer Reihenfolge hinten dazu.',
+  },
+  replace: {
+    title: 'Ersetzen',
+    text: 'Eine neue Fassung eines Songs ersetzt ihn sofort. Steckt in der Datei auch der Song davor oder danach, kannst du ihn mit ersetzen. Schritte, Aufstellungen und Videos ziehen mit; was nicht sicher zuzuordnen ist, steht in Gelb da.',
   },
   crop: {
     title: 'Zuschneiden',

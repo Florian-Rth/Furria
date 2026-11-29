@@ -1,25 +1,18 @@
 import { ActStudioFilm } from '@furria/studio/ActStudioFilm';
-import { ActStudioMusicPanel } from '@furria/studio/ActStudioMusicPanel';
 import { ActStudioVideoLayer } from '@furria/studio/ActStudioVideoLayer';
 import { ActStudioVideoPanel } from '@furria/studio/ActStudioVideoPanel';
-import { ActStudioWaveLayer } from '@furria/studio/ActStudioWaveLayer';
 import { MusicReadoutLive } from '@furria/studio/MusicReadoutLive';
 import { StepCardsTransport } from '@furria/studio/StepCardsTransport';
 import { StudioSaveButton } from '@furria/studio/StudioSaveButton';
 import {
   MUSIC_PAGE_LIST,
-  MUSIC_PAGE_MUSIC,
-  MUSIC_PAGE_TABS,
-  MUSIC_PAGE_TITLE,
   MUSIC_PAGE_VIDEO,
   STEP_CARDS_HISTORY,
   STEP_CARDS_REDO,
   STEP_CARDS_UNDO,
 } from '@furria/studio/step-cards-copy';
 import { scrubKeyActionsOf } from '@furria/studio/studio-key-actions';
-import type { StudioMusicTool } from '@furria/studio/studio-schemas';
 import type { StudioScreen } from '@furria/studio/studio-screen';
-import { useActStudioSongs } from '@furria/studio/use-act-studio-songs';
 import { useActStudioTakes } from '@furria/studio/use-act-studio-takes';
 import { useStudioKeys } from '@furria/studio/use-studio-keys';
 import { KkLaneBar } from '@furria/ui/KkLaneBar';
@@ -30,59 +23,21 @@ import type { FC } from 'react';
 
 interface ActMusicViewProps {
   screen: StudioScreen;
-  onTool: (tool: StudioMusicTool) => void;
 }
 
-export const ActMusicView: FC<ActMusicViewProps> = ({ screen, onTool }) => {
-  const songs = useActStudioSongs(screen);
+export const ActMusicView: FC<ActMusicViewProps> = ({ screen }) => {
   const takes = useActStudioTakes(screen);
   const { history } = screen;
   useStudioKeys(scrubKeyActionsOf(screen, null), true);
-  const choose = (tool: StudioMusicTool): void => {
-    screen.mode.choose(tool);
-    onTool(tool);
-  };
-  const music = (): void => {
-    choose('music');
-  };
-  const video = (): void => {
-    choose('video');
-  };
-  const onMusic = screen.mode.tool === 'music';
-  const onVideo = screen.mode.tool === 'video';
-  const cards = onVideo ? (
-    <KkLanePhone.Split kind="film">
-      <KkLanePhone.Work>
-        <ActStudioFilm screen={screen} takes={takes} />
-        <ActStudioVideoLayer screen={screen} takes={takes} />
-      </KkLanePhone.Work>
-      <KkLaneDesk.Panel label={MUSIC_PAGE_LIST}>
-        <ActStudioVideoPanel screen={screen} takes={takes} />
-      </KkLaneDesk.Panel>
-    </KkLanePhone.Split>
-  ) : (
-    <KkLanePhone.Split>
-      <KkLaneDesk.Panel label={MUSIC_PAGE_MUSIC}>
-        <ActStudioWaveLayer screen={screen} />
-      </KkLaneDesk.Panel>
-      <KkLaneDesk.Panel label={MUSIC_PAGE_LIST}>
-        <ActStudioMusicPanel screen={screen} songs={songs} />
-      </KkLaneDesk.Panel>
-    </KkLanePhone.Split>
-  );
   const undoLocked = !history.canUndo;
   const redoLocked = !history.canRedo;
   const readout = <MusicReadoutLive player={screen.playback.player} />;
 
   return (
-    <KkLanePhone label={MUSIC_PAGE_TITLE}>
+    <KkLanePhone label={MUSIC_PAGE_VIDEO}>
       <KkLanePhone.Area area="head">
-        <KkLaneBar label={MUSIC_PAGE_TITLE}>
-          <KkLaneBar.Group label={MUSIC_PAGE_TABS} grow>
-            <KkLaneButton text={MUSIC_PAGE_MUSIC} glyph="music" pressed={onMusic} onPress={music} />
-            <KkLaneButton text={MUSIC_PAGE_VIDEO} glyph="video" pressed={onVideo} onPress={video} />
-          </KkLaneBar.Group>
-          <KkLaneBar.Group label={STEP_CARDS_HISTORY}>
+        <KkLaneBar label={MUSIC_PAGE_VIDEO}>
+          <KkLaneBar.Group label={STEP_CARDS_HISTORY} grow>
             <KkLaneButton
               text={STEP_CARDS_UNDO}
               glyph="undo"
@@ -101,7 +56,17 @@ export const ActMusicView: FC<ActMusicViewProps> = ({ screen, onTool }) => {
           </KkLaneBar.Group>
         </KkLaneBar>
       </KkLanePhone.Area>
-      <KkLanePhone.Area area="cards">{cards}</KkLanePhone.Area>
+      <KkLanePhone.Area area="cards">
+        <KkLanePhone.Split kind="film">
+          <KkLanePhone.Work>
+            <ActStudioFilm screen={screen} takes={takes} />
+            <ActStudioVideoLayer screen={screen} takes={takes} />
+          </KkLanePhone.Work>
+          <KkLaneDesk.Panel label={MUSIC_PAGE_LIST}>
+            <ActStudioVideoPanel screen={screen} takes={takes} />
+          </KkLaneDesk.Panel>
+        </KkLanePhone.Split>
+      </KkLanePhone.Area>
       <KkLanePhone.Area area="transport">
         <StepCardsTransport screen={screen} readout={readout} />
       </KkLanePhone.Area>

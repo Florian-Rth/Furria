@@ -1,11 +1,11 @@
 import { ActMusicView } from '@furria/studio/ActMusicView';
 import type { FC } from 'react';
 import type { ActStudio } from '@/features/acts/schemas';
-import type { ActMusicPage } from '../hooks/use-act-music-page';
+import type { ActStudioPage } from '../hooks/use-act-studio-page';
 import { useStudioScreen } from '../hooks/use-studio-screen';
 
 interface ActMusicBodyProps {
-  page: ActMusicPage;
+  page: ActStudioPage;
   actId: number;
   studio: ActStudio;
 }
@@ -13,9 +13,9 @@ interface ActMusicBodyProps {
 export const ActMusicBody: FC<ActMusicBodyProps> = ({ page, actId, studio }) => {
   const screen = useStudioScreen(actId, studio, page.viewerId, page.canEdit, page.cast, {
     startEditing: true,
-    startTool: page.tool,
+    startTool: 'video',
     tone: page.tone,
   });
 
-  return <ActMusicView screen={screen} onTool={page.chooseTool} />;
+  return <ActMusicView screen={screen} />;
 };

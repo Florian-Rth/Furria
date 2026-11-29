@@ -10,6 +10,7 @@ interface KkRehearsalEditorSongProps {
   meta: string;
   up: KkRehearsalEditorMove;
   down: KkRehearsalEditorMove;
+  remove: KkRehearsalEditorMove;
   busy: boolean;
 }
 
@@ -19,6 +20,7 @@ export const KkRehearsalEditorSong: FC<KkRehearsalEditorSongProps> = ({
   meta,
   up,
   down,
+  remove,
   busy,
 }) => (
   <Stack
@@ -48,5 +50,6 @@ export const KkRehearsalEditorSong: FC<KkRehearsalEditorSongProps> = ({
     </Stack>
     <KkRehearsalEditorMoveKey icon="moveUp" move={up} busy={busy} />
     <KkRehearsalEditorMoveKey icon="moveDown" move={down} busy={busy} />
+    <KkRehearsalEditorMoveKey icon="delete" move={remove} busy={busy} />
   </Stack>
 );

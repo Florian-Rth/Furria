@@ -1,10 +1,20 @@
+import { songReturnOf } from '@furria/studio/song-return';
 import { splitPointOf } from '@furria/studio/studio-cuts';
 import { songSettingsOf } from '@furria/studio/studio-music';
 import type { KkRehearsalEditorMove } from '@furria/ui/KkRehearsalEditor';
 import { useState } from 'react';
-import { moveDownLabelOf, moveUpLabelOf, SONGS_REORDERED, songSplitOf } from '../edit-copy';
+import {
+  insertLabelOf,
+  moveDownLabelOf,
+  moveUpLabelOf,
+  removeLabelOf,
+  SONGS_REORDERED,
+  songRemovedOf,
+  songSplitOf,
+  withoutMusicOf,
+} from '../edit-copy';
 import type { ChainSong } from '../edit-view';
-import { chainSongAt, chainSongsOf } from '../edit-view';
+import { chainSongAt, chainSongsOf, songStepCountOf } from '../edit-view';
 import type { EditorScreen } from './use-editor-screen';
 
 export interface SongListRow {
@@ -14,6 +24,13 @@ export interface SongListRow {
   meta: string;
   up: KkRehearsalEditorMove;
   down: KkRehearsalEditorMove;
+  remove: KkRehearsalEditorMove;
+  insert: SongInsert;
+}
+
+export interface SongInsert {
+  label: string;
+  onPress: () => void;
 }
 
 export interface EditorSongs {
@@ -24,6 +41,7 @@ export interface EditorSongs {
   busy: boolean;
   split: () => void;
   crop: () => void;
+  remove: () => void;
   rows: readonly SongListRow[];
 }
 
@@ -59,14 +77,42 @@ const movedOf = (order: readonly number[], index: number, direction: MoveDirecti
 export const useEditorSongs = (
   screen: EditorScreen,
   openCrop: (songId: number) => void,
+  onInsert: (beforeSongId: number | null) => void,
 ): EditorSongs => {
   const { full, playback, undo, writes } = screen;
   const { player } = playback;
   const chain = chainSongsOf(full);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = chain.find((chainSong) => chainSong.song.songId === selectedId) ?? null;
-  const busy = writes.split.isPending || writes.unsplit.isPending || writes.order.isPending;
+  const busy = [
+    writes.split,
+    writes.unsplit,
+    writes.order,
+    writes.add,
+    writes.remove,
+    writes.bringBack,
+    writes.replace,
+  ].some((write) => write.isPending);
   const order = chain.map((chainSong) => chainSong.song.songId);
+
+  const removeSong = ({ song, segment, number }: ChainSong): void => {
+    const plan = songReturnOf(full.songs, song.songId);
+    const losing = songStepCountOf(full, segment);
+    undo.clear();
+    setSelectedId(null);
+    void writes.remove
+      .mutateAsync([song.songId])
+      .then(() => {
+        if (plan !== null) {
+          undo.offer({
+            text: songRemovedOf(number),
+            fact: withoutMusicOf(losing),
+            run: () => writes.bringBack.mutateAsync(plan),
+          });
+        }
+      })
+      .catch(() => undefined);
+  };
 
   const move = (index: number, direction: MoveDirection): void => {
     const moved = movedOf(order, index, direction);
@@ -139,6 +185,11 @@ export const useEditorSongs = (
       undo.clear();
       openCrop(selected.song.songId);
     },
+    remove: () => {
+      if (selected !== null) {
+        removeSong(selected);
+      }
+    },
     rows: chain.map((chainSong, index) => ({
       key: chainSong.song.songId,
       number: chainSong.number,
@@ -146,6 +197,18 @@ export const useEditorSongs = (
       meta: chainSong.meta,
       up: moveOf(index, -1, moveUpLabelOf(chainSong.name)),
       down: moveOf(index, 1, moveDownLabelOf(chainSong.name)),
+      remove: {
+        label: removeLabelOf(chainSong.name),
+        onPress: () => {
+          removeSong(chainSong);
+        },
+      },
+      insert: {
+        label: insertLabelOf(chainSong.name),
+        onPress: () => {
+          onInsert(chainSong.song.songId);
+        },
+      },
     })),
   };
 };

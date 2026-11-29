@@ -2,11 +2,21 @@ import type { CentreTarget } from '@furria/studio/centre-targets';
 import type { MusicSegment } from '@furria/studio/music-timeline';
 import { musicSegmentsOf, segmentKeyOf } from '@furria/studio/music-timeline';
 import { croppedStepsOf } from '@furria/studio/song-crop';
-import { songNameOf } from '@furria/studio/studio-copy';
+import { songNameOf, uploadMetaOf } from '@furria/studio/studio-copy';
 import type { Studio, StudioSong, StudioVideo } from '@furria/studio/studio-schemas';
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
 import type { TimelineBlock, TimelineRegion } from '@furria/studio/Timeline';
-import { songMetaTextOf, VIDEO_TITLE } from './edit-copy';
+import {
+  alsoHoldsOf,
+  FILE_ANALYSING,
+  NO_MATCH,
+  newSongsTitleOf,
+  REPLACING,
+  songMetaTextOf,
+  VIDEO_TITLE,
+} from './edit-copy';
+import type { SongFileRow } from './hooks/use-song-files';
+import type { ReplacementView } from './hooks/use-song-replacement';
 
 export interface ChainSong {
   song: StudioSong;
@@ -18,7 +28,7 @@ export interface ChainSong {
 
 const SONG_TARGET_PREFIX = 'song:';
 
-const songStepCountOf = (studio: Studio, segment: MusicSegment): number =>
+export const songStepCountOf = (studio: Studio, segment: MusicSegment): number =>
   croppedStepsOf(segment, studio.steps).filter((step) => step.startSeconds !== null).length;
 
 export const chainSongsOf = (studio: Studio): ChainSong[] =>
@@ -115,3 +125,43 @@ export const videoBlocksOf = (
       },
     };
   });
+
+export interface UploadsCaption {
+  title: string;
+  fact: string;
+  line: string;
+  failed: boolean;
+}
+
+export const uploadsCaptionOf = (rows: readonly SongFileRow[]): UploadsCaption | null => {
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const failedRow = rows.find((row) => row.failure !== null) ?? null;
+  const share = rows.reduce((sum, row) => sum + row.share, 0) / rows.length;
+  const [single] = rows;
+  const name = rows.length === 1 && single !== undefined ? `${single.name} · ` : '';
+
+  const title = newSongsTitleOf(rows.length);
+  const fact = `${name}${uploadMetaOf(failedRow?.share ?? share, failedRow?.failure ?? null, 'song')}`;
+
+  return { title, fact, line: `${title} · ${fact}`, failed: failedRow !== null };
+};
+
+export const replacementFactOf = (view: ReplacementView): string => {
+  switch (view.kind) {
+    case 'uploading':
+      return uploadMetaOf(view.share, view.failure, 'song');
+    case 'analysing':
+      return FILE_ANALYSING;
+    case 'asking':
+      return alsoHoldsOf(view.neighbourNumbers);
+    case 'noMatch':
+      return NO_MATCH;
+    case 'applying':
+      return REPLACING;
+    case 'failed':
+      return view.message;
+  }
+};

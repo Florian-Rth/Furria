@@ -49,10 +49,8 @@ export const stepDotNameOf = (name: string | null): string => name ?? 'frei';
 export const stepDotLabelOf = (number: number, name: string | null): string =>
   `Platz ${number}, ${name ?? 'frei'}: wählen, ziehen oder Pfeiltasten`;
 
-export const MUSIC_PAGE_TITLE = STEP_CARDS_MUSIC_PAGE;
-export const MUSIC_PAGE_TABS = 'Musik oder Video';
-export const MUSIC_PAGE_MUSIC = 'Musik';
-export const MUSIC_PAGE_VIDEO = 'Video';
-export const MUSIC_PAGE_LIST = 'Lieder und Videos';
-export const MUSIC_PAGE_DENIED = 'Musik und Videos dieses Auftritts kannst du nicht bearbeiten.';
+export const MUSIC_PAGE_TITLE = 'Trainervideos';
+export const MUSIC_PAGE_VIDEO = 'Trainervideos';
+export const MUSIC_PAGE_LIST = 'Videos';
+export const MUSIC_PAGE_DENIED = 'Die Trainervideos dieses Tanzes kannst du nicht bearbeiten.';
 export const MUSIC_PAGE_CLOSED = 'Für diesen Auftritt gibt es noch keine Probe.';

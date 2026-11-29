@@ -6,6 +6,8 @@ import { EDIT_HELP } from '../edit-help-copy';
 const HINTS = [
   EDIT_HELP.line,
   EDIT_HELP.songs,
+  EDIT_HELP.add,
+  EDIT_HELP.replace,
   EDIT_HELP.crop,
   EDIT_HELP.undo,
   EDIT_HELP.saved,

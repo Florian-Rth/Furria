@@ -1,3 +1,5 @@
+import type { SongReturn } from '@furria/studio/song-return';
+import { songOrderOf } from '@furria/studio/song-return';
 import type { SongSettings } from '@furria/studio/studio-document';
 import type { StudioSongSplit } from '@furria/studio/studio-screen';
 import type { SpotHolders } from '@furria/studio/studio-spots';
@@ -6,6 +8,7 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useStudioWriteFailure } from '@/features/act-studio/hooks/use-studio-write-failure';
 import {
+  requestSongAdd,
   requestSongOrder,
   requestSongRemoval,
   requestSongSettings,
@@ -15,9 +18,19 @@ import type { SplitSong } from '@/features/act-studio/schemas';
 import { throughStudioEditor } from '@/features/act-studio/studio-editor-store';
 import type { ActStudioResponse } from '@/features/acts/schemas';
 import { useApiMutation } from '@/lib/api/api-mutation';
+import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import { queryKeys } from '@/lib/query/reads';
 import { toWriteErrorMessage } from '@/lib/write-error';
-import { requestPracticePosition, requestSpotHolders } from './requests';
+import { MATCH_TIMED_OUT } from './edit-copy';
+import type { SongReplacing } from './requests';
+import {
+  requestPracticePosition,
+  requestReplacementUndo,
+  requestSongMatch,
+  requestSongReplacement,
+  requestSpotHolders,
+} from './requests';
+import type { ReplacedSong, SongMatch } from './schemas';
 import { UNDO_LABEL, UNDONE_MESSAGE } from './settings-copy';
 
 export interface SpotHolding {
@@ -101,16 +114,120 @@ export interface SongUnsplit {
   secondSongId: number;
 }
 
+export interface SongAdding {
+  mediaItemIds: readonly number[];
+  beforeSongId: number | null;
+}
+
 export interface SongWrites {
   cut: UseMutationResult<void, Error, SongCutWrite>;
   split: UseMutationResult<SplitSong, Error, StudioSongSplit>;
   unsplit: UseMutationResult<void, Error, SongUnsplit>;
   order: UseMutationResult<void, Error, readonly number[]>;
+  add: UseMutationResult<number[], Error, SongAdding>;
+  remove: UseMutationResult<void, Error, readonly number[]>;
+  bringBack: UseMutationResult<void, Error, SongReturn>;
+  replace: UseMutationResult<ReplacedSong, Error, SongReplacing>;
+  unreplace: UseMutationResult<void, Error, number>;
 }
 
 const SONG_CHANGES = ['actMusic'] as const;
+const MATCH_POLL_MS = 3_000;
+const MATCH_ATTEMPTS_MOST = 200;
+
+const songOrderInCacheOf = (response: ActStudioResponse | undefined): number[] =>
+  [...(response?.studio?.songs ?? [])]
+    .sort((left, right) => left.position - right.position)
+    .map((song) => song.songId);
+
+const insertedOrderOf = (
+  order: readonly number[],
+  beforeSongId: number,
+  added: readonly number[],
+): number[] | null => {
+  const index = order.indexOf(beforeSongId);
+
+  return index < 0 ? null : [...order.slice(0, index), ...added, ...order.slice(index)];
+};
+
+const addedSongsOf = async (
+  actId: number,
+  mediaItemIds: readonly number[],
+  accessToken: string,
+): Promise<number[]> => {
+  const added: number[] = [];
+  for (const mediaItemId of mediaItemIds) {
+    const { songId } = await requestSongAdd(actId, mediaItemId, accessToken);
+    added.push(songId);
+  }
+
+  return added;
+};
+
+const removeSongs = async (
+  actId: number,
+  songIds: readonly number[],
+  accessToken: string,
+): Promise<void> => {
+  for (const songId of songIds) {
+    await requestSongRemoval(actId, songId, accessToken);
+  }
+};
+
+const returnedSongOf = async (
+  actId: number,
+  plan: SongReturn,
+  accessToken: string,
+): Promise<number> => {
+  if (plan.kind === 'add') {
+    const { songId } = await requestSongAdd(actId, plan.mediaItemId, accessToken);
+    await requestSongSettings(actId, songId, plan.settings, accessToken);
+
+    return songId;
+  }
+
+  const { siblingId } = plan;
+  await requestSongSettings(actId, siblingId, plan.widened, accessToken);
+  const { songId } = await requestSongSplit(
+    actId,
+    { songId: siblingId, atSeconds: plan.atSeconds },
+    accessToken,
+  );
+  await requestSongSettings(actId, siblingId, plan.headSettings, accessToken);
+  await requestSongSettings(actId, songId, plan.tailSettings, accessToken);
+
+  return songId;
+};
+
+const pause = (milliseconds: number): Promise<void> =>
+  new Promise((resolve) => {
+    window.setTimeout(resolve, milliseconds);
+  });
+
+export const readySongMatchOf = async (
+  actId: number,
+  songId: number,
+  mediaItemId: number,
+  isWanted: () => boolean,
+): Promise<SongMatch | null> => {
+  for (let attempt = 0; attempt < MATCH_ATTEMPTS_MOST; attempt += 1) {
+    if (!isWanted()) {
+      return null;
+    }
+    const match = await withFreshAccessToken((accessToken) =>
+      requestSongMatch(actId, songId, mediaItemId, accessToken),
+    );
+    if (!match.developing) {
+      return match;
+    }
+    await pause(MATCH_POLL_MS);
+  }
+
+  throw new Error(MATCH_TIMED_OUT);
+};
 
 export const useSongWrites = (actId: number): SongWrites => {
+  const queryClient = useQueryClient();
   const key = ['actSongs', actId];
   const notice = useStudioWriteFailure(actId);
 
@@ -145,6 +262,55 @@ export const useSongWrites = (actId: number): SongWrites => {
     notice,
     key,
   });
+  const add = useApiMutation({
+    request: ({ mediaItemIds, beforeSongId }: SongAdding, accessToken) =>
+      throughStudioEditor(actId, async () => {
+        const before = songOrderInCacheOf(
+          queryClient.getQueryData<ActStudioResponse>(queryKeys.actStudio(actId)),
+        );
+        const added = await addedSongsOf(actId, mediaItemIds, accessToken);
+        const order = beforeSongId === null ? null : insertedOrderOf(before, beforeSongId, added);
+        if (order !== null) {
+          await requestSongOrder(actId, order, accessToken);
+        }
 
-  return { cut, split, unsplit, order };
+        return added;
+      }),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
+  const remove = useApiMutation({
+    request: (songIds: readonly number[], accessToken) =>
+      throughStudioEditor(actId, () => removeSongs(actId, songIds, accessToken)),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
+  const bringBack = useApiMutation({
+    request: (plan: SongReturn, accessToken) =>
+      throughStudioEditor(actId, async () => {
+        const songId = await returnedSongOf(actId, plan, accessToken);
+        await requestSongOrder(actId, songOrderOf(plan.slots, songId), accessToken);
+      }),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
+  const replace = useApiMutation({
+    request: (replacing: SongReplacing, accessToken) =>
+      throughStudioEditor(actId, () => requestSongReplacement(actId, replacing, accessToken)),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
+  const unreplace = useApiMutation({
+    request: (songId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestReplacementUndo(actId, songId, accessToken)),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
+
+  return { cut, split, unsplit, order, add, remove, bringBack, replace, unreplace };
 };

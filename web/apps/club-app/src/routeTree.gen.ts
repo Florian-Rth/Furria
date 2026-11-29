@@ -121,7 +121,6 @@ import { Route as AppActsActIdVideosRouteImport } from './routes/_app/acts_.$act
 import { Route as AppActsActIdStepsRouteImport } from './routes/_app/acts_.$actId_.steps'
 import { Route as AppActsActIdSettingsRouteImport } from './routes/_app/acts_.$actId_.settings'
 import { Route as AppActsActIdPracticeRouteImport } from './routes/_app/acts_.$actId_.practice'
-import { Route as AppActsActIdMusicRouteImport } from './routes/_app/acts_.$actId_.music'
 import { Route as AppActsActIdEditRouteImport } from './routes/_app/acts_.$actId_.edit'
 import { Route as AppPersonalProfileSecurityRouteImport } from './routes/_app/_personal.profile_.security'
 import { Route as AppAffiliatedMembersPersonIdRouteImport } from './routes/_app/_affiliated.members_.$personId'
@@ -747,11 +746,6 @@ const AppActsActIdPracticeRoute = AppActsActIdPracticeRouteImport.update({
   path: '/acts/$actId/practice',
   getParentRoute: () => AppRoute,
 } as any)
-const AppActsActIdMusicRoute = AppActsActIdMusicRouteImport.update({
-  id: '/acts_/$actId_/music',
-  path: '/acts/$actId/music',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppActsActIdEditRoute = AppActsActIdEditRouteImport.update({
   id: '/acts_/$actId_/edit',
   path: '/acts/$actId/edit',
@@ -1100,7 +1094,6 @@ export interface FileRoutesByFullPath {
   '/members/$personId': typeof AppAffiliatedMembersPersonIdRoute
   '/profile/security': typeof AppPersonalProfileSecurityRoute
   '/acts/$actId/edit': typeof AppActsActIdEditRouteWithChildren
-  '/acts/$actId/music': typeof AppActsActIdMusicRoute
   '/acts/$actId/practice': typeof AppActsActIdPracticeRoute
   '/acts/$actId/settings': typeof AppActsActIdSettingsRoute
   '/acts/$actId/steps': typeof AppActsActIdStepsRouteWithChildren
@@ -1257,7 +1250,6 @@ export interface FileRoutesByTo {
   '/members/$personId': typeof AppAffiliatedMembersPersonIdRoute
   '/profile/security': typeof AppPersonalProfileSecurityRoute
   '/acts/$actId/edit': typeof AppActsActIdEditRouteWithChildren
-  '/acts/$actId/music': typeof AppActsActIdMusicRoute
   '/acts/$actId/practice': typeof AppActsActIdPracticeRoute
   '/acts/$actId/settings': typeof AppActsActIdSettingsRoute
   '/acts/$actId/steps': typeof AppActsActIdStepsRouteWithChildren
@@ -1420,7 +1412,6 @@ export interface FileRoutesById {
   '/_app/_affiliated/members_/$personId': typeof AppAffiliatedMembersPersonIdRoute
   '/_app/_personal/profile_/security': typeof AppPersonalProfileSecurityRoute
   '/_app/acts_/$actId_/edit': typeof AppActsActIdEditRouteWithChildren
-  '/_app/acts_/$actId_/music': typeof AppActsActIdMusicRoute
   '/_app/acts_/$actId_/practice': typeof AppActsActIdPracticeRoute
   '/_app/acts_/$actId_/settings': typeof AppActsActIdSettingsRoute
   '/_app/acts_/$actId_/steps': typeof AppActsActIdStepsRouteWithChildren
@@ -1581,7 +1572,6 @@ export interface FileRouteTypes {
     | '/members/$personId'
     | '/profile/security'
     | '/acts/$actId/edit'
-    | '/acts/$actId/music'
     | '/acts/$actId/practice'
     | '/acts/$actId/settings'
     | '/acts/$actId/steps'
@@ -1738,7 +1728,6 @@ export interface FileRouteTypes {
     | '/members/$personId'
     | '/profile/security'
     | '/acts/$actId/edit'
-    | '/acts/$actId/music'
     | '/acts/$actId/practice'
     | '/acts/$actId/settings'
     | '/acts/$actId/steps'
@@ -1900,7 +1889,6 @@ export interface FileRouteTypes {
     | '/_app/_affiliated/members_/$personId'
     | '/_app/_personal/profile_/security'
     | '/_app/acts_/$actId_/edit'
-    | '/_app/acts_/$actId_/music'
     | '/_app/acts_/$actId_/practice'
     | '/_app/acts_/$actId_/settings'
     | '/_app/acts_/$actId_/steps'
@@ -2790,13 +2778,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdPracticeRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/acts_/$actId_/music': {
-      id: '/_app/acts_/$actId_/music'
-      path: '/acts/$actId/music'
-      fullPath: '/acts/$actId/music'
-      preLoaderRoute: typeof AppActsActIdMusicRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/acts_/$actId_/edit': {
       id: '/_app/acts_/$actId_/edit'
       path: '/acts/$actId/edit'
@@ -3304,7 +3285,6 @@ interface AppRouteChildren {
   AppManageIndexRoute: typeof AppManageIndexRoute
   AppSystemIndexRoute: typeof AppSystemIndexRoute
   AppActsActIdEditRoute: typeof AppActsActIdEditRouteWithChildren
-  AppActsActIdMusicRoute: typeof AppActsActIdMusicRoute
   AppActsActIdPracticeRoute: typeof AppActsActIdPracticeRoute
   AppActsActIdSettingsRoute: typeof AppActsActIdSettingsRoute
   AppActsActIdStepsRoute: typeof AppActsActIdStepsRouteWithChildren
@@ -3428,7 +3408,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppManageIndexRoute: AppManageIndexRoute,
   AppSystemIndexRoute: AppSystemIndexRoute,
   AppActsActIdEditRoute: AppActsActIdEditRouteWithChildren,
-  AppActsActIdMusicRoute: AppActsActIdMusicRoute,
   AppActsActIdPracticeRoute: AppActsActIdPracticeRoute,
   AppActsActIdSettingsRoute: AppActsActIdSettingsRoute,
   AppActsActIdStepsRoute: AppActsActIdStepsRouteWithChildren,

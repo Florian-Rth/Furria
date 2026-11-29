@@ -7,7 +7,7 @@ const ActVideosRoute: FC = () => {
   const { actId } = Route.useParams();
   const search = Route.useSearch();
 
-  return <ActMusicPage actId={actId} tool="video" search={search} />;
+  return <ActMusicPage actId={actId} search={search} />;
 };
 
 export const Route = createFileRoute('/_app/acts_/$actId_/videos')({

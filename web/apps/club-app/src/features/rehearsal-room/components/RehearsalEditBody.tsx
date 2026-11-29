@@ -3,10 +3,14 @@ import { Navigate } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { EditorContext } from '../edit-context';
 import { EDITOR_SCREEN_LABEL } from '../edit-copy';
+import { useCropRoute } from '../hooks/use-crop-route';
 import { useEditorScreen } from '../hooks/use-editor-screen';
 import { useEditorSongs } from '../hooks/use-editor-songs';
 import type { EditorRoutes, EditorSource } from '../hooks/use-rehearsal-editor';
+import { useSongIntake } from '../hooks/use-song-intake';
+import { useSongReplacement } from '../hooks/use-song-replacement';
 import { RehearsalEditCrop } from './RehearsalEditCrop';
+import { RehearsalEditFilePicks } from './RehearsalEditFilePicks';
 import { RehearsalEditHistorySheet } from './RehearsalEditHistorySheet';
 import { RehearsalEditLine } from './RehearsalEditLine';
 import { RehearsalEditSongsSheet } from './RehearsalEditSongsSheet';
@@ -18,11 +22,19 @@ interface RehearsalEditBodyProps {
 
 export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }) => {
   const screen = useEditorScreen(source, routes.cropSongId);
-  const songs = useEditorSongs(screen, routes.openCrop);
-  const lost = routes.cropSongId !== null && screen.crop === null ? routes.editor : null;
+  const intake = useSongIntake(screen, routes.openCrop);
+  const songs = useEditorSongs(screen, routes.openCrop, intake.add);
+  const replacement = useSongReplacement(screen, songs.chain, routes.openCrop, songs.unselect);
+  const { lost, waiting } = useCropRoute(screen, routes);
   const zones =
     screen.crop === null ? (
-      <RehearsalEditLine songs={songs} onOpenSongs={routes.openSongs} />
+      <RehearsalEditLine
+        songs={songs}
+        intake={intake}
+        replacement={replacement}
+        waiting={waiting}
+        onOpenSongs={routes.openSongs}
+      />
     ) : (
       <RehearsalEditCrop key={screen.crop.song.songId} crop={screen.crop} onLeave={routes.close} />
     );
@@ -34,7 +46,13 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
   return (
     <EditorContext value={screen}>
       <KkRehearsalEditor label={EDITOR_SCREEN_LABEL}>{zones}</KkRehearsalEditor>
-      <RehearsalEditSongsSheet open={routes.songsOpen} songs={songs} onClose={routes.close} />
+      <RehearsalEditFilePicks intake={intake} replacement={replacement} />
+      <RehearsalEditSongsSheet
+        open={routes.songsOpen}
+        songs={songs}
+        intake={intake}
+        onClose={routes.close}
+      />
       <RehearsalEditHistorySheet open={routes.historyOpen} onClose={routes.close} />
     </EditorContext>
   );

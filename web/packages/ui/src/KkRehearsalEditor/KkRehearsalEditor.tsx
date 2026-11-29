@@ -13,6 +13,8 @@ import { KkRehearsalEditorClock } from './internal/ui/KkRehearsalEditorClock';
 import { KkRehearsalEditorClose } from './internal/ui/KkRehearsalEditorClose';
 import { KkRehearsalEditorEdge } from './internal/ui/KkRehearsalEditorEdge';
 import { KkRehearsalEditorFact } from './internal/ui/KkRehearsalEditorFact';
+import { KkRehearsalEditorFilePick } from './internal/ui/KkRehearsalEditorFilePick';
+import { KkRehearsalEditorInsert } from './internal/ui/KkRehearsalEditorInsert';
 import { KkRehearsalEditorNote } from './internal/ui/KkRehearsalEditorNote';
 import { KkRehearsalEditorNudge } from './internal/ui/KkRehearsalEditorNudge';
 import { KkRehearsalEditorSaved } from './internal/ui/KkRehearsalEditorSaved';
@@ -52,5 +54,7 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Sheet: KkRehearsalEditorSheet,
   List: KkRehearsalEditorList,
   Song: KkRehearsalEditorSong,
+  Insert: KkRehearsalEditorInsert,
+  FilePick: KkRehearsalEditorFilePick,
   Version: KkRehearsalEditorVersion,
 });

@@ -1,13 +1,11 @@
 export const ACT_PRACTICE_PATH = '/acts/$actId/practice';
 export const ACT_EDIT_PATH = '/acts/$actId/edit';
-export const ACT_MUSIC_PATH = '/acts/$actId/music';
 export const ACT_VIDEOS_PATH = '/acts/$actId/videos';
 export const ACT_STEP_SETUP_PATH = '/acts/$actId/steps/setup';
 
 export type ActScreen =
   | { kind: 'practice' }
   | { kind: 'edit' }
-  | { kind: 'music' }
   | { kind: 'videos' }
   | { kind: 'stepSetup' };
 
@@ -24,8 +22,6 @@ export const actScreenLinkOf = (actId: number, screen: ActScreen): ActScreenLink
       return { to: ACT_PRACTICE_PATH, params: { actId: id } };
     case 'edit':
       return { to: ACT_EDIT_PATH, params: { actId: id } };
-    case 'music':
-      return { to: ACT_MUSIC_PATH, params: { actId: id } };
     case 'videos':
       return { to: ACT_VIDEOS_PATH, params: { actId: id } };
     case 'stepSetup':

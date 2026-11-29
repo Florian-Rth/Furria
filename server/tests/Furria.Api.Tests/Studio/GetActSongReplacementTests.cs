@@ -5,6 +5,7 @@ using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Studio.SongReplacementSteps;
+using static Furria.Api.Tests.Studio.StudioSteps;
 
 namespace Furria.Api.Tests.Studio;
 
@@ -47,7 +48,34 @@ public sealed class GetActSongReplacementTests : IClassFixture<ApiTestFixture>
         var (response, result) = await MatchAsync(mix, mix.March.SongId, waltz);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(result.Developing);
         Assert.Empty(result.Songs);
+    }
+
+    [Fact]
+    public async Task Should_ReportTheNewFileAsDeveloping_When_ItIsNotAnalysedYet()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var mix = await MarchAndPolkaAsync(_fixture, ct);
+        var upload = await UploadSongAsync(mix.Admin, mix.ActId, ct);
+
+        var (response, result) = await MatchAsync(mix, mix.March.SongId, upload);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(result.Developing);
+        Assert.Empty(result.Songs);
+    }
+
+    [Fact]
+    public async Task Should_RefuseAnUnknownSong_When_TheNewFileIsStillDeveloping()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var mix = await MarchAndPolkaAsync(_fixture, ct);
+        var upload = await UploadSongAsync(mix.Admin, mix.ActId, ct);
+
+        var (response, _) = await MatchAsync(mix, int.MaxValue, upload);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private static Task<TestResult<GetActSongReplacementResponse>> MatchAsync(

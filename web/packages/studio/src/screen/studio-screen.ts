@@ -10,19 +10,12 @@ export interface StudioSongSplit {
   atSeconds: number;
 }
 
-export interface StudioSongActions {
-  remove: (songId: number) => Promise<void>;
-  split: (split: StudioSongSplit) => Promise<void>;
-  splitting: boolean;
-}
-
 export interface StudioScreenUploads {
   songs: StudioUploadPort;
   videos: StudioUploadPort;
 }
 
 export interface StudioScreen extends StudioWorkScreen {
-  songs: StudioSongActions;
   uploads: StudioScreenUploads;
   history: VisitHistory;
   openMusic: (tool: StudioMusicTool) => void;

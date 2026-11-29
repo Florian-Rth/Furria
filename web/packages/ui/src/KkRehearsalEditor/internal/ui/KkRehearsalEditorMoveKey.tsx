@@ -10,7 +10,7 @@ export interface KkRehearsalEditorMove {
 }
 
 interface KkRehearsalEditorMoveKeyProps {
-  icon: 'moveUp' | 'moveDown';
+  icon: 'moveUp' | 'moveDown' | 'delete';
   move: KkRehearsalEditorMove;
   busy: boolean;
 }

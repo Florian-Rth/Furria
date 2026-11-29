@@ -335,10 +335,27 @@ Decided while building (2026-11-29):
 
 ### Phase 12b — Editor: songs in and out
 Goal: songs are added, replaced and removed in the editor; the music page keeps only videos.
-- [ ] + Song (single → Anfang/Ende hier; several → appended), add between in the song list
-- [ ] Ersetzen ("Enthält auch … – mit ersetzen?", "Passt zu keinem Song" → "Als neuen Song anfügen"); immediate, undo bar through the replacement undo
-- [ ] Entfernen (song tools and song list) → "ohne Musik" rows (Zurückholen · Einzeln … · Löschen)
-- [ ] Current music page reduced to its video part (songs live in the editor now); it goes in phase 16
+(Phase 12b was split on 2026-11-29 — the "ohne Musik" rows need the steps' file anchors in the read
+model and an undoable delete of steps that have no place on the timeline; they move to 12c. 12b was
+built in parallel to phase 13 on `feat/rfc-109-phase-12b` and merged back.)
+- [x] + Song (single → Anfang/Ende hier; several → appended), add between in the song list
+- [x] Ersetzen ("Enthält auch … – mit ersetzen?", "Passt zu keinem Song" → "Als neuen Song anfügen"); immediate, undo bar through the replacement undo
+- [x] Entfernen (song tools and song list); the undo bar brings the song back
+- [x] Current music page reduced to its video part (songs live in the editor now); it goes in phase 16
+
+Decided while building (2026-11-29):
+- "+ Song" lives in the tool row when the line is at the end of the music (caption "Ende · m:ss") or there is no music yet ("Noch keine Musik", main tile), and in the song list (a "Song hier einfügen" row before each song, "Song hinzufügen" at the bottom). The timeline strip clips at the music's end, so there is no "+ Song" block inside the strip.
+- Adding: the chosen files upload together (caption "Neuer Song · polka · 62 %", failures stay until ✕), then become songs in the chosen order; inserting before a song is one order write. One file opens Zuschneiden of the new song right away — while the file is still being prepared the tool row reads "Wird vorbereitet …" (✕ back to the music) and the editor polls developing media like the old studio. Undo removes the added songs.
+- Ersetzen takes one file. After the upload the client polls `GET …/songs/{id}/replacement`, which now answers 200 `{ developing: true }` until the new file is analysed (409 stays for a failed file or one that is already another song). Only the song itself found → replaced at once; neighbours found → "Enthält auch Song 3 – mit ersetzen?" with *Mit ersetzen* / *Nur Song 2*; nothing found → "Passt zu keinem Song" + *Als neuen Song anfügen* (appends and opens Zuschneiden). The undo bar runs the replacement undo.
+- Entfernen (song tools, song list) deletes the song at once; the undo bar ("Song 2 entfernt · 3 Schritte ohne Musik") brings it back with `songReturnOf` (`@furria/studio/song-return`, tested): the file again with its cut and beat at its old place — or, when another song still plays the file (split halves), the nearest such song is widened over the removed range, split there and both cuts restored, then the order. Steps and keyframes follow by their file anchors.
+- Music page: `/acts/$actId/music` is gone; `/acts/$actId/videos` shows only the trainer videos (*Trainervideos*) until phase 16; the old setup wizard's music link opens the editor's song list. Removed: the song desk (`ActStudioMusicPanel`, `ActStudioSongDesk(Body)`, `ActStudioSongList`, `ActStudioSortedSongs`, `ActStudioSongSortRow`, `ActStudioWaveLayer`, `ActStudioCutLines`, `ActStudioCutEdgeLine`, `cut-desk`, `use-song-desk`, `use-cut-reach`, `use-act-studio-songs`), `StudioScreen.songs` and the old song remove/split mutations. New kit parts `KkRehearsalEditor.Insert` / `FilePick`, a remove key on `KkRehearsalEditor.Song`.
+
+### Phase 12c — Editor: steps without music
+Goal: steps whose music was removed or cut away show up in the editor and can be brought back or deleted.
+- [ ] Studio read model: every step carries its start and end anchor (file + moment)
+- [ ] "ohne Musik" chip (gold, dashed, count) in the step lane where the music was; tools Zurückholen (re-crop or re-add the music that holds them) · Einzeln … (one row per step: Zurückholen / Löschen) · Löschen
+- [ ] Löschen with the undo bar: the server keeps a one-level undo of the deleted steps (like the replacement undo)
+- [ ] Tests: Zurückholen plans (studio); deleting and restoring steps without music (backend)
 
 ### Phase 13 — Editor: steps and parts (helper 3)
 Goal: steps are made and changed at the line.
