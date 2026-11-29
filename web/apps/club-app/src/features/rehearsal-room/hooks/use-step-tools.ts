@@ -54,6 +54,7 @@ export interface StepTools {
   shift: BorderShift;
   menu: StepMenu;
   openMenu: () => void;
+  openFormation: () => void;
   split: () => void;
   fits: () => void;
 }
@@ -177,6 +178,10 @@ export const useStepTools = (
     openMenu: () => {
       player.pause();
       setMenuOpen(true);
+    },
+    openFormation: () => {
+      player.pause();
+      routes.openPicture(step.stepId);
     },
     split: () => {
       const atSeconds = splitSecondsOf(step, countMarks, player.position());

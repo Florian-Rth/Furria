@@ -183,7 +183,7 @@ export const KkStageInkDisc: FC<KkStageInkDiscProps> = ({
         transition:
           'background-color 160ms ease-out, color 160ms ease-out, outline-color 160ms ease-out, transform 160ms ease-out, opacity 160ms ease-out',
         '&[data-selected="true"]': {
-          outlineColor: palette(theme).primary.main,
+          outlineColor: palette(theme).info.main,
           transform: 'scale(1.12)',
         },
         '&[data-lifted="true"]': {

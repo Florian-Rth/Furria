@@ -1,6 +1,9 @@
 import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import AlignHorizontalCenterOutlinedIcon from '@mui/icons-material/AlignHorizontalCenterOutlined';
+import AlignVerticalCenterOutlinedIcon from '@mui/icons-material/AlignVerticalCenterOutlined';
 import AlternateEmailOutlinedIcon from '@mui/icons-material/AlternateEmailOutlined';
+import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
 import ArrowDownwardOutlinedIcon from '@mui/icons-material/ArrowDownwardOutlined';
 import ArrowUpwardOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
@@ -13,6 +16,7 @@ import CakeOutlinedIcon from '@mui/icons-material/CakeOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
@@ -44,6 +48,7 @@ import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import FitScreenOutlinedIcon from '@mui/icons-material/FitScreenOutlined';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
+import FlipOutlinedIcon from '@mui/icons-material/FlipOutlined';
 import FolderZipOutlinedIcon from '@mui/icons-material/FolderZipOutlined';
 import FormatBoldIcon from '@mui/icons-material/FormatBold';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
@@ -60,6 +65,7 @@ import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import HomeIcon from '@mui/icons-material/Home';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import HorizontalRuleOutlinedIcon from '@mui/icons-material/HorizontalRuleOutlined';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -101,14 +107,17 @@ import PolylineOutlinedIcon from '@mui/icons-material/PolylineOutlined';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import QrCode2OutlinedIcon from '@mui/icons-material/QrCode2Outlined';
+import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RedoOutlinedIcon from '@mui/icons-material/RedoOutlined';
 import RemoveOutlinedIcon from '@mui/icons-material/RemoveOutlined';
 import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded';
 import RotateLeftOutlinedIcon from '@mui/icons-material/RotateLeftOutlined';
 import RotateRightOutlinedIcon from '@mui/icons-material/RotateRightOutlined';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
+import ScatterPlotOutlinedIcon from '@mui/icons-material/ScatterPlotOutlined';
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import SelectAllOutlinedIcon from '@mui/icons-material/SelectAllOutlined';
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import SensorsOutlinedIcon from '@mui/icons-material/SensorsOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
@@ -277,7 +286,16 @@ export type KkIconName =
   | 'stepStart'
   | 'swap'
   | 'partStart'
-  | 'partEnd';
+  | 'partEnd'
+  | 'formation'
+  | 'shapes'
+  | 'shapeLine'
+  | 'shapeCircle'
+  | 'shapeBlock'
+  | 'rowAcross'
+  | 'rowDeep'
+  | 'mirror'
+  | 'selectAll';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -431,6 +449,15 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   swap: SwapHorizOutlinedIcon,
   partStart: BookmarkAddOutlinedIcon,
   partEnd: KeyboardTabOutlinedIcon,
+  formation: ScatterPlotOutlinedIcon,
+  shapes: CategoryOutlinedIcon,
+  shapeLine: HorizontalRuleOutlinedIcon,
+  shapeCircle: RadioButtonUncheckedOutlinedIcon,
+  shapeBlock: AppsOutlinedIcon,
+  rowAcross: AlignVerticalCenterOutlinedIcon,
+  rowDeep: AlignHorizontalCenterOutlinedIcon,
+  mirror: FlipOutlinedIcon,
+  selectAll: SelectAllOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {

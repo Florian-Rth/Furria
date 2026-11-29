@@ -149,6 +149,7 @@ import { Route as AppBeerListManagePersonsPersonIdRouteImport } from './routes/_
 import { Route as AppBeerListManageDrinksBeerDrinkIdRouteImport } from './routes/_app/beer-list_.manage.drinks_.$beerDrinkId'
 import { Route as AppActsActIdStepsStepIdRouteImport } from './routes/_app/acts_.$actId_.steps.$stepId'
 import { Route as AppActsActIdEditSongsRouteImport } from './routes/_app/acts_.$actId_.edit.songs'
+import { Route as AppActsActIdEditOpeningRouteImport } from './routes/_app/acts_.$actId_.edit.opening'
 import { Route as AppActsActIdEditHistoryRouteImport } from './routes/_app/acts_.$actId_.edit.history'
 import { Route as AppPersonalProfileSecurityPasswordRouteImport } from './routes/_app/_personal.profile_.security_.password'
 import { Route as AppPersonalProfileSecurityLoginEmailRouteImport } from './routes/_app/_personal.profile_.security_.login-email'
@@ -168,6 +169,7 @@ import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './route
 import { Route as AppActsActIdEditStepsNewRouteImport } from './routes/_app/acts_.$actId_.edit.steps.new'
 import { Route as AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport } from './routes/_app/_personal.profile_.security_.passkeys.$passkeyId'
 import { Route as AppActsActIdEditStepsStepIdSwapRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.swap'
+import { Route as AppActsActIdEditStepsStepIdFormationRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.formation'
 import { Route as AppActsActIdEditSongsSongIdCropRouteImport } from './routes/_app/acts_.$actId_.edit.songs_.$songId.crop'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -911,6 +913,11 @@ const AppActsActIdEditSongsRoute = AppActsActIdEditSongsRouteImport.update({
   path: '/songs',
   getParentRoute: () => AppActsActIdEditRoute,
 } as any)
+const AppActsActIdEditOpeningRoute = AppActsActIdEditOpeningRouteImport.update({
+  id: '/opening',
+  path: '/opening',
+  getParentRoute: () => AppActsActIdEditRoute,
+} as any)
 const AppActsActIdEditHistoryRoute = AppActsActIdEditHistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -1022,6 +1029,12 @@ const AppActsActIdEditStepsStepIdSwapRoute =
   AppActsActIdEditStepsStepIdSwapRouteImport.update({
     id: '/steps/$stepId/swap',
     path: '/steps/$stepId/swap',
+    getParentRoute: () => AppActsActIdEditRoute,
+  } as any)
+const AppActsActIdEditStepsStepIdFormationRoute =
+  AppActsActIdEditStepsStepIdFormationRouteImport.update({
+    id: '/steps/$stepId/formation',
+    path: '/steps/$stepId/formation',
     getParentRoute: () => AppActsActIdEditRoute,
   } as any)
 const AppActsActIdEditSongsSongIdCropRoute =
@@ -1148,6 +1161,7 @@ export interface FileRoutesByFullPath {
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/profile/security/password': typeof AppPersonalProfileSecurityPasswordRoute
   '/acts/$actId/edit/history': typeof AppActsActIdEditHistoryRoute
+  '/acts/$actId/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/acts/$actId/edit/songs': typeof AppActsActIdEditSongsRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
@@ -1188,6 +1202,7 @@ export interface FileRoutesByFullPath {
   '/manage/persons/intakes/$intakeId/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/manage/persons/intakes/$intakeId/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
+  '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 export interface FileRoutesByTo {
@@ -1305,6 +1320,7 @@ export interface FileRoutesByTo {
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/profile/security/password': typeof AppPersonalProfileSecurityPasswordRoute
   '/acts/$actId/edit/history': typeof AppActsActIdEditHistoryRoute
+  '/acts/$actId/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/acts/$actId/edit/songs': typeof AppActsActIdEditSongsRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
@@ -1345,6 +1361,7 @@ export interface FileRoutesByTo {
   '/manage/persons/intakes/$intakeId/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/manage/persons/intakes/$intakeId/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
+  '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 export interface FileRoutesById {
@@ -1468,6 +1485,7 @@ export interface FileRoutesById {
   '/_app/_personal/profile_/security_/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/_app/_personal/profile_/security_/password': typeof AppPersonalProfileSecurityPasswordRoute
   '/_app/acts_/$actId_/edit/history': typeof AppActsActIdEditHistoryRoute
+  '/_app/acts_/$actId_/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/_app/acts_/$actId_/edit/songs': typeof AppActsActIdEditSongsRoute
   '/_app/acts_/$actId_/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/_app/beer-list_/manage/drinks_/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
@@ -1508,6 +1526,7 @@ export interface FileRoutesById {
   '/_app/manage/persons_/intakes_/$intakeId_/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/_app/manage/persons_/intakes_/$intakeId_/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
   '/_app/acts_/$actId_/edit/songs_/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
+  '/_app/acts_/$actId_/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 export interface FileRouteTypes {
@@ -1629,6 +1648,7 @@ export interface FileRouteTypes {
     | '/profile/security/login-email'
     | '/profile/security/password'
     | '/acts/$actId/edit/history'
+    | '/acts/$actId/edit/opening'
     | '/acts/$actId/edit/songs'
     | '/acts/$actId/steps/$stepId'
     | '/beer-list/manage/drinks/$beerDrinkId'
@@ -1669,6 +1689,7 @@ export interface FileRouteTypes {
     | '/manage/persons/intakes/$intakeId/edit'
     | '/manage/persons/intakes/$intakeId/review'
     | '/acts/$actId/edit/songs/$songId/crop'
+    | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1786,6 +1807,7 @@ export interface FileRouteTypes {
     | '/profile/security/login-email'
     | '/profile/security/password'
     | '/acts/$actId/edit/history'
+    | '/acts/$actId/edit/opening'
     | '/acts/$actId/edit/songs'
     | '/acts/$actId/steps/$stepId'
     | '/beer-list/manage/drinks/$beerDrinkId'
@@ -1826,6 +1848,7 @@ export interface FileRouteTypes {
     | '/manage/persons/intakes/$intakeId/edit'
     | '/manage/persons/intakes/$intakeId/review'
     | '/acts/$actId/edit/songs/$songId/crop'
+    | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
   id:
     | '__root__'
@@ -1948,6 +1971,7 @@ export interface FileRouteTypes {
     | '/_app/_personal/profile_/security_/login-email'
     | '/_app/_personal/profile_/security_/password'
     | '/_app/acts_/$actId_/edit/history'
+    | '/_app/acts_/$actId_/edit/opening'
     | '/_app/acts_/$actId_/edit/songs'
     | '/_app/acts_/$actId_/steps/$stepId'
     | '/_app/beer-list_/manage/drinks_/$beerDrinkId'
@@ -1988,6 +2012,7 @@ export interface FileRouteTypes {
     | '/_app/manage/persons_/intakes_/$intakeId_/edit'
     | '/_app/manage/persons_/intakes_/$intakeId_/review'
     | '/_app/acts_/$actId_/edit/songs_/$songId/crop'
+    | '/_app/acts_/$actId_/edit/steps/$stepId/formation'
     | '/_app/acts_/$actId_/edit/steps/$stepId/swap'
   fileRoutesById: FileRoutesById
 }
@@ -2988,6 +3013,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdEditSongsRouteImport
       parentRoute: typeof AppActsActIdEditRoute
     }
+    '/_app/acts_/$actId_/edit/opening': {
+      id: '/_app/acts_/$actId_/edit/opening'
+      path: '/opening'
+      fullPath: '/acts/$actId/edit/opening'
+      preLoaderRoute: typeof AppActsActIdEditOpeningRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
     '/_app/acts_/$actId_/edit/history': {
       id: '/_app/acts_/$actId_/edit/history'
       path: '/history'
@@ -3121,6 +3153,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdEditStepsStepIdSwapRouteImport
       parentRoute: typeof AppActsActIdEditRoute
     }
+    '/_app/acts_/$actId_/edit/steps/$stepId/formation': {
+      id: '/_app/acts_/$actId_/edit/steps/$stepId/formation'
+      path: '/steps/$stepId/formation'
+      fullPath: '/acts/$actId/edit/steps/$stepId/formation'
+      preLoaderRoute: typeof AppActsActIdEditStepsStepIdFormationRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
     '/_app/acts_/$actId_/edit/songs_/$songId/crop': {
       id: '/_app/acts_/$actId_/edit/songs_/$songId/crop'
       path: '/songs/$songId/crop'
@@ -3224,17 +3263,22 @@ const AppManageGroupMatcherRouteWithChildren =
 
 interface AppActsActIdEditRouteChildren {
   AppActsActIdEditHistoryRoute: typeof AppActsActIdEditHistoryRoute
+  AppActsActIdEditOpeningRoute: typeof AppActsActIdEditOpeningRoute
   AppActsActIdEditSongsRoute: typeof AppActsActIdEditSongsRoute
   AppActsActIdEditStepsNewRoute: typeof AppActsActIdEditStepsNewRoute
   AppActsActIdEditSongsSongIdCropRoute: typeof AppActsActIdEditSongsSongIdCropRoute
+  AppActsActIdEditStepsStepIdFormationRoute: typeof AppActsActIdEditStepsStepIdFormationRoute
   AppActsActIdEditStepsStepIdSwapRoute: typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 
 const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
   AppActsActIdEditHistoryRoute: AppActsActIdEditHistoryRoute,
+  AppActsActIdEditOpeningRoute: AppActsActIdEditOpeningRoute,
   AppActsActIdEditSongsRoute: AppActsActIdEditSongsRoute,
   AppActsActIdEditStepsNewRoute: AppActsActIdEditStepsNewRoute,
   AppActsActIdEditSongsSongIdCropRoute: AppActsActIdEditSongsSongIdCropRoute,
+  AppActsActIdEditStepsStepIdFormationRoute:
+    AppActsActIdEditStepsStepIdFormationRoute,
   AppActsActIdEditStepsStepIdSwapRoute: AppActsActIdEditStepsStepIdSwapRoute,
 }
 

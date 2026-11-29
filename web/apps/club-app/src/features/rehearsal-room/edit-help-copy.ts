@@ -19,6 +19,14 @@ export const EDIT_HELP = {
     title: 'Teile',
     text: 'Unter „Mehr“ beginnt mit „Teil beginnt hier“ ein Teil am Schritt an der Linie. Er reicht bis zum nächsten Teil oder bis zum letzten Schritt; liegt der Schritt schon in einem Teil, wird dieser dort geteilt. „Teil endet hier“ kürzt einen Teil oder verlängert den Teil davor bis hierher. Dort benennst du den Teil auch oder löst ihn auf, die Schritte bleiben.',
   },
+  formation: {
+    title: 'Aufstellung',
+    text: '„Aufstellung“ zeigt, wo alle am Ende des Schritts stehen, und die Wege dorthin. Tippe einen Platz an, halte weitere, um mehrere zu wählen, und ziehe sie an ihren Platz. Die Leiste darunter wechselt zu „Anfang“ – wo alle vor dem ersten Schritt stehen – und zu den anderen Schritten. Ein Schritt ohne eigene Aufstellung behält die davor.',
+  },
+  shapes: {
+    title: 'Formen und Übernehmen',
+    text: '„Formen“ stellt die gewählten Plätze oder alle in eine Linie, einen Kreis, einen Block oder eine Reihe; jeder nimmt dabei den kürzesten Weg, sodass sich keine Wege kreuzen. „Spiegeln“ tauscht links und rechts. „Übernehmen“ setzt die Aufstellung eines anderen Schritts ein.',
+  },
   check: {
     title: 'Grenzen prüfen',
     text: 'Gelb gestrichelte Grenzen hat die App nach einer neuen Musikfassung nur geschätzt. Hör sie dir an und tippe „Passt“ oder verschiebe sie mit den Pfeilen.',

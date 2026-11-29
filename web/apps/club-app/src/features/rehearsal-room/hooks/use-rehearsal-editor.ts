@@ -16,6 +16,7 @@ import {
   editCropLinkOf,
   editHistoryLinkOf,
   editorLinkOf,
+  editPictureLinkOf,
   editSongsLinkOf,
   editSwapLinkOf,
   editTapsLinkOf,
@@ -28,12 +29,16 @@ const SONGS_ROUTE_ID = '/_app/acts_/$actId_/edit/songs';
 const CROP_ROUTE_ID = '/_app/acts_/$actId_/edit/songs_/$songId/crop';
 const TAPS_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/new';
 const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
+const OPENING_ROUTE_ID = '/_app/acts_/$actId_/edit/opening';
+const FORMATION_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/formation';
 const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
   HISTORY_ROUTE_ID,
   SONGS_ROUTE_ID,
   CROP_ROUTE_ID,
   TAPS_ROUTE_ID,
   SWAP_ROUTE_ID,
+  OPENING_ROUTE_ID,
+  FORMATION_ROUTE_ID,
 ]);
 
 export interface EditorSource {
@@ -52,6 +57,10 @@ export interface EditorMenu {
   settings: KkRehearsalPracticeLink;
 }
 
+export interface PictureRoute {
+  stepId: number | null;
+}
+
 export interface EditorRoutes {
   historyOpen: boolean;
   songsOpen: boolean;
@@ -59,11 +68,14 @@ export interface EditorRoutes {
   tapsOpen: boolean;
   tapsFrom: number | null;
   swapStepId: number | null;
+  picture: PictureRoute | null;
   editor: RehearsalLink | null;
   openSongs: () => void;
   openCrop: (songId: number) => void;
   openTaps: (fromSeconds: number) => void;
   openSwap: (stepId: number) => void;
+  openPicture: (stepId: number | null) => void;
+  showPicture: (stepId: number | null) => void;
   close: () => void;
 }
 
@@ -79,6 +91,14 @@ export interface RehearsalEditor {
   routes: EditorRoutes;
 }
 
+const pictureRouteOf = (opening: boolean, stepId: number | null): PictureRoute | null => {
+  if (opening) {
+    return { stepId: null };
+  }
+
+  return stepId === null ? null : { stepId };
+};
+
 export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): RehearsalEditor => {
   const rehearsal = useRehearsalAct(rawActId, search);
   const { load, actId, editable, origin, go } = rehearsal;
@@ -91,6 +111,9 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const cropMatch = useMatch({ from: CROP_ROUTE_ID, shouldThrow: false });
   const tapsMatch = useMatch({ from: TAPS_ROUTE_ID, shouldThrow: false });
   const swapMatch = useMatch({ from: SWAP_ROUTE_ID, shouldThrow: false });
+  const openingMatch = useMatch({ from: OPENING_ROUTE_ID, shouldThrow: false });
+  const formationMatch = useMatch({ from: FORMATION_ROUTE_ID, shouldThrow: false });
+  const formationStepId = stepIdOfParam(formationMatch?.params.stepId);
   const data = load.query.data;
   const studio = data?.studio ?? null;
   const away = data !== undefined && (studio === null || !editable);
@@ -146,6 +169,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       tapsOpen: tapsMatch !== undefined,
       tapsFrom,
       swapStepId: stepIdOfParam(swapMatch?.params.stepId),
+      picture: pictureRouteOf(openingMatch !== undefined, formationStepId),
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
         open((id) => editSongsLinkOf(id, origin));
@@ -159,6 +183,14 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       },
       openSwap: (stepId) => {
         open((id) => editSwapLinkOf(id, stepId, origin));
+      },
+      openPicture: (stepId) => {
+        open((id) => editPictureLinkOf(id, stepId, origin));
+      },
+      showPicture: (stepId) => {
+        if (actId !== null) {
+          go(editPictureLinkOf(actId, stepId, origin), true);
+        }
       },
       close: () => {
         const onChildRoute = router.state.matches.some((match) =>

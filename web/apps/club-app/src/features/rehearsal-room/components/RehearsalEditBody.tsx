@@ -12,6 +12,7 @@ import { useSongIntake } from '../hooks/use-song-intake';
 import { useSongReplacement } from '../hooks/use-song-replacement';
 import { RehearsalEditCrop } from './RehearsalEditCrop';
 import { RehearsalEditFilePicks } from './RehearsalEditFilePicks';
+import { RehearsalEditFormation } from './RehearsalEditFormation';
 import { RehearsalEditHistorySheet } from './RehearsalEditHistorySheet';
 import { RehearsalEditLine } from './RehearsalEditLine';
 import { RehearsalEditLooseSheet } from './RehearsalEditLooseSheet';
@@ -43,9 +44,19 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
       onOpenSongs={routes.openSongs}
     />
   );
+  const pictured =
+    routes.picture === null ? (
+      free
+    ) : (
+      <RehearsalEditFormation
+        stepId={routes.picture.stepId}
+        editor={routes.editor}
+        onLeave={routes.close}
+      />
+    );
   const line =
     routes.swapStepId === null ? (
-      free
+      pictured
     ) : (
       <RehearsalEditSwap
         key={routes.swapStepId}

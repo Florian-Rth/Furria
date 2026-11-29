@@ -4,6 +4,7 @@ import { KkRehearsalEditorList } from './internal/layout/KkRehearsalEditorList';
 import { KkRehearsalEditorNudges } from './internal/layout/KkRehearsalEditorNudges';
 import { KkRehearsalEditorOverlay } from './internal/layout/KkRehearsalEditorOverlay';
 import { KkRehearsalEditorPicture } from './internal/layout/KkRehearsalEditorPicture';
+import { KkRehearsalEditorRail } from './internal/layout/KkRehearsalEditorRail';
 import { KkRehearsalEditorReadout } from './internal/layout/KkRehearsalEditorReadout';
 import { KkRehearsalEditorRoot } from './internal/layout/KkRehearsalEditorRoot';
 import { KkRehearsalEditorRow } from './internal/layout/KkRehearsalEditorRow';
@@ -23,6 +24,7 @@ import { KkRehearsalEditorNudge } from './internal/ui/KkRehearsalEditorNudge';
 import { KkRehearsalEditorSaved } from './internal/ui/KkRehearsalEditorSaved';
 import { KkRehearsalEditorShift } from './internal/ui/KkRehearsalEditorShift';
 import { KkRehearsalEditorSong } from './internal/ui/KkRehearsalEditorSong';
+import { KkRehearsalEditorStill } from './internal/ui/KkRehearsalEditorStill';
 import { KkRehearsalEditorTile } from './internal/ui/KkRehearsalEditorTile';
 import { KkRehearsalEditorTitle } from './internal/ui/KkRehearsalEditorTitle';
 import { KkRehearsalEditorUndo } from './internal/ui/KkRehearsalEditorUndo';
@@ -33,6 +35,7 @@ export type { KkRehearsalEditorTone } from './internal/editor-paint';
 export type { KkRehearsalEditorLooseKey } from './internal/ui/KkRehearsalEditorLoose';
 export type { KkRehearsalEditorMove } from './internal/ui/KkRehearsalEditorMoveKey';
 export type { KkRehearsalEditorSaveState } from './internal/ui/KkRehearsalEditorSaved';
+export type { KkRehearsalEditorStillState } from './internal/ui/KkRehearsalEditorStill';
 export type { KkRehearsalEditorEmphasis } from './internal/ui/KkRehearsalEditorTile';
 export type { KkRehearsalEditorVersionMark } from './internal/ui/KkRehearsalEditorVersion';
 
@@ -66,4 +69,6 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Loose: KkRehearsalEditorLoose,
   FilePick: KkRehearsalEditorFilePick,
   Version: KkRehearsalEditorVersion,
+  Rail: KkRehearsalEditorRail,
+  Still: KkRehearsalEditorStill,
 });

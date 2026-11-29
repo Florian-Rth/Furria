@@ -294,15 +294,22 @@ export const endAnchorAt = (segments: readonly MusicCut[], seconds: number): Mus
 const turnOf = (degrees: number | null): number | null =>
   degrees === null ? null : ((degrees % FULL_TURN_DEGREES) + FULL_TURN_DEGREES) % FULL_TURN_DEGREES;
 
+const NO_STEP_ENDS: readonly number[] = [];
+
 export const anchoredTrackOf = (
   stored: readonly Keyframe[],
   timed: readonly TimedKeyframe[],
   segments: readonly MusicSegment[],
   stage: StageSize,
+  stepEnds: readonly number[] = NO_STEP_ENDS,
 ): Keyframe[] => {
   const offTimeline = stored.filter((keyframe) => timelineSecondsOf(segments, keyframe) === null);
+  const endsAStep = (seconds: number): boolean =>
+    stepEnds.some((end) => Math.abs(end - seconds) <= KEY_TOLERANCE_SECONDS);
   const onTimeline = timed.flatMap((keyframe) => {
-    const anchor = anchorAt(segments, keyframe.seconds);
+    const anchor = endsAStep(keyframe.seconds)
+      ? endAnchorAt(segments, keyframe.seconds)
+      : anchorAt(segments, keyframe.seconds);
 
     return anchor === null
       ? []

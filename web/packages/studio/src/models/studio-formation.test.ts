@@ -138,6 +138,16 @@ describe('anchoredTrackOf', () => {
       stored(99, 3),
     ]);
   });
+
+  it.each([
+    { case: 'a step ends there', stepEnds: [30], expected: stored(11, 40) },
+    { case: 'only a step starts there', stepEnds: [], expected: stored(12, 5) },
+  ])(
+    'anchors a keyframe on a song border in the song that holds it when $case',
+    ({ stepEnds, expected }) => {
+      expect(anchoredTrackOf([], [key(30, 0, 0)], mix, stage, stepEnds)).toEqual([expected]);
+    },
+  );
 });
 
 describe('baseVersionOf', () => {

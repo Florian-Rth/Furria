@@ -1,4 +1,5 @@
 import type { SaveStatus } from '@furria/studio/autosave';
+import type { FormationShape } from '@furria/studio/formation-shapes';
 import type { StepBorderSide } from '@furria/studio/studio-changes';
 import type { CutEdge } from '@furria/studio/studio-cuts';
 import { clockOf } from '@furria/studio/timeline-step-copy';
@@ -278,3 +279,82 @@ export const looseDeletedOf = (count: number): string => `${stepCountTextOf(coun
 export const bringBackLabelOf = (name: string): string => `${name} zurückholen`;
 
 export const deleteLabelOf = (name: string): string => `${name} löschen`;
+
+export const FORMATION = 'Aufstellung';
+export const FORMATION_CLOSE = 'Aufstellung schließen';
+export const FORMATION_PICTURE_LABEL =
+  'Aufstellung auf der Bühne: Platz antippen wählt ihn, halten wählt mehrere, ziehen verschiebt';
+export const FORMATION_TOOLS_LABEL = 'Werkzeuge für die Aufstellung';
+export const FORMATION_RAIL_LABEL = 'Aufstellungen des Tanzes';
+export const OPENING = 'Anfang';
+export const SHAPES = 'Formen';
+export const COPY_FROM = 'Übernehmen';
+export const COPY_FROM_TITLE = 'Übernehmen von';
+export const SELECT_ALL = 'Alle wählen';
+export const SELECTION_CLEAR = 'Auswahl aufheben';
+export const FREE_SPOT = 'frei';
+export const NO_SPOTS = 'Noch keine Plätze';
+
+const SHAPE_TEXT: Record<FormationShape, string> = {
+  line: 'Linie',
+  circle: 'Kreis',
+  block: 'Block',
+  rowAcross: 'Reihe quer',
+  rowDeep: 'Reihe tief',
+  mirror: 'Spiegeln',
+};
+
+const SHAPED_TEXT: Record<FormationShape, string> = {
+  line: 'Linie gestellt',
+  circle: 'Kreis gestellt',
+  block: 'Block gestellt',
+  rowAcross: 'Reihe quer gestellt',
+  rowDeep: 'Reihe tief gestellt',
+  mirror: 'Gespiegelt',
+};
+
+export const shapeTextOf = (shape: FormationShape): string => SHAPE_TEXT[shape];
+
+export const shapedTextOf = (shape: FormationShape): string => SHAPED_TEXT[shape];
+
+const spotsTextOf = (count: number): string => (count === 1 ? '1 Platz' : `${count} Plätze`);
+
+export const pictureNameOf = (number: number | null): string =>
+  number === null ? OPENING : `Schritt ${number}`;
+
+export const pictureTitleOf = (stepTitle: string): string => `${stepTitle} · Ende`;
+
+export const stillTextOf = (number: number | null): string =>
+  number === null ? OPENING : String(number);
+
+export const stillLabelOf = (
+  number: number | null,
+  stepTitle: string,
+  suggested: boolean,
+): string => {
+  const picture =
+    number === null ? 'Aufstellung am Anfang' : `Aufstellung am Ende von ${stepTitle}`;
+
+  return suggested ? `${picture}, vorgeschlagen` : picture;
+};
+
+const ofSpotsTextOf = (all: number): string => (all === 1 ? '1 Platz' : `${all} Plätzen`);
+
+export const placedFactOf = (placed: number, all: number): string => {
+  if (all === 0) {
+    return NO_SPOTS;
+  }
+
+  return placed === all ? spotsTextOf(all) : `${placed} von ${ofSpotsTextOf(all)}`;
+};
+
+export const pickedTextOf = (count: number): string => `${spotsTextOf(count)} gewählt`;
+
+export const scopeTextOf = (picked: number, all: number): string =>
+  picked > 0 ? pickedTextOf(picked) : `Alle ${spotsTextOf(all)}`;
+
+export const movedTextOf = (count: number): string =>
+  count === 1 ? 'Platz verschoben' : `${count} Plätze verschoben`;
+
+export const copiedFromOf = (number: number | null): string =>
+  number === null ? 'Vom Anfang übernommen' : `Von Schritt ${number} übernommen`;

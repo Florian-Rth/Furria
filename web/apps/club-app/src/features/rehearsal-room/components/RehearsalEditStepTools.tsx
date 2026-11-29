@@ -1,7 +1,7 @@
 import type { TimedStudioStep } from '@furria/studio/music-timeline';
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
-import { BORDER_FITS, EDITOR_TOOLS_LABEL, SPLIT, STEP_MORE } from '../edit-copy';
+import { BORDER_FITS, EDITOR_TOOLS_LABEL, FORMATION, SPLIT, STEP_MORE } from '../edit-copy';
 import { useNaming } from '../hooks/use-naming';
 import { useStepTools } from '../hooks/use-step-tools';
 import { RehearsalEditBorderShift } from './RehearsalEditBorderShift';
@@ -43,6 +43,7 @@ export const RehearsalEditStepTools: FC<RehearsalEditStepToolsProps> = ({ step }
         </KkRehearsalEditor.Caption>
         <KkRehearsalEditor.Row>
           {first}
+          <KkRehearsalEditor.Tile icon="formation" text={FORMATION} onPress={tools.openFormation} />
           <RehearsalEditBorderShift shift={tools.shift} />
           <KkRehearsalEditor.More
             label={STEP_MORE}

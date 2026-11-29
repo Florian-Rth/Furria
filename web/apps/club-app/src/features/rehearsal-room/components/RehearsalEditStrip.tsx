@@ -4,6 +4,7 @@ import type { TimelineSongList } from '@furria/studio/studio-timeline-layers';
 import { TimelineFlash } from '@furria/studio/TimelineFlash';
 import { TimelineLoose } from '@furria/studio/TimelineLoose';
 import { TimelineOpenStep } from '@furria/studio/TimelineOpenStep';
+import type { TimelineDensity } from '@furria/studio/timeline-geometry';
 import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
@@ -21,6 +22,7 @@ interface RehearsalEditStripProps {
   draft?: TapDraft | null;
   pickedStepId?: number | null;
   loose?: EditorStripLoose | null;
+  density?: Extract<TimelineDensity, 'track' | 'strip'>;
 }
 
 export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
@@ -30,6 +32,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   draft = null,
   pickedStepId = null,
   loose = null,
+  density = 'track',
 }) => {
   const { playback, tone } = useEditor();
   const strip = useEditorStrip(songs, draft, loose);
@@ -60,12 +63,14 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
     ),
   };
   const videos = strip.videos.length === 0 ? null : { blocks: strip.videos };
+  const ruler = density === 'track';
+  const tag = ruler ? strip.tag : null;
 
   return (
     <KkRehearsalPractice.Strip>
       <StudioTimeline
         label={EDITOR_TIMELINE_LABEL}
-        density="track"
+        density={density}
         length={playback.length}
         centre={strip.centre}
         parts={parts}
@@ -73,8 +78,8 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
         steps={steps}
         videos={videos}
         songList={songList}
-        playheadTag={strip.tag}
-        ruler
+        playheadTag={tag}
+        ruler={ruler}
       />
     </KkRehearsalPractice.Strip>
   );

@@ -121,7 +121,7 @@
     "./soft-screen": "./src/jobs/soft-screen.ts",
     "./stage-framing": "./src/stage/stage-framing.ts",
     "./stage-grid": "./src/stage/stage-grid.ts",
-    "./stage-names": "./src/jobs/stage-names.ts",
+    "./stage-names": "./src/stage/stage-names.ts",
     "./stage-view": "./src/models/stage-view.ts",
     "./stage-writes": "./src/jobs/stage-writes.ts",
     "./stage-zoom": "./src/stage/stage-zoom.ts",
@@ -159,7 +159,7 @@
     "./studio-uploads": "./src/editor/studio-uploads.ts",
     "./studio-videos": "./src/models/studio-videos.ts",
     "./use-arrange": "./src/jobs/use-arrange.ts",
-    "./use-box-size": "./src/jobs/use-box-size.ts",
+    "./use-box-size": "./src/stage/use-box-size.ts",
     "./use-cast-job": "./src/jobs/use-cast-job.ts",
     "./use-current-job": "./src/jobs/use-current-job.ts",
     "./use-formation-job": "./src/jobs/use-formation-job.ts",
@@ -244,7 +244,10 @@
     "./TimelineOpenStep": "./src/timeline/TimelineOpenStep.tsx",
     "./TimelineFlash": "./src/timeline/TimelineFlash.tsx",
     "./TimelineLoose": "./src/timeline/TimelineLoose.tsx",
-    "./timeline-geometry": "./src/timeline/timeline-geometry.ts"
+    "./timeline-geometry": "./src/timeline/timeline-geometry.ts",
+    "./shortest-assignment": "./src/models/shortest-assignment.ts",
+    "./step-pictures": "./src/rehearsal/step-pictures.ts",
+    "./formation-shapes": "./src/rehearsal/formation-shapes.ts"
   },
   "scripts": {
     "test": "vitest run",
