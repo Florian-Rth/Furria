@@ -1,0 +1,24 @@
+import { KkHelp } from '@furria/ui/KkHelp';
+import type { FC } from 'react';
+import { ScreenHelp } from '@/features/help/components/ScreenHelp';
+import { EDIT_HELP } from '../edit-help-copy';
+
+const HINTS = [
+  EDIT_HELP.line,
+  EDIT_HELP.songs,
+  EDIT_HELP.crop,
+  EDIT_HELP.undo,
+  EDIT_HELP.saved,
+  EDIT_HELP.more,
+];
+
+export const RehearsalEditHelp: FC = () => {
+  const hints = HINTS.map((hint) => (
+    <KkHelp.Hint key={hint.title}>
+      <KkHelp.Title>{hint.title}</KkHelp.Title>
+      <KkHelp.Text>{hint.text}</KkHelp.Text>
+    </KkHelp.Hint>
+  ));
+
+  return <ScreenHelp>{hints}</ScreenHelp>;
+};

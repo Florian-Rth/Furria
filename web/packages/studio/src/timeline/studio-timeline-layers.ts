@@ -11,6 +11,7 @@ import type { TimelineRegion } from './internal/ui/TimelineRegions';
 import type { TimelineStep } from './internal/ui/TimelineSteps';
 
 export const TIMELINE_LANE = {
+  wave: 'wave',
   parts: 'parts',
   steps: 'steps',
   videos: 'videos',
@@ -32,6 +33,7 @@ export interface TimelineWaveLayer {
   beats?: readonly TimelineMark[];
   regions?: readonly TimelineRegion[];
   trim?: TimelineRange | null;
+  cutAway?: readonly TimelineRange[];
   handles?: readonly TimelineHandle[];
   note?: ReactNode;
 }
@@ -67,4 +69,9 @@ export interface TimelineVideosLayer {
 export interface TimelineKeysLayer {
   diamonds: readonly TimelineDiamond[];
   note?: ReactNode;
+}
+
+export interface TimelineSongList {
+  label: string;
+  onOpen: () => void;
 }

@@ -27,6 +27,14 @@ export const rehearsalCard: CSSObject = {
   borderRadius: `${kkTokens.radius.base}px`,
 };
 
+export const rehearsalPicture: CSSObject = {
+  position: 'relative',
+  flex: '1 1 0',
+  ...rehearsalCard,
+  borderRadius: `${kkTokens.radius.base}px`,
+  isolation: 'isolate',
+};
+
 export const rehearsalReach = (theme: Theme): CSSObject => ({
   color: 'inherit',
   textAlign: 'left',

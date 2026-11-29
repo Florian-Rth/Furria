@@ -4,10 +4,12 @@ import MusicNoteRoundedIcon from '@mui/icons-material/MusicNoteRounded';
 import RouteRoundedIcon from '@mui/icons-material/RouteRounded';
 import VideocamRoundedIcon from '@mui/icons-material/VideocamRounded';
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import Stack from '@mui/material/Stack';
 import type { SvgIconProps } from '@mui/material/SvgIcon';
 import Typography from '@mui/material/Typography';
 import type { ComponentType, FC } from 'react';
+import { focusRing } from '../../../internal/focus-ring';
 import { inkWash } from '../../../internal/ink-wash';
 import type { KkSx } from '../../../kk-sx';
 import { kkTokens } from '../../../tokens';
@@ -33,10 +35,17 @@ const RULER_LINE = {
 const SETUP_SCALE = '[data-kk-timeline-scale="setup"] &';
 const SETUP_ICON = '1rem';
 
+export interface KkTimelineLaneAction {
+  lane: KkTimelineLaneKind;
+  label: string;
+  onPress: () => void;
+}
+
 interface KkTimelineLaneKeysProps {
   rows: KkTimelineRows;
   labels: KkTimelineLaneLabels;
   focus?: KkTimelineLaneKind | null;
+  action?: KkTimelineLaneAction | null;
   sx?: KkSx;
 }
 
@@ -44,6 +53,7 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
   rows,
   labels,
   focus = null,
+  action = null,
   sx,
 }) => {
   const keys = shownLanesOf(rows).map((kind) => {
@@ -63,11 +73,18 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
         </Typography>
       );
 
+    const pressable = action?.lane === kind;
+
     return (
       <Stack
         key={kind}
         direction="row"
+        component={pressable ? ButtonBase : 'div'}
+        aria-hidden={pressable ? undefined : true}
+        aria-label={pressable ? action.label : undefined}
+        onClick={pressable ? action.onPress : undefined}
         data-kk-timeline-lane-key={kind}
+        data-pressable={pressable}
         data-focus={kind === focus}
         title={labels[kind]}
         style={LANE_PLACES[kind]}
@@ -85,6 +102,11 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
             color: 'text.primary',
             backgroundColor: inkWash(theme, '9%'),
           },
+          '&[data-pressable="true"]': {
+            color: 'text.primary',
+            cursor: 'pointer',
+            ...focusRing(theme),
+          },
         })}
       >
         {icon}
@@ -95,7 +117,6 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
 
   return (
     <Box
-      aria-hidden
       data-kk-timeline-lane-keys
       sx={[
         {

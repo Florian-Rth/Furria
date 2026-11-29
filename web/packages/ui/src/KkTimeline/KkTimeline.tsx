@@ -49,6 +49,7 @@ export type {
 } from './internal/ui/KkTimelineBracket';
 export type { KkTimelineHandleTone } from './internal/ui/KkTimelineHandle';
 export type { KkTimelineKeyframeMark } from './internal/ui/KkTimelineKeyframes';
+export type { KkTimelineLaneAction } from './internal/ui/KkTimelineLaneKeys';
 export type { KkTimelineLaneSetupState } from './internal/ui/KkTimelineLaneSetup';
 export type { KkTimelineLoopRange } from './internal/ui/KkTimelineLoop';
 export type { KkTimelineMark } from './internal/ui/KkTimelineMarks';

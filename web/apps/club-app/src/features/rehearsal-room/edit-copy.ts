@@ -1,0 +1,110 @@
+import type { SaveStatus } from '@furria/studio/autosave';
+import type { CutEdge } from '@furria/studio/studio-cuts';
+import { clockOf } from '@furria/studio/timeline-step-copy';
+
+export const EDITOR_SCREEN_LABEL = 'Bearbeiten';
+export const EDITOR_PICTURE_LABEL = 'Bühne und Trainervideo an der Linie';
+export const EDITOR_TIMELINE_LABEL = 'Der Tanz auf der Musik, ziehen verschiebt die Linie';
+export const EDITOR_TOOLS_LABEL = 'Werkzeuge an der Linie';
+export const EDITOR_MENU_LABEL = 'Mehr zum Bearbeiten';
+export const HISTORY_TITLE = 'Verlauf';
+export const SONGS_TITLE = 'Songs';
+export const SONGS_OPEN_LABEL = 'Songs ordnen';
+export const NO_MUSIC = 'Noch keine Musik';
+export const NO_STEP_HERE = 'noch ohne Schritt';
+export const WITHOUT_STEPS = 'ohne Schritte';
+export const UNSELECT_SONG = 'Auswahl aufheben';
+export const CROP = 'Zuschneiden';
+export const SPLIT = 'Teilen';
+export const START_HERE = 'Anfang hier';
+export const END_HERE = 'Ende hier';
+export const DONE = 'Fertig';
+export const CROP_CANCEL = 'Zuschneiden abbrechen';
+export const CROP_PICTURE_LABEL = 'Schnitt des Songs';
+export const CROP_PANEL_LABEL = 'Schnitt an der Linie';
+export const CROP_READOUT_LABEL = 'Anfang, Ende und Länge des Schnitts';
+export const AT_LINE = 'An der Linie';
+export const CUT_START = 'Anfang';
+export const CUT_END = 'Ende';
+export const CUT_LENGTH = 'Länge';
+export const NUDGES_LABEL = 'Schnitt fein verschieben';
+export const UNDO_TEXT = 'Rückgängig';
+export const SAVE_RETRY_LABEL = 'Erneut speichern';
+export const VIDEO_TITLE = 'Trainervideo';
+export const VERSIONS_LABEL = 'Gespeicherte Fassungen';
+export const VERSION_CURRENT = 'aktuell';
+export const VERSION_RESTORE = 'Wiederherstellen';
+export const VERSIONS_LOADING = 'Fassungen werden geladen …';
+
+const SAVE_TEXT: Record<SaveStatus, string> = {
+  saved: 'Gespeichert',
+  saving: 'Speichert …',
+  failed: 'Nicht gespeichert · Erneut',
+};
+
+const EDGE_TEXT: Record<CutEdge, string> = { start: CUT_START, end: CUT_END };
+
+export const saveTextOf = (status: SaveStatus): string => SAVE_TEXT[status];
+
+export const saveLabelOf = (status: SaveStatus): string =>
+  status === 'failed' ? SAVE_RETRY_LABEL : SAVE_TEXT[status];
+
+export const edgeTextOf = (edge: CutEdge): string => EDGE_TEXT[edge];
+
+export const edgeSwitchLabelOf = (edge: CutEdge): string =>
+  `${EDGE_TEXT[edge]} wird verschoben, tippen für ${EDGE_TEXT[edge === 'start' ? 'end' : 'start']}`;
+
+const stepCountTextOf = (count: number): string =>
+  count === 1 ? '1 Schritt' : `${count} Schritte`;
+
+export const songMetaTextOf = (lengthSeconds: number, stepCount: number): string =>
+  `${clockOf(lengthSeconds)} · ${stepCount === 0 ? WITHOUT_STEPS : stepCountTextOf(stepCount)}`;
+
+export const songLabelOf = (number: number, name: string): string => `Song ${number} · ${name}`;
+
+export const cropTitleOf = (name: string): string => `${CROP} · ${name}`;
+
+export const moveUpLabelOf = (name: string): string => `${name} nach oben`;
+
+export const moveDownLabelOf = (name: string): string => `${name} nach unten`;
+
+const listedOf = (numbers: readonly number[]): string => {
+  const last = numbers.at(-1);
+
+  return numbers.length < 2 || last === undefined
+    ? numbers.join('')
+    : `${numbers.slice(0, -1).join(', ')} und ${last}`;
+};
+
+const LISTED_STEPS_MOST = 3;
+
+export const losingNoteOf = (numbers: readonly number[]): string | null => {
+  if (numbers.length === 0) {
+    return null;
+  }
+  if (numbers.length === 1) {
+    return `Schritt ${listedOf(numbers)} verliert seine Musik`;
+  }
+
+  return numbers.length > LISTED_STEPS_MOST
+    ? `${numbers.length} Schritte verlieren ihre Musik`
+    : `Schritt ${listedOf(numbers)} verlieren ihre Musik`;
+};
+
+export const withoutMusicOf = (count: number): string | null =>
+  count === 0 ? null : `${stepCountTextOf(count)} ohne Musik`;
+
+export const songCroppedOf = (number: number, lengthChange: number): string => {
+  if (lengthChange < 0) {
+    return `Song ${number} gekürzt`;
+  }
+
+  return lengthChange > 0 ? `Song ${number} verlängert` : `Song ${number} zugeschnitten`;
+};
+
+export const songSplitOf = (number: number): string => `Song ${number} geteilt`;
+
+export const SONGS_REORDERED = 'Reihenfolge der Songs geändert';
+
+export const versionRestoredOf = (version: number): string =>
+  `Fassung ${version} wiederhergestellt`;

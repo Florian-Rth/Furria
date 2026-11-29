@@ -7,6 +7,9 @@ import { SETTINGS_TITLE } from './settings-copy';
 export const STEPS_PATH = '/acts/$actId/steps';
 export const STEP_PATH = '/acts/$actId/steps/$stepId';
 export const SETTINGS_PATH = '/acts/$actId/settings';
+export const EDIT_HISTORY_PATH = '/acts/$actId/edit/history';
+export const EDIT_SONGS_PATH = '/acts/$actId/edit/songs';
+export const EDIT_CROP_PATH = '/acts/$actId/edit/songs/$songId/crop';
 
 export interface RehearsalLink {
   to: string;
@@ -64,4 +67,25 @@ export const settingsActionOf = (actId: number, onSelect: () => void): KkQuietSc
   icon: 'settings',
   link: { to: SETTINGS_PATH, params: { actId: String(actId) } },
   onSelect,
+});
+
+export const editHistoryLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink => ({
+  ...linkOf(EDIT_HISTORY_PATH, actId, search),
+  resetScroll: false,
+});
+
+export const editSongsLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink => ({
+  ...linkOf(EDIT_SONGS_PATH, actId, search),
+  resetScroll: false,
+});
+
+export const editCropLinkOf = (
+  actId: number,
+  songId: number,
+  search: ActOriginSearch,
+): RehearsalLink => ({
+  to: EDIT_CROP_PATH,
+  params: { actId: String(actId), songId: String(songId) },
+  search,
+  resetScroll: false,
 });

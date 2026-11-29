@@ -282,6 +282,9 @@
     "./RehearsalFormation": "./src/rehearsal/RehearsalFormation.tsx",
     "./rehearsal-formation": "./src/rehearsal/rehearsal-formation.ts",
     "./rehearsal-model": "./src/rehearsal/rehearsal-model.ts",
+    "./song-crop": "./src/rehearsal/song-crop.ts",
+    "./carried-line": "./src/rehearsal/carried-line.ts",
+    "./use-carried-line": "./src/rehearsal/use-carried-line.ts",
     "./use-rehearsal-loop": "./src/rehearsal/use-rehearsal-loop.ts",
     "./timeline-facts": "./src/timeline/timeline-facts.ts",
     "./timeline-step-copy": "./src/timeline/timeline-step-copy.ts"

@@ -480,7 +480,8 @@
     "./KkRehearsalSteps": "./src/KkRehearsalSteps/KkRehearsalSteps.tsx",
     "./KkRehearsalStep": "./src/KkRehearsalStep/KkRehearsalStep.tsx",
     "./KkRehearsalSettings": "./src/KkRehearsalSettings/KkRehearsalSettings.tsx",
-    "./KkRehearsalPractice": "./src/KkRehearsalPractice/KkRehearsalPractice.tsx"
+    "./KkRehearsalPractice": "./src/KkRehearsalPractice/KkRehearsalPractice.tsx",
+    "./KkRehearsalEditor": "./src/KkRehearsalEditor/KkRehearsalEditor.tsx"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

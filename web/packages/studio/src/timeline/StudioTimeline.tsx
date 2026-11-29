@@ -1,4 +1,8 @@
-import type { KkTimelineLaneKind, KkTimelineRows } from '@furria/ui/KkTimeline';
+import type {
+  KkTimelineLaneAction,
+  KkTimelineLaneKind,
+  KkTimelineRows,
+} from '@furria/ui/KkTimeline';
 import { KkTimeline } from '@furria/ui/KkTimeline';
 import type { KkSx } from '@furria/ui/kk-sx';
 import type { FC, ReactNode } from 'react';
@@ -14,6 +18,7 @@ import { TimelineWaveRow } from './internal/ui/TimelineWaveRow';
 import type {
   TimelineKeysLayer,
   TimelinePartsLayer,
+  TimelineSongList,
   TimelineStepsLayer,
   TimelineVideosLayer,
   TimelineWaveLayer,
@@ -35,6 +40,7 @@ interface StudioTimelineProps {
   steps?: TimelineStepsLayer | null;
   videos?: TimelineVideosLayer | null;
   keys?: TimelineKeysLayer | null;
+  songList?: TimelineSongList | null;
   overlay?: ReactNode;
   focus?: KkTimelineLaneKind | null;
   playheadTag?: boolean;
@@ -52,6 +58,7 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
   steps = null,
   videos = null,
   keys = null,
+  songList = null,
   overlay = null,
   focus = null,
   playheadTag = false,
@@ -84,8 +91,15 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
       {overlay}
     </>
   );
+  const laneAction: KkTimelineLaneAction | null =
+    songList === null ? null : { lane: 'wave', label: songList.label, onPress: songList.onOpen };
   const laneKeys = laneKeysShownOf(density) ? (
-    <KkTimeline.LaneKeys rows={rows} labels={TIMELINE_ROW_LABELS} focus={focus} />
+    <KkTimeline.LaneKeys
+      rows={rows}
+      labels={TIMELINE_ROW_LABELS}
+      focus={focus}
+      action={laneAction}
+    />
   ) : null;
 
   return (

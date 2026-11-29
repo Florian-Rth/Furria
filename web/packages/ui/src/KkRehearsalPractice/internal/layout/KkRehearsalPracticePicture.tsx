@@ -1,8 +1,7 @@
 import Box from '@mui/material/Box';
 import type { FC, PropsWithChildren } from 'react';
 import { fullscreenPaint } from '../../../internal/fullscreen-paint';
-import { rehearsalCard } from '../../../internal/rehearsal-paint';
-import { kkTokens } from '../../../tokens';
+import { rehearsalPicture } from '../../../internal/rehearsal-paint';
 import type { KkFullscreen } from '../../../use-kk-fullscreen';
 
 interface KkRehearsalPracticePictureProps extends PropsWithChildren {
@@ -21,12 +20,8 @@ export const KkRehearsalPracticePicture: FC<KkRehearsalPracticePictureProps> = (
     aria-label={label}
     data-kk-fullscreen={fullscreen.active}
     sx={(theme) => ({
-      position: 'relative',
-      flex: '1 1 0',
+      ...rehearsalPicture,
       minHeight: '10rem',
-      ...rehearsalCard,
-      borderRadius: `${kkTokens.radius.base}px`,
-      isolation: 'isolate',
       ...fullscreenPaint(theme),
     })}
   >

@@ -1,0 +1,56 @@
+import { KkRehearsalEditorCaption } from './internal/layout/KkRehearsalEditorCaption';
+import { KkRehearsalEditorCrop } from './internal/layout/KkRehearsalEditorCrop';
+import { KkRehearsalEditorList } from './internal/layout/KkRehearsalEditorList';
+import { KkRehearsalEditorNudges } from './internal/layout/KkRehearsalEditorNudges';
+import { KkRehearsalEditorOverlay } from './internal/layout/KkRehearsalEditorOverlay';
+import { KkRehearsalEditorPicture } from './internal/layout/KkRehearsalEditorPicture';
+import { KkRehearsalEditorReadout } from './internal/layout/KkRehearsalEditorReadout';
+import { KkRehearsalEditorRoot } from './internal/layout/KkRehearsalEditorRoot';
+import { KkRehearsalEditorRow } from './internal/layout/KkRehearsalEditorRow';
+import { KkRehearsalEditorSheet } from './internal/layout/KkRehearsalEditorSheet';
+import { KkRehearsalEditorTools } from './internal/layout/KkRehearsalEditorTools';
+import { KkRehearsalEditorClock } from './internal/ui/KkRehearsalEditorClock';
+import { KkRehearsalEditorClose } from './internal/ui/KkRehearsalEditorClose';
+import { KkRehearsalEditorEdge } from './internal/ui/KkRehearsalEditorEdge';
+import { KkRehearsalEditorFact } from './internal/ui/KkRehearsalEditorFact';
+import { KkRehearsalEditorNote } from './internal/ui/KkRehearsalEditorNote';
+import { KkRehearsalEditorNudge } from './internal/ui/KkRehearsalEditorNudge';
+import { KkRehearsalEditorSaved } from './internal/ui/KkRehearsalEditorSaved';
+import { KkRehearsalEditorSong } from './internal/ui/KkRehearsalEditorSong';
+import { KkRehearsalEditorTile } from './internal/ui/KkRehearsalEditorTile';
+import { KkRehearsalEditorTitle } from './internal/ui/KkRehearsalEditorTitle';
+import { KkRehearsalEditorUndo } from './internal/ui/KkRehearsalEditorUndo';
+import { KkRehearsalEditorValue } from './internal/ui/KkRehearsalEditorValue';
+import { KkRehearsalEditorVersion } from './internal/ui/KkRehearsalEditorVersion';
+
+export type { KkRehearsalEditorTone } from './internal/editor-paint';
+export type { KkRehearsalEditorMove } from './internal/ui/KkRehearsalEditorMoveKey';
+export type { KkRehearsalEditorSaveState } from './internal/ui/KkRehearsalEditorSaved';
+export type { KkRehearsalEditorEmphasis } from './internal/ui/KkRehearsalEditorTile';
+export type { KkRehearsalEditorVersionMark } from './internal/ui/KkRehearsalEditorVersion';
+
+export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
+  Picture: KkRehearsalEditorPicture,
+  Overlay: KkRehearsalEditorOverlay,
+  Undo: KkRehearsalEditorUndo,
+  Saved: KkRehearsalEditorSaved,
+  Tools: KkRehearsalEditorTools,
+  Caption: KkRehearsalEditorCaption,
+  Close: KkRehearsalEditorClose,
+  Title: KkRehearsalEditorTitle,
+  Fact: KkRehearsalEditorFact,
+  Row: KkRehearsalEditorRow,
+  Tile: KkRehearsalEditorTile,
+  Crop: KkRehearsalEditorCrop,
+  Clock: KkRehearsalEditorClock,
+  Note: KkRehearsalEditorNote,
+  Readout: KkRehearsalEditorReadout,
+  Value: KkRehearsalEditorValue,
+  Nudges: KkRehearsalEditorNudges,
+  Nudge: KkRehearsalEditorNudge,
+  Edge: KkRehearsalEditorEdge,
+  Sheet: KkRehearsalEditorSheet,
+  List: KkRehearsalEditorList,
+  Song: KkRehearsalEditorSong,
+  Version: KkRehearsalEditorVersion,
+});

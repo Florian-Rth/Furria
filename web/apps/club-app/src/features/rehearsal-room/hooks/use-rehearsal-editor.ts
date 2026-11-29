@@ -1,0 +1,153 @@
+import type { KkGroupTone } from '@furria/ui/group-tone';
+import type { KkRehearsalPracticeLink } from '@furria/ui/KkRehearsalPractice';
+import type { KkQuietScreenAction, KkScreenOrigin } from '@furria/ui/screen-declaration';
+import { useCanGoBack, useMatch, useRouter } from '@tanstack/react-router';
+import { useState } from 'react';
+import type { ActOriginSearch } from '@/features/acts/acts-origin';
+import { actPagePathOf, landingOriginOf } from '@/features/acts/acts-origin';
+import type { ActLoad } from '@/features/acts/hooks/use-act-load';
+import type { ActEditSearch, ActStudio } from '@/features/acts/schemas';
+import { parsePositiveId } from '@/lib/positive-id';
+import { MORE_LABEL } from '../practice-copy';
+import { linkPropsOf } from '../rehearsal-link-props';
+import type { RehearsalLink } from '../rehearsal-links';
+import {
+  editCropLinkOf,
+  editHistoryLinkOf,
+  editorLinkOf,
+  editSongsLinkOf,
+  settingsLinkOf,
+} from '../rehearsal-links';
+import { useRehearsalAct } from './use-rehearsal-act';
+
+const HISTORY_ROUTE_ID = '/_app/acts_/$actId_/edit/history';
+const SONGS_ROUTE_ID = '/_app/acts_/$actId_/edit/songs';
+const CROP_ROUTE_ID = '/_app/acts_/$actId_/edit/songs_/$songId/crop';
+const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
+  HISTORY_ROUTE_ID,
+  SONGS_ROUTE_ID,
+  CROP_ROUTE_ID,
+]);
+
+export interface EditorSource {
+  actId: number;
+  studio: ActStudio;
+  viewerId: number | null;
+  startStepId: number | null;
+  title: string;
+  tone: KkGroupTone | null;
+}
+
+export interface EditorMenu {
+  open: boolean;
+  close: () => void;
+  history: KkRehearsalPracticeLink;
+  settings: KkRehearsalPracticeLink;
+}
+
+export interface EditorRoutes {
+  historyOpen: boolean;
+  songsOpen: boolean;
+  cropSongId: number | null;
+  editor: RehearsalLink | null;
+  openSongs: () => void;
+  openCrop: (songId: number) => void;
+  close: () => void;
+}
+
+export interface RehearsalEditor {
+  load: ActLoad;
+  origin: KkScreenOrigin;
+  sceneKey: string;
+  source: EditorSource | null;
+  redirectPath: string | null;
+  originSearch: ActOriginSearch;
+  actions: readonly [KkQuietScreenAction];
+  menu: EditorMenu | null;
+  routes: EditorRoutes;
+}
+
+export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): RehearsalEditor => {
+  const rehearsal = useRehearsalAct(rawActId, search);
+  const { load, actId, editable, origin, go } = rehearsal;
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const historyMatch = useMatch({ from: HISTORY_ROUTE_ID, shouldThrow: false });
+  const songsMatch = useMatch({ from: SONGS_ROUTE_ID, shouldThrow: false });
+  const cropMatch = useMatch({ from: CROP_ROUTE_ID, shouldThrow: false });
+  const data = load.query.data;
+  const studio = data?.studio ?? null;
+  const away = data !== undefined && (studio === null || !editable);
+  const open = (link: (id: number) => RehearsalLink): void => {
+    setMenuOpen(false);
+    if (actId !== null) {
+      go(link(actId), false);
+    }
+  };
+
+  return {
+    load,
+    origin: actId === null ? load.away : landingOriginOf(actId, search, load.name),
+    sceneKey: `rehearsal-editor-${rawActId}`,
+    source:
+      actId === null || studio === null || !editable
+        ? null
+        : {
+            actId,
+            studio,
+            viewerId: load.viewerId,
+            startStepId: search.stepId ?? null,
+            title: load.name,
+            tone: load.act?.group?.tone ?? null,
+          },
+    redirectPath: away && actId !== null ? actPagePathOf(actId) : null,
+    originSearch: origin,
+    actions: [
+      {
+        id: 'more',
+        label: MORE_LABEL,
+        icon: 'actions',
+        onSelect: () => {
+          setMenuOpen(true);
+        },
+      },
+    ],
+    menu:
+      actId === null
+        ? null
+        : {
+            open: menuOpen,
+            close: () => {
+              setMenuOpen(false);
+            },
+            history: linkPropsOf(editHistoryLinkOf(actId, origin)),
+            settings: linkPropsOf(settingsLinkOf(actId, origin)),
+          },
+    routes: {
+      historyOpen: historyMatch !== undefined,
+      songsOpen: songsMatch !== undefined,
+      cropSongId: parsePositiveId(cropMatch?.params.songId ?? ''),
+      editor: actId === null ? null : editorLinkOf(actId, origin),
+      openSongs: () => {
+        open((id) => editSongsLinkOf(id, origin));
+      },
+      openCrop: (songId) => {
+        open((id) => editCropLinkOf(id, songId, origin));
+      },
+      close: () => {
+        const onChildRoute = router.state.matches.some((match) =>
+          CHILD_ROUTE_IDS.has(match.routeId),
+        );
+        if (!onChildRoute) {
+          return;
+        }
+        if (canGoBack) {
+          router.history.back();
+        } else if (actId !== null) {
+          go({ ...editorLinkOf(actId, origin), resetScroll: false }, true);
+        }
+      },
+    },
+  };
+};

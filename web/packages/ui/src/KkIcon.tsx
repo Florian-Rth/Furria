@@ -1,6 +1,8 @@
 import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import AlternateEmailOutlinedIcon from '@mui/icons-material/AlternateEmailOutlined';
+import ArrowDownwardOutlinedIcon from '@mui/icons-material/ArrowDownwardOutlined';
+import ArrowUpwardOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import AutoFixHighOutlinedIcon from '@mui/icons-material/AutoFixHighOutlined';
 import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
@@ -24,6 +26,7 @@ import CloudOffOutlinedIcon from '@mui/icons-material/CloudOffOutlined';
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
+import ContentCutOutlinedIcon from '@mui/icons-material/ContentCutOutlined';
 import CropOutlinedIcon from '@mui/icons-material/CropOutlined';
 import CropSquareOutlinedIcon from '@mui/icons-material/CropSquareOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
@@ -53,6 +56,7 @@ import Groups2OutlinedIcon from '@mui/icons-material/Groups2Outlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import HomeIcon from '@mui/icons-material/Home';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
@@ -259,7 +263,11 @@ export type KkIconName =
   | 'chair'
   | 'note'
   | 'groupTables'
-  | 'ungroup';
+  | 'ungroup'
+  | 'split'
+  | 'history'
+  | 'moveUp'
+  | 'moveDown';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -404,6 +412,10 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   note: StickyNote2OutlinedIcon,
   groupTables: WorkspacesOutlinedIcon,
   ungroup: LayersClearOutlinedIcon,
+  split: ContentCutOutlinedIcon,
+  history: HistoryOutlinedIcon,
+  moveUp: ArrowUpwardOutlinedIcon,
+  moveDown: ArrowDownwardOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {

@@ -1,0 +1,82 @@
+import type { SaveStatus } from '@furria/studio/autosave';
+import type { HistoryRecord } from '@furria/studio/edit-history';
+import { musicSegmentsOf } from '@furria/studio/music-timeline';
+import { playerKeyActionsOf } from '@furria/studio/practice-key-actions';
+import type { SongCrop } from '@furria/studio/song-crop';
+import { songCropOf } from '@furria/studio/song-crop';
+import { useCarriedLine } from '@furria/studio/use-carried-line';
+import type { Practice } from '@furria/studio/use-practice';
+import { usePractice } from '@furria/studio/use-practice';
+import type { PracticeVideo } from '@furria/studio/use-practice-video';
+import { usePracticeVideo } from '@furria/studio/use-practice-video';
+import { useStartAtStep } from '@furria/studio/use-start-at-step';
+import { useStudioKeys } from '@furria/studio/use-studio-keys';
+import type { StudioPlayback } from '@furria/studio/use-studio-playback';
+import { useStudioPlayback } from '@furria/studio/use-studio-playback';
+import type { KkGroupTone } from '@furria/ui/group-tone';
+import { useStudioDocument } from '@/features/act-studio/hooks/use-studio-document';
+import { useStudioHistoryControls } from '@/features/act-studio/hooks/use-studio-history-controls';
+import { useAudioPeaks } from '@/features/acts/api';
+import type { ActStudio } from '@/features/acts/schemas';
+import type { SongWrites } from '../api';
+import { useSongWrites } from '../api';
+import type { EditorUndo } from './use-editor-undo';
+import { useEditorUndo } from './use-editor-undo';
+import type { EditorSource } from './use-rehearsal-editor';
+
+const NO_HISTORY: readonly HistoryRecord[] = [];
+
+export interface EditorSave {
+  status: SaveStatus;
+  retry: () => void;
+}
+
+export interface EditorScreen {
+  actId: number;
+  title: string;
+  tone: KkGroupTone | null;
+  full: ActStudio;
+  crop: SongCrop<ActStudio> | null;
+  studio: ActStudio;
+  playback: StudioPlayback;
+  practice: Practice;
+  video: PracticeVideo;
+  save: EditorSave;
+  undo: EditorUndo;
+  writes: SongWrites;
+}
+
+export const useEditorScreen = (
+  { actId, studio: source, viewerId, startStepId, title, tone }: EditorSource,
+  cropSongId: number | null,
+): EditorScreen => {
+  const work = useStudioDocument(actId, source);
+  const controls = useStudioHistoryControls(actId);
+  const full = work.studio;
+  const crop = cropSongId === null ? null : songCropOf(full, cropSongId);
+  const studio = crop?.studio ?? full;
+  const peaksByItem = useAudioPeaks(musicSegmentsOf(studio));
+  const playback = useStudioPlayback(studio, viewerId, peaksByItem);
+  const practice = usePractice(playback);
+  const video = usePracticeVideo(studio, playback);
+  useStartAtStep(playback, startStepId);
+  useCarriedLine(playback);
+  useStudioKeys(playerKeyActionsOf(practice), true);
+  const undo = useEditorUndo(controls.view?.snapshot.history ?? NO_HISTORY, controls.undo);
+  const writes = useSongWrites(actId);
+
+  return {
+    actId,
+    title,
+    tone,
+    full,
+    crop,
+    studio,
+    playback,
+    practice,
+    video,
+    save: { status: controls.status ?? 'saved', retry: controls.retry },
+    undo,
+    writes,
+  };
+};
