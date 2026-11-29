@@ -337,7 +337,7 @@ Decided while building (2026-11-29):
 Goal: songs are added, replaced and removed in the editor; the music page keeps only videos.
 (Phase 12b was split on 2026-11-29 — the "ohne Musik" rows need the steps' file anchors in the read
 model and an undoable delete of steps that have no place on the timeline; they move to 12c. 12b was
-built in parallel to phase 13 on `feat/rfc-109-phase-12b` and merged back.)
+built in parallel to phase 13 on `feat/rfc-109-phase-12b`, merged back once phase 13 is committed.)
 - [x] + Song (single → Anfang/Ende hier; several → appended), add between in the song list
 - [x] Ersetzen ("Enthält auch … – mit ersetzen?", "Passt zu keinem Song" → "Als neuen Song anfügen"); immediate, undo bar through the replacement undo
 - [x] Entfernen (song tools and song list); the undo bar brings the song back
