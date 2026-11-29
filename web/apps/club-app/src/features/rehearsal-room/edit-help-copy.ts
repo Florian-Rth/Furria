@@ -39,6 +39,10 @@ export const EDIT_HELP = {
     title: 'Zuschneiden',
     text: 'Beim Zuschneiden liegt der ganze Song auf der Spur. Setze „Anfang hier“ und „Ende hier“ an der Linie und verschiebe fein mit den Knöpfen darunter. Schritte, die ihre Musik verlieren würden, stehen in Gelb da.',
   },
+  loose: {
+    title: 'Schritte ohne Musik',
+    text: 'Schneidest du Musik weg oder entfernst einen Song, bleiben die Schritte darauf erhalten. Ein gelb gestrichelter Kasten in der Schrittspur zeigt, wo ihre Musik war. Tippe ihn an: „Zurückholen“ nimmt die Musik wieder dazu, „Einzeln …“ zeigt jeden Schritt für sich, „Löschen“ entfernt sie.',
+  },
   undo: {
     title: 'Rückgängig',
     text: 'Nach jeder größeren Änderung steht oben, was passiert ist. „Rückgängig“ nimmt sie zurück, bis du die nächste Änderung machst.',

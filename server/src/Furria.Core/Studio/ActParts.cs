@@ -51,12 +51,16 @@ public static class ActParts
     }
 
     [Pure]
-    public static PartRange? Without(PartTiling parts, PartRange part, int removedStepId)
+    public static PartRange? WithoutSteps(
+        PartTiling parts,
+        PartRange part,
+        IReadOnlySet<int> removedStepIds
+    )
     {
         if (parts.Spans.FirstOrDefault(span => span.PartId == part.PartId) is not { } span)
-            return AdriftWithout(part, removedStepId);
+            return AdriftWithout(part, removedStepIds);
 
-        var remaining = span.StepIds.Where(stepId => stepId != removedStepId).ToList();
+        var remaining = span.StepIds.Where(stepId => !removedStepIds.Contains(stepId)).ToList();
         return remaining.Count == 0
             ? null
             : new PartRange(part.PartId, remaining[0], remaining[^1]);
@@ -75,8 +79,8 @@ public static class ActParts
         ];
 
     [Pure]
-    private static PartRange? AdriftWithout(PartRange part, int removedStepId) =>
-        (part.FirstStepId == removedStepId, part.LastStepId == removedStepId) switch
+    private static PartRange? AdriftWithout(PartRange part, IReadOnlySet<int> removedStepIds) =>
+        (removedStepIds.Contains(part.FirstStepId), removedStepIds.Contains(part.LastStepId)) switch
         {
             (true, true) => null,
             (true, false) => part with { FirstStepId = part.LastStepId },

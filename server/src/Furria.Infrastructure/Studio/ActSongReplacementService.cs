@@ -356,7 +356,7 @@ public sealed class ActSongReplacementService
             .ActSteps.Where(step => step.ActId == actId && stepIds.Contains(step.Id))
             .ToListAsync(ct);
         foreach (var step in steps)
-            Anchor(step, byStep[step.Id]);
+            step.AnchorTo(byStep[step.Id]);
     }
 
     private async Task ApplyVideosAsync(
@@ -472,7 +472,7 @@ public sealed class ActSongReplacementService
                     .ActSteps.AsNoTracking()
                     .Where(step => step.ActId == actId)
                     .ToListAsync(ct)
-            ).Select(BordersOf),
+            ).Select(step => step.Borders()),
         ];
 
     private async Task<IReadOnlyList<PlacedVideo>> PlacedVideosOfAsync(
@@ -608,16 +608,6 @@ public sealed class ActSongReplacementService
         };
 
     [Pure]
-    private static StepBorders BordersOf(ActStep step) =>
-        new(
-            step.Id,
-            new MusicAnchor(step.StartSourceMediaItemId, step.StartSeconds),
-            new MusicAnchor(step.EndSourceMediaItemId, step.EndSeconds),
-            step.StartNeedsCheck,
-            step.EndNeedsCheck
-        );
-
-    [Pure]
     private static PlacedVideo PlacedVideoOf(ActVideo video) =>
         new(
             video.Id,
@@ -629,16 +619,6 @@ public sealed class ActSongReplacementService
                 video.StartVideoSeconds
             )
         );
-
-    private static void Anchor(ActStep step, StepBorders borders)
-    {
-        step.StartSourceMediaItemId = borders.Start.SourceMediaItemId;
-        step.StartSeconds = borders.Start.Seconds;
-        step.StartNeedsCheck = borders.StartNeedsCheck;
-        step.EndSourceMediaItemId = borders.End.SourceMediaItemId;
-        step.EndSeconds = borders.End.Seconds;
-        step.EndNeedsCheck = borders.EndNeedsCheck;
-    }
 
     private static void Place(ActVideo video, VideoAnchor anchor)
     {

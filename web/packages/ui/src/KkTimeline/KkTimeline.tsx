@@ -14,6 +14,7 @@ import { KkTimelineLaneKeys } from './internal/ui/KkTimelineLaneKeys';
 import { KkTimelineLaneNote } from './internal/ui/KkTimelineLaneNote';
 import { KkTimelineLaneSetup } from './internal/ui/KkTimelineLaneSetup';
 import { KkTimelineLoop } from './internal/ui/KkTimelineLoop';
+import { KkTimelineLoose } from './internal/ui/KkTimelineLoose';
 import { KkTimelineMarks } from './internal/ui/KkTimelineMarks';
 import { KkTimelineOpenStep } from './internal/ui/KkTimelineOpenStep';
 import { KkTimelineParts } from './internal/ui/KkTimelineParts';
@@ -90,4 +91,5 @@ export const KkTimeline = Object.assign(KkTimelineRoot, {
   Handle: KkTimelineHandle,
   OpenStep: KkTimelineOpenStep,
   Flash: KkTimelineFlash,
+  Loose: KkTimelineLoose,
 });

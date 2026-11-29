@@ -1,8 +1,16 @@
 import type { CentreTarget } from '@furria/studio/centre-targets';
 import type { MusicSegment, TimedStudioStep, TimelineRange } from '@furria/studio/music-timeline';
-import { isStepOnTimeline, musicSegmentsOf, segmentKeyOf } from '@furria/studio/music-timeline';
+import {
+  isStepOnTimeline,
+  musicSegmentsOf,
+  segmentKeyOf,
+  timelineSecondsOf,
+} from '@furria/studio/music-timeline';
 import { croppedStepsOf } from '@furria/studio/song-crop';
+import { STEP_BORDER_TOLERANCE_SECONDS } from '@furria/studio/step-borders';
 import { unnamedStepNameOf } from '@furria/studio/step-names';
+import type { LooseStep, ReturnSlot, StepReturn } from '@furria/studio/step-return';
+import { looseStepsOf, stepReturnOf } from '@furria/studio/step-return';
 import { songNameOf, uploadMetaOf } from '@furria/studio/studio-copy';
 import type {
   Studio,
@@ -16,6 +24,8 @@ import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio
 import {
   alsoHoldsOf,
   FILE_ANALYSING,
+  looseNamesOf,
+  looseTitleOf,
   NO_MATCH,
   newSongsTitleOf,
   REPLACING,
@@ -226,10 +236,146 @@ export const draftRowsOf = (
     ),
   ].sort((left, right) => (left.range?.start ?? 0) - (right.range?.start ?? 0));
 
+export interface LooseChip {
+  key: string;
+  seconds: number;
+  steps: readonly LooseStep[];
+  plan: StepReturn | null;
+}
+
+const LOOSE_PLACE_STEPS_PER_SECOND = 100;
+const LOOSE_CHIP_PX = 96;
+
+const widenedPlaceOf = (plan: StepReturn, chain: readonly ChainSong[]): number | null => {
+  const [first] = plan.widen;
+  const chainSong = chain.find((candidate) => candidate.song.songId === first?.songId);
+  if (first === undefined || chainSong === undefined) {
+    return null;
+  }
+
+  return first.settings.endSeconds > chainSong.song.endSeconds + STEP_BORDER_TOLERANCE_SECONDS
+    ? chainSong.segment.timelineEnd
+    : chainSong.segment.timelineStart;
+};
+
+const isKept = (slot: ReturnSlot): slot is Extract<ReturnSlot, { kind: 'kept' }> =>
+  slot.kind === 'kept';
+
+const addedPlaceOf = (plan: StepReturn, chain: readonly ChainSong[]): number | null => {
+  const order = plan.order ?? [];
+  const index = order.findIndex((slot) => slot.kind === 'added');
+  if (index < 0) {
+    return null;
+  }
+
+  const previous = order.slice(0, index).findLast(isKept);
+  const chainSong = chain.find((candidate) => candidate.song.songId === previous?.songId);
+
+  return chainSong?.segment.timelineEnd ?? 0;
+};
+
+const loosePlaceOf = (
+  step: LooseStep,
+  plan: StepReturn | null,
+  chain: readonly ChainSong[],
+): number => {
+  const segments = chain.map((chainSong) => chainSong.segment);
+  const planned = plan === null ? null : (widenedPlaceOf(plan, chain) ?? addedPlaceOf(plan, chain));
+
+  return (
+    planned ??
+    timelineSecondsOf(segments, step.start) ??
+    timelineSecondsOf(segments, step.end) ??
+    segments.at(-1)?.timelineEnd ??
+    0
+  );
+};
+
+const byFilePlace = (left: LooseStep, right: LooseStep): number =>
+  left.start.sourceMediaItemId - right.start.sourceMediaItemId ||
+  left.start.seconds - right.start.seconds ||
+  left.stepId - right.stepId;
+
+export const looseChipsOf = (studio: Studio, chain: readonly ChainSong[]): LooseChip[] => {
+  const groups = new Map<number, { seconds: number; steps: LooseStep[] }>();
+  for (const step of looseStepsOf(studio.steps)) {
+    const seconds = loosePlaceOf(step, stepReturnOf(studio.songs, [step]), chain);
+    const place = Math.round(seconds * LOOSE_PLACE_STEPS_PER_SECOND);
+    const group = groups.get(place);
+    if (group === undefined) {
+      groups.set(place, { seconds, steps: [step] });
+    } else {
+      group.steps.push(step);
+    }
+  }
+
+  return [...groups.entries()]
+    .sort(([left], [right]) => left - right)
+    .map(([place, group]) => ({
+      key: `loose-${place}`,
+      seconds: group.seconds,
+      steps: group.steps.sort(byFilePlace),
+      plan: stepReturnOf(studio.songs, group.steps),
+    }));
+};
+
+export interface LooseCaption {
+  title: string;
+  names: string | null;
+  canBringBack: boolean;
+}
+
+export const looseCaptionOf = (chip: LooseChip): LooseCaption => ({
+  title: looseTitleOf(chip.steps.length),
+  names: looseNamesOf(chip.steps.flatMap((step) => (step.name === '' ? [] : [step.name]))),
+  canBringBack: chip.plan !== null,
+});
+
+export const looseRangeOf = (
+  seconds: number,
+  pxPerSecond: number,
+  length: number,
+): TimelineRange => {
+  const width = pxPerSecond <= 0 ? length : Math.min(length, LOOSE_CHIP_PX / pxPerSecond);
+  const start = Math.min(Math.max(0, seconds - width / 2), Math.max(0, length - width));
+
+  return { start, end: start + width };
+};
+
+const LOOSE_TARGET_PREFIX = 'loose:';
+
+export const looseTargetsOf = (
+  chips: readonly LooseChip[],
+  pxPerSecond: number,
+  length: number,
+): CentreTarget[] =>
+  chips.map((chip) => {
+    const range = looseRangeOf(chip.seconds, pxPerSecond, length);
+
+    return {
+      key: `${LOOSE_TARGET_PREFIX}${chip.key}`,
+      seconds: range.start,
+      until: range.end,
+      lane: TIMELINE_LANE.steps,
+      movable: false,
+      tappable: true,
+      snaps: false,
+    };
+  });
+
+export const looseKeyOfTarget = (key: string): string | null =>
+  key.startsWith(LOOSE_TARGET_PREFIX) ? key.slice(LOOSE_TARGET_PREFIX.length) : null;
+
+export const looseSameFileLengthOf = ({ start, end }: LooseStep): number | null =>
+  start.sourceMediaItemId === end.sourceMediaItemId && end.seconds > start.seconds
+    ? end.seconds - start.seconds
+    : null;
+
 export type EditorTools =
   | { kind: 'waiting'; waiting: WaitingSong }
   | { kind: 'replace'; active: ActiveReplacement }
   | { kind: 'uploads'; caption: UploadsCaption }
+  | { kind: 'loose'; caption: LooseCaption }
   | { kind: 'song'; selected: ChainSong }
   | { kind: 'end'; empty: boolean }
   | { kind: 'step'; step: TimedStudioStep }
@@ -239,6 +385,7 @@ export interface EditorToolsInput {
   waiting: WaitingSong | null;
   replacing: ActiveReplacement | null;
   uploads: UploadsCaption | null;
+  loose: LooseCaption | null;
   selected: ChainSong | null;
   atEnd: boolean;
   empty: boolean;
@@ -249,6 +396,7 @@ export const editorToolsOf = ({
   waiting,
   replacing,
   uploads,
+  loose,
   selected,
   atEnd,
   empty,
@@ -262,6 +410,9 @@ export const editorToolsOf = ({
   }
   if (uploads !== null) {
     return { kind: 'uploads', caption: uploads };
+  }
+  if (loose !== null) {
+    return { kind: 'loose', caption: loose };
   }
   if (selected !== null) {
     return { kind: 'song', selected };

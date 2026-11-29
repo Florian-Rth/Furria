@@ -37,11 +37,13 @@ public sealed class ActPartService
         var editable = await _gate.EditableStudioAsync(accountId, command.ActId, ct);
         if (!editable.IsSuccess)
             return Result<int>.Carrying(editable);
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var range = new PartRange(0, command.FirstStepId, command.LastStepId);
         if (!await AreStepsOfAsync(command.ActId, range, ct))
             return Result<int>.NotFound(UnknownStepMessage);
 
-        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         var timeline = await _timelines.TimelineOfAsync(command.ActId, ct);
         if (RangeRefusalOf(timeline, range) is { } refusal)
             return Result<int>.Carrying(refusal);
@@ -70,6 +72,8 @@ public sealed class ActPartService
         if (!editable.IsSuccess)
             return editable;
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var part = await _dbContext.ActParts.SingleOrDefaultAsync(
             row => row.Id == command.PartId && row.ActId == command.ActId,
             ct
@@ -77,7 +81,6 @@ public sealed class ActPartService
         if (part is null)
             return Result.NotFound(UnknownPartMessage);
 
-        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         var range = new PartRange(part.Id, command.FirstStepId, command.LastStepId);
         if (range != new PartRange(part.Id, part.FirstStepId, part.LastStepId))
         {
@@ -109,9 +112,12 @@ public sealed class ActPartService
         if (!editable.IsSuccess)
             return editable;
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var removed = await _dbContext
             .ActParts.Where(part => part.Id == command.PartId && part.ActId == command.ActId)
             .ExecuteDeleteAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return removed == 0 ? Result.NotFound(UnknownPartMessage) : Result.Success();
     }

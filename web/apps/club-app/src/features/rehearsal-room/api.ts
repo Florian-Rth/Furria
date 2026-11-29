@@ -1,5 +1,6 @@
 import type { SongReturn } from '@furria/studio/song-return';
 import { songOrderOf } from '@furria/studio/song-return';
+import type { ReturnSlot, StepReturn } from '@furria/studio/step-return';
 import type { SongSettings } from '@furria/studio/studio-document';
 import type { StudioSongSplit } from '@furria/studio/studio-screen';
 import type { SpotHolders } from '@furria/studio/studio-spots';
@@ -29,8 +30,10 @@ import {
   requestSongMatch,
   requestSongReplacement,
   requestSpotHolders,
+  requestStepRemoval,
+  requestStepRemovalUndo,
 } from './requests';
-import type { ReplacedSong, SongMatch } from './schemas';
+import type { ReplacedSong, SongMatch, StepRemoval } from './schemas';
 import { UNDO_LABEL, UNDONE_MESSAGE } from './settings-copy';
 
 export interface SpotHolding {
@@ -313,4 +316,99 @@ export const useSongWrites = (actId: number): SongWrites => {
   });
 
   return { cut, split, unsplit, order, add, remove, bringBack, replace, unreplace };
+};
+
+export interface StepsBroughtBack {
+  added: readonly number[];
+  cuts: readonly SongCutWrite[];
+}
+
+export interface LooseStepWrites {
+  bringBack: UseMutationResult<number[], Error, StepReturn>;
+  unbringBack: UseMutationResult<void, Error, StepsBroughtBack>;
+  remove: UseMutationResult<StepRemoval, Error, readonly number[]>;
+  restore: UseMutationResult<void, Error, number>;
+}
+
+const returnOrderOf = (
+  slots: readonly ReturnSlot[],
+  added: ReadonlyMap<number, number>,
+): number[] =>
+  slots.flatMap((slot) => {
+    if (slot.kind === 'kept') {
+      return [slot.songId];
+    }
+    const songId = added.get(slot.mediaItemId);
+
+    return songId === undefined ? [] : [songId];
+  });
+
+const stepsReturnedOf = async (
+  actId: number,
+  plan: StepReturn,
+  accessToken: string,
+): Promise<number[]> => {
+  const added = new Map<number, number>();
+  for (const { mediaItemId, settings } of plan.add) {
+    const { songId } = await requestSongAdd(actId, mediaItemId, accessToken);
+    await requestSongSettings(actId, songId, settings, accessToken);
+    added.set(mediaItemId, songId);
+  }
+  for (const { songId, settings } of plan.widen) {
+    await requestSongSettings(actId, songId, settings, accessToken);
+  }
+  if (plan.order !== null) {
+    await requestSongOrder(actId, returnOrderOf(plan.order, added), accessToken);
+  }
+
+  return [...added.values()];
+};
+
+const stepsSentBackOf = async (
+  actId: number,
+  { added, cuts }: StepsBroughtBack,
+  accessToken: string,
+): Promise<void> => {
+  await removeSongs(actId, added, accessToken);
+  for (const { songId, settings } of cuts) {
+    await requestSongSettings(actId, songId, settings, accessToken);
+  }
+};
+
+const STEP_CHANGES = ['actSteps'] as const;
+
+export const useLooseStepWrites = (actId: number): LooseStepWrites => {
+  const key = ['actSongs', actId];
+  const notice = useStudioWriteFailure(actId);
+
+  const bringBack = useApiMutation({
+    request: (plan: StepReturn, accessToken) =>
+      throughStudioEditor(actId, () => stepsReturnedOf(actId, plan, accessToken)),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
+  const unbringBack = useApiMutation({
+    request: (broughtBack: StepsBroughtBack, accessToken) =>
+      throughStudioEditor(actId, () => stepsSentBackOf(actId, broughtBack, accessToken)),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
+  const remove = useApiMutation({
+    request: (stepIds: readonly number[], accessToken) =>
+      throughStudioEditor(actId, () => requestStepRemoval(actId, stepIds, accessToken)),
+    changes: STEP_CHANGES,
+    notice,
+    key,
+  });
+  const restore = useApiMutation({
+    request: (removalId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestStepRemovalUndo(actId, removalId, accessToken)),
+    changes: STEP_CHANGES,
+    notice,
+    key,
+  });
+
+  return { bringBack, unbringBack, remove, restore };
 };

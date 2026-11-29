@@ -14,6 +14,7 @@ const HINTS = [
   EDIT_HELP.add,
   EDIT_HELP.replace,
   EDIT_HELP.crop,
+  EDIT_HELP.loose,
   EDIT_HELP.undo,
   EDIT_HELP.saved,
   EDIT_HELP.more,

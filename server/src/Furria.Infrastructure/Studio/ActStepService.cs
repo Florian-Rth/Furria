@@ -119,7 +119,12 @@ public sealed class ActStepService
             return Result.NotFound(UnknownStepMessage);
 
         var timeline = await _timelines.TimelineOfAsync(command.ActId, ct);
-        await ShrinkPartsEndingOnAsync(step.Id, timeline.Parts, ct);
+        await _dbContext.ShrinkPartsEndingOnAsync(
+            command.ActId,
+            timeline.Parts,
+            new HashSet<int> { step.Id },
+            ct
+        );
         _dbContext.ActSteps.Remove(step);
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -194,27 +199,6 @@ public sealed class ActStepService
         await KeepSplitHalvesInTheirPartAsync(parts, split.StepId, tail.Id, ct);
 
         return tail;
-    }
-
-    private async Task ShrinkPartsEndingOnAsync(int stepId, PartTiling parts, CancellationToken ct)
-    {
-        var ending = await _dbContext
-            .ActParts.Where(part => part.FirstStepId == stepId || part.LastStepId == stepId)
-            .ToListAsync(ct);
-
-        foreach (var part in ending)
-            if (
-                ActParts.Without(
-                    parts,
-                    new PartRange(part.Id, part.FirstStepId, part.LastStepId),
-                    stepId
-                ) is
-                { } shrunk
-            )
-                Reach(part, shrunk);
-            else
-                _dbContext.ActParts.Remove(part);
-        await _dbContext.SaveChangesAsync(ct);
     }
 
     private async Task KeepSplitHalvesInTheirPartAsync(

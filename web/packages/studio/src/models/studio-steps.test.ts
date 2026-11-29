@@ -10,6 +10,8 @@ const stepOf = (stepId: number, start: number | null, end: number | null): Studi
   endSeconds: end,
   placement: start === null ? 'cutAway' : 'onTimeline',
   endPlacement: end === null ? 'cutAway' : 'onTimeline',
+  startAnchor: null,
+  endAnchor: null,
   startNeedsCheck: false,
   endNeedsCheck: false,
 });

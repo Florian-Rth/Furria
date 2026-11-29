@@ -1,4 +1,4 @@
-import type { Studio, StudioPart, StudioSong, StudioStep } from './studio-schemas';
+import type { MusicAnchor, Studio, StudioPart, StudioSong, StudioStep } from './studio-schemas';
 
 const SECONDS_PER_MINUTE = 60;
 const COUNTS_PER_EIGHT = 8;
@@ -36,10 +36,7 @@ export interface BeatGrid {
   beatSeconds: number;
 }
 
-export interface MusicAnchor {
-  sourceMediaItemId: number;
-  seconds: number;
-}
+export type { MusicAnchor } from './studio-schemas';
 
 export interface TimelineRange {
   start: number;

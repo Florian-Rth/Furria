@@ -4852,6 +4852,44 @@ namespace Furria.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Furria.Core.Studio.ActStepRemoval", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<string>("Before")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("before");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("fingerprint")
+                        .IsFixedLength();
+
+                    b.HasKey("Id")
+                        .HasName("pk_act_step_removal");
+
+                    b.HasIndex("ActId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_step_removal_act_id");
+
+                    b.ToTable("act_step_removal", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_act_step_removal_before", "jsonb_typeof(before) = 'object'");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Studio.ActVideo", b =>
                 {
                     b.Property<int>("Id")
@@ -8311,6 +8349,18 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("EndSource");
 
                     b.Navigation("StartSource");
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.ActStepRemoval", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_act_step_removal_act_act_id");
+
+                    b.Navigation("Act");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.ActVideo", b =>

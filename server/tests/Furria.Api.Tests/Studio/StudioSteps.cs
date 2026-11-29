@@ -498,4 +498,45 @@ internal static class StudioSteps
 
         return (response, response.IsSuccessStatusCode ? result.Version : 0);
     }
+
+    internal static Task<CroppedDance> CroppedDanceAsync(
+        ApiTestFixture fixture,
+        CancellationToken ct
+    ) => CroppedDanceAsync(fixture, [(0, 2, "Einmarsch")], ct);
+
+    internal static async Task<CroppedDance> CroppedDanceAsync(
+        ApiTestFixture fixture,
+        IReadOnlyList<(int First, int Last, string Name)> parts,
+        CancellationToken ct
+    )
+    {
+        var ctx = await fixture.BuildAsync(StudioSeeds.GardeWithDancers(fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        await SongOfAsync(fixture, admin, actId, 180, ct);
+        var stepIds = await StepsBetweenAsync(admin, actId, 30, 90);
+        foreach (var (first, last, name) in parts)
+            await AddPartAsync(admin, actId, stepIds[first], stepIds[last], name);
+        var songId = (await StudioOfAsync(admin, actId)).Studio!.Songs[0].SongId;
+        await CutSongAsync(admin, actId, songId, 0, 60);
+
+        return new CroppedDance(admin, actId, songId, [.. stepIds]);
+    }
+
+    internal static async Task<(HttpResponseMessage Response, int RemovalId)> RemoveStepsAsync(
+        HttpClient client,
+        int actId,
+        IReadOnlyList<int> stepIds
+    )
+    {
+        var (response, result) = await client.POSTAsync<
+            PostActStepRemoval,
+            PostActStepRemovalRequest,
+            PostActStepRemovalResponse
+        >(new() { ActId = actId, StepIds = stepIds });
+
+        return (response, response.IsSuccessStatusCode ? result.RemovalId : 0);
+    }
+
+    internal sealed record CroppedDance(HttpClient Admin, int ActId, int SongId, int[] StepIds);
 }

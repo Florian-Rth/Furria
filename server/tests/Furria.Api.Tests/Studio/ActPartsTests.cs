@@ -76,7 +76,49 @@ public sealed class ActPartsTests
         var part = new PartRange(10, 2, 4);
         var tiling = ActParts.Group(Steps, [part]);
 
-        Assert.Equal(new PartRange(10, first, last), ActParts.Without(tiling, part, removed));
+        Assert.Equal(
+            new PartRange(10, first, last),
+            ActParts.WithoutSteps(tiling, part, new HashSet<int> { removed })
+        );
+    }
+
+    [Fact]
+    public void Should_KeepWhatLiesBetween_When_BothEndsOfThePartGo()
+    {
+        var part = new PartRange(10, 2, 4);
+        var tiling = ActParts.Group(Steps, [part]);
+
+        Assert.Equal(
+            new PartRange(10, 3, 3),
+            ActParts.WithoutSteps(tiling, part, new HashSet<int> { 2, 4 })
+        );
+    }
+
+    [Theory]
+    [InlineData(new[] { 98 }, 99, 99)]
+    [InlineData(new[] { 99 }, 98, 98)]
+    public void Should_HoldToTheStepLeft_When_AnEndOfAnAdriftPartGoes(
+        int[] removed,
+        int first,
+        int last
+    )
+    {
+        var part = new PartRange(10, 98, 99);
+        var tiling = ActParts.Group(Steps, [part]);
+
+        Assert.Equal(
+            new PartRange(10, first, last),
+            ActParts.WithoutSteps(tiling, part, removed.ToHashSet())
+        );
+    }
+
+    [Fact]
+    public void Should_RemoveTheAdriftPart_When_BothItsEndsGo()
+    {
+        var part = new PartRange(10, 98, 99);
+        var tiling = ActParts.Group(Steps, [part]);
+
+        Assert.Null(ActParts.WithoutSteps(tiling, part, new HashSet<int> { 98, 99 }));
     }
 
     [Fact]
@@ -85,6 +127,6 @@ public sealed class ActPartsTests
         var part = new PartRange(10, 3, 3);
         var tiling = ActParts.Group(Steps, [part]);
 
-        Assert.Null(ActParts.Without(tiling, part, 3));
+        Assert.Null(ActParts.WithoutSteps(tiling, part, new HashSet<int> { 3 }));
     }
 }

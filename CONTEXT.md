@@ -931,7 +931,9 @@ or removed on their own (so a middle part can be dropped). Replacing a song with
 the new file; a file that also holds neighbouring songs may replace them too, and they become one
 song. Whatever hangs on the music re-finds its place step by step; what cannot be placed surely is
 flagged for the editors, never moved silently. A removed or cut-away song leaves its steps
-without music — flagged, never deleted (ruled 2026-11-28, Probenraum rework;
+without music — flagged, never deleted by the app; an editor brings them back (*Zurückholen*:
+the music that held them is re-cropped or added again) or deletes them (*Löschen*, undoable)
+(ruled 2026-11-28, Probenraum rework; editor tools 2026-11-29;
 [ADR-0046](docs/adr/0046-a-dance-s-music-is-a-chain-of-songs-replaced-in-place.md)).
 _UI copy_: Musik, Song; *Song hinzufügen*, *Zuschneiden*, *Teilen*, *Ersetzen*, *Verschieben*,
 *Entfernen*

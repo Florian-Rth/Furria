@@ -113,12 +113,26 @@ const detailsOf = (step: DocumentStep | null): StepDetails =>
     ? UNKNOWN_STEP_DETAILS
     : { name: step.name, startNeedsCheck: step.startNeedsCheck, endNeedsCheck: step.endNeedsCheck };
 
+type StepAnchors = Pick<StudioStep, 'startAnchor' | 'endAnchor'>;
+
+const NO_ANCHORS: StepAnchors = { startAnchor: null, endAnchor: null };
+
+const anchorsOf = (base: Studio, stepId: number): StepAnchors => {
+  const known = base.steps.find((candidate) => candidate.stepId === stepId);
+
+  return known === undefined
+    ? NO_ANCHORS
+    : { startAnchor: known.startAnchor, endAnchor: known.endAnchor };
+};
+
 const placedStepOf = (
   { stepId, startSeconds, endSeconds }: TimedStep,
   details: StepDetails,
+  anchors: StepAnchors,
 ): StudioStep => ({
   stepId,
   ...details,
+  ...anchors,
   startSeconds,
   endSeconds,
   placement: 'onTimeline',
@@ -128,10 +142,12 @@ const placedStepOf = (
 const beyondTheMusicOf = (
   { stepId, startSeconds }: TimedStep,
   details: StepDetails,
+  anchors: StepAnchors,
   lengthSeconds: number,
 ): StudioStep => ({
   stepId,
   ...details,
+  ...anchors,
   startSeconds: null,
   endSeconds: null,
   placement: startSeconds < lengthSeconds ? 'onTimeline' : 'cutAway',
@@ -148,10 +164,11 @@ const unplacedStepOf = (known: StudioStep, step: DocumentStep): StudioStep => ({
 const stepsOf = (base: Studio, document: StudioDocument, lengthSeconds: number): StudioStep[] => {
   const timeline = timelineStepsOf(document).map((timed) => {
     const details = detailsOf(itemOf(document.steps, timed.stepId));
+    const anchors = anchorsOf(base, timed.stepId);
 
     return timed.endSeconds > lengthSeconds + MUSIC_END_TOLERANCE_SECONDS
-      ? beyondTheMusicOf(timed, details, lengthSeconds)
-      : placedStepOf(timed, details);
+      ? beyondTheMusicOf(timed, details, anchors, lengthSeconds)
+      : placedStepOf(timed, details, anchors);
   });
   const unplaced = base.steps.flatMap((known) => {
     const step = itemOf(document.steps, known.stepId);

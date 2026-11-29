@@ -6,6 +6,7 @@ import { EDITOR_SCREEN_LABEL } from '../edit-copy';
 import { useCropRoute } from '../hooks/use-crop-route';
 import { useEditorScreen } from '../hooks/use-editor-screen';
 import { useEditorSongs } from '../hooks/use-editor-songs';
+import { useLooseSteps } from '../hooks/use-loose-steps';
 import type { EditorRoutes, EditorSource } from '../hooks/use-rehearsal-editor';
 import { useSongIntake } from '../hooks/use-song-intake';
 import { useSongReplacement } from '../hooks/use-song-replacement';
@@ -13,6 +14,7 @@ import { RehearsalEditCrop } from './RehearsalEditCrop';
 import { RehearsalEditFilePicks } from './RehearsalEditFilePicks';
 import { RehearsalEditHistorySheet } from './RehearsalEditHistorySheet';
 import { RehearsalEditLine } from './RehearsalEditLine';
+import { RehearsalEditLooseSheet } from './RehearsalEditLooseSheet';
 import { RehearsalEditSongsSheet } from './RehearsalEditSongsSheet';
 import { RehearsalEditSwap } from './RehearsalEditSwap';
 import { RehearsalEditTaps } from './RehearsalEditTaps';
@@ -27,6 +29,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
   const intake = useSongIntake(screen, routes.openCrop);
   const songs = useEditorSongs(screen, routes.openCrop, intake.add);
   const replacement = useSongReplacement(screen, songs.chain, routes.openCrop, songs.unselect);
+  const loose = useLooseSteps(screen, songs.chain);
   const { lost, waiting } = useCropRoute(screen, routes);
   const free = routes.tapsOpen ? (
     <RehearsalEditTaps from={routes.tapsFrom} editor={routes.editor} onLeave={routes.close} />
@@ -36,6 +39,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
       intake={intake}
       replacement={replacement}
       waiting={waiting}
+      loose={loose}
       onOpenSongs={routes.openSongs}
     />
   );
@@ -72,6 +76,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
         onClose={routes.close}
       />
       <RehearsalEditHistorySheet open={routes.historyOpen} onClose={routes.close} />
+      <RehearsalEditLooseSheet loose={loose} />
     </EditorContext>
   );
 };

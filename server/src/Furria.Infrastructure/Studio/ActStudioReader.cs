@@ -291,6 +291,8 @@ public sealed class ActStudioReader
             Name = step.Name,
             StartSeconds = start.TimelineSeconds,
             EndSeconds = end.TimelineSeconds,
+            StartAnchor = new MusicAnchor(step.StartSourceMediaItemId, step.StartSeconds),
+            EndAnchor = new MusicAnchor(step.EndSourceMediaItemId, step.EndSeconds),
             Placement = start.Placement,
             EndPlacement = end.Placement,
             StartNeedsCheck = step.StartNeedsCheck,

@@ -1,3 +1,4 @@
+using System.Diagnostics.Contracts;
 using Furria.Core.RunningOrders;
 
 namespace Furria.Core.Studio;
@@ -21,4 +22,7 @@ public sealed class ActPart
     public ActStep? FirstStep { get; set; }
 
     public ActStep? LastStep { get; set; }
+
+    [Pure]
+    public PartSnapshot Snapshot() => new(Id, Name, FirstStepId, LastStepId);
 }

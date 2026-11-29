@@ -15,3 +15,6 @@ export type SongMatch = z.infer<typeof SongMatchSchema>;
 
 export const ReplacedSongSchema = z.object({ songId: z.int() });
 export type ReplacedSong = z.infer<typeof ReplacedSongSchema>;
+
+export const StepRemovalSchema = z.object({ removalId: z.int() });
+export type StepRemoval = z.infer<typeof StepRemovalSchema>;

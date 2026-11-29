@@ -221,6 +221,39 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_TellWhereInItsFileEachStepLies_When_ItsMusicWasCutAway()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        var mediaItemId = await SongOfAsync(_fixture, admin, actId, 180, ct);
+        await StepsBetweenAsync(admin, actId, 30, 90);
+        var songId = (await StudioOfAsync(admin, actId)).Studio!.Songs[0].SongId;
+        await CutSongAsync(admin, actId, songId, 0, 60);
+
+        var steps = (await StudioOfAsync(admin, actId)).Studio!.Steps;
+
+        Assert.Equal(
+            [
+                (mediaItemId, 0.0, mediaItemId, 30.0),
+                (mediaItemId, 30.0, mediaItemId, 90.0),
+                (mediaItemId, 90.0, mediaItemId, 180.0),
+            ],
+            steps
+                .OrderBy(step => step.StartAnchor.Seconds)
+                .Select(step =>
+                    (
+                        step.StartAnchor.SourceMediaItemId,
+                        step.StartAnchor.Seconds,
+                        step.EndAnchor.SourceMediaItemId,
+                        step.EndAnchor.Seconds
+                    )
+                )
+        );
+    }
+
+    [Fact]
     public async Task Should_DateEachVideoByItsRecording_When_TheFileKnowsWhenItWasFilmed()
     {
         var ct = TestContext.Current.CancellationToken;

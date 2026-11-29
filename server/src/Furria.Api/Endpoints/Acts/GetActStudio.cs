@@ -124,11 +124,16 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             Name = step.Name,
             StartSeconds = step.StartSeconds,
             EndSeconds = step.EndSeconds,
+            StartAnchor = ToDto(step.StartAnchor),
+            EndAnchor = ToDto(step.EndAnchor),
             Placement = step.Placement,
             EndPlacement = step.EndPlacement,
             StartNeedsCheck = step.StartNeedsCheck,
             EndNeedsCheck = step.EndNeedsCheck,
         };
+
+    private static MusicAnchorDto ToDto(MusicAnchor anchor) =>
+        new() { SourceMediaItemId = anchor.SourceMediaItemId, Seconds = anchor.Seconds };
 
     private static StudioPartDto ToDto(StudioPartDetails part) =>
         new()
@@ -327,6 +332,10 @@ public sealed record StudioStepDto
 
     public required double? EndSeconds { get; init; }
 
+    public required MusicAnchorDto StartAnchor { get; init; }
+
+    public required MusicAnchorDto EndAnchor { get; init; }
+
     public required AnchorPlacement Placement { get; init; }
 
     public required AnchorPlacement EndPlacement { get; init; }
@@ -334,6 +343,13 @@ public sealed record StudioStepDto
     public required bool StartNeedsCheck { get; init; }
 
     public required bool EndNeedsCheck { get; init; }
+}
+
+public sealed record MusicAnchorDto
+{
+    public required int SourceMediaItemId { get; init; }
+
+    public required double Seconds { get; init; }
 }
 
 public sealed record StudioPartDto

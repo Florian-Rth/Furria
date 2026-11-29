@@ -145,6 +145,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ChoreographyHistory>();
         services.AddScoped<ActTimelineReader>();
         services.AddScoped<ActStepService>();
+        services.AddScoped<ActStepRemovalService>();
         services.AddScoped<ActPartService>();
         services.AddScoped<ActVideoService>();
         services.AddSingleton<SoundProfiles>();

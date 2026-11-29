@@ -25,11 +25,19 @@ export const StudioMusicSchema = z.object({
 });
 export type StudioMusic = z.infer<typeof StudioMusicSchema>;
 
+export const MusicAnchorSchema = z.object({
+  sourceMediaItemId: z.int(),
+  seconds: z.number(),
+});
+export type MusicAnchor = z.infer<typeof MusicAnchorSchema>;
+
 export const StudioStepSchema = z.object({
   stepId: z.int(),
   name: z.string(),
   startSeconds: z.number().nullable(),
   endSeconds: z.number().nullable(),
+  startAnchor: MusicAnchorSchema.nullable(),
+  endAnchor: MusicAnchorSchema.nullable(),
   placement: PlacementSchema,
   endPlacement: PlacementSchema,
   startNeedsCheck: z.boolean(),

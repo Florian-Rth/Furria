@@ -234,6 +234,7 @@
     "./rehearsal-model": "./src/rehearsal/rehearsal-model.ts",
     "./song-crop": "./src/rehearsal/song-crop.ts",
     "./song-return": "./src/rehearsal/song-return.ts",
+    "./step-return": "./src/rehearsal/step-return.ts",
     "./carried-line": "./src/rehearsal/carried-line.ts",
     "./use-carried-line": "./src/rehearsal/use-carried-line.ts",
     "./use-rehearsal-loop": "./src/rehearsal/use-rehearsal-loop.ts",
@@ -242,6 +243,7 @@
     "./line-steps": "./src/rehearsal/line-steps.ts",
     "./TimelineOpenStep": "./src/timeline/TimelineOpenStep.tsx",
     "./TimelineFlash": "./src/timeline/TimelineFlash.tsx",
+    "./TimelineLoose": "./src/timeline/TimelineLoose.tsx",
     "./timeline-geometry": "./src/timeline/timeline-geometry.ts"
   },
   "scripts": {

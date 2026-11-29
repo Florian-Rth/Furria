@@ -16,6 +16,7 @@ import { KkRehearsalEditorFact } from './internal/ui/KkRehearsalEditorFact';
 import { KkRehearsalEditorFilePick } from './internal/ui/KkRehearsalEditorFilePick';
 import { KkRehearsalEditorGo } from './internal/ui/KkRehearsalEditorGo';
 import { KkRehearsalEditorInsert } from './internal/ui/KkRehearsalEditorInsert';
+import { KkRehearsalEditorLoose } from './internal/ui/KkRehearsalEditorLoose';
 import { KkRehearsalEditorMore } from './internal/ui/KkRehearsalEditorMore';
 import { KkRehearsalEditorNote } from './internal/ui/KkRehearsalEditorNote';
 import { KkRehearsalEditorNudge } from './internal/ui/KkRehearsalEditorNudge';
@@ -29,6 +30,7 @@ import { KkRehearsalEditorValue } from './internal/ui/KkRehearsalEditorValue';
 import { KkRehearsalEditorVersion } from './internal/ui/KkRehearsalEditorVersion';
 
 export type { KkRehearsalEditorTone } from './internal/editor-paint';
+export type { KkRehearsalEditorLooseKey } from './internal/ui/KkRehearsalEditorLoose';
 export type { KkRehearsalEditorMove } from './internal/ui/KkRehearsalEditorMoveKey';
 export type { KkRehearsalEditorSaveState } from './internal/ui/KkRehearsalEditorSaved';
 export type { KkRehearsalEditorEmphasis } from './internal/ui/KkRehearsalEditorTile';
@@ -61,6 +63,7 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   List: KkRehearsalEditorList,
   Song: KkRehearsalEditorSong,
   Insert: KkRehearsalEditorInsert,
+  Loose: KkRehearsalEditorLoose,
   FilePick: KkRehearsalEditorFilePick,
   Version: KkRehearsalEditorVersion,
 });

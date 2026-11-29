@@ -251,3 +251,30 @@ export const PART_RENAMED = 'Teil umbenannt';
 export const PART_DISSOLVED = 'Teil aufgelöst';
 
 export const partFactOf = (name: string): string => quotedOf(name);
+
+export const BRING_BACK = 'Zurückholen';
+export const ONE_BY_ONE = 'Einzeln …';
+export const UNSELECT_LOOSE = 'Auswahl aufheben';
+export const LOOSE_TITLE = 'Schritte ohne Musik';
+export const UNNAMED_LOOSE_STEP = 'Ohne Namen';
+
+const LOOSE_LENGTH = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+
+export const looseChipTextOf = (count: number): string => `${count} ohne Musik`;
+
+export const looseTitleOf = (count: number): string => `${stepCountTextOf(count)} ohne Musik`;
+
+export const looseLengthOf = (seconds: number | null): string | null =>
+  seconds === null ? null : `${LOOSE_LENGTH.format(seconds)} s lang`;
+
+export const looseNamesOf = (names: readonly string[]): string | null =>
+  names.length === 0 ? null : names.join(', ');
+
+export const stepsBroughtBackOf = (count: number): string =>
+  `${stepCountTextOf(count)} zurückgeholt`;
+
+export const looseDeletedOf = (count: number): string => `${stepCountTextOf(count)} gelöscht`;
+
+export const bringBackLabelOf = (name: string): string => `${name} zurückholen`;
+
+export const deleteLabelOf = (name: string): string => `${name} löschen`;

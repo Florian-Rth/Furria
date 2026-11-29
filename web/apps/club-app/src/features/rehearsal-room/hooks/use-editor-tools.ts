@@ -3,6 +3,7 @@ import type { EditorTools } from '../edit-view';
 import { editorToolsOf, uploadsCaptionOf } from '../edit-view';
 import type { WaitingSong } from './use-crop-route';
 import type { EditorSongs } from './use-editor-songs';
+import type { EditorLoose } from './use-loose-steps';
 import { useAtMusicEnd } from './use-music-end';
 import type { SongIntake } from './use-song-intake';
 import type { SongReplacement } from './use-song-replacement';
@@ -12,6 +13,7 @@ export const useEditorTools = (
   intake: SongIntake,
   replacement: SongReplacement,
   waiting: WaitingSong | null,
+  loose: EditorLoose,
 ): EditorTools => {
   const { practice } = useEditor();
   const atEnd = useAtMusicEnd();
@@ -20,6 +22,7 @@ export const useEditorTools = (
     waiting,
     replacing: replacement.active,
     uploads: uploadsCaptionOf(intake.files.rows),
+    loose: loose.caption,
     selected: songs.selected,
     atEnd,
     empty: songs.chain.length === 0,

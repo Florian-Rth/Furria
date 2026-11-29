@@ -164,6 +164,7 @@ public static class ChangedTables
         typeof(MediaWorkerHeartbeat),
         typeof(BeerTabReminder),
         typeof(ActMusicReplacement),
+        typeof(ActStepRemoval),
         typeof(PracticePosition),
     }.ToFrozenSet();
 

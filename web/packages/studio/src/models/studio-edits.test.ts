@@ -10,6 +10,8 @@ const step = (stepId: number, start: number, end: number): StudioStep => ({
   endSeconds: end,
   placement: 'onTimeline',
   endPlacement: 'onTimeline',
+  startAnchor: null,
+  endAnchor: null,
   startNeedsCheck: false,
   endNeedsCheck: false,
 });

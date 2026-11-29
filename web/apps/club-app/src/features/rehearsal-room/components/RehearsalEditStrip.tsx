@@ -2,12 +2,13 @@ import type { TimelineRange } from '@furria/studio/music-timeline';
 import { StudioTimeline } from '@furria/studio/StudioTimeline';
 import type { TimelineSongList } from '@furria/studio/studio-timeline-layers';
 import { TimelineFlash } from '@furria/studio/TimelineFlash';
+import { TimelineLoose } from '@furria/studio/TimelineLoose';
 import { TimelineOpenStep } from '@furria/studio/TimelineOpenStep';
 import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import { EDITOR_TIMELINE_LABEL } from '../edit-copy';
-import type { EditorStripSongs } from '../hooks/use-editor-strip';
+import type { EditorStripLoose, EditorStripSongs } from '../hooks/use-editor-strip';
 import { useEditorStrip } from '../hooks/use-editor-strip';
 import type { TapDraft } from '../hooks/use-step-taps';
 
@@ -19,6 +20,7 @@ interface RehearsalEditStripProps {
   songList: TimelineSongList | null;
   draft?: TapDraft | null;
   pickedStepId?: number | null;
+  loose?: EditorStripLoose | null;
 }
 
 export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
@@ -27,9 +29,10 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   songList,
   draft = null,
   pickedStepId = null,
+  loose = null,
 }) => {
   const { playback, tone } = useEditor();
-  const strip = useEditorStrip(songs, draft);
+  const strip = useEditorStrip(songs, draft, loose);
   const parts = strip.rows.parts.length === 0 ? null : { parts: strip.rows.parts, tone };
   const wave = {
     segments: playback.segments,
@@ -50,6 +53,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
     selectedKey: pickedStepId,
     note: (
       <>
+        <TimelineLoose chips={strip.loose} />
         {open}
         {flash}
       </>
