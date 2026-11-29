@@ -119,13 +119,12 @@ import { Route as AppBeerListManageCodeRouteImport } from './routes/_app/beer-li
 import { Route as AppAnnouncementsAnnouncementIdEditRouteImport } from './routes/_app/announcements_.$announcementId_.edit'
 import { Route as AppActsActIdVideosRouteImport } from './routes/_app/acts_.$actId_.videos'
 import { Route as AppActsActIdStepsRouteImport } from './routes/_app/acts_.$actId_.steps'
+import { Route as AppActsActIdSettingsRouteImport } from './routes/_app/acts_.$actId_.settings'
 import { Route as AppActsActIdPracticeRouteImport } from './routes/_app/acts_.$actId_.practice'
 import { Route as AppActsActIdMusicRouteImport } from './routes/_app/acts_.$actId_.music'
 import { Route as AppActsActIdEditRouteImport } from './routes/_app/acts_.$actId_.edit'
-import { Route as AppActsActIdDetailsRouteImport } from './routes/_app/acts_.$actId_.details'
 import { Route as AppPersonalProfileSecurityRouteImport } from './routes/_app/_personal.profile_.security'
 import { Route as AppAffiliatedMembersPersonIdRouteImport } from './routes/_app/_affiliated.members_.$personId'
-import { Route as AppActsActIdDetailsIndexRouteImport } from './routes/_app/acts_.$actId_.details.index'
 import { Route as AppManageVenuesVenueIdEditRouteImport } from './routes/_app/manage.venues_.$venueId_.edit'
 import { Route as AppManageSessionsSessionIdEditRouteImport } from './routes/_app/manage.sessions_.$sessionId.edit'
 import { Route as AppManageRolesRoleIdEditRouteImport } from './routes/_app/manage.roles_.$roleId_.edit'
@@ -151,7 +150,6 @@ import { Route as AppBeerListManagePersonsPersonIdRouteImport } from './routes/_
 import { Route as AppBeerListManageDrinksBeerDrinkIdRouteImport } from './routes/_app/beer-list_.manage.drinks_.$beerDrinkId'
 import { Route as AppActsActIdStepsSetupRouteImport } from './routes/_app/acts_.$actId_.steps_.setup'
 import { Route as AppActsActIdStepsStepIdRouteImport } from './routes/_app/acts_.$actId_.steps.$stepId'
-import { Route as AppActsActIdDetailsSettingsRouteImport } from './routes/_app/acts_.$actId_.details.settings'
 import { Route as AppPersonalProfileSecurityPasswordRouteImport } from './routes/_app/_personal.profile_.security_.password'
 import { Route as AppPersonalProfileSecurityLoginEmailRouteImport } from './routes/_app/_personal.profile_.security_.login-email'
 import { Route as AppPersonalProfileContactEditRouteImport } from './routes/_app/_personal.profile_.contact.edit'
@@ -736,6 +734,11 @@ const AppActsActIdStepsRoute = AppActsActIdStepsRouteImport.update({
   path: '/acts/$actId/steps',
   getParentRoute: () => AppRoute,
 } as any)
+const AppActsActIdSettingsRoute = AppActsActIdSettingsRouteImport.update({
+  id: '/acts_/$actId_/settings',
+  path: '/acts/$actId/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppActsActIdPracticeRoute = AppActsActIdPracticeRouteImport.update({
   id: '/acts_/$actId_/practice',
   path: '/acts/$actId/practice',
@@ -751,11 +754,6 @@ const AppActsActIdEditRoute = AppActsActIdEditRouteImport.update({
   path: '/acts/$actId/edit',
   getParentRoute: () => AppRoute,
 } as any)
-const AppActsActIdDetailsRoute = AppActsActIdDetailsRouteImport.update({
-  id: '/acts_/$actId_/details',
-  path: '/acts/$actId/details',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppPersonalProfileSecurityRoute =
   AppPersonalProfileSecurityRouteImport.update({
     id: '/profile_/security',
@@ -767,12 +765,6 @@ const AppAffiliatedMembersPersonIdRoute =
     id: '/members_/$personId',
     path: '/members/$personId',
     getParentRoute: () => AppAffiliatedRoute,
-  } as any)
-const AppActsActIdDetailsIndexRoute =
-  AppActsActIdDetailsIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AppActsActIdDetailsRoute,
   } as any)
 const AppManageVenuesVenueIdEditRoute =
   AppManageVenuesVenueIdEditRouteImport.update({
@@ -921,12 +913,6 @@ const AppActsActIdStepsStepIdRoute = AppActsActIdStepsStepIdRouteImport.update({
   path: '/$stepId',
   getParentRoute: () => AppActsActIdStepsRoute,
 } as any)
-const AppActsActIdDetailsSettingsRoute =
-  AppActsActIdDetailsSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AppActsActIdDetailsRoute,
-  } as any)
 const AppPersonalProfileSecurityPasswordRoute =
   AppPersonalProfileSecurityPasswordRouteImport.update({
     id: '/profile_/security_/password',
@@ -1094,10 +1080,10 @@ export interface FileRoutesByFullPath {
   '/system/': typeof AppSystemIndexRoute
   '/members/$personId': typeof AppAffiliatedMembersPersonIdRoute
   '/profile/security': typeof AppPersonalProfileSecurityRoute
-  '/acts/$actId/details': typeof AppActsActIdDetailsRouteWithChildren
   '/acts/$actId/edit': typeof AppActsActIdEditRoute
   '/acts/$actId/music': typeof AppActsActIdMusicRoute
   '/acts/$actId/practice': typeof AppActsActIdPracticeRoute
+  '/acts/$actId/settings': typeof AppActsActIdSettingsRoute
   '/acts/$actId/steps': typeof AppActsActIdStepsRouteWithChildren
   '/acts/$actId/videos': typeof AppActsActIdVideosRoute
   '/announcements/$announcementId/edit': typeof AppAnnouncementsAnnouncementIdEditRoute
@@ -1141,7 +1127,6 @@ export interface FileRoutesByFullPath {
   '/profile/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/profile/security/password': typeof AppPersonalProfileSecurityPasswordRoute
-  '/acts/$actId/details/settings': typeof AppActsActIdDetailsSettingsRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/acts/$actId/steps/setup': typeof AppActsActIdStepsSetupRoute
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
@@ -1167,7 +1152,6 @@ export interface FileRoutesByFullPath {
   '/manage/roles/$roleId/edit': typeof AppManageRolesRoleIdEditRoute
   '/manage/sessions/$sessionId/edit': typeof AppManageSessionsSessionIdEditRoute
   '/manage/venues/$venueId/edit': typeof AppManageVenuesVenueIdEditRoute
-  '/acts/$actId/details/': typeof AppActsActIdDetailsIndexRoute
   '/profile/security/passkeys/$passkeyId': typeof AppPersonalProfileSecurityPasskeysPasskeyIdRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/manage/keys/$venueId/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
@@ -1253,6 +1237,7 @@ export interface FileRoutesByTo {
   '/acts/$actId/edit': typeof AppActsActIdEditRoute
   '/acts/$actId/music': typeof AppActsActIdMusicRoute
   '/acts/$actId/practice': typeof AppActsActIdPracticeRoute
+  '/acts/$actId/settings': typeof AppActsActIdSettingsRoute
   '/acts/$actId/steps': typeof AppActsActIdStepsRouteWithChildren
   '/acts/$actId/videos': typeof AppActsActIdVideosRoute
   '/announcements/$announcementId/edit': typeof AppAnnouncementsAnnouncementIdEditRoute
@@ -1296,7 +1281,6 @@ export interface FileRoutesByTo {
   '/profile/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/profile/security/password': typeof AppPersonalProfileSecurityPasswordRoute
-  '/acts/$actId/details/settings': typeof AppActsActIdDetailsSettingsRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/acts/$actId/steps/setup': typeof AppActsActIdStepsSetupRoute
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
@@ -1322,7 +1306,6 @@ export interface FileRoutesByTo {
   '/manage/roles/$roleId/edit': typeof AppManageRolesRoleIdEditRoute
   '/manage/sessions/$sessionId/edit': typeof AppManageSessionsSessionIdEditRoute
   '/manage/venues/$venueId/edit': typeof AppManageVenuesVenueIdEditRoute
-  '/acts/$actId/details': typeof AppActsActIdDetailsIndexRoute
   '/profile/security/passkeys/$passkeyId': typeof AppPersonalProfileSecurityPasskeysPasskeyIdRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/manage/keys/$venueId/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
@@ -1411,10 +1394,10 @@ export interface FileRoutesById {
   '/_app/system/': typeof AppSystemIndexRoute
   '/_app/_affiliated/members_/$personId': typeof AppAffiliatedMembersPersonIdRoute
   '/_app/_personal/profile_/security': typeof AppPersonalProfileSecurityRoute
-  '/_app/acts_/$actId_/details': typeof AppActsActIdDetailsRouteWithChildren
   '/_app/acts_/$actId_/edit': typeof AppActsActIdEditRoute
   '/_app/acts_/$actId_/music': typeof AppActsActIdMusicRoute
   '/_app/acts_/$actId_/practice': typeof AppActsActIdPracticeRoute
+  '/_app/acts_/$actId_/settings': typeof AppActsActIdSettingsRoute
   '/_app/acts_/$actId_/steps': typeof AppActsActIdStepsRouteWithChildren
   '/_app/acts_/$actId_/videos': typeof AppActsActIdVideosRoute
   '/_app/announcements_/$announcementId_/edit': typeof AppAnnouncementsAnnouncementIdEditRoute
@@ -1458,7 +1441,6 @@ export interface FileRoutesById {
   '/_app/_personal/profile_/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/_app/_personal/profile_/security_/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/_app/_personal/profile_/security_/password': typeof AppPersonalProfileSecurityPasswordRoute
-  '/_app/acts_/$actId_/details/settings': typeof AppActsActIdDetailsSettingsRoute
   '/_app/acts_/$actId_/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/_app/acts_/$actId_/steps_/setup': typeof AppActsActIdStepsSetupRoute
   '/_app/beer-list_/manage/drinks_/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
@@ -1484,7 +1466,6 @@ export interface FileRoutesById {
   '/_app/manage/roles_/$roleId_/edit': typeof AppManageRolesRoleIdEditRoute
   '/_app/manage/sessions_/$sessionId/edit': typeof AppManageSessionsSessionIdEditRoute
   '/_app/manage/venues_/$venueId_/edit': typeof AppManageVenuesVenueIdEditRoute
-  '/_app/acts_/$actId_/details/': typeof AppActsActIdDetailsIndexRoute
   '/_app/_personal/profile_/security_/passkeys/$passkeyId': typeof AppPersonalProfileSecurityPasskeysPasskeyIdRoute
   '/_app/manage/groups_/kinds/$groupKindId_/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/_app/manage/keys_/$venueId_/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
@@ -1571,10 +1552,10 @@ export interface FileRouteTypes {
     | '/system/'
     | '/members/$personId'
     | '/profile/security'
-    | '/acts/$actId/details'
     | '/acts/$actId/edit'
     | '/acts/$actId/music'
     | '/acts/$actId/practice'
+    | '/acts/$actId/settings'
     | '/acts/$actId/steps'
     | '/acts/$actId/videos'
     | '/announcements/$announcementId/edit'
@@ -1618,7 +1599,6 @@ export interface FileRouteTypes {
     | '/profile/contact/edit'
     | '/profile/security/login-email'
     | '/profile/security/password'
-    | '/acts/$actId/details/settings'
     | '/acts/$actId/steps/$stepId'
     | '/acts/$actId/steps/setup'
     | '/beer-list/manage/drinks/$beerDrinkId'
@@ -1644,7 +1624,6 @@ export interface FileRouteTypes {
     | '/manage/roles/$roleId/edit'
     | '/manage/sessions/$sessionId/edit'
     | '/manage/venues/$venueId/edit'
-    | '/acts/$actId/details/'
     | '/profile/security/passkeys/$passkeyId'
     | '/manage/groups/kinds/$groupKindId/edit'
     | '/manage/keys/$venueId/holdings/new'
@@ -1730,6 +1709,7 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit'
     | '/acts/$actId/music'
     | '/acts/$actId/practice'
+    | '/acts/$actId/settings'
     | '/acts/$actId/steps'
     | '/acts/$actId/videos'
     | '/announcements/$announcementId/edit'
@@ -1773,7 +1753,6 @@ export interface FileRouteTypes {
     | '/profile/contact/edit'
     | '/profile/security/login-email'
     | '/profile/security/password'
-    | '/acts/$actId/details/settings'
     | '/acts/$actId/steps/$stepId'
     | '/acts/$actId/steps/setup'
     | '/beer-list/manage/drinks/$beerDrinkId'
@@ -1799,7 +1778,6 @@ export interface FileRouteTypes {
     | '/manage/roles/$roleId/edit'
     | '/manage/sessions/$sessionId/edit'
     | '/manage/venues/$venueId/edit'
-    | '/acts/$actId/details'
     | '/profile/security/passkeys/$passkeyId'
     | '/manage/groups/kinds/$groupKindId/edit'
     | '/manage/keys/$venueId/holdings/new'
@@ -1887,10 +1865,10 @@ export interface FileRouteTypes {
     | '/_app/system/'
     | '/_app/_affiliated/members_/$personId'
     | '/_app/_personal/profile_/security'
-    | '/_app/acts_/$actId_/details'
     | '/_app/acts_/$actId_/edit'
     | '/_app/acts_/$actId_/music'
     | '/_app/acts_/$actId_/practice'
+    | '/_app/acts_/$actId_/settings'
     | '/_app/acts_/$actId_/steps'
     | '/_app/acts_/$actId_/videos'
     | '/_app/announcements_/$announcementId_/edit'
@@ -1934,7 +1912,6 @@ export interface FileRouteTypes {
     | '/_app/_personal/profile_/contact/edit'
     | '/_app/_personal/profile_/security_/login-email'
     | '/_app/_personal/profile_/security_/password'
-    | '/_app/acts_/$actId_/details/settings'
     | '/_app/acts_/$actId_/steps/$stepId'
     | '/_app/acts_/$actId_/steps_/setup'
     | '/_app/beer-list_/manage/drinks_/$beerDrinkId'
@@ -1960,7 +1937,6 @@ export interface FileRouteTypes {
     | '/_app/manage/roles_/$roleId_/edit'
     | '/_app/manage/sessions_/$sessionId/edit'
     | '/_app/manage/venues_/$venueId_/edit'
-    | '/_app/acts_/$actId_/details/'
     | '/_app/_personal/profile_/security_/passkeys/$passkeyId'
     | '/_app/manage/groups_/kinds/$groupKindId_/edit'
     | '/_app/manage/keys_/$venueId_/holdings/new'
@@ -2763,6 +2739,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdStepsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/acts_/$actId_/settings': {
+      id: '/_app/acts_/$actId_/settings'
+      path: '/acts/$actId/settings'
+      fullPath: '/acts/$actId/settings'
+      preLoaderRoute: typeof AppActsActIdSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/acts_/$actId_/practice': {
       id: '/_app/acts_/$actId_/practice'
       path: '/acts/$actId/practice'
@@ -2784,13 +2767,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdEditRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/acts_/$actId_/details': {
-      id: '/_app/acts_/$actId_/details'
-      path: '/acts/$actId/details'
-      fullPath: '/acts/$actId/details'
-      preLoaderRoute: typeof AppActsActIdDetailsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/_personal/profile_/security': {
       id: '/_app/_personal/profile_/security'
       path: '/profile/security'
@@ -2804,13 +2780,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/members/$personId'
       preLoaderRoute: typeof AppAffiliatedMembersPersonIdRouteImport
       parentRoute: typeof AppAffiliatedRoute
-    }
-    '/_app/acts_/$actId_/details/': {
-      id: '/_app/acts_/$actId_/details/'
-      path: '/'
-      fullPath: '/acts/$actId/details/'
-      preLoaderRoute: typeof AppActsActIdDetailsIndexRouteImport
-      parentRoute: typeof AppActsActIdDetailsRoute
     }
     '/_app/manage/venues_/$venueId_/edit': {
       id: '/_app/manage/venues_/$venueId_/edit'
@@ -2986,13 +2955,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/acts/$actId/steps/$stepId'
       preLoaderRoute: typeof AppActsActIdStepsStepIdRouteImport
       parentRoute: typeof AppActsActIdStepsRoute
-    }
-    '/_app/acts_/$actId_/details/settings': {
-      id: '/_app/acts_/$actId_/details/settings'
-      path: '/settings'
-      fullPath: '/acts/$actId/details/settings'
-      preLoaderRoute: typeof AppActsActIdDetailsSettingsRouteImport
-      parentRoute: typeof AppActsActIdDetailsRoute
     }
     '/_app/_personal/profile_/security_/password': {
       id: '/_app/_personal/profile_/security_/password'
@@ -3200,19 +3162,6 @@ const AppManageGroupMatcherRouteWithChildren =
     AppManageGroupMatcherRouteChildren,
   )
 
-interface AppActsActIdDetailsRouteChildren {
-  AppActsActIdDetailsSettingsRoute: typeof AppActsActIdDetailsSettingsRoute
-  AppActsActIdDetailsIndexRoute: typeof AppActsActIdDetailsIndexRoute
-}
-
-const AppActsActIdDetailsRouteChildren: AppActsActIdDetailsRouteChildren = {
-  AppActsActIdDetailsSettingsRoute: AppActsActIdDetailsSettingsRoute,
-  AppActsActIdDetailsIndexRoute: AppActsActIdDetailsIndexRoute,
-}
-
-const AppActsActIdDetailsRouteWithChildren =
-  AppActsActIdDetailsRoute._addFileChildren(AppActsActIdDetailsRouteChildren)
-
 interface AppActsActIdStepsRouteChildren {
   AppActsActIdStepsStepIdRoute: typeof AppActsActIdStepsStepIdRoute
 }
@@ -3281,10 +3230,10 @@ interface AppRouteChildren {
   AppLabIndexRoute: typeof AppLabIndexRoute
   AppManageIndexRoute: typeof AppManageIndexRoute
   AppSystemIndexRoute: typeof AppSystemIndexRoute
-  AppActsActIdDetailsRoute: typeof AppActsActIdDetailsRouteWithChildren
   AppActsActIdEditRoute: typeof AppActsActIdEditRoute
   AppActsActIdMusicRoute: typeof AppActsActIdMusicRoute
   AppActsActIdPracticeRoute: typeof AppActsActIdPracticeRoute
+  AppActsActIdSettingsRoute: typeof AppActsActIdSettingsRoute
   AppActsActIdStepsRoute: typeof AppActsActIdStepsRouteWithChildren
   AppActsActIdVideosRoute: typeof AppActsActIdVideosRoute
   AppAnnouncementsAnnouncementIdEditRoute: typeof AppAnnouncementsAnnouncementIdEditRoute
@@ -3405,10 +3354,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppLabIndexRoute: AppLabIndexRoute,
   AppManageIndexRoute: AppManageIndexRoute,
   AppSystemIndexRoute: AppSystemIndexRoute,
-  AppActsActIdDetailsRoute: AppActsActIdDetailsRouteWithChildren,
   AppActsActIdEditRoute: AppActsActIdEditRoute,
   AppActsActIdMusicRoute: AppActsActIdMusicRoute,
   AppActsActIdPracticeRoute: AppActsActIdPracticeRoute,
+  AppActsActIdSettingsRoute: AppActsActIdSettingsRoute,
   AppActsActIdStepsRoute: AppActsActIdStepsRouteWithChildren,
   AppActsActIdVideosRoute: AppActsActIdVideosRoute,
   AppAnnouncementsAnnouncementIdEditRoute:

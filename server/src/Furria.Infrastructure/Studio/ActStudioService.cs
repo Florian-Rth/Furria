@@ -89,6 +89,7 @@ public sealed class ActStudioService
                     CanGrantCoEditors = editable && editorship.MayGrantCoEditors,
                 },
                 CoEditors = seesStudio ? await CoEditorsOfAsync(act, ct) : [],
+                GroupLeadIds = seesStudio ? await GroupLeadIdsOfAsync(act, ct) : [],
                 Content = seesStudio ? await _reader.ContentOfAsync(act, ct) : null,
             }
         );
@@ -243,6 +244,21 @@ public sealed class ActStudioService
     ) =>
         act.Group is { } group
         && await _authorizer.IsGroupMemberOrAdminAsync(accountId, group.GroupId, ct);
+
+    private async Task<IReadOnlyList<int>> GroupLeadIdsOfAsync(
+        ActSummary act,
+        CancellationToken ct
+    ) =>
+        act.Group is { } group
+            ? await _dbContext
+                .GroupAdmins.AsNoTracking()
+                .Where(Conferring.GroupAdmins(ClubClock.Today(_timeProvider)))
+                .Where(admin => admin.GroupId == group.GroupId)
+                .Select(admin => admin.PersonId)
+                .Distinct()
+                .Order()
+                .ToListAsync(ct)
+            : [];
 
     private async Task<IReadOnlyList<ActCoEditorDetails>> CoEditorsOfAsync(
         ActSummary act,

@@ -105,7 +105,7 @@ public sealed class ActSongReplacementService
             ct
         );
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var chain = await ChainOfAsync(command.ActId, ct);
         var songs = SongsToReplaceOf(chain, command);
         if (!songs.IsSuccess || !songs.Value.SequenceEqual(matched.Value.Songs))
@@ -135,7 +135,7 @@ public sealed class ActSongReplacementService
             return editable;
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var replacement = await _dbContext
             .ActMusicReplacements.AsNoTracking()
             .SingleOrDefaultAsync(

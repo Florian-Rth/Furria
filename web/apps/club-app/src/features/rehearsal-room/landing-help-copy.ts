@@ -19,6 +19,10 @@ export const LANDING_HELP = {
     title: 'Bearbeiten',
     text: 'Der Stift öffnet den Editor für Musik, Schritte, Aufstellungen und Videos.',
   },
+  settings: {
+    title: 'Einstellungen',
+    text: 'Das Zahnrad öffnet Name, Plätze, wer mitbearbeiten darf, und Archivieren.',
+  },
   season: {
     title: 'Frühere Session',
     text: 'Der Tanz einer vergangenen Session lässt sich weiter üben, aber nicht mehr bearbeiten.',

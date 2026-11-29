@@ -2,7 +2,7 @@ import type { RehearsalModel } from '@furria/studio/rehearsal-model';
 import type { KkScreenActions, KkScreenOrigin } from '@furria/ui/screen-declaration';
 import { useCanGoBack, useMatch, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
-import { actCardOriginOf } from '@/features/acts/acts-origin';
+import { landingOriginOf } from '@/features/acts/acts-origin';
 import type { ActLoad } from '@/features/acts/hooks/use-act-load';
 import type { ActScreenSearch } from '@/features/acts/schemas';
 import { parsePositiveId } from '@/lib/positive-id';
@@ -54,7 +54,7 @@ export const useRehearsalSteps = (rawActId: string, search: ActScreenSearch): Re
 
   return {
     load,
-    origin: actId === null ? load.away : actCardOriginOf(actId, search, load.name),
+    origin: actId === null ? load.away : landingOriginOf(actId, search, load.name),
     model,
     sections:
       model === null || actId === null

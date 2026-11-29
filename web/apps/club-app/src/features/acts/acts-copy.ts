@@ -45,7 +45,6 @@ export const GROUP_FIELD_LABEL = 'Gruppe';
 export const NO_GROUP_OPTION = 'Keine Gruppe';
 export const CAST_TITLE = 'Besetzung';
 export const CAST_LABEL = 'Wer steht drin';
-export const GUEST_BADGE = 'Gast';
 export const WISHES_TITLE = 'Wünsche';
 export const NEW_WISH_LABEL = 'Wunsch hinzufügen';
 export const WISH_STRENGTH_LABEL = 'Wie fest?';

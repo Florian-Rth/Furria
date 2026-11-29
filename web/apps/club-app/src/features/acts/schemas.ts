@@ -70,6 +70,7 @@ export const ActStudioResponseSchema = z.object({
   act: CatalogueActSchema,
   viewer: ActViewerSchema,
   coEditors: z.array(CoEditorSchema),
+  groupLeadIds: z.array(z.int()),
   studio: ActStudioSchema.nullable(),
 });
 export type ActStudioResponse = z.infer<typeof ActStudioResponseSchema>;

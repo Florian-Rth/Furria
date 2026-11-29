@@ -1,7 +1,7 @@
 import type { StudioMusicTool } from '@furria/studio/studio-schemas';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { originSearchOf } from '@/features/act-card/act-card-paths';
 import { actScreenPathOf } from '@/features/acts/act-screens';
+import { originSearchOf } from '@/features/acts/acts-origin';
 import { ActScreenSearchSchema } from '@/features/acts/schemas';
 
 export const useStudioMusicRoute = (actId: number): ((tool: StudioMusicTool) => void) => {

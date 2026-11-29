@@ -68,6 +68,19 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_NameTheGroupsLeads_When_ACastMemberReadsTheStudio()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var anna = await ctx.Identity.ClientForAsync(Anna, ct);
+
+        var studio = await StudioOfAsync(anna, actId);
+
+        Assert.Equal([ctx.Identity.People.IdOf(GardeAdmin)], studio.GroupLeadIds);
+    }
+
+    [Fact]
     public async Task Should_Forbid_When_TheViewerHasNoTieToTheAct()
     {
         var ct = TestContext.Current.CancellationToken;

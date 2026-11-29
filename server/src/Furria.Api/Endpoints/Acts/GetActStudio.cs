@@ -67,6 +67,7 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
                     GrantedAt = editor.GrantedAt,
                 }),
             ],
+            GroupLeadIds = details.GroupLeadIds,
             Studio = details.Content is { } content ? ToDto(content) : null,
         };
 
@@ -216,6 +217,8 @@ public sealed record GetActStudioResponse
     public required StudioViewerDto Viewer { get; init; }
 
     public required IReadOnlyList<CoEditorDto> CoEditors { get; init; }
+
+    public required IReadOnlyList<int> GroupLeadIds { get; init; }
 
     public required StudioDto? Studio { get; init; }
 }

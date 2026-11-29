@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
-import { originSearchOf } from '@/features/act-card/act-card-paths';
 import { ACT_EDIT_PATH } from '@/features/acts/act-screens';
+import { originSearchOf } from '@/features/acts/acts-origin';
 import type { ActScreenSearch } from '@/features/acts/schemas';
 import type { ActStudioPage } from './use-act-studio-page';
 import { useActStudioPage } from './use-act-studio-page';

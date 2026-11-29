@@ -17,6 +17,7 @@ import {
 import type { ActStudioResponse, MyActsResponse } from './schemas';
 
 export interface CoEditorInput {
+  actId: number;
   personId: number;
   name: string;
 }
@@ -41,9 +42,9 @@ export const useMyActsQuery = (mayRead = true): UseQueryResult<MyActsResponse, E
     queryFn: mayRead ? () => withFreshAccessToken(requestMyActs) : skipToken,
   });
 
-export const useCoEditorMutations = (actId: number): CoEditorMutations => {
+export const useCoEditorMutations = (): CoEditorMutations => {
   const grant = useApiMutation({
-    request: ({ personId }: CoEditorInput, accessToken) =>
+    request: ({ actId, personId }: CoEditorInput, accessToken) =>
       requestCoEditorGrant(actId, personId, accessToken),
     changes: ['actCoEditor'],
     notice: {
@@ -52,7 +53,7 @@ export const useCoEditorMutations = (actId: number): CoEditorMutations => {
     },
   });
   const revoke = useApiMutation({
-    request: ({ personId }: CoEditorInput, accessToken) =>
+    request: ({ actId, personId }: CoEditorInput, accessToken) =>
       requestCoEditorRevoke(actId, personId, accessToken),
     changes: ['actCoEditor'],
     notice: {

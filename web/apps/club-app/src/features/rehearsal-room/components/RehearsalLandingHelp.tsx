@@ -5,14 +5,25 @@ import { EDITOR_CHIP, LANDING_HELP } from '../landing-help-copy';
 
 interface RehearsalLandingHelpProps {
   editable: boolean;
+  configurable: boolean;
   past: boolean;
 }
 
-export const RehearsalLandingHelp: FC<RehearsalLandingHelpProps> = ({ editable, past }) => {
+export const RehearsalLandingHelp: FC<RehearsalLandingHelpProps> = ({
+  editable,
+  configurable,
+  past,
+}) => {
   const edit = editable ? (
     <KkHelp.Hint>
       <KkHelp.Title chip={EDITOR_CHIP}>{LANDING_HELP.edit.title}</KkHelp.Title>
       <KkHelp.Text>{LANDING_HELP.edit.text}</KkHelp.Text>
+    </KkHelp.Hint>
+  ) : null;
+  const settings = configurable ? (
+    <KkHelp.Hint>
+      <KkHelp.Title chip={EDITOR_CHIP}>{LANDING_HELP.settings.title}</KkHelp.Title>
+      <KkHelp.Text>{LANDING_HELP.settings.text}</KkHelp.Text>
     </KkHelp.Hint>
   ) : null;
   const season = past ? (
@@ -42,6 +53,7 @@ export const RehearsalLandingHelp: FC<RehearsalLandingHelpProps> = ({ editable, 
         <KkHelp.Text>{LANDING_HELP.steps.text}</KkHelp.Text>
       </KkHelp.Hint>
       {edit}
+      {settings}
     </ScreenHelp>
   );
 };

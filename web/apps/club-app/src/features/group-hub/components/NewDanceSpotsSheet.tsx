@@ -17,7 +17,7 @@ import {
   toCreateLabel,
   toSpotsSheetLead,
 } from '../hub-dances-copy';
-import { NewDanceSpotRow } from './NewDanceSpotRow';
+import { SpotOrderRow } from './SpotOrderRow';
 
 interface NewDanceSpotsSheetProps {
   flow: NewDanceFlow;
@@ -40,7 +40,7 @@ export const NewDanceSpotsSheet: FC<NewDanceSpotsSheetProps> = ({ flow, members 
     disabled: flow.isCreating,
   };
   const rows = candidates.map((candidate) => (
-    <NewDanceSpotRow
+    <SpotOrderRow
       key={candidate.personId}
       candidate={candidate}
       holderIds={flow.holderIds}

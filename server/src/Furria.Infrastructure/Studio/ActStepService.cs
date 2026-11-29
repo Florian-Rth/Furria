@@ -40,7 +40,7 @@ public sealed class ActStepService
             return Result<int>.Carrying(editable);
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var timeline = await _timelines.TimelineOfAsync(command.ActId, ct);
         var creation = ActSteps.Create(
             timeline.Steps,
@@ -110,7 +110,7 @@ public sealed class ActStepService
             return editable;
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var step = await _dbContext.ActSteps.SingleOrDefaultAsync(
             row => row.Id == command.StepId && row.ActId == command.ActId,
             ct
@@ -140,7 +140,7 @@ public sealed class ActStepService
             return editable;
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var step = await _dbContext.ActSteps.SingleOrDefaultAsync(
             row => row.Id == command.StepId && row.ActId == command.ActId,
             ct

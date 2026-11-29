@@ -1,4 +1,3 @@
-import type { KkLinkSearchValues } from '@furria/ui/kk-link-search';
 import type { KkScreenActionLink, KkScreenOrigin } from '@furria/ui/screen-declaration';
 import type { CatalogueAct } from '@/features/running-order/schemas';
 import {
@@ -8,8 +7,6 @@ import {
   START_ORIGIN,
 } from '@/features/session/app-sections';
 import type { BackStackSpot } from '@/lib/back-stack';
-import { actDetailsLinkOf, actDetailsPathOf } from './act-details';
-import { ACT_DETAILS_LABEL } from './act-page-copy';
 import { ACTS_TITLE } from './acts-copy';
 import type { ActPageOrigin, ActScreenSearch, ActsSearch } from './schemas';
 
@@ -33,15 +30,18 @@ export interface ActPageLink {
   search: Record<string, string | number>;
 }
 
-export const actPageLinkOf = (
-  actId: number,
-  search: Record<string, string | number>,
-): ActPageLink => ({ to: actPagePathOf(actId), search });
+const ORIGIN_KEYS = ['from', 'group', 'event', 'filter', 'person', 'session'] as const;
 
-const ORIGIN_KEYS: readonly string[] = ['from', 'group', 'event', 'filter', 'person', 'session'];
+export type ActOriginSearch = Record<string, string | number>;
 
-export const originLinkSearchOf = (previous: KkLinkSearchValues): KkLinkSearchValues =>
-  Object.fromEntries(Object.entries(previous).filter(([key]) => ORIGIN_KEYS.includes(key)));
+export const originSearchOf = (search: ActScreenSearch): ActOriginSearch =>
+  Object.fromEntries(
+    ORIGIN_KEYS.flatMap((key) => {
+      const value = search[key];
+
+      return value === undefined ? [] : [[key, value]];
+    }),
+  );
 
 const plannerOriginOf = (eventId: number): KkScreenOrigin => ({
   label: 'Ablauf',
@@ -50,7 +50,7 @@ const plannerOriginOf = (eventId: number): KkScreenOrigin => ({
   search: { mode: 'pick' },
 });
 
-export const groupOriginOf = (groupId: number, name: string): KkScreenOrigin => ({
+const groupOriginOf = (groupId: number, name: string): KkScreenOrigin => ({
   label: name,
   to: GROUP_HUB_PATH,
   params: { groupId: String(groupId) },
@@ -152,39 +152,15 @@ export const actsCatalogueOriginOf = (target: ActsCatalogueReturn): KkScreenOrig
   }
 };
 
-export const originTextSearchOf = (search: ActScreenSearch): Record<string, string> => {
-  const kept = {
-    from: search.from,
-    group: search.group,
-    event: search.event,
-    filter: search.filter,
-    person: search.person,
-    session: search.session,
-  };
-
-  return Object.fromEntries(
-    Object.entries(kept).flatMap(([key, value]) =>
-      value === undefined ? [] : [[key, String(value)]],
-    ),
+export const originTextSearchOf = (search: ActScreenSearch): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(originSearchOf(search)).map(([key, value]) => [key, String(value)]),
   );
-};
 
-type ActViewBehind = 'card' | 'details' | null;
+const comesFromLandingOf = (spot: BackStackSpot | undefined, actId: number): boolean =>
+  spot?.pathname === actPagePathOf(actId);
 
-const viewBehindOf = (spot: BackStackSpot | undefined, actId: number): ActViewBehind => {
-  if (spot === undefined) {
-    return null;
-  }
-  if (spot.pathname === actPagePathOf(actId)) {
-    return 'card';
-  }
-
-  const details = actDetailsPathOf(actId, null);
-
-  return spot.pathname === details || spot.pathname.startsWith(`${details}/`) ? 'details' : null;
-};
-
-export const actCardOriginOf = (
+export const landingOriginOf = (
   actId: number,
   search: ActScreenSearch,
   name: string,
@@ -195,7 +171,7 @@ export const actCardOriginOf = (
   search: originTextSearchOf(search),
 });
 
-export const actCardLinkOf = (actId: number, search: ActScreenSearch): KkScreenActionLink => ({
+export const landingLinkOf = (actId: number, search: ActScreenSearch): KkScreenActionLink => ({
   to: ACT_PAGE_PATH,
   params: { actId: String(actId) },
   search: originTextSearchOf(search),
@@ -207,16 +183,5 @@ export const playerOriginOf = (
   behind: BackStackSpot | undefined,
   away: KkScreenOrigin,
   name: string,
-): KkScreenOrigin => {
-  const view = viewBehindOf(behind, actId);
-
-  if (view === 'details') {
-    return {
-      label: ACT_DETAILS_LABEL,
-      ...actDetailsLinkOf(actId, null),
-      search: originTextSearchOf(search),
-    };
-  }
-
-  return view === 'card' ? actCardOriginOf(actId, search, name) : away;
-};
+): KkScreenOrigin =>
+  comesFromLandingOf(behind, actId) ? landingOriginOf(actId, search, name) : away;

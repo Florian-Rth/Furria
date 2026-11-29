@@ -1,5 +1,3 @@
-import type { GroupDetailMember } from '@/features/group-detail/schemas';
-
 export interface SpotCandidate {
   personId: number;
   name: string;
@@ -7,13 +5,22 @@ export interface SpotCandidate {
 
 const COLLATOR = new Intl.Collator('de-DE');
 
-export const spotCandidatesOf = (members: readonly GroupDetailMember[]): SpotCandidate[] =>
-  members
-    .map((member) => ({
-      personId: member.personId,
-      name: `${member.firstName} ${member.lastName}`,
+interface NamedPerson {
+  personId: number;
+  firstName: string;
+  lastName: string;
+}
+
+export const byFullName = (left: { name: string }, right: { name: string }): number =>
+  COLLATOR.compare(left.name, right.name);
+
+export const spotCandidatesOf = (people: readonly NamedPerson[]): SpotCandidate[] =>
+  people
+    .map((person) => ({
+      personId: person.personId,
+      name: `${person.firstName} ${person.lastName}`,
     }))
-    .sort((left, right) => COLLATOR.compare(left.name, right.name));
+    .sort(byFullName);
 
 export const toggledHolderOf = (holderIds: readonly number[], personId: number): number[] =>
   holderIds.includes(personId)

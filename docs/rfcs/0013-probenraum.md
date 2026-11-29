@@ -283,9 +283,17 @@ Decided while building (2026-11-28):
 
 ### Phase 10b — Einstellungen
 Goal: settings replace the details pages.
-- [ ] `acts/$actId/settings`: Name, Plätze (holders, "tauschen", "Darf bearbeiten"), Archivieren
-- [ ] Details routes/panes and `act-card` details removed
-- [ ] Help sheet for Einstellungen
+- [x] `acts/$actId/settings`: Name, Plätze (holders, "tauschen", "Darf bearbeiten"), Archivieren
+- [x] Details routes/panes and `act-card` details removed
+- [x] Help sheet for Einstellungen
+
+Decided while building (2026-11-29):
+- `PUT acts/{actId}/spots` `{holderIds: (int|null)[]}`: position i is Platz i+1, `null` an open spot; missing spots are added after the last, spots beyond the list are freed, never deleted (their ways stay). A person twice or > 60 entries → 400, a holder outside the group → 409; studio editors incl. co-editors; 204. One atomic write serves "tauschen" (the swapped list), "Neu verteilen" (tap order) and the new dance's "Später". All four spot writers now take the shared act lock (`ActStudioLock.LockStudioOfActAsync`, formerly `ActStepLock`, `FOR NO KEY UPDATE`).
+- The studio read model carries `groupLeadIds` (current group admins, only for those who see the studio), so leads show "Gruppenleitung" with the pencil on and locked.
+- Screen: a gear action on the landing for anyone with studio, settings or co-editor rights; others are sent to the landing. Name row → sheet "Tanz umbenennen" (`PUT acts/{id}`, act scope; read-only for co-editors and archived dances). "Plätze · n" + "Neu verteilen" (tap-order sheet shared with the new-dance flow as `SpotOrderRow`); rows: number, name, meta (Gruppenleitung / darf bearbeiten), pencil toggle (grant/revoke, only for those who may grant), "tauschen" → the picked row gets the blue edge bar and "Abbrechen", every other row "mit Emily"; the result notice offers "Rückgängig" (writes the previous list back). "Ohne Platz · n" lists members without a spot; without spots the spread action sits on that head. Archivieren is a quiet danger button without confirmation (restoring is right there); archived → "Archiviert." + "Wiederherstellen".
+- `@furria/studio` `spotHoldersOf` / `swappedHoldersOf` (tested) hold the swap rule; the editor's "Wer steht hier" (phase 15) reuses them. New kit `KkRehearsalSettings` (Head/Title/HeadAction, Group, Field/FieldButton, Seat slot + SeatMark/SeatLabel/Edit/Swap, Archive/Restore); `rehearsalList` / `rehearsalEdgeBar` moved to the shared rehearsal paint (Steps uses them too); motion token `toggle`.
+- Removed: the `details` routes and panes (`ActDetailsPage/Body`, `ActSettingsSide`, `ActCoEditorsSection/Row`, `use-act-details-page`, `use-act-co-editors`, `act-details.ts`), the whole `features/act-card` (`originSearchOf` moved to `acts-origin` with `ActOriginSearch`; `actCardOriginOf/LinkOf` → `landingOriginOf/LinkOf`), `StudioHistorySection` and `ChoreographyVersionsSection/Row` (the editor keeps both histories until phase 12's Verlauf), dead `studio-response.ts` and unused copy.
+- Browser-checked at 420×740, light and dark, on a dev dance: empty state, Verteilen, tauschen, pencil, name sheet (test data removed afterwards).
 
 ### Phase 11 — Üben and practice resume on the server
 Goal: the new Üben for everyone, resuming across devices.

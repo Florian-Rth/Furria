@@ -34,3 +34,25 @@ export const rehearsalReach = (theme: Theme): CSSObject => ({
   cursor: 'pointer',
   ...focusRing(theme),
 });
+
+export const rehearsalList: CSSObject = {
+  ...rehearsalCard,
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  '& > * + *': {
+    borderTopWidth: kkTokens.line.hair,
+    borderTopStyle: 'solid',
+    borderTopColor: 'divider',
+  },
+};
+
+export const rehearsalEdgeBar = (theme: Theme): CSSObject => ({
+  position: 'absolute',
+  left: 0,
+  top: theme.spacing(1.25),
+  bottom: theme.spacing(1.25),
+  width: kkTokens.line.page,
+  borderRadius: `0 ${kkTokens.radius.bar}px ${kkTokens.radius.bar}px 0`,
+  backgroundColor: (theme.vars ?? theme).palette.info.main,
+});

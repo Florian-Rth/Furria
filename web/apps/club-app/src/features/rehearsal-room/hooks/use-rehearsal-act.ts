@@ -1,8 +1,8 @@
 import type { RehearsalModel } from '@furria/studio/rehearsal-model';
 import { rehearsalModelOf } from '@furria/studio/rehearsal-model';
 import { useNavigate } from '@tanstack/react-router';
-import type { CardLinkSearch } from '@/features/act-card/act-card-paths';
-import { originSearchOf } from '@/features/act-card/act-card-paths';
+import type { ActOriginSearch } from '@/features/acts/acts-origin';
+import { originSearchOf } from '@/features/acts/acts-origin';
 import type { ActLoad } from '@/features/acts/hooks/use-act-load';
 import { useActLoad } from '@/features/acts/hooks/use-act-load';
 import type { ActScreenSearch } from '@/features/acts/schemas';
@@ -16,7 +16,7 @@ export interface RehearsalAct {
   actId: number | null;
   model: RehearsalModel | null;
   editable: boolean;
-  origin: CardLinkSearch;
+  origin: ActOriginSearch;
   go: (link: RehearsalLink, replace: boolean) => void;
   practiseFrom: ((stepId: number) => void) | null;
   openEditor: (stepId: number | null) => void;

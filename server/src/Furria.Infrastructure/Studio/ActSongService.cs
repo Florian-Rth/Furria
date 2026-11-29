@@ -44,7 +44,7 @@ public sealed class ActSongService
             return Result<int>.Carrying(editable);
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         if (!await IsSongFileOfAsync(command.ActId, command.MediaItemId, ct))
             return Result<int>.NotFound(UnknownSongFileMessage);
         if (await IsSongAsync(command.MediaItemId, ct))
@@ -76,7 +76,7 @@ public sealed class ActSongService
             return editable;
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var songs = await _dbContext
             .ActSongs.Where(song => song.ActId == command.ActId)
             .ToDictionaryAsync(song => song.Id, ct);
@@ -102,7 +102,7 @@ public sealed class ActSongService
             return editable;
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var song = await _dbContext
             .ActSongs.Include(song => song.MediaItem)
             .SingleOrDefaultAsync(
@@ -136,7 +136,7 @@ public sealed class ActSongService
             return Result<int>.Carrying(editable);
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var song = await _dbContext
             .ActSongs.Include(song => song.MediaItem)
             .SingleOrDefaultAsync(
@@ -177,7 +177,7 @@ public sealed class ActSongService
             return editable;
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _dbContext.LockStepsOfActAsync(command.ActId, ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var removed = await _dbContext
             .ActSongs.Where(song => song.Id == command.SongId && song.ActId == command.ActId)
             .ExecuteDeleteAsync(ct);

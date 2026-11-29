@@ -1,27 +1,9 @@
 import { canPractise } from '@furria/studio/music-timeline';
-import type { CastPerson } from '@/features/running-order/schemas';
-import type { ActStudio, ActViewer, CoEditor } from './schemas';
+import type { ActStudio } from './schemas';
 
 export type ActStudioScreen = 'practice' | 'edit';
 
 export type ActScreenAccess = 'open' | 'practice' | 'hub';
-
-export const coEditorCandidatesOf = (
-  cast: readonly CastPerson[],
-  coEditors: readonly CoEditor[],
-): CastPerson[] => {
-  const granted = new Set(coEditors.map((coEditor) => coEditor.personId));
-
-  return cast.filter((person) => !person.absent && !granted.has(person.personId));
-};
-
-export const canChangeCoEditors = (
-  canGrant: boolean,
-  act: { closed: boolean; archived: boolean },
-): boolean => canGrant && !act.closed && !act.archived;
-
-export const seesDetailsOf = (viewer: ActViewer): boolean =>
-  viewer.canEditStudio || viewer.canEditSettings || viewer.canGrantCoEditors;
 
 export const actScreenAccessOf = (
   studio: ActStudio | null,

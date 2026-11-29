@@ -1,9 +1,6 @@
 import type { ChangeKind } from '@furria/studio/edit-history';
 import type { ChoreographyVersion } from './schemas';
 
-export const UNDO_LABEL = 'Rückgängig';
-export const REDO_LABEL = 'Wiederholen';
-
 export const CHANGE_TEXT: Record<ChangeKind, string> = {
   songOrder: 'Liedfolge geändert',
   songSettings: 'Lied eingestellt',
@@ -22,20 +19,15 @@ export const CHANGE_TEXT: Record<ChangeKind, string> = {
   tracks: 'Aufstellung geändert',
 };
 
-export const HISTORY_TITLE = 'Verlauf';
-export const HISTORY_EMPTY = 'Noch nichts geändert.';
-export const HISTORY_YOU = 'Du';
+const HISTORY_YOU = 'Du';
 export const HISTORY_UNDONE = 'zurückgenommen';
-export const UNDO_ARIA = 'Rückgängig (Strg+Z)';
-export const REDO_ARIA = 'Wiederholen (Strg+Umschalt+Z)';
 
 export const VERSIONS_TITLE = 'Fassungen der Aufstellung';
 export const VERSIONS_OLDER = 'Ältere Fassungen laden';
 export const VERSIONS_OLDER_RETRY = 'Ältere Fassungen erneut laden';
-export const VERSIONS_OLDER_FAILED = 'Ältere Fassungen konnten nicht geladen werden.';
 export const VERSIONS_EMPTY = 'Noch keine Fassung gespeichert.';
 export const VERSIONS_FAILED = 'Die Fassungen konnten nicht geladen werden.';
-export const VERSION_RESTORE = 'Wiederherstellen';
+const VERSION_RESTORE = 'Wiederherstellen';
 export const VERSION_CURRENT = 'aktuell';
 const UNKNOWN_AUTHOR = 'Unbekannt';
 

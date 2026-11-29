@@ -1,37 +1,39 @@
 import type { KkQuietScreenAction } from '@furria/ui/screen-declaration';
-import type { CardLinkSearch } from '@/features/act-card/act-card-paths';
 import { ACT_EDIT_PATH, ACT_PRACTICE_PATH } from '@/features/acts/act-screens';
+import type { ActOriginSearch } from '@/features/acts/acts-origin';
 import { EDIT_LABEL } from './rehearsal-copy';
+import { SETTINGS_TITLE } from './settings-copy';
 
 export const STEPS_PATH = '/acts/$actId/steps';
 export const STEP_PATH = '/acts/$actId/steps/$stepId';
+export const SETTINGS_PATH = '/acts/$actId/settings';
 
 export interface RehearsalLink {
   to: string;
   params: Record<string, string>;
-  search: CardLinkSearch;
+  search: ActOriginSearch;
   resetScroll?: boolean;
 }
 
-const linkOf = (to: string, actId: number, search: CardLinkSearch): RehearsalLink => ({
+const linkOf = (to: string, actId: number, search: ActOriginSearch): RehearsalLink => ({
   to,
   params: { actId: String(actId) },
   search,
 });
 
-export const practiceLinkOf = (actId: number, search: CardLinkSearch): RehearsalLink =>
+export const practiceLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink =>
   linkOf(ACT_PRACTICE_PATH, actId, search);
 
-export const editorLinkOf = (actId: number, search: CardLinkSearch): RehearsalLink =>
+export const editorLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink =>
   linkOf(ACT_EDIT_PATH, actId, search);
 
-export const stepsLinkOf = (actId: number, search: CardLinkSearch): RehearsalLink =>
+export const stepsLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink =>
   linkOf(STEPS_PATH, actId, search);
 
 export const stepLinkOf = (
   actId: number,
   stepId: number,
-  search: CardLinkSearch,
+  search: ActOriginSearch,
 ): RehearsalLink => ({
   to: STEP_PATH,
   params: { actId: String(actId), stepId: String(stepId) },
@@ -44,5 +46,16 @@ export const editActionOf = (actId: number, onSelect: () => void): KkQuietScreen
   label: EDIT_LABEL,
   icon: 'edit',
   link: { to: ACT_EDIT_PATH, params: { actId: String(actId) } },
+  onSelect,
+});
+
+export const settingsLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink =>
+  linkOf(SETTINGS_PATH, actId, search);
+
+export const settingsActionOf = (actId: number, onSelect: () => void): KkQuietScreenAction => ({
+  id: 'settings',
+  label: SETTINGS_TITLE,
+  icon: 'settings',
+  link: { to: SETTINGS_PATH, params: { actId: String(actId) } },
   onSelect,
 });

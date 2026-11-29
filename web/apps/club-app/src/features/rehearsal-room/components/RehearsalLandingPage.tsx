@@ -18,7 +18,11 @@ export const RehearsalLandingPage: FC<RehearsalLandingPageProps> = ({ actId, sea
   useStudioVisit(landing.load.actId);
   const title = landing.view?.title ?? landing.load.name;
   const help = toScreenHelp(
-    <RehearsalLandingHelp editable={landing.editable} past={landing.past} />,
+    <RehearsalLandingHelp
+      editable={landing.editable}
+      configurable={landing.configurable}
+      past={landing.past}
+    />,
   );
   const body =
     landing.view === null ? null : (

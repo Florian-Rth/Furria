@@ -1,3 +1,4 @@
+using System.Diagnostics.Contracts;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Application.Studio;
@@ -34,6 +35,8 @@ public sealed class ActSpotService
         if (!editable.IsSuccess)
             return Result<AddedSpotDetails>.Carrying(editable);
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _dbContext.LockStudioOfActAsync(actId, ct);
         var numbers = await _dbContext
             .Spots.Where(spot => spot.ActId == actId)
             .Select(spot => spot.Number)
@@ -48,6 +51,7 @@ public sealed class ActSpotService
         };
         _dbContext.Spots.Add(spot);
         await _dbContext.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return Result<AddedSpotDetails>.Success(
             new AddedSpotDetails { SpotId = spot.Id, Number = spot.Number }
@@ -63,12 +67,14 @@ public sealed class ActSpotService
         var editable = await _gate.EditableActAsync(accountId, command.ActId, ct);
         if (!editable.IsSuccess)
             return Result.Carrying(editable);
-        if (!await IsSpotOfAsync(command.ActId, command.SpotId, ct))
-            return Result.NotFound(UnknownSpotMessage);
         if (command.PersonId is { } personId && !IsInCast(editable.Value, personId))
             return Result.Conflict(SpotHolderRule.NotInGroupMessage);
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
+        if (!await IsSpotOfAsync(command.ActId, command.SpotId, ct))
+            return Result.NotFound(UnknownSpotMessage);
+
         await FreeOtherSpotOfAsync(command, ct);
         await _dbContext
             .Spots.Where(spot => spot.Id == command.SpotId)
@@ -76,6 +82,32 @@ public sealed class ActSpotService
                 setters => setters.SetProperty(spot => spot.PersonId, command.PersonId),
                 ct
             );
+        await transaction.CommitAsync(ct);
+
+        return Result.Success();
+    }
+
+    public async Task<Result> HoldAsync(
+        int accountId,
+        HoldSpotsCommand command,
+        CancellationToken ct
+    )
+    {
+        var editable = await _gate.EditableActAsync(accountId, command.ActId, ct);
+        if (!editable.IsSuccess)
+            return Result.Carrying(editable);
+        if (command.HolderIds.OfType<int>().Any(personId => !IsInCast(editable.Value, personId)))
+            return Result.Conflict(SpotHolderRule.NotInGroupMessage);
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
+        var spots = await _dbContext
+            .Spots.Where(spot => spot.ActId == command.ActId)
+            .OrderBy(spot => spot.Number)
+            .ToListAsync(ct);
+        await ReleaseMovingHoldersAsync(spots, command.HolderIds, ct);
+        HandOut(command.ActId, spots, command.HolderIds);
+        await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
         return Result.Success();
@@ -91,6 +123,8 @@ public sealed class ActSpotService
         if (!editable.IsSuccess)
             return editable;
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _dbContext.LockStudioOfActAsync(command.ActId, ct);
         var number = await _dbContext
             .Spots.Where(spot => spot.Id == command.SpotId && spot.ActId == command.ActId)
             .Select(spot => (int?)spot.Number)
@@ -98,7 +132,6 @@ public sealed class ActSpotService
         if (number is not { } removedNumber)
             return Result.NotFound(UnknownSpotMessage);
 
-        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         await DropTrackOfAsync(accountId, command, ct);
         await _dbContext.Spots.Where(spot => spot.Id == command.SpotId).ExecuteDeleteAsync(ct);
         await CloseNumberGapAsync(command.ActId, removedNumber, ct);
@@ -112,6 +145,46 @@ public sealed class ActSpotService
 
     private static bool IsInCast(ActSummary act, int personId) =>
         act.Cast.Any(member => member.PersonId == personId);
+
+    [Pure]
+    private static int? HolderAt(IReadOnlyList<int?> holderIds, int index) =>
+        index < holderIds.Count ? holderIds[index] : null;
+
+    private async Task ReleaseMovingHoldersAsync(
+        IReadOnlyList<Spot> spots,
+        IReadOnlyList<int?> holderIds,
+        CancellationToken ct
+    )
+    {
+        foreach (var (spot, index) in spots.Select((spot, index) => (spot, index)))
+        {
+            if (spot.PersonId != HolderAt(holderIds, index))
+                spot.PersonId = null;
+        }
+
+        await _dbContext.SaveChangesAsync(ct);
+    }
+
+    private void HandOut(int actId, IReadOnlyList<Spot> spots, IReadOnlyList<int?> holderIds)
+    {
+        foreach (var (spot, index) in spots.Select((spot, index) => (spot, index)))
+            spot.PersonId = HolderAt(holderIds, index);
+
+        var nextNumber = (spots.LastOrDefault()?.Number ?? Spot.FirstNumber - 1) + 1;
+        _dbContext.Spots.AddRange(
+            holderIds
+                .Skip(spots.Count)
+                .Select(
+                    (personId, offset) =>
+                        new Spot
+                        {
+                            ActId = actId,
+                            Number = nextNumber + offset,
+                            PersonId = personId,
+                        }
+                )
+        );
+    }
 
     private Task<int> FreeOtherSpotOfAsync(AssignSpotCommand command, CancellationToken ct) =>
         _dbContext

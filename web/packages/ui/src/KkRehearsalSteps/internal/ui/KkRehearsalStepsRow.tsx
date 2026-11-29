@@ -5,8 +5,7 @@ import type { CSSObject, Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC, ReactNode } from 'react';
 import type { RehearsalRouteLink } from '../../../internal/rehearsal-link';
-import { rehearsalReach } from '../../../internal/rehearsal-paint';
-import { kkTokens } from '../../../tokens';
+import { rehearsalEdgeBar, rehearsalReach } from '../../../internal/rehearsal-paint';
 import { thumbFrame } from '../steps-paint';
 
 const ROW_HEIGHT = 7.75;
@@ -48,20 +47,7 @@ export const KkRehearsalStepsRow: FC<KkRehearsalStepsRowProps> = ({
     </Typography>
   ) : null;
   const latestBar = (theme: Theme): CSSObject =>
-    !latest
-      ? {}
-      : {
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            left: 0,
-            top: theme.spacing(1.25),
-            bottom: theme.spacing(1.25),
-            width: kkTokens.line.page,
-            borderRadius: `0 ${kkTokens.radius.bar}px ${kkTokens.radius.bar}px 0`,
-            backgroundColor: (theme.vars ?? theme).palette.info.main,
-          },
-        };
+    latest ? { '&::before': { content: '""', ...rehearsalEdgeBar(theme) } } : {};
 
   return (
     <Box component="li">
