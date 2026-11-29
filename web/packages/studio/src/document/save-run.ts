@@ -220,6 +220,7 @@ const recorded = (draft: Draft<StudioDocument>, target: StudioDocument, write: S
       const video = itemOf(draft.videos, write.videoId);
       if (video !== null) {
         video.startSeconds = write.startSeconds;
+        video.needsCheck = false;
       }
       return;
     }

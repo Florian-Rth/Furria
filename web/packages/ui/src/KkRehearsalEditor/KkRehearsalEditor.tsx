@@ -28,6 +28,7 @@ import { KkRehearsalEditorStill } from './internal/ui/KkRehearsalEditorStill';
 import { KkRehearsalEditorTile } from './internal/ui/KkRehearsalEditorTile';
 import { KkRehearsalEditorTitle } from './internal/ui/KkRehearsalEditorTitle';
 import { KkRehearsalEditorUndo } from './internal/ui/KkRehearsalEditorUndo';
+import { KkRehearsalEditorUpload } from './internal/ui/KkRehearsalEditorUpload';
 import { KkRehearsalEditorValue } from './internal/ui/KkRehearsalEditorValue';
 import { KkRehearsalEditorVersion } from './internal/ui/KkRehearsalEditorVersion';
 
@@ -44,6 +45,7 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Overlay: KkRehearsalEditorOverlay,
   Undo: KkRehearsalEditorUndo,
   Saved: KkRehearsalEditorSaved,
+  Upload: KkRehearsalEditorUpload,
   Tools: KkRehearsalEditorTools,
   Caption: KkRehearsalEditorCaption,
   Close: KkRehearsalEditorClose,

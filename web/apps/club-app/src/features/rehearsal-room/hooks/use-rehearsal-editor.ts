@@ -14,6 +14,7 @@ import { MORE_LABEL } from '../practice-copy';
 import { linkPropsOf } from '../rehearsal-link-props';
 import type { RehearsalLink } from '../rehearsal-links';
 import {
+  editCheckLinkOf,
   editCropLinkOf,
   editHistoryLinkOf,
   editorLinkOf,
@@ -25,6 +26,8 @@ import {
   settingsLinkOf,
 } from '../rehearsal-links';
 import { useRehearsalAct } from './use-rehearsal-act';
+import type { VideoUploads } from './use-video-uploads';
+import { useVideoUploads } from './use-video-uploads';
 
 const HISTORY_ROUTE_ID = '/_app/acts_/$actId_/edit/history';
 const SONGS_ROUTE_ID = '/_app/acts_/$actId_/edit/songs';
@@ -34,7 +37,9 @@ const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
 const OPENING_ROUTE_ID = '/_app/acts_/$actId_/edit/opening';
 const FORMATION_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/formation';
 const WAY_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/way';
+const CHECK_ROUTE_ID = '/_app/acts_/$actId_/edit/videos/$videoId/check';
 const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
+  CHECK_ROUTE_ID,
   WAY_ROUTE_ID,
   HISTORY_ROUTE_ID,
   SONGS_ROUTE_ID,
@@ -60,6 +65,7 @@ export interface EditorMenu {
   close: () => void;
   history: KkRehearsalPracticeLink;
   settings: KkRehearsalPracticeLink;
+  addVideo: () => void;
 }
 
 export interface PictureRoute {
@@ -74,12 +80,14 @@ export interface EditorRoutes {
   tapsOpen: boolean;
   tapsFrom: number | null;
   swapStepId: number | null;
+  checkVideoId: number | null;
   picture: PictureRoute | null;
   editor: RehearsalLink | null;
   openSongs: () => void;
   openCrop: (songId: number) => void;
   openTaps: (fromSeconds: number) => void;
   openSwap: (stepId: number) => void;
+  openCheck: (videoId: number) => void;
   openPicture: (stepId: number | null) => void;
   showPicture: (stepId: number | null) => void;
   openWay: (stepId: number) => void;
@@ -96,6 +104,7 @@ export interface RehearsalEditor {
   actions: readonly [KkQuietScreenAction];
   menu: EditorMenu | null;
   routes: EditorRoutes;
+  uploads: VideoUploads;
 }
 
 const pictureRouteOf = (
@@ -120,6 +129,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const canGoBack = useCanGoBack();
   const [menuOpen, setMenuOpen] = useState(false);
   const [tapsFrom, setTapsFrom] = useState<number | null>(null);
+  const uploads = useVideoUploads(actId);
   const historyMatch = useMatch({ from: HISTORY_ROUTE_ID, shouldThrow: false });
   const songsMatch = useMatch({ from: SONGS_ROUTE_ID, shouldThrow: false });
   const cropMatch = useMatch({ from: CROP_ROUTE_ID, shouldThrow: false });
@@ -130,6 +140,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const formationStepId = stepIdOfParam(formationMatch?.params.stepId);
   const wayMatch = useMatch({ from: WAY_ROUTE_ID, shouldThrow: false });
   const wayStepId = stepIdOfParam(wayMatch?.params.stepId);
+  const checkMatch = useMatch({ from: CHECK_ROUTE_ID, shouldThrow: false });
   const data = load.query.data;
   const studio = data?.studio ?? null;
   const away = data !== undefined && (studio === null || !editable);
@@ -178,6 +189,10 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
             },
             history: linkPropsOf(editHistoryLinkOf(actId, origin)),
             settings: linkPropsOf(settingsLinkOf(actId, origin)),
+            addVideo: () => {
+              setMenuOpen(false);
+              uploads.open();
+            },
           },
     routes: {
       historyOpen: historyMatch !== undefined,
@@ -186,6 +201,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       tapsOpen: tapsMatch !== undefined,
       tapsFrom,
       swapStepId: stepIdOfParam(swapMatch?.params.stepId),
+      checkVideoId: parsePositiveId(checkMatch?.params.videoId ?? ''),
       picture: pictureRouteOf(openingMatch !== undefined, formationStepId, wayStepId),
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
@@ -200,6 +216,9 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       },
       openSwap: (stepId) => {
         open((id) => editSwapLinkOf(id, stepId, origin));
+      },
+      openCheck: (videoId) => {
+        open((id) => editCheckLinkOf(id, videoId, origin));
       },
       openPicture: (stepId) => {
         open((id) => editPictureLinkOf(id, stepId, origin));
@@ -226,5 +245,6 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
         }
       },
     },
+    uploads,
   };
 };

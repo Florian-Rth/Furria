@@ -24,6 +24,8 @@ public sealed class ActVideo
 
     public DateTimeOffset? PreferredAt { get; set; }
 
+    public bool NeedsCheck { get; set; }
+
     public Act? Act { get; set; }
 
     public MediaItem? MediaItem { get; set; }

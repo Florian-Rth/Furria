@@ -44,4 +44,18 @@ public sealed class PutActVideoStartTests : IClassFixture<ApiTestFixture>
             (video.StartSeconds, video.Placement)
         );
     }
+
+    [Fact]
+    public async Task Should_CountAsChecked_When_AnEditorPlacesAVideoThatNeededACheck()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (admin, actId) = await MusicAsync(ct);
+        var videoId = await VideoOfAsync(_fixture, admin, actId, 50, ct);
+        await PlaceVideoAsync(admin, actId, videoId, 62);
+        await _fixture.FlagVideoForCheckAsync(videoId, ct);
+
+        await PlaceVideoAsync(admin, actId, videoId, 62);
+
+        Assert.False((await VideoInStudioAsync(admin, actId, videoId)).NeedsCheck);
+    }
 }

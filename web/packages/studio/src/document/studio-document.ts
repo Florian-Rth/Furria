@@ -32,6 +32,7 @@ export interface DocumentSpot {
 export interface DocumentVideo {
   name: string | null;
   startSeconds: number | null;
+  needsCheck: boolean;
 }
 
 export interface StudioDocument {

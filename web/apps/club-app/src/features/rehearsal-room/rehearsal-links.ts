@@ -15,6 +15,7 @@ export const EDIT_SWAP_PATH = '/acts/$actId/edit/steps/$stepId/swap';
 export const EDIT_OPENING_PATH = '/acts/$actId/edit/opening';
 export const EDIT_FORMATION_PATH = '/acts/$actId/edit/steps/$stepId/formation';
 export const EDIT_WAY_PATH = '/acts/$actId/edit/steps/$stepId/way';
+export const EDIT_CHECK_PATH = '/acts/$actId/edit/videos/$videoId/check';
 
 export interface RehearsalLink {
   to: string;
@@ -132,6 +133,17 @@ export const editWayLinkOf = (
 ): RehearsalLink => ({
   to: EDIT_WAY_PATH,
   params: { actId: String(actId), stepId: String(stepId) },
+  search,
+  resetScroll: false,
+});
+
+export const editCheckLinkOf = (
+  actId: number,
+  videoId: number,
+  search: ActOriginSearch,
+): RehearsalLink => ({
+  to: EDIT_CHECK_PATH,
+  params: { actId: String(actId), videoId: String(videoId) },
   search,
   resetScroll: false,
 });

@@ -217,6 +217,8 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<ActStepRemoval> ActStepRemovals => Set<ActStepRemoval>();
 
+    public DbSet<ActVideoRemoval> ActVideoRemovals => Set<ActVideoRemoval>();
+
     public DbSet<ActStep> ActSteps => Set<ActStep>();
 
     public DbSet<ActPart> ActParts => Set<ActPart>();

@@ -21,11 +21,12 @@ import { useStudioHistoryControls } from '@/features/act-studio/hooks/use-studio
 import { useAudioPeaks } from '@/features/acts/api';
 import type { ActStudio } from '@/features/acts/schemas';
 import type { CastPerson } from '@/features/running-order/schemas';
-import type { LooseStepWrites, SongWrites } from '../api';
-import { useLooseStepWrites, useSongWrites } from '../api';
+import type { LooseStepWrites, SongWrites, VideoWrites } from '../api';
+import { useLooseStepWrites, useSongWrites, useVideoWrites } from '../api';
 import type { EditorUndo } from './use-editor-undo';
 import { useEditorUndo } from './use-editor-undo';
 import type { EditorRoutes, EditorSource } from './use-rehearsal-editor';
+import type { VideoUploads } from './use-video-uploads';
 
 const NO_HISTORY: readonly HistoryRecord[] = [];
 
@@ -54,6 +55,8 @@ export interface EditorScreen {
   undo: EditorUndo;
   writes: SongWrites;
   looseWrites: LooseStepWrites;
+  videoWrites: VideoWrites;
+  uploads: VideoUploads;
   edits: EditorEdits;
   routes: EditorRoutes;
 }
@@ -61,6 +64,7 @@ export interface EditorScreen {
 export const useEditorScreen = (
   { actId, studio: source, cast, viewerId, startStepId, title, tone }: EditorSource,
   routes: EditorRoutes,
+  uploads: VideoUploads,
 ): EditorScreen => {
   const work = useStudioDocument(actId, source);
   const controls = useStudioHistoryControls(actId);
@@ -79,6 +83,7 @@ export const useEditorScreen = (
   const undo = useEditorUndo(controls.view?.snapshot.history ?? NO_HISTORY, controls.undo);
   const writes = useSongWrites(actId);
   const looseWrites = useLooseStepWrites(actId);
+  const videoWrites = useVideoWrites(actId);
 
   return {
     actId,
@@ -95,6 +100,8 @@ export const useEditorScreen = (
     undo,
     writes,
     looseWrites,
+    videoWrites,
+    uploads,
     edits: {
       change: (change, undoText, undoFact) => {
         if (work.change(change)) {

@@ -12,6 +12,7 @@ const video = (patch: Partial<StudioVideo>): StudioVideo => ({
   placement: 'onTimeline',
   filmedAt: '2026-11-01T18:00:00+01:00',
   preferredAt: null,
+  needsCheck: false,
   urls: { video: '/v', compact: '/c', poster: '/p', peaks: '/k' },
   ...patch,
 });

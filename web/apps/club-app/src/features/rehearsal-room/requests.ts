@@ -1,8 +1,13 @@
 import type { SpotHolders } from '@furria/studio/studio-spots';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
-import type { ReplacedSong, SongMatch, StepRemoval } from './schemas';
-import { ReplacedSongSchema, SongMatchSchema, StepRemovalSchema } from './schemas';
+import type { ReplacedSong, SongMatch, StepRemoval, VideoRemoval } from './schemas';
+import {
+  ReplacedSongSchema,
+  SongMatchSchema,
+  StepRemovalSchema,
+  VideoRemovalSchema,
+} from './schemas';
 
 export interface SongReplacing {
   songId: number;
@@ -91,6 +96,31 @@ export const requestStepRemovalUndo = (
   accessToken: string,
 ): Promise<void> =>
   apiFetch(`${stepRemovalsPathOf(actId)}/${removalId}`, {
+    method: 'DELETE',
+    schema: NoContentSchema,
+    accessToken,
+  });
+
+const videoRemovalsPathOf = (actId: number): string => `/api/acts/${actId}/video-removals`;
+
+export const requestVideoTakeOut = (
+  actId: number,
+  videoId: number,
+  accessToken: string,
+): Promise<VideoRemoval> =>
+  apiFetch(videoRemovalsPathOf(actId), {
+    method: 'POST',
+    body: { videoId },
+    schema: VideoRemovalSchema,
+    accessToken,
+  });
+
+export const requestVideoTakeOutUndo = (
+  actId: number,
+  removalId: number,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`${videoRemovalsPathOf(actId)}/${removalId}`, {
     method: 'DELETE',
     schema: NoContentSchema,
     accessToken,

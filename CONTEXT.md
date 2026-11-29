@@ -966,7 +966,11 @@ A video of the dance filmed during training, usually covering only the steps tha
 placed on the music by its sound. Several may cover the same step; per step the one **filmed
 latest** wins (its recording time, else its upload time) unless an editor puts another on top for
 its steps. Older ones drop out of practice silently (ruled 2026-11-28, Probenraum rework).
-_UI copy_: Video; *Für diese Schritte nehmen*
+A place the sound matched only faintly is **unsure** until an editor checks it (*Prüfen*: hear
+the video's own sound along the music, nudge, *Passt*); a video whose music was not found at all
+is placed by hand the same way. Deleting a video can be undone until the next video is deleted
+(2026-11-29).
+_UI copy_: Video; *Bevorzugen* (puts it on top for its steps); *Stelle unsicher*; *Prüfen*
 _Avoid_: clip (for the whole video), main video
 
 **Edit page** (act):

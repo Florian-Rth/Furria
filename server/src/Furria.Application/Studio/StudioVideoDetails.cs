@@ -23,5 +23,7 @@ public sealed record StudioVideoDetails
 
     public required DateTimeOffset? PreferredAt { get; init; }
 
+    public required bool NeedsCheck { get; init; }
+
     public required StudioVideoUrls Urls { get; init; }
 }

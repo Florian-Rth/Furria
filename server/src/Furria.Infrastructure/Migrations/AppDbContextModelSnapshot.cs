@@ -4912,6 +4912,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
 
+                    b.Property<bool>("NeedsCheck")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_check");
+
                     b.Property<DateTimeOffset?>("PreferredAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("preferred_at");
@@ -4944,6 +4948,69 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("act_video", null, t =>
                         {
                             t.HasCheckConstraint("ck_act_video_start", "(start_source_media_item_id IS NULL) = (start_seconds IS NULL) AND (start_seconds IS NULL OR start_seconds >= 0) AND start_video_seconds >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.ActVideoRemoval", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<int>("MediaItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("media_item_id");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<bool>("NeedsCheck")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_check");
+
+                    b.Property<DateTimeOffset?>("PreferredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("preferred_at");
+
+                    b.Property<double?>("StartSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("start_seconds");
+
+                    b.Property<int?>("StartSourceMediaItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("start_source_media_item_id");
+
+                    b.Property<double>("StartVideoSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("start_video_seconds");
+
+                    b.Property<int>("VideoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("video_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_act_video_removal");
+
+                    b.HasIndex("ActId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_video_removal_act_id");
+
+                    b.HasIndex("MediaItemId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_video_removal_media_item_id");
+
+                    b.ToTable("act_video_removal", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_act_video_removal_start", "(start_source_media_item_id IS NULL) = (start_seconds IS NULL) AND start_video_seconds >= 0");
                         });
                 });
 
@@ -8390,6 +8457,27 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("MediaItem");
 
                     b.Navigation("StartSource");
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.ActVideoRemoval", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_act_video_removal_act_act_id");
+
+                    b.HasOne("Furria.Core.Media.MediaItem", "MediaItem")
+                        .WithMany()
+                        .HasForeignKey("MediaItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_act_video_removal_media_item_media_item_id");
+
+                    b.Navigation("Act");
+
+                    b.Navigation("MediaItem");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.Choreography", b =>

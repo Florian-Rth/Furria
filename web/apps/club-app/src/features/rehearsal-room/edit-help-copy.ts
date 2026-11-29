@@ -59,6 +59,14 @@ export const EDIT_HELP = {
     title: 'Schritte ohne Musik',
     text: 'Schneidest du Musik weg oder entfernst einen Song, bleiben die Schritte darauf erhalten. Ein gelb gestrichelter Kasten in der Schrittspur zeigt, wo ihre Musik war. Tippe ihn an: „Zurückholen“ nimmt die Musik wieder dazu, „Einzeln …“ zeigt jeden Schritt für sich, „Löschen“ entfernt sie.',
   },
+  videos: {
+    title: 'Trainervideos',
+    text: 'Unter den drei Punkten lädst du mit „Video hinzufügen“ eines oder mehrere Videos hoch. Die App sucht die Musik im Ton des Videos und legt es an die passende Stelle. Tippe ein Video in der Videospur an: „Bevorzugen“ zeigt es bei seinen Schritten vor den anderen Videos, „Löschen“ entfernt es.',
+  },
+  videoCheck: {
+    title: 'Video prüfen',
+    text: 'Ist die Stelle unsicher oder die Musik nicht gefunden, steht das oben in Gelb. „Prüfen“ zeigt das Video groß: Hör mit „Videoton“ mit, ob Video und Musik gleich klingen, und verschiebe es fein mit den Knöpfen. „Ab hier“ legt den Anfang des Videos an die Linie, „Passt“ übernimmt die Stelle.',
+  },
   undo: {
     title: 'Rückgängig',
     text: 'Nach jeder größeren Änderung steht oben, was passiert ist. „Rückgängig“ nimmt sie zurück, bis du die nächste Änderung machst.',
@@ -69,6 +77,6 @@ export const EDIT_HELP = {
   },
   more: {
     title: 'Verlauf und Einstellungen',
-    text: 'Die drei Punkte öffnen den Verlauf mit allen gespeicherten Fassungen und die Einstellungen des Tanzes.',
+    text: 'Die drei Punkte öffnen „Video hinzufügen“, den Verlauf mit allen gespeicherten Fassungen und die Einstellungen des Tanzes.',
   },
 } as const;

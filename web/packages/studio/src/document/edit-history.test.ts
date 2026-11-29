@@ -33,7 +33,7 @@ const document = (patch: Partial<StudioDocument>): StudioDocument => ({
   spotOrder: [],
   spots: {},
   tracks: {},
-  videos: { 5: { name: 'Probe', startSeconds: 2 } },
+  videos: { 5: { name: 'Probe', startSeconds: 2, needsCheck: false } },
   ...patch,
 });
 

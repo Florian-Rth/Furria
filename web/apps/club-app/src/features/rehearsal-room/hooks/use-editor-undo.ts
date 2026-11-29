@@ -2,15 +2,19 @@ import type { HistoryRecord } from '@furria/studio/edit-history';
 import { useState } from 'react';
 import { CHANGE_TEXT } from '@/features/act-studio/undo-copy';
 
+export type UndoAction = 'undo' | 'check';
+
 export interface UndoOffer {
   text: string;
   fact: string | null;
+  action?: UndoAction;
   run: () => Promise<void>;
 }
 
 export interface UndoShown {
   text: string;
   fact: string | null;
+  action: UndoAction;
   busy: boolean;
 }
 
@@ -68,7 +72,10 @@ export const useEditorUndo = (
   }
 
   return {
-    shown: current === null ? null : { text: current.text, fact: current.fact, busy },
+    shown:
+      current === null
+        ? null
+        : { text: current.text, fact: current.fact, action: current.action ?? 'undo', busy },
     offer: (offer) => {
       setName(null);
       setCurrent(offer);

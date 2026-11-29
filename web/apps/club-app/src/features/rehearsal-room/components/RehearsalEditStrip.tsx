@@ -9,7 +9,11 @@ import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import { EDITOR_TIMELINE_LABEL } from '../edit-copy';
-import type { EditorStripLoose, EditorStripSongs } from '../hooks/use-editor-strip';
+import type {
+  EditorStripLoose,
+  EditorStripSongs,
+  EditorStripVideos,
+} from '../hooks/use-editor-strip';
 import { useEditorStrip } from '../hooks/use-editor-strip';
 import type { TapDraft } from '../hooks/use-step-taps';
 
@@ -22,6 +26,7 @@ interface RehearsalEditStripProps {
   draft?: TapDraft | null;
   pickedStepId?: number | null;
   loose?: EditorStripLoose | null;
+  videos?: EditorStripVideos | null;
   density?: Extract<TimelineDensity, 'track' | 'strip'>;
 }
 
@@ -32,10 +37,11 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   draft = null,
   pickedStepId = null,
   loose = null,
+  videos = null,
   density = 'track',
 }) => {
   const { playback, tone } = useEditor();
-  const strip = useEditorStrip(songs, draft, loose);
+  const strip = useEditorStrip(songs, draft, loose, videos);
   const parts = strip.rows.parts.length === 0 ? null : { parts: strip.rows.parts, tone };
   const wave = {
     segments: playback.segments,
@@ -62,7 +68,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
       </>
     ),
   };
-  const videos = strip.videos.length === 0 ? null : { blocks: strip.videos };
+  const videoLane = strip.videos.length === 0 ? null : { blocks: strip.videos };
   const ruler = density === 'track';
   const tag = ruler ? strip.tag : null;
 
@@ -76,7 +82,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
         parts={parts}
         wave={wave}
         steps={steps}
-        videos={videos}
+        videos={videoLane}
         songList={songList}
         playheadTag={tag}
         ruler={ruler}

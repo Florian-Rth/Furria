@@ -3,6 +3,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
 import { focusRing } from '../../../internal/focus-ring';
+import type { KkIconName } from '../../../KkIcon';
 import { KkIcon } from '../../../KkIcon';
 import { kkTokens } from '../../../tokens';
 
@@ -10,6 +11,7 @@ interface KkRehearsalEditorUndoProps {
   text: string;
   fact: string | null;
   actionText: string;
+  actionIcon: KkIconName;
   busy: boolean;
   onUndo: () => void;
 }
@@ -18,6 +20,7 @@ export const KkRehearsalEditorUndo: FC<KkRehearsalEditorUndoProps> = ({
   text,
   fact,
   actionText,
+  actionIcon,
   busy,
   onUndo,
 }) => {
@@ -85,7 +88,7 @@ export const KkRehearsalEditorUndo: FC<KkRehearsalEditorUndoProps> = ({
           ...focusRing(theme),
         })}
       >
-        <KkIcon name="undo" size="small" />
+        <KkIcon name={actionIcon} size="small" />
         {actionText}
       </ButtonBase>
     </Stack>

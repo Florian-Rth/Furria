@@ -2,6 +2,7 @@ import type { SongReturn } from '@furria/studio/song-return';
 import { songOrderOf } from '@furria/studio/song-return';
 import type { ReturnSlot, StepReturn } from '@furria/studio/step-return';
 import type { SongSettings } from '@furria/studio/studio-document';
+import type { VideoAlignment } from '@furria/studio/studio-schemas';
 import type { StudioSongSplit } from '@furria/studio/studio-screen';
 import type { SpotHolders } from '@furria/studio/studio-spots';
 import type { KkNoticeRequest } from '@furria/ui/KkNotice';
@@ -14,8 +15,11 @@ import {
   requestSongRemoval,
   requestSongSettings,
   requestSongSplit,
+  requestVideoAdd,
+  requestVideoAlignment,
+  requestVideoPreference,
 } from '@/features/act-studio/requests';
-import type { SplitSong } from '@/features/act-studio/schemas';
+import type { AddedVideo, SplitSong } from '@/features/act-studio/schemas';
 import { throughStudioEditor } from '@/features/act-studio/studio-editor-store';
 import type { ActStudioResponse } from '@/features/acts/schemas';
 import { useApiMutation } from '@/lib/api/api-mutation';
@@ -32,8 +36,10 @@ import {
   requestSpotHolders,
   requestStepRemoval,
   requestStepRemovalUndo,
+  requestVideoTakeOut,
+  requestVideoTakeOutUndo,
 } from './requests';
-import type { ReplacedSong, SongMatch, StepRemoval } from './schemas';
+import type { ReplacedSong, SongMatch, StepRemoval, VideoRemoval } from './schemas';
 import { UNDO_LABEL, UNDONE_MESSAGE } from './settings-copy';
 
 export interface SpotHolding {
@@ -423,4 +429,53 @@ export const useLooseStepWrites = (actId: number): LooseStepWrites => {
   });
 
   return { bringBack, unbringBack, remove, restore };
+};
+
+export interface VideoWrites {
+  add: UseMutationResult<AddedVideo, Error, number>;
+  align: UseMutationResult<VideoAlignment, Error, number>;
+  prefer: UseMutationResult<void, Error, number>;
+  remove: UseMutationResult<VideoRemoval, Error, number>;
+  restore: UseMutationResult<void, Error, number>;
+}
+
+const VIDEO_CHANGES = ['actVideos'] as const;
+
+export const useVideoWrites = (actId: number): VideoWrites => {
+  const key = ['actVideos', actId];
+  const notice = useStudioWriteFailure(actId);
+  const add = useApiMutation({
+    request: (mediaItemId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestVideoAdd(actId, mediaItemId, accessToken)),
+    changes: VIDEO_CHANGES,
+    notice,
+  });
+  const align = useApiMutation({
+    request: (videoId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestVideoAlignment(actId, videoId, accessToken)),
+    changes: VIDEO_CHANGES,
+  });
+  const prefer = useApiMutation({
+    request: (videoId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestVideoPreference(actId, videoId, accessToken)),
+    changes: VIDEO_CHANGES,
+    notice,
+    key,
+  });
+  const remove = useApiMutation({
+    request: (videoId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestVideoTakeOut(actId, videoId, accessToken)),
+    changes: VIDEO_CHANGES,
+    notice,
+    key,
+  });
+  const restore = useApiMutation({
+    request: (removalId: number, accessToken) =>
+      throughStudioEditor(actId, () => requestVideoTakeOutUndo(actId, removalId, accessToken)),
+    changes: VIDEO_CHANGES,
+    notice,
+    key,
+  });
+
+  return { add, align, prefer, remove, restore };
 };

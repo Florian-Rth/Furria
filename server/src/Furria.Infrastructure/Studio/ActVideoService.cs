@@ -105,7 +105,7 @@ public sealed class ActVideoService
         if (video is null)
             return Result.NotFound(UnknownVideoMessage);
 
-        var placed = await PlaceAtAsync(video, command.StartSeconds, ct);
+        var placed = await PlaceAtAsync(video, command.StartSeconds, needsCheck: false, ct);
         if (!placed.IsSuccess)
             return placed;
         await transaction.CommitAsync(ct);
@@ -133,7 +133,12 @@ public sealed class ActVideoService
         if (!match.IsSuccess)
             return Result<ActVideoAlignmentDetails>.Carrying(match);
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        var placed = await PlaceAtAsync(video, match.Value.OffsetSeconds, ct);
+        var placed = await PlaceAtAsync(
+            video,
+            match.Value.OffsetSeconds,
+            VideoMatching.NeedsCheck(match.Value),
+            ct
+        );
         if (!placed.IsSuccess)
             return Result<ActVideoAlignmentDetails>.Carrying(placed);
         await transaction.CommitAsync(ct);
@@ -143,6 +148,7 @@ public sealed class ActVideoService
             {
                 StartSeconds = match.Value.OffsetSeconds,
                 Confidence = match.Value.Confidence,
+                NeedsCheck = VideoMatching.NeedsCheck(match.Value),
             }
         );
     }
@@ -189,6 +195,7 @@ public sealed class ActVideoService
     private async Task<Result> PlaceAtAsync(
         ActVideo video,
         double startSeconds,
+        bool needsCheck,
         CancellationToken ct
     )
     {
@@ -208,6 +215,7 @@ public sealed class ActVideoService
         video.StartSourceMediaItemId = anchor.Music.SourceMediaItemId;
         video.StartSeconds = anchor.Music.Seconds;
         video.StartVideoSeconds = anchor.VideoSeconds;
+        video.NeedsCheck = needsCheck;
         await _dbContext.SaveChangesAsync(ct);
 
         return Result.Success();

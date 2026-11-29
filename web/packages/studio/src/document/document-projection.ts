@@ -63,6 +63,7 @@ export const documentOf = (studio: Studio): StudioDocument => ({
       {
         name: video.name,
         startSeconds: video.startSeconds,
+        needsCheck: video.needsCheck,
       },
     ]),
   ),

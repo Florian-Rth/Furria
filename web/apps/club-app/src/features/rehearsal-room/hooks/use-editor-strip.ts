@@ -9,7 +9,7 @@ import { useCentreScrub } from '@furria/studio/use-centre-scrub';
 import { useState } from 'react';
 import { useEditor } from '../edit-context';
 import { looseChipTextOf } from '../edit-copy';
-import type { ChainSong, LooseChip } from '../edit-view';
+import type { ChainSong, LooseChip, VideoDraft } from '../edit-view';
 import {
   checkedRowsOf,
   draftRowsOf,
@@ -20,6 +20,8 @@ import {
   songRegionsOf,
   songTargetsOf,
   videoBlocksOf,
+  videoIdOfTarget,
+  videoTargetsOf,
 } from '../edit-view';
 import type { TapDraft } from './use-step-taps';
 
@@ -48,13 +50,21 @@ export interface EditorStripLoose {
   onTap: (key: string) => void;
 }
 
+export interface EditorStripVideos {
+  selectedVideoId: number | null;
+  draft: VideoDraft | null;
+  onTap: (videoId: number) => void;
+}
+
 const NO_REGIONS: readonly TimelineRegion[] = [];
 const NO_LOOSE: readonly LooseChip[] = [];
+const NO_PICK = (): void => undefined;
 
 export const useEditorStrip = (
   songs: EditorStripSongs | null,
   draft: TapDraft | null,
   loose: EditorStripLoose | null = null,
+  videos: EditorStripVideos | null = null,
 ): EditorStripView => {
   const { studio, playback, practice } = useEditor();
   const [pxPerSecond, setPxPerSecond] = useState(0);
@@ -67,12 +77,17 @@ export const useEditorStrip = (
     targets: [
       ...(songs === null ? [] : songTargetsOf(songs.chain)),
       ...looseTargetsOf(looseChips, pxPerSecond, length),
+      ...(videos === null ? [] : videoTargetsOf(studio.videos, videos.draft)),
     ],
     editsRebuildPlayer: true,
     seek: practice.seekTo,
     onTargetTap: (key) => {
       const songId = songIdOfTarget(key);
       const looseKey = looseKeyOfTarget(key);
+      const videoId = videoIdOfTarget(key);
+      if (videoId !== null && videos !== null) {
+        videos.onTap(videoId);
+      }
       if (songId !== null && songs !== null) {
         songs.onTap(songId);
       }
@@ -98,7 +113,12 @@ export const useEditorStrip = (
     open: draft?.open ?? null,
     flash: draft?.flash ?? null,
     regions: songs === null ? NO_REGIONS : songRegionsOf(songs.chain, songs.selectedSongId),
-    videos: videoBlocksOf(studio.videos, practice.seekTo),
+    videos: videoBlocksOf(
+      studio.videos,
+      videos?.selectedVideoId ?? null,
+      videos?.draft ?? null,
+      videos?.onTap ?? NO_PICK,
+    ),
     loose:
       length <= 0
         ? []

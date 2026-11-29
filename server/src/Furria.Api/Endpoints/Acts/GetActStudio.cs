@@ -166,6 +166,7 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             Placement = video.Placement,
             FilmedAt = video.FilmedAt,
             PreferredAt = video.PreferredAt,
+            NeedsCheck = video.NeedsCheck,
             Urls = new StudioVideoUrlsDto
             {
                 Video = video.Urls.Video,
@@ -406,6 +407,8 @@ public sealed record StudioVideoDto
     public required DateTimeOffset FilmedAt { get; init; }
 
     public required DateTimeOffset? PreferredAt { get; init; }
+
+    public required bool NeedsCheck { get; init; }
 
     public required StudioVideoUrlsDto Urls { get; init; }
 }

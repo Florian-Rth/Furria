@@ -11,6 +11,7 @@ export type AudioPeaks = z.infer<typeof AudioPeaksSchema>;
 export const VideoAlignmentSchema = z.object({
   startSeconds: z.number(),
   confidence: z.number(),
+  needsCheck: z.boolean(),
 });
 export type VideoAlignment = z.infer<typeof VideoAlignmentSchema>;
 
@@ -127,6 +128,7 @@ type StudioVideoSchema = z.ZodObject<{
   placement: typeof VideoPlacementSchema;
   filmedAt: z.ZodISODateTime;
   preferredAt: z.ZodNullable<z.ZodISODateTime>;
+  needsCheck: z.ZodBoolean;
   urls: z.ZodObject<{
     video: MediaUrlSchema;
     compact: MediaUrlSchema;
@@ -194,6 +196,7 @@ export const createStudioSchemas = ({
     placement: VideoPlacementSchema,
     filmedAt: z.iso.datetime({ offset: true }),
     preferredAt: z.iso.datetime({ offset: true }).nullable(),
+    needsCheck: z.boolean(),
     urls: z.object({
       video: MediaUrlSchema,
       compact: MediaUrlSchema,

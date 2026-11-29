@@ -18,3 +18,6 @@ export type ReplacedSong = z.infer<typeof ReplacedSongSchema>;
 
 export const StepRemovalSchema = z.object({ removalId: z.int() });
 export type StepRemoval = z.infer<typeof StepRemovalSchema>;
+
+export const VideoRemovalSchema = z.object({ removalId: z.int() });
+export type VideoRemoval = z.infer<typeof VideoRemovalSchema>;

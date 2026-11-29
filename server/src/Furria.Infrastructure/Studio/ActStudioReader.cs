@@ -212,7 +212,8 @@ public sealed class ActStudioReader
                 video.MediaItem.CapturedAt < video.MediaItem.UploadedAt
                     ? video.MediaItem.CapturedAt.Value
                     : video.MediaItem.UploadedAt,
-                video.PreferredAt
+                video.PreferredAt,
+                video.NeedsCheck
             ))
             .ToListAsync(ct);
 
@@ -240,6 +241,7 @@ public sealed class ActStudioReader
             Placement = VideoPlacementOf(place),
             FilmedAt = row.FilmedAt,
             PreferredAt = row.PreferredAt,
+            NeedsCheck = row.NeedsCheck,
             Urls = new StudioVideoUrls
             {
                 Video = _signer.UrlOf(row.MediaItemId, owner, MediaRendition.Video),
@@ -335,7 +337,8 @@ public sealed class ActStudioReader
         MediaItemState State,
         double? DurationSeconds,
         DateTimeOffset FilmedAt,
-        DateTimeOffset? PreferredAt
+        DateTimeOffset? PreferredAt,
+        bool NeedsCheck
     )
     {
         public VideoAnchor? StartAnchor =>

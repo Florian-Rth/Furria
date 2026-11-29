@@ -397,7 +397,8 @@ const videoWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrit
       ...(before.name === after.name
         ? []
         : [{ kind: 'videoName' as const, videoId, name: after.name }]),
-      ...(after.startSeconds === null || before.startSeconds === after.startSeconds
+      ...(after.startSeconds === null ||
+      (before.startSeconds === after.startSeconds && (!before.needsCheck || after.needsCheck))
         ? []
         : [{ kind: 'videoStart' as const, videoId, startSeconds: after.startSeconds }]),
     ];

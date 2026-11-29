@@ -129,7 +129,7 @@ caption and every tool inline (no sheets). Portrait uses the phone frame.
 | `act_step` | + end anchor, + `needs_check`; gaps allowed, overlaps refused |
 | `act_song` | one cut per song (multi-piece songs migrate to several songs); + replacement endpoints with one-level undo |
 | `act_final_track(_alignment)` | dropped; an adopted final file becomes the act's one song |
-| `act_video` | + `preferred_at`; clip columns and split endpoint removed; `act_part.main_video_id` dropped |
+| `act_video` | + `preferred_at`, + `needs_check`; clip columns and split endpoint removed; `act_part.main_video_id` dropped; `act_video_removal` keeps a one-level undo of a deleted video |
 | `practice_position` | new (person, act, step) + GET in studio read model, PUT endpoint |
 | `MediaAudioFacts` | first beat = the bar's "1" when confident; one-off re-analysis of act audio |
 | group acts read model | + own spot number, step and video counts, earlier seasons |
@@ -428,11 +428,31 @@ Decided while building (2026-11-29):
 - Removed (~190 files): studio `jobs/`, `desk/` (except `desk-copy`, still used), the `setup/` leftovers, the job hooks in `editor/` (`use-act-studio-stage/-movement/-routes/-wave`, `use-track-commit`, `use-studio-stage-work`, setup chips), `screen/` step cards and step desk, `models/step-cards`, `studio-setup`, `studio-stage-dots`, `copy/setup-copy`, dead `studio-steps` helpers with their test; `@furria/ui` `KkEditorDesk/Head/Stage/ToolBar`, `KkJobPanel`, `KkJobSwitch`, `KkLane{Focus,Cards,Checklist,Progress}`, `KkEightsReel`, `KkPracticeSteps`, `KkStage{Tools,Float,Head,Hint}`, `KkStudioStepList`, `KkMenuItem`, `KkClockReadout`, `KkShell/use-bar-fold`. Document: the `stepMark`/`stepRemove` changes and the edit helpers `mark`/`addPart`/`addSpot` go; their tests moved onto `stepSplit`/`stepsAdd`/`stepDelete`. Left for phase 18: the document's spot changes (`spotAdd/Remove/Assign` — nothing creates them since spots are written directly), `partAdd`, and the unreferenced kits that predate this phase (`KkSetup*`, `KkStepNames`, `KkFacet*`, …).
 - Browser-checked at 420×740 (light) and 390×664 (dark) on dev dance 3 (Linie at step 2 and Kreis at step 3 as setup): ⋯ menu, Blick nach hinten, Weg mode, a stroke at 50 % with "zeichnet", handles, bend, Weg gerade, Wer steht hier + tauschen + Rückgängig; no console errors; test data restored (no choreography, holders as before). Not taken from review: carrying bend and easing into a facing pin that splits a move (rare since phase 14 pins step starts), a keyboard alternative for drawing (stage editing stays pointer-only), and the shared stage frame for both stage components (phase 17 with the tablet layout).
 
-### Phase 16 — Editor: videos
-Goal: training videos are added and checked inside the editor.
-- [ ] Upload from the editor; placed by sound; unsure placement → "Prüfen" at the line; Für diese Schritte nehmen; Löschen
-- [ ] Video inset in the picture zone (swap on tap)
-- [ ] Old music/videos page (`ActMusicPage`, `screen/` music view) and routes removed
+### Phase 16a — Editor: videos in, checked and out
+Goal: training videos are added, placed, checked and deleted inside the editor.
+(Phase 16 was split on 2026-11-29 — the unsure flag, an undoable server-side removal, upload,
+auto-placing, the video tools and the check mode fill one session; 16b brings the video list for
+unplaced videos, the picture following the chosen video and the old page's removal.)
+- [x] Backend: `act_video.needs_check` (alignment below 0,45 confidence sets it, placing by hand clears it, in the studio read model and the alignment answer); `POST acts/{id}/video-removals` / `DELETE …/{removalId}` with a one-level undo per act
+- [x] Upload from the editor (⋯ › Video hinzufügen, several files); progress chip; placed by sound → undo bar "Video liegt bei Schritt 3–5" (gold "Stelle unsicher") or "Musik im Video nicht gefunden", each with *Prüfen*
+- [x] Tap a video in the video lane → Prüfen · Bevorzugen · Löschen (undo bar brings it back)
+- [x] Prüfen mode (child route): video big, ±0,01/0,1 nudges, Ab hier, Von vorn, Videoton, Passt
+- [x] Tests: unsure rule, removal and undo (backend); flag-only check saves the start, `canPreferOf`, `boundedVideoStartOf` (studio)
+
+Decided while building (2026-11-29):
+- Unsure = sound confidence below 0,45 (`VideoMatching.NeedsCheck`; a match is accepted from 0,35; a synthetic hall recording scores ≈0,53, different songs < 0,3). `PUT …/start` always counts as checked. Not taken: flagging videos moved by the song-level offset in a music replacement (they keep their flag as it was) — revisit if trainers report drift.
+- Removal: `act_video_removal` keeps the removed row's fields (one per act, unique) and holds its media file; the next removal of the act deletes the earlier file (cascade drops the earlier undo). Undo restores under the old id (placement dropped when its music file is gone), refuses when the file became a video again or the act is at its video limit, 404 when that removal is no longer the kept one. The old `DELETE acts/{id}/videos/{videoId}` stays until 16b removes its last caller (the old video page).
+- Upload: fullscreen screens allow one header action, so *Video hinzufügen* is the first row of the editor's ⋯ menu; the file input lives on the page so the click stays in the user gesture. Uploads run in the background (chip next to *Gespeichert*, a failed one stays until tapped); the editor aligns every ready, unplaced video once per music version (as the old page did) and announces only this visit's uploads. The undo bar gained a second action kind (`check`, eye icon) for these announcements; they replace the current bar like any new action.
+- Tools: tapping a video block selects it (centre targets on the video lane, like songs and loose chips; selecting one unselects the others). Caption: video name or "Video 29.11." (filmed date), the steps it covers ("Schritt 3–5", ≥ half of a step, `videoCoversStep`), gold "Stelle unsicher". *Prüfen* is always offered (main when unsure) and moves the line to the video's start. *Bevorzugen* (the RFC's "Für diese Schritte nehmen", shortened to fit 390 px) is locked while the video already wins every step it covers (`canPreferOf`) and has no undo bar — preferring the other video reverses it. *Löschen* has no confirmation; the undo bar ("Video gelöscht") restores it.
+- Prüfen: child route `edit/videos/$videoId/check` (a missing, unready or music-less video goes back to the editor). The checked video fills the picture, slaved to the player at the draft start; the strip shows the draft. The draft starts at the video's place, else at the line, and is kept to the millisecond (`boundedVideoStartOf`) so ±0,01 works and an unchanged *Passt* is not a move. *Videoton* unmutes the video (`KkVideo.Picture` `sound`), so an offset is heard as an echo. *Passt* writes one `videoStart` document change ("Video geprüft" / "Video verschoben", local undo); the document carries `needsCheck`, and a flag cleared without a move saves a same-spot start (like step borders). Accepted: undoing a flag-only *Passt* does not re-flag the video on the server.
+- Kit: `KkRehearsalEditor.Upload` (status chip), `Undo` `actionIcon`; icons `video`, `videoAdd`, `sound`, `replay`. Glossary: Trainer video gains the unsure place, *Prüfen*, *Bevorzugen* and the undoable delete. Help sheet: "Trainervideos", "Video prüfen".
+- Browser-checked at 420×740 (light) and 390×664 (dark) on dev dance 3 with a video made from its song (20 s in, 1,5 s silence before): upload → "Video liegt bei Schritt 3–5" → Prüfen (Videoton, +0,1) → Passt (saved 18,6 s); tap → tools → Löschen → Rückgängig (same video back); Prüfen → ✕. No console errors; test video removed afterwards. Not taken from review: per-file adding of several uploads (`useSongFiles` waits for all, as for songs), feedback for alignment failures other than "not found", and announcing re-aligned videos after a music change.
+
+### Phase 16b — Editor: video list and the old page out
+Goal: every video, placed or not, is reachable in the editor; the old video page goes.
+- [ ] Video list (video lane key, child route): placed videos with their steps, unplaced ones (not found, cut away, music missing) with Prüfen at the line and Löschen, running uploads, "Video hinzufügen"
+- [ ] Picture zone follows the chosen video (inset, swap on tap)
+- [ ] Old music/videos page (`ActMusicPage`, `screen/` music view, `use-studio-screen` and what only it uses), its route and `DELETE acts/{id}/videos/{videoId}` removed
 
 ### Phase 17 — Editor on the tablet
 Goal: landscape tablets get the two-thirds/one-third layout.

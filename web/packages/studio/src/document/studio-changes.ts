@@ -532,6 +532,7 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
       const video = itemOf(draft.videos, change.videoId);
       if (video !== null) {
         video.startSeconds = change.startSeconds;
+        video.needsCheck = false;
       }
       return;
     }

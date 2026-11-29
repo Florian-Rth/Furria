@@ -168,6 +168,7 @@ import { Route as AppManageKeysVenueIdHoldingsNewRouteImport } from './routes/_a
 import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId_.edit'
 import { Route as AppActsActIdEditStepsNewRouteImport } from './routes/_app/acts_.$actId_.edit.steps.new'
 import { Route as AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport } from './routes/_app/_personal.profile_.security_.passkeys.$passkeyId'
+import { Route as AppActsActIdEditVideosVideoIdCheckRouteImport } from './routes/_app/acts_.$actId_.edit.videos.$videoId.check'
 import { Route as AppActsActIdEditStepsStepIdWayRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.way'
 import { Route as AppActsActIdEditStepsStepIdSwapRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.swap'
 import { Route as AppActsActIdEditStepsStepIdFormationRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.formation'
@@ -1026,6 +1027,12 @@ const AppPersonalProfileSecurityPasskeysPasskeyIdRoute =
     path: '/profile/security/passkeys/$passkeyId',
     getParentRoute: () => AppPersonalRoute,
   } as any)
+const AppActsActIdEditVideosVideoIdCheckRoute =
+  AppActsActIdEditVideosVideoIdCheckRouteImport.update({
+    id: '/videos/$videoId/check',
+    path: '/videos/$videoId/check',
+    getParentRoute: () => AppActsActIdEditRoute,
+  } as any)
 const AppActsActIdEditStepsStepIdWayRoute =
   AppActsActIdEditStepsStepIdWayRouteImport.update({
     id: '/steps/$stepId/way',
@@ -1212,6 +1219,7 @@ export interface FileRoutesByFullPath {
   '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
   '/acts/$actId/edit/steps/$stepId/way': typeof AppActsActIdEditStepsStepIdWayRoute
+  '/acts/$actId/edit/videos/$videoId/check': typeof AppActsActIdEditVideosVideoIdCheckRoute
 }
 export interface FileRoutesByTo {
   '/claim-window': typeof ClaimWindowRoute
@@ -1372,6 +1380,7 @@ export interface FileRoutesByTo {
   '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
   '/acts/$actId/edit/steps/$stepId/way': typeof AppActsActIdEditStepsStepIdWayRoute
+  '/acts/$actId/edit/videos/$videoId/check': typeof AppActsActIdEditVideosVideoIdCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1538,6 +1547,7 @@ export interface FileRoutesById {
   '/_app/acts_/$actId_/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/way': typeof AppActsActIdEditStepsStepIdWayRoute
+  '/_app/acts_/$actId_/edit/videos/$videoId/check': typeof AppActsActIdEditVideosVideoIdCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1702,6 +1712,7 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
     | '/acts/$actId/edit/steps/$stepId/way'
+    | '/acts/$actId/edit/videos/$videoId/check'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/claim-window'
@@ -1862,6 +1873,7 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
     | '/acts/$actId/edit/steps/$stepId/way'
+    | '/acts/$actId/edit/videos/$videoId/check'
   id:
     | '__root__'
     | '/_app'
@@ -2027,6 +2039,7 @@ export interface FileRouteTypes {
     | '/_app/acts_/$actId_/edit/steps/$stepId/formation'
     | '/_app/acts_/$actId_/edit/steps/$stepId/swap'
     | '/_app/acts_/$actId_/edit/steps/$stepId/way'
+    | '/_app/acts_/$actId_/edit/videos/$videoId/check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -3159,6 +3172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport
       parentRoute: typeof AppPersonalRoute
     }
+    '/_app/acts_/$actId_/edit/videos/$videoId/check': {
+      id: '/_app/acts_/$actId_/edit/videos/$videoId/check'
+      path: '/videos/$videoId/check'
+      fullPath: '/acts/$actId/edit/videos/$videoId/check'
+      preLoaderRoute: typeof AppActsActIdEditVideosVideoIdCheckRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
     '/_app/acts_/$actId_/edit/steps/$stepId/way': {
       id: '/_app/acts_/$actId_/edit/steps/$stepId/way'
       path: '/steps/$stepId/way'
@@ -3290,6 +3310,7 @@ interface AppActsActIdEditRouteChildren {
   AppActsActIdEditStepsStepIdFormationRoute: typeof AppActsActIdEditStepsStepIdFormationRoute
   AppActsActIdEditStepsStepIdSwapRoute: typeof AppActsActIdEditStepsStepIdSwapRoute
   AppActsActIdEditStepsStepIdWayRoute: typeof AppActsActIdEditStepsStepIdWayRoute
+  AppActsActIdEditVideosVideoIdCheckRoute: typeof AppActsActIdEditVideosVideoIdCheckRoute
 }
 
 const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
@@ -3302,6 +3323,8 @@ const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
     AppActsActIdEditStepsStepIdFormationRoute,
   AppActsActIdEditStepsStepIdSwapRoute: AppActsActIdEditStepsStepIdSwapRoute,
   AppActsActIdEditStepsStepIdWayRoute: AppActsActIdEditStepsStepIdWayRoute,
+  AppActsActIdEditVideosVideoIdCheckRoute:
+    AppActsActIdEditVideosVideoIdCheckRoute,
 }
 
 const AppActsActIdEditRouteWithChildren =

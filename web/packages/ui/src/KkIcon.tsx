@@ -113,6 +113,7 @@ import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUnc
 import RedoOutlinedIcon from '@mui/icons-material/RedoOutlined';
 import RemoveOutlinedIcon from '@mui/icons-material/RemoveOutlined';
 import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded';
+import ReplayOutlinedIcon from '@mui/icons-material/ReplayOutlined';
 import RotateLeftOutlinedIcon from '@mui/icons-material/RotateLeftOutlined';
 import RotateRightOutlinedIcon from '@mui/icons-material/RotateRightOutlined';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
@@ -140,10 +141,13 @@ import TrendingFlatOutlinedIcon from '@mui/icons-material/TrendingFlatOutlined';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
+import VideoCallOutlinedIcon from '@mui/icons-material/VideoCallOutlined';
+import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
 import ViewAgendaOutlinedIcon from '@mui/icons-material/ViewAgendaOutlined';
 import ViewTimelineOutlinedIcon from '@mui/icons-material/ViewTimelineOutlined';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import VolumeUpOutlinedIcon from '@mui/icons-material/VolumeUpOutlined';
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import WorkspacesOutlinedIcon from '@mui/icons-material/WorkspacesOutlined';
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined';
@@ -301,7 +305,11 @@ export type KkIconName =
   | 'selectAll'
   | 'way'
   | 'straightWay'
-  | 'facing';
+  | 'facing'
+  | 'video'
+  | 'videoAdd'
+  | 'sound'
+  | 'replay';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -467,6 +475,10 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   way: GestureOutlinedIcon,
   straightWay: TrendingFlatOutlinedIcon,
   facing: ExploreOutlinedIcon,
+  video: VideocamOutlinedIcon,
+  videoAdd: VideoCallOutlinedIcon,
+  sound: VolumeUpOutlinedIcon,
+  replay: ReplayOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {

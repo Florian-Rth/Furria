@@ -37,7 +37,7 @@ const saved: StudioDocument = {
   spotOrder: [31, 32],
   spots: { 31: { person: lena }, 32: { person: null } },
   tracks: { 31: [keyframe] },
-  videos: { 5: { name: null, startSeconds: null } },
+  videos: { 5: { name: null, startSeconds: null, needsCheck: false } },
 };
 
 const known: IdMap = withLearnedId(

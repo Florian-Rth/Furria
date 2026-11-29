@@ -486,6 +486,18 @@ public sealed class ApiTestFixture : IAsyncLifetime
             );
     }
 
+    public async Task FlagVideoForCheckAsync(int videoId, CancellationToken ct = default)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db
+            .ActVideos.Where(video => video.Id == videoId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(video => video.NeedsCheck, true),
+                ct
+            );
+    }
+
     public async Task BookClubAssistantCallAsync(
         ClubAssistantTokens tokens,
         CancellationToken ct = default

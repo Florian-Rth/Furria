@@ -6,10 +6,14 @@ import { EDITOR_SCREEN_LABEL } from '../edit-copy';
 import { useCropRoute } from '../hooks/use-crop-route';
 import { useEditorScreen } from '../hooks/use-editor-screen';
 import { useEditorSongs } from '../hooks/use-editor-songs';
+import { useEditorVideos } from '../hooks/use-editor-videos';
 import { useLooseSteps } from '../hooks/use-loose-steps';
 import type { EditorRoutes, EditorSource } from '../hooks/use-rehearsal-editor';
 import { useSongIntake } from '../hooks/use-song-intake';
 import { useSongReplacement } from '../hooks/use-song-replacement';
+import { useVideoPlacing } from '../hooks/use-video-placing';
+import type { VideoUploads } from '../hooks/use-video-uploads';
+import { RehearsalEditCheck } from './RehearsalEditCheck';
 import { RehearsalEditCrop } from './RehearsalEditCrop';
 import { RehearsalEditFilePicks } from './RehearsalEditFilePicks';
 import { RehearsalEditFormation } from './RehearsalEditFormation';
@@ -23,15 +27,18 @@ import { RehearsalEditTaps } from './RehearsalEditTaps';
 interface RehearsalEditBodyProps {
   source: EditorSource;
   routes: EditorRoutes;
+  uploads: VideoUploads;
 }
 
-export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }) => {
-  const screen = useEditorScreen(source, routes);
+export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, uploads }) => {
+  const screen = useEditorScreen(source, routes, uploads);
   const intake = useSongIntake(screen, routes.openCrop);
   const songs = useEditorSongs(screen, routes.openCrop, intake.add);
   const replacement = useSongReplacement(screen, songs.chain, routes.openCrop, songs.unselect);
   const loose = useLooseSteps(screen, songs.chain);
-  const { lost, waiting } = useCropRoute(screen, routes);
+  const videos = useEditorVideos(screen.studio);
+  useVideoPlacing(screen);
+  const { lost, waiting, checked } = useCropRoute(screen, routes);
   const free = routes.tapsOpen ? (
     <RehearsalEditTaps from={routes.tapsFrom} editor={routes.editor} onLeave={routes.close} />
   ) : (
@@ -41,6 +48,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
       replacement={replacement}
       waiting={waiting}
       loose={loose}
+      videos={videos}
       onOpenSongs={routes.openSongs}
     />
   );
@@ -55,7 +63,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
         onLeave={routes.close}
       />
     );
-  const line =
+  const swapped =
     routes.swapStepId === null ? (
       pictured
     ) : (
@@ -65,6 +73,12 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
         editor={routes.editor}
         onLeave={routes.close}
       />
+    );
+  const line =
+    checked === null ? (
+      swapped
+    ) : (
+      <RehearsalEditCheck key={checked.videoId} video={checked} onLeave={routes.close} />
     );
   const zones =
     screen.crop === null ? (

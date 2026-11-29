@@ -1,0 +1,57 @@
+import type { StudioVideo } from '@furria/studio/studio-schemas';
+import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
+import type { FC } from 'react';
+import {
+  EDITOR_TOOLS_LABEL,
+  VIDEO_CHECK,
+  VIDEO_DELETE,
+  VIDEO_PREFER,
+  VIDEO_UNSELECT,
+  VIDEO_UNSURE,
+} from '../edit-copy';
+import { useVideoTools } from '../hooks/use-video-tools';
+
+interface RehearsalEditVideoToolsProps {
+  video: StudioVideo;
+  onUnselect: () => void;
+}
+
+export const RehearsalEditVideoTools: FC<RehearsalEditVideoToolsProps> = ({
+  video,
+  onUnselect,
+}) => {
+  const tools = useVideoTools(video, onUnselect);
+  const unsure = tools.unsure ? <KkRehearsalEditor.Fact text={VIDEO_UNSURE} tone="gold" /> : null;
+
+  return (
+    <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
+      <KkRehearsalEditor.Caption>
+        <KkRehearsalEditor.Close label={VIDEO_UNSELECT} onPress={onUnselect} />
+        <KkRehearsalEditor.Title text={tools.title} />
+        <KkRehearsalEditor.Fact text={tools.stepsText} />
+        {unsure}
+      </KkRehearsalEditor.Caption>
+      <KkRehearsalEditor.Row>
+        <KkRehearsalEditor.Tile
+          icon="visibility"
+          text={VIDEO_CHECK}
+          emphasis={tools.checkEmphasis}
+          disabled={tools.checkLocked}
+          onPress={tools.check}
+        />
+        <KkRehearsalEditor.Tile
+          icon="pin"
+          text={VIDEO_PREFER}
+          disabled={tools.preferLocked}
+          onPress={tools.prefer}
+        />
+        <KkRehearsalEditor.Tile
+          icon="delete"
+          text={VIDEO_DELETE}
+          disabled={tools.busy}
+          onPress={tools.remove}
+        />
+      </KkRehearsalEditor.Row>
+    </KkRehearsalEditor.Tools>
+  );
+};

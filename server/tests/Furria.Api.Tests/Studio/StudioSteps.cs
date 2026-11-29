@@ -538,5 +538,47 @@ internal static class StudioSteps
         return (response, response.IsSuccessStatusCode ? result.RemovalId : 0);
     }
 
+    internal static async Task<(HttpResponseMessage Response, int RemovalId)> RemoveVideoAsync(
+        HttpClient client,
+        int actId,
+        int videoId
+    )
+    {
+        var (response, result) = await client.POSTAsync<
+            PostActVideoRemoval,
+            PostActVideoRemovalRequest,
+            PostActVideoRemovalResponse
+        >(new() { ActId = actId, VideoId = videoId });
+
+        return (response, response.IsSuccessStatusCode ? result.RemovalId : 0);
+    }
+
+    internal static Task<HttpResponseMessage> UndoVideoRemovalAsync(
+        HttpClient client,
+        int actId,
+        int removalId
+    ) =>
+        client.DELETEAsync<DeleteActVideoRemovalById, DeleteActVideoRemovalByIdRequest>(
+            new() { ActId = actId, RemovalId = removalId }
+        );
+
+    internal static async Task NameVideoAsync(
+        HttpClient client,
+        int actId,
+        int videoId,
+        string name
+    )
+    {
+        var response = await client.PUTAsync<PutActVideo, PutActVideoRequest>(
+            new()
+            {
+                ActId = actId,
+                VideoId = videoId,
+                Name = name,
+            }
+        );
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
     internal sealed record CroppedDance(HttpClient Admin, int ActId, int SongId, int[] StepIds);
 }

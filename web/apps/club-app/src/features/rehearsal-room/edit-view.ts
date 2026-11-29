@@ -20,6 +20,7 @@ import type {
   StudioVideo,
 } from '@furria/studio/studio-schemas';
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
+import { videoCoversStep } from '@furria/studio/studio-videos';
 import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/Timeline';
 import {
   alsoHoldsOf,
@@ -30,7 +31,8 @@ import {
   newSongsTitleOf,
   REPLACING,
   songMetaTextOf,
-  VIDEO_TITLE,
+  videoTitleOf,
+  videoUploadTextOf,
 } from './edit-copy';
 import type { WaitingSong } from './hooks/use-crop-route';
 import type { SongFileRow } from './hooks/use-song-files';
@@ -123,33 +125,89 @@ const isPlaced = (
 ): video is StudioVideo & { startSeconds: number; durationSeconds: number } =>
   video.placement === 'onTimeline' && video.startSeconds !== null && video.durationSeconds !== null;
 
-const VIDEO_DATE = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  timeZone: 'Europe/Berlin',
-});
+export const isCheckableVideo = (video: StudioVideo): boolean =>
+  video.state === 'ready' && video.durationSeconds !== null;
+
+export interface VideoDraft {
+  videoId: number;
+  startSeconds: number;
+}
+
+export const draftedVideoOf = (video: StudioVideo, draft: VideoDraft | null): StudioVideo =>
+  draft === null || draft.videoId !== video.videoId
+    ? video
+    : { ...video, startSeconds: draft.startSeconds, placement: 'onTimeline' };
 
 export const videoBlocksOf = (
   videos: readonly StudioVideo[],
-  seek: (seconds: number) => void,
+  selectedVideoId: number | null,
+  draft: VideoDraft | null,
+  pick: (videoId: number) => void,
 ): TimelineBlock[] =>
-  videos.filter(isPlaced).map((video) => {
-    const title = video.name ?? VIDEO_TITLE;
+  videos
+    .map((video) => draftedVideoOf(video, draft))
+    .filter(isPlaced)
+    .sort(
+      (left, right) =>
+        Number(left.videoId === selectedVideoId) - Number(right.videoId === selectedVideoId),
+    )
+    .map((video) => {
+      const title = videoTitleOf(video.name, video.filmedAt);
 
-    return {
-      key: String(video.videoId),
-      range: { start: video.startSeconds, end: video.startSeconds + video.durationSeconds },
-      lead: null,
-      title,
-      meta: VIDEO_DATE.format(new Date(video.filmedAt)),
-      selected: false,
-      current: false,
-      label: title,
-      onPress: () => {
-        seek(video.startSeconds);
-      },
-    };
-  });
+      return {
+        key: String(video.videoId),
+        range: { start: video.startSeconds, end: video.startSeconds + video.durationSeconds },
+        lead: null,
+        title,
+        meta: null,
+        selected: video.videoId === selectedVideoId,
+        current: false,
+        label: title,
+        onPress: () => {
+          pick(video.videoId);
+        },
+      };
+    });
+
+const VIDEO_TARGET_PREFIX = 'video:';
+
+export const videoTargetsOf = (
+  videos: readonly StudioVideo[],
+  draft: VideoDraft | null,
+): CentreTarget[] =>
+  videos
+    .map((video) => draftedVideoOf(video, draft))
+    .filter(isPlaced)
+    .map((video) => ({
+      key: `${VIDEO_TARGET_PREFIX}${video.videoId}`,
+      seconds: video.startSeconds,
+      until: video.startSeconds + video.durationSeconds,
+      lane: TIMELINE_LANE.videos,
+      movable: false,
+      tappable: true,
+      snaps: false,
+    }));
+
+export const videoIdOfTarget = (key: string): number | null => {
+  if (!key.startsWith(VIDEO_TARGET_PREFIX)) {
+    return null;
+  }
+
+  const videoId = Number(key.slice(VIDEO_TARGET_PREFIX.length));
+
+  return Number.isInteger(videoId) ? videoId : null;
+};
+
+export const coveredStepNumbersOf = (
+  video: StudioVideo,
+  steps: readonly TimedStudioStep[],
+): number[] =>
+  steps.flatMap((step, index) =>
+    videoCoversStep(video, { start: step.startSeconds, end: step.endSeconds }) ? [index + 1] : [],
+  );
+
+export const stepRangesOf = (steps: readonly TimedStudioStep[]): TimelineRange[] =>
+  steps.map((step) => ({ start: step.startSeconds, end: step.endSeconds }));
 
 export interface UploadsCaption {
   title: string;
@@ -172,6 +230,28 @@ export const uploadsCaptionOf = (rows: readonly SongFileRow[]): UploadsCaption |
   const fact = `${name}${uploadMetaOf(failedRow?.share ?? share, failedRow?.failure ?? null, 'song')}`;
 
   return { title, fact, line: `${title} · ${fact}`, failed: failedRow !== null };
+};
+
+export interface UploadsChip {
+  text: string;
+  failed: boolean;
+}
+
+export const uploadsChipOf = (rows: readonly SongFileRow[]): UploadsChip | null => {
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const failedRow = rows.find((row) => row.failure !== null) ?? null;
+  const share = rows.reduce((sum, row) => sum + row.share, 0) / rows.length;
+
+  return {
+    text: videoUploadTextOf(
+      rows.length,
+      uploadMetaOf(failedRow?.share ?? share, failedRow?.failure ?? null, 'video'),
+    ),
+    failed: failedRow !== null,
+  };
 };
 
 export const replacementFactOf = (view: ReplacementView): string => {
@@ -376,6 +456,7 @@ export type EditorTools =
   | { kind: 'replace'; active: ActiveReplacement }
   | { kind: 'uploads'; caption: UploadsCaption }
   | { kind: 'loose'; caption: LooseCaption }
+  | { kind: 'video'; video: StudioVideo }
   | { kind: 'song'; selected: ChainSong }
   | { kind: 'end'; empty: boolean }
   | { kind: 'step'; step: TimedStudioStep }
@@ -386,6 +467,7 @@ export interface EditorToolsInput {
   replacing: ActiveReplacement | null;
   uploads: UploadsCaption | null;
   loose: LooseCaption | null;
+  video: StudioVideo | null;
   selected: ChainSong | null;
   atEnd: boolean;
   empty: boolean;
@@ -397,6 +479,7 @@ export const editorToolsOf = ({
   replacing,
   uploads,
   loose,
+  video,
   selected,
   atEnd,
   empty,
@@ -413,6 +496,9 @@ export const editorToolsOf = ({
   }
   if (loose !== null) {
     return { kind: 'loose', caption: loose };
+  }
+  if (video !== null) {
+    return { kind: 'video', video };
   }
   if (selected !== null) {
     return { kind: 'song', selected };

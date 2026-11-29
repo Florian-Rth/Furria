@@ -41,6 +41,21 @@ export const clampedVideoStartOf = (
   );
 };
 
+const FINE_GRAIN_SECONDS = 0.001;
+
+export const boundedVideoStartOf = (
+  start: number,
+  videoLength: number,
+  musicLength: number,
+): number => {
+  const rounded = Number((Math.round(start / FINE_GRAIN_SECONDS) * FINE_GRAIN_SECONDS).toFixed(3));
+
+  return Math.min(
+    musicLength - START_GRAIN_SECONDS,
+    Math.max(START_GRAIN_SECONDS - videoLength, rounded),
+  );
+};
+
 export const videoShelfOf = (video: StudioVideo): VideoShelf => {
   if (video.state === 'failed') {
     return 'failed';
@@ -78,7 +93,7 @@ export const latestFirst = (videos: readonly StudioVideo[]): StudioVideo[] =>
     (left, right) => topmostMomentOf(right) - topmostMomentOf(left) || right.videoId - left.videoId,
   );
 
-const coversStep = (video: StudioVideo, step: TimelineRange): boolean => {
+export const videoCoversStep = (video: StudioVideo, step: TimelineRange): boolean => {
   const span = videoSpanOf(video);
   if (!isPlayableVideo(video) || span === null || step.end <= step.start) {
     return false;
@@ -92,12 +107,22 @@ const coversStep = (video: StudioVideo, step: TimelineRange): boolean => {
 export const videosForStepOf = (
   videos: readonly StudioVideo[],
   step: TimelineRange,
-): StudioVideo[] => latestFirst(videos.filter((video) => coversStep(video, step)));
+): StudioVideo[] => latestFirst(videos.filter((video) => videoCoversStep(video, step)));
 
 export const videoForStepOf = (
   videos: readonly StudioVideo[],
   step: TimelineRange,
 ): StudioVideo | null => videosForStepOf(videos, step)[0] ?? null;
+
+export const canPreferOf = (
+  video: StudioVideo,
+  videos: readonly StudioVideo[],
+  steps: readonly TimelineRange[],
+): boolean =>
+  steps.some(
+    (step) =>
+      videoCoversStep(video, step) && videoForStepOf(videos, step)?.videoId !== video.videoId,
+  );
 
 export interface TakeGroup {
   part: StudioPart | null;

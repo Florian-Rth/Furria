@@ -1,8 +1,11 @@
 import type { SaveStatus } from '@furria/studio/autosave';
 import type { FormationShape } from '@furria/studio/formation-shapes';
 import type { StepBorderSide } from '@furria/studio/studio-changes';
+import { cutClockOf } from '@furria/studio/studio-copy';
 import type { CutEdge } from '@furria/studio/studio-cuts';
 import { clockOf } from '@furria/studio/timeline-step-copy';
+import type { KkIconName } from '@furria/ui/KkIcon';
+import type { UndoAction } from './hooks/use-editor-undo';
 
 export const EDITOR_SCREEN_LABEL = 'Bearbeiten';
 export const EDITOR_PICTURE_LABEL = 'Bühne und Trainervideo an der Linie';
@@ -32,7 +35,30 @@ export const CUT_LENGTH = 'Länge';
 export const NUDGES_LABEL = 'Schnitt fein verschieben';
 export const UNDO_TEXT = 'Rückgängig';
 export const SAVE_RETRY_LABEL = 'Erneut speichern';
-export const VIDEO_TITLE = 'Trainervideo';
+export const VIDEO_ADD = 'Video hinzufügen';
+export const VIDEO_CHECK = 'Prüfen';
+export const VIDEO_PREFER = 'Bevorzugen';
+export const VIDEO_DELETE = 'Löschen';
+export const VIDEO_UNSURE = 'Stelle unsicher';
+export const VIDEO_UNSELECT = 'Video abwählen';
+export const VIDEO_NO_STEP = 'Bei keinem Schritt';
+export const VIDEO_WAITING = 'Wird vorbereitet …';
+export const VIDEO_CHECK_CANCEL = 'Prüfen abbrechen';
+export const VIDEO_CHECK_PICTURE_LABEL = 'Video prüfen';
+export const VIDEO_STARTS_HERE = 'Ab hier';
+export const VIDEO_FROM_START = 'Von vorn';
+export const VIDEO_SOUND = 'Videoton';
+export const VIDEO_SOUND_ON = 'Videoton an';
+export const VIDEO_FITS = 'Passt';
+export const VIDEO_START_LABEL = 'Video ab';
+export const VIDEO_NUDGES_LABEL = 'Video fein verschieben';
+export const VIDEO_NOT_FOUND = 'Musik im Video nicht gefunden';
+export const VIDEO_NOT_FOUND_FACT = 'An der Linie anlegen und prüfen';
+export const VIDEO_DELETED = 'Video gelöscht';
+export const VIDEO_CHECKED = 'Video geprüft';
+export const VIDEO_MOVED = 'Video verschoben';
+export const VIDEO_UPLOAD_LABEL = 'Video wird hochgeladen';
+export const VIDEO_UPLOAD_DISMISS = 'Fehlgeschlagenes Hochladen ausblenden';
 export const STEP_STARTS_HERE = 'Schritt beginnt hier';
 export const STEP_ENDS_HERE = 'Schritt endet hier';
 export const TAPS_CANCEL = 'Neue Schritte verwerfen';
@@ -420,3 +446,46 @@ export const heldTextOf = (firstName: string, number: number): string =>
   `${firstName} steht auf Platz ${number}`;
 
 export const freedTextOf = (number: number): string => `Platz ${number} frei`;
+
+const VIDEO_DATE = new Intl.DateTimeFormat('de-DE', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'Europe/Berlin',
+});
+
+export const videoTitleOf = (name: string | null, filmedAt: string): string =>
+  name ?? `Video ${VIDEO_DATE.format(new Date(filmedAt))}`;
+
+export const videoStepsTextOf = (numbers: readonly number[]): string | null => {
+  const first = numbers[0];
+  const last = numbers.at(-1);
+  if (first === undefined || last === undefined) {
+    return null;
+  }
+
+  return first === last ? `Schritt ${first}` : `Schritt ${first}–${last}`;
+};
+
+export const videoStartTextOf = (seconds: number): string =>
+  seconds < 0 ? `−${cutClockOf(-seconds)}` : cutClockOf(seconds);
+
+export const videoPlacedTextOf = (stepsText: string | null, startSeconds: number): string =>
+  stepsText === null
+    ? `Video liegt ab ${videoStartTextOf(startSeconds)}`
+    : `Video liegt bei ${stepsText}`;
+
+export const videoNudgeLabelOf = (delta: number): string =>
+  `Video ${String(Math.abs(delta)).replace('.', ',')} s ${delta > 0 ? 'später' : 'früher'}`;
+
+export const videoUploadTextOf = (count: number, meta: string): string =>
+  count === 1 ? `Video · ${meta}` : `${count} Videos · ${meta}`;
+
+export const UNDO_ACTION_TEXT: Record<UndoAction, string> = {
+  undo: UNDO_TEXT,
+  check: VIDEO_CHECK,
+};
+
+export const UNDO_ACTION_ICON: Record<UndoAction, KkIconName> = {
+  undo: 'undo',
+  check: 'visibility',
+};

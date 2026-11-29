@@ -33,7 +33,7 @@ const saved: StudioDocument = {
   spotOrder: [31, 32],
   spots: { 31: { person: lena }, 32: { person: tom } },
   tracks: { 31: [keyframe] },
-  videos: { 5: { name: null, startSeconds: null } },
+  videos: { 5: { name: null, startSeconds: null, needsCheck: false } },
 };
 
 const empty: StudioDocument = { ...saved, steps: {}, parts: {} };
@@ -303,5 +303,25 @@ describe('savePlanOf', () => {
         { kind: 'videoName', videoId: 5, name: null },
       ),
     ).toEqual([]);
+  });
+
+  it.each([
+    ['a placed video checked where it is', true, 12, ['videoStart 5→12']],
+    ['a placed video that needed no check', false, 12, []],
+    ['a video moved while it needed a check', true, 14, ['videoStart 5→14']],
+  ])('writes the start of %s', (_case, needsCheck, startSeconds, writes) => {
+    const flagged: StudioDocument = {
+      ...saved,
+      videos: { 5: { name: null, startSeconds: 12, needsCheck } },
+    };
+
+    expect(
+      savePlanOf(
+        flagged,
+        produce(flagged, (draft) => {
+          applyChange(draft, { kind: 'videoStart', videoId: 5, startSeconds });
+        }),
+      ).map((write) => (write.kind === 'videoStart' ? `videoStart 5→${write.startSeconds}` : '')),
+    ).toEqual(writes);
   });
 });
