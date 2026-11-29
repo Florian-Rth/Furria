@@ -107,9 +107,6 @@ public sealed class ActStudioGate
         CancellationToken ct
     ) => await LeadsGroupAsync(accountId, act, ct) || await EditsEveryDanceAsync(accountId, ct);
 
-    public Task<bool> EditsEveryDanceAsync(int accountId, CancellationToken ct) =>
-        _authorizer.IsGrantedAsync(accountId, FurriaPermissions.ActsEditDances, ct);
-
     [Pure]
     public static Result? ReadOnlyRefusalOf(ActSummary act) =>
         act.IsArchived ? Result.Conflict(ArchivedActMessage)
@@ -118,6 +115,9 @@ public sealed class ActStudioGate
 
     [Pure]
     public static bool IsEditable(ActSummary act) => ReadOnlyRefusalOf(act) is null;
+
+    private Task<bool> EditsEveryDanceAsync(int accountId, CancellationToken ct) =>
+        _authorizer.IsGrantedAsync(accountId, FurriaPermissions.ActsEditDances, ct);
 
     private async Task<bool> LeadsGroupAsync(int accountId, ActSummary act, CancellationToken ct) =>
         act.Group is { } group && await _authorizer.IsGroupAdminAsync(accountId, group.GroupId, ct);

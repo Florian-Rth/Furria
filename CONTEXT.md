@@ -891,8 +891,8 @@ for its editors *Bearbeiten* and *Einstellungen*. It is reached from the group h
 dance of the relevant session, *Frühere Sessionen* below) and from the Start tile *Üben*, and is
 marked Beta. Only dance acts have one; an ended session's Probenraum is read-only, practice still
 works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Tänze aller Gruppen
-bearbeiten* (`acts.edit_dances`) opens and edits every group's Probenraum from its group hub
-(ruled 2026-11-29).
+bearbeiten* (`acts.edit_dances`) opens, creates and edits every group's Probenraum from its group
+hub (ruled 2026-11-29).
 _UI copy_: Probenraum, Üben, Schritte, Bearbeiten, Einstellungen, Frühere Sessionen
 _Avoid_: Sessionsauftritt or *Stück* in member-facing copy; studio, hall mode, *Gruppentraining*
 (retired 2026-11-27)
@@ -914,9 +914,10 @@ evening cast, stand-in, evening copy (retired 2026-11-28)
 A member of the act's group whom a **group admin** has entrusted with one **act**'s training
 material — she edits it like the group admin does, but never the act's group. The
 group (the act's cast) sees the training material. Whoever holds *Tänze aller Gruppen bearbeiten*
-(`acts.edit_dances`, meant for the club's admins) sees and edits every dance's training material
-and appoints its co-editors like its group admin (ruled 2026-11-29); planners open the act page
-too, but without it; anyone else is refused. Only a group member can be made a co-editor, and only while the act
+(`acts.edit_dances`) does with every group's dances what their group admin does — create, rename,
+archive, edit the training material, appoint co-editors (ruled 2026-11-29: every right a
+relationship gives also exists as a permission, so the admin can do everything); planners open
+the act page too, but without it; anyone else is refused. Only a group member can be made a co-editor, and only while the act
 is neither archived nor closed; leaving the group ends it (built 2026-10-29, RFC 0001 phase 5;
 cast = group 2026-11-28).
 _UI copy_: *Bearbeiten mit*, *mitbearbeiten*

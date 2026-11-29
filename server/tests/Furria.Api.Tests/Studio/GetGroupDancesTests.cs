@@ -124,7 +124,7 @@ public sealed class GetGroupDancesTests : IClassFixture<ApiTestFixture>
     [Theory]
     [InlineData(GardeAdmin, true)]
     [InlineData(Anna, false)]
-    [InlineData(Clara, false)]
+    [InlineData(Clara, true)]
     public async Task Should_ListAnArchivedDanceAmongEarlierOnes_When_TheViewerManagesTheGroup(
         string viewer,
         bool listed

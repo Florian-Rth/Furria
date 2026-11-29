@@ -8,6 +8,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
+using static Furria.Api.Tests.Studio.StudioSeeds;
 
 namespace Furria.Api.Tests.RunningOrders;
 
@@ -39,6 +40,25 @@ public sealed class PutActArchivedTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         await ctx.Expected.Act(actId).ToBeInUse().AssertAsync(ct);
+    }
+
+    [Theory]
+    [InlineData(ActKind.Dance, HttpStatusCode.NoContent)]
+    [InlineData(ActKind.Speech, HttpStatusCode.Forbidden)]
+    public async Task Should_ArchiveOnlyDances_When_TheArchiverMayEditEveryGroupsDances(
+        ActKind kind,
+        HttpStatusCode expected
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var actId = await CreateActAsync(planner, "Gardetanz", ctx.Groups.Groups.IdOf(Garde), kind);
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+
+        var response = await SetAsync(clara, actId, archived: true);
+
+        Assert.Equal(expected, response.StatusCode);
     }
 
     [Fact]

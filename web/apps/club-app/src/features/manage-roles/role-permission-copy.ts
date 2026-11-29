@@ -93,7 +93,7 @@ const PERMISSION_COPY: Record<PermissionKey, RolePermissionCopy> = {
   },
   [PERMISSION_KEYS.actsEditDances]: {
     title: 'Tänze aller Gruppen bearbeiten',
-    line: 'Den Probenraum jedes Tanzes öffnen und bearbeiten wie die Leitung der Gruppe: Musik, Schritte, Aufstellungen, Videos, Plätze und wer mitbearbeitet.',
+    line: 'Tänze jeder Gruppe anlegen, bearbeiten und archivieren wie die Leitung der Gruppe: Name, Musik, Schritte, Aufstellungen, Videos, Plätze und wer mitbearbeitet.',
   },
   [PERMISSION_KEYS.beerListManage]: {
     title: 'Die Bierliste führen',

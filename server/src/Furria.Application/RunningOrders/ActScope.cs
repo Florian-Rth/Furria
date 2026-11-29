@@ -1,28 +1,38 @@
 using System.Diagnostics.Contracts;
+using Furria.Core.RunningOrders;
 
 namespace Furria.Application.RunningOrders;
 
 public sealed class ActScope
 {
-    public static readonly ActScope Everything = new(null);
+    public static readonly ActScope Everything = new(null, false);
 
     public IReadOnlyList<int>? GroupIds { get; }
 
+    public bool EveryGroupsDances { get; }
+
     public bool SetsWishes => GroupIds is null;
 
-    private ActScope(IReadOnlyList<int>? groupIds)
+    private ActScope(IReadOnlyList<int>? groupIds, bool everyGroupsDances)
     {
         GroupIds = groupIds;
+        EveryGroupsDances = everyGroupsDances;
     }
 
     [Pure]
-    public static ActScope OfGroups(IReadOnlyList<int> groupIds) => new(groupIds);
+    public static ActScope Of(IReadOnlyList<int> groupIds, bool everyGroupsDances) =>
+        new(groupIds, everyGroupsDances);
 
     [Pure]
-    public bool Covers(int? groupId) =>
-        GroupIds is null || (groupId is { } id && GroupIds.Contains(id));
+    public bool Covers(ActPlace place) =>
+        GroupIds is null
+        || (
+            place.GroupId is { } groupId
+            && (GroupIds.Contains(groupId) || (EveryGroupsDances && place.Kind == ActKind.Dance))
+        );
 
     [Pure]
-    public bool AllowsEditing(int? currentGroupId, int? editedGroupId) =>
-        GroupIds is null || (Covers(currentGroupId) && currentGroupId == editedGroupId);
+    public bool AllowsEditing(ActPlace current, ActPlace edited) =>
+        GroupIds is null
+        || (current.GroupId == edited.GroupId && Covers(current) && Covers(edited));
 }

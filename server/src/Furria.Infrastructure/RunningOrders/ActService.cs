@@ -108,7 +108,7 @@ public sealed class ActService
     )
     {
         var facts = command.Facts;
-        if (!scope.Covers(facts.GroupId))
+        if (!scope.Covers(new ActPlace(facts.GroupId, facts.Kind)))
             return Result<int>.Forbidden(ForeignGroupMessage);
         if (!scope.SetsWishes && facts.Wishes.Count > 0)
             return Result<int>.Forbidden(PlannersWishesMessage);
@@ -140,7 +140,12 @@ public sealed class ActService
             .SingleOrDefaultAsync(row => row.Id == command.ActId, ct);
         if (act is null)
             return Result.NotFound(UnknownActMessage);
-        if (!scope.AllowsEditing(act.GroupId, command.Facts.GroupId))
+        if (
+            !scope.AllowsEditing(
+                new ActPlace(act.GroupId, act.Kind),
+                new ActPlace(command.Facts.GroupId, command.Facts.Kind)
+            )
+        )
             return Result.Forbidden(ForeignGroupMessage);
         if (!scope.SetsWishes && !KeepsTheWishes(act, command.Facts.Wishes))
             return Result.Forbidden(PlannersWishesMessage);
@@ -177,7 +182,7 @@ public sealed class ActService
         var act = await _dbContext.Acts.SingleOrDefaultAsync(row => row.Id == command.ActId, ct);
         if (act is null)
             return Result.NotFound(UnknownActMessage);
-        if (!scope.Covers(act.GroupId))
+        if (!scope.Covers(new ActPlace(act.GroupId, act.Kind)))
             return Result.Forbidden(ForeignGroupMessage);
         if (ActSession.IsClosed(act.SessionYear, ClubClock.Today(_timeProvider)))
             return Result.Conflict(ClosedSessionMessage);
@@ -251,9 +256,19 @@ public sealed class ActService
     )
     {
         var groupIds = scope.GroupIds;
+        var everyGroupsDances = scope.EveryGroupsDances;
 
         return act =>
-            (groupIds == null || (act.GroupId != null && groupIds.Contains(act.GroupId.Value)))
+            (
+                groupIds == null
+                || (
+                    act.GroupId != null
+                    && (
+                        groupIds.Contains(act.GroupId.Value)
+                        || (everyGroupsDances && act.Kind == ActKind.Dance)
+                    )
+                )
+            )
             && (act.GroupId == null || !act.Group!.IsManagementGroup)
             && (act.SessionYear == sessionYear || (withTimeless && act.SessionYear == null));
     }
@@ -284,10 +299,20 @@ public sealed class ActService
             : null;
 
     [Pure]
-    private static Expression<Func<Act, bool>> WithinScope(ActScope scope) =>
-        scope.GroupIds is { } groupIds
-            ? act => act.GroupId != null && groupIds.Contains(act.GroupId.Value)
-            : _ => true;
+    private static Expression<Func<Act, bool>> WithinScope(ActScope scope)
+    {
+        if (scope.GroupIds is not { } groupIds)
+            return _ => true;
+
+        var everyGroupsDances = scope.EveryGroupsDances;
+
+        return act =>
+            act.GroupId != null
+            && (
+                groupIds.Contains(act.GroupId.Value)
+                || (everyGroupsDances && act.Kind == ActKind.Dance)
+            );
+    }
 
     [Pure]
     private static string? WishRefusalOf(IReadOnlyList<ActWishInput> wishes) =>

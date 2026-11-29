@@ -65,7 +65,8 @@ public sealed class ActStudioService
 
         var editorship = await _gate.EditorshipOfAsync(accountId, act, ct);
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
-        var canEditSettings = scope is not null && scope.Covers(act.Group?.GroupId);
+        var canEditSettings =
+            scope is not null && scope.Covers(new ActPlace(act.Group?.GroupId, act.Kind));
         var seesStudio = editorship.SeesStudio;
         var editable = ActStudioGate.IsEditable(act);
         if (!seesStudio && !canEditSettings && !await BelongsToGroupAsync(accountId, act, ct))
@@ -196,11 +197,9 @@ public sealed class ActStudioService
             return Result<GroupDancesDetails>.NotFound(UnknownGroupMessage);
 
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
-        var manages = scope?.Covers(groupId) == true;
+        var manages = scope?.Covers(new ActPlace(groupId, ActKind.Dance)) == true;
         var mayLook =
-            manages
-            || await _authorizer.IsGroupMemberOrAdminAsync(accountId, groupId, ct)
-            || await _gate.EditsEveryDanceAsync(accountId, ct);
+            manages || await _authorizer.IsGroupMemberOrAdminAsync(accountId, groupId, ct);
         if (!mayLook)
             return Result<GroupDancesDetails>.Forbidden(NoTieMessage);
 

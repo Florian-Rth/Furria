@@ -1,3 +1,4 @@
+using Furria.Application.Authorization;
 using Furria.Application.RunningOrders;
 using Furria.Infrastructure.Authorization;
 
@@ -18,7 +19,14 @@ public sealed class ActAccess
             return ActScope.Everything;
 
         var groupIds = await _authorizer.AdministeredGroupIdsAsync(accountId, ct);
+        var everyGroupsDances = await _authorizer.IsGrantedAsync(
+            accountId,
+            FurriaPermissions.ActsEditDances,
+            ct
+        );
 
-        return groupIds.Count == 0 ? null : ActScope.OfGroups(groupIds);
+        return groupIds.Count == 0 && !everyGroupsDances
+            ? null
+            : ActScope.Of(groupIds, everyGroupsDances);
     }
 }

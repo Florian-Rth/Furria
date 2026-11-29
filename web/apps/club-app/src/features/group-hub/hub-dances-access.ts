@@ -10,7 +10,7 @@ export const toHubDancesAccess = (
   plansRunningOrder: boolean,
   editsEveryDance: boolean,
 ): HubDancesAccess => {
-  const creates = hub.viewerIsAdmin || plansRunningOrder;
+  const creates = hub.viewerIsAdmin || plansRunningOrder || editsEveryDance;
 
-  return { sees: creates || hub.viewerIsMember || editsEveryDance, creates };
+  return { sees: creates || hub.viewerIsMember, creates };
 };

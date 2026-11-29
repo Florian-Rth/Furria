@@ -8,6 +8,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
+using static Furria.Api.Tests.Studio.StudioSeeds;
 
 namespace Furria.Api.Tests.RunningOrders;
 
@@ -172,6 +173,36 @@ public sealed class PutActTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         await ctx.Expected.Act(actId).ToBelongTo(gardeId).AssertAsync(ct);
+    }
+
+    [Theory]
+    [InlineData(ActKind.Dance, HttpStatusCode.NoContent)]
+    [InlineData(ActKind.Speech, HttpStatusCode.Forbidden)]
+    public async Task Should_EditItOnlyAsADance_When_TheEditorMayEditEveryGroupsDances(
+        ActKind kind,
+        HttpStatusCode expected
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var gardeId = ctx.Groups.Groups.IdOf(Garde);
+        var actId = await CreateActAsync(planner, "Gardetanz", gardeId, ActKind.Dance);
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+
+        var response = await clara.PUTAsync<PutAct, PutActRequest>(
+            new()
+            {
+                ActId = actId,
+                Name = "Marsch",
+                GroupId = gardeId,
+                Kind = kind,
+                SessionYear = null,
+                Wishes = [],
+            }
+        );
+
+        Assert.Equal(expected, response.StatusCode);
     }
 
     private static async Task<int> WishIdOfAsync(HttpClient client, int actId)

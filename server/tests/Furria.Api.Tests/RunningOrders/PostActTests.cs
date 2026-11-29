@@ -8,6 +8,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
+using static Furria.Api.Tests.Studio.StudioSeeds;
 using static Furria.Api.Tests.Studio.StudioSteps;
 
 namespace Furria.Api.Tests.RunningOrders;
@@ -142,6 +143,36 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(Garde, ActKind.Dance, HttpStatusCode.OK)]
+    [InlineData(Garde, ActKind.Speech, HttpStatusCode.Forbidden)]
+    [InlineData(null, ActKind.Dance, HttpStatusCode.Forbidden)]
+    public async Task Should_CreateOnlyGroupDances_When_TheCreatorMayEditEveryGroupsDances(
+        string? groupAlias,
+        ActKind kind,
+        HttpStatusCode expected
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+        int? groupId = groupAlias is null ? null : ctx.Groups.Groups.IdOf(groupAlias);
+
+        var (response, _) = await clara.POSTAsync<PostAct, PostActRequest, PostActResponse>(
+            new()
+            {
+                Name = "Gardetanz",
+                GroupId = groupId,
+                Kind = kind,
+                SessionYear = null,
+                Wishes = [],
+                SpotHolderIds = [],
+            }
+        );
+
+        Assert.Equal(expected, response.StatusCode);
     }
 
     [Fact]

@@ -85,7 +85,7 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_LetThemEditTheStudio_When_TheViewerMayEditEveryGroupsDances()
+    public async Task Should_LetThemEditEverything_When_TheViewerMayEditEveryGroupsDances()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
@@ -95,7 +95,7 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
         var studio = await StudioOfAsync(clara, actId);
 
         Assert.Equal(
-            (false, false, true, true),
+            (false, true, true, true),
             (
                 studio.Viewer.InCast,
                 studio.Viewer.CanEditSettings,
