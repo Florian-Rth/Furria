@@ -4,7 +4,6 @@ import type { ChoreographyVersion } from './schemas';
 export const CHANGE_TEXT: Record<ChangeKind, string> = {
   songOrder: 'Liedfolge geändert',
   songSettings: 'Lied eingestellt',
-  stepMark: 'Schritt gesetzt',
   stepMove: 'Schrittgrenze verschoben',
   stepsAdd: 'Schritte angelegt',
   stepEnd: 'Schrittende verschoben',
@@ -12,7 +11,6 @@ export const CHANGE_TEXT: Record<ChangeKind, string> = {
   stepMerge: 'Schritte zusammengelegt',
   stepCheck: 'Schrittgrenze geprüft',
   stepName: 'Schritt umbenannt',
-  stepRemove: 'Schritt entfernt',
   stepDelete: 'Schritt gelöscht',
   stepSwap: 'Schritte getauscht',
   partAdd: 'Teil angelegt',

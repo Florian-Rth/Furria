@@ -19,13 +19,6 @@ export interface StepSpanAdd {
 export type StudioChange =
   | { kind: 'songOrder'; songIds: readonly number[] }
   | ({ kind: 'songSettings'; songId: number } & SongSettings)
-  | {
-      kind: 'stepMark';
-      stepId: number;
-      openingStepId: number;
-      atSeconds: number;
-      lengthSeconds: number;
-    }
   | { kind: 'stepMove'; stepId: number; atSeconds: number }
   | { kind: 'stepsAdd'; steps: readonly StepSpanAdd[] }
   | { kind: 'stepEnd'; stepId: number; atSeconds: number }
@@ -33,7 +26,6 @@ export type StudioChange =
   | { kind: 'stepMerge'; stepId: number }
   | { kind: 'stepCheck'; stepId: number; border: StepBorderSide }
   | { kind: 'stepName'; stepId: number; name: string }
-  | { kind: 'stepRemove'; stepId: number }
   | { kind: 'stepDelete'; stepId: number }
   | { kind: 'stepSwap'; stepId: number; otherStepId: number }
   | { kind: 'partAdd'; partId: number; firstStepId: number; lastStepId: number; name: string }
@@ -59,23 +51,12 @@ type Edit<TKind extends StudioChange['kind']> = (
   change: Extract<StudioChange, { kind: TKind }>,
 ) => void;
 
-const liesOnABorder = (timeline: readonly TimedStep[], seconds: number): boolean =>
-  timeline.some(
-    (step) => nearBorder(step.startSeconds, seconds) || nearBorder(step.endSeconds, seconds),
-  );
-
 const holdingStepOf = (timeline: readonly TimedStep[], seconds: number): TimedStep | null =>
   timeline.find(
     (step) =>
       seconds > step.startSeconds + STEP_BORDER_TOLERANCE_SECONDS &&
       seconds < step.endSeconds - STEP_BORDER_TOLERANCE_SECONDS,
   ) ?? null;
-
-const insideTheMusic = (seconds: number, lengthSeconds: number): boolean =>
-  seconds >= 0 && seconds < lengthSeconds - STEP_BORDER_TOLERANCE_SECONDS;
-
-const withinTheMusicOf = (timeline: readonly TimedStep[], lengthSeconds: number): TimedStep[] =>
-  timeline.filter((step) => step.endSeconds <= lengthSeconds + STEP_BORDER_TOLERANCE_SECONDS);
 
 const touchingBeforeOf = (timeline: readonly TimedStep[], index: number): TimedStep | null => {
   const before = timeline[index - 1];
@@ -123,32 +104,6 @@ const splitInto = (
       part.lastStepId = stepId;
     }
   }
-};
-
-const stepMarked: Edit<'stepMark'> = (
-  draft,
-  { stepId, openingStepId, atSeconds, lengthSeconds },
-) => {
-  const timeline = withinTheMusicOf(timelineStepsOf(draft), lengthSeconds);
-  if (
-    !insideTheMusic(atSeconds, lengthSeconds) ||
-    itemOf(draft.steps, stepId) !== null ||
-    liesOnABorder(timeline, atSeconds)
-  ) {
-    return;
-  }
-
-  const holding = holdingStepOf(timeline, atSeconds);
-  if (holding !== null) {
-    splitInto(draft, holding, stepId, atSeconds);
-    return;
-  }
-
-  if (timeline.length === 0 && atSeconds > STEP_BORDER_TOLERANCE_SECONDS) {
-    draft.steps[openingStepId] = stepBetween(0, atSeconds, false);
-  }
-  const following = timeline.find((step) => step.startSeconds > atSeconds);
-  draft.steps[stepId] = stepBetween(atSeconds, following?.startSeconds ?? lengthSeconds, false);
 };
 
 const stepMoved: Edit<'stepMove'> = (draft, { stepId, atSeconds }) => {
@@ -251,20 +206,6 @@ export const dropStep = (draft: Draft<StudioDocument>, stepId: number): void => 
     }
   }
   delete draft.steps[stepId];
-};
-
-const stepRemoved: Edit<'stepRemove'> = (draft, { stepId }) => {
-  const timeline = timelineStepsOf(draft);
-  const index = timeline.findIndex((step) => step.stepId === stepId);
-  const removed = timeline[index];
-  const touching = index < 0 ? null : touchingBeforeOf(timeline, index);
-  const absorbing = touching === null ? null : itemOf(draft.steps, touching.stepId);
-
-  if (absorbing !== null && removed !== undefined) {
-    absorbing.endSeconds = removed.endSeconds;
-    absorbing.endNeedsCheck = false;
-  }
-  dropStep(draft, stepId);
 };
 
 const stepsAdded: Edit<'stepsAdd'> = (draft, { steps }) => {
@@ -537,9 +478,6 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
     case 'songSettings':
       songSet(draft, change);
       return;
-    case 'stepMark':
-      stepMarked(draft, change);
-      return;
     case 'stepMove':
       stepMoved(draft, change);
       return;
@@ -560,9 +498,6 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
       return;
     case 'stepName':
       stepRenamed(draft, change);
-      return;
-    case 'stepRemove':
-      stepRemoved(draft, change);
       return;
     case 'stepDelete':
       dropStep(draft, change.stepId);

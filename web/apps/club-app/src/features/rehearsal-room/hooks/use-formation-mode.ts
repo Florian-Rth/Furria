@@ -1,6 +1,7 @@
-import type { StagePoint } from '@furria/studio/choreography-motion';
+import type { StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
 import type { PictureMoves } from '@furria/studio/step-pictures';
 import {
+  anchoredTracksOf,
   pictureFormationOf,
   pictureTracksOf,
   wayStartFormationOf,
@@ -8,13 +9,21 @@ import {
 import { useState } from 'react';
 import { useEditor } from '../edit-context';
 import { pictureNameOf, scopeTextOf } from '../edit-copy';
-import type { EditorPictures, FormationStill } from '../formation-view';
-import { editorPicturesOf, formationStillsOf, spotsByNumberOf } from '../formation-view';
+import type { CommonFacing, EditorPictures, FormationStill } from '../formation-view';
+import {
+  commonFacingOf,
+  editorPicturesOf,
+  firstNamesOf,
+  formationStillsOf,
+  spotsByNumberOf,
+} from '../formation-view';
 import type { FormationSelection } from './use-formation-selection';
 import { useFormationSelection } from './use-formation-selection';
 import { usePictureLine } from './use-picture-line';
 
-export type FormationSheet = 'shapes' | 'copy' | null;
+export type FormationSheet = 'shapes' | 'copy' | 'menu' | 'facing' | 'holders' | null;
+
+export type SpotTracks = ReadonlyMap<number, readonly TimedKeyframe[]>;
 
 export interface FormationMode {
   pictures: EditorPictures;
@@ -24,13 +33,20 @@ export interface FormationMode {
   spotIds: readonly number[];
   placedIds: readonly number[];
   scopeIds: readonly number[];
+  placedScopeIds: readonly number[];
   scopeText: string;
+  scopeFacing: CommonFacing;
+  firstNames: ReadonlyMap<number, string | null>;
   selection: FormationSelection;
   sheet: FormationSheet;
+  drawingSpotId: number | null;
+  markDrawing: (spotId: number | null) => void;
   openSheet: (sheet: Exclude<FormationSheet, null>) => void;
   closeSheet: () => void;
   place: (moves: PictureMoves, text: string) => void;
+  commit: (tracks: SpotTracks, text: string) => void;
   show: (stepId: number | null) => void;
+  openWay: (() => void) | null;
   leave: () => void;
 }
 
@@ -43,6 +59,7 @@ export const useFormationMode = (
   const { studio, playback, edits, routes } = useEditor();
   const { paths, stage, ownSpotId, player, segments } = playback;
   const [sheet, setSheet] = useState<FormationSheet>(null);
+  const [drawingSpotId, setDrawingSpotId] = useState<number | null>(null);
   const pictures = editorPicturesOf(playback.steps, stepId);
   const picture = pictures?.current.picture ?? null;
   const formation = picture === null ? NO_FORMATION : pictureFormationOf(paths, picture);
@@ -55,6 +72,13 @@ export const useFormationMode = (
     return null;
   }
 
+  const stored = studio.choreography?.tracks ?? [];
+  const music = { segments, stage };
+  const fact = pictureNameOf(pictures.current.number);
+  const wayStepId = picture.stepId;
+  const wayFrom = picture.wayStart;
+  const placedScopeIds = selection.selected.length > 0 ? selection.selected : placedIds;
+
   return {
     pictures,
     stills: formationStillsOf(pictures, paths, studio.spots, ownSpotId, stage),
@@ -63,9 +87,14 @@ export const useFormationMode = (
     spotIds,
     placedIds,
     scopeIds: selection.selected.length > 0 ? selection.selected : spotIds,
+    placedScopeIds,
     scopeText: scopeTextOf(selection.selected.length, spotIds.length),
+    scopeFacing: commonFacingOf(paths, placedScopeIds, picture.at),
+    firstNames: firstNamesOf(studio.spots),
     selection,
     sheet,
+    drawingSpotId,
+    markDrawing: setDrawingSpotId,
     openSheet: (next) => {
       player.pause();
       setSheet(next);
@@ -77,15 +106,18 @@ export const useFormationMode = (
       if (moves.size === 0) {
         return;
       }
-      const tracks = pictureTracksOf(
-        studio.choreography?.tracks ?? [],
-        paths,
-        picture,
-        pictures.steps,
-        moves,
-        { segments, stage },
+      const tracks = pictureTracksOf(stored, paths, picture, pictures.steps, moves, music);
+      edits.change({ kind: 'tracks', tracks }, text, fact);
+    },
+    commit: (tracks, text) => {
+      if (tracks.size === 0) {
+        return;
+      }
+      edits.change(
+        { kind: 'tracks', tracks: anchoredTracksOf(stored, pictures.steps, music, tracks) },
+        text,
+        fact,
       );
-      edits.change({ kind: 'tracks', tracks }, text, pictureNameOf(pictures.current.number));
     },
     show: (next) => {
       const target = pictures.all.find((entry) => entry.picture.stepId === next);
@@ -95,6 +127,14 @@ export const useFormationMode = (
       player.seek(target.picture.wayStart ?? target.picture.at);
       routes.showPicture(next);
     },
+    openWay:
+      wayStepId === null || wayFrom === null || placedIds.length === 0
+        ? null
+        : () => {
+            player.pause();
+            player.seek(wayFrom);
+            routes.openWay(wayStepId);
+          },
     leave: onLeave,
   };
 };

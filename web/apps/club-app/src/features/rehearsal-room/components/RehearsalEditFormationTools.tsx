@@ -4,11 +4,12 @@ import type { FC } from 'react';
 import {
   COPY_FROM,
   FORMATION_CLOSE,
+  FORMATION_MORE,
   FORMATION_RAIL_LABEL,
   FORMATION_TOOLS_LABEL,
-  SELECT_ALL,
   SELECTION_CLEAR,
   SHAPES,
+  WAY,
 } from '../edit-copy';
 import { useFormationTools } from '../hooks/use-formation-tools';
 import { RehearsalEditStills } from './RehearsalEditStills';
@@ -51,10 +52,15 @@ export const RehearsalEditFormationTools: FC = () => {
           onPress={tools.openCopy}
         />
         <KkRehearsalEditor.Tile
-          icon="selectAll"
-          text={SELECT_ALL}
-          disabled={tools.selectAllLocked}
-          onPress={tools.selectAll}
+          icon="way"
+          text={WAY}
+          disabled={tools.wayLocked}
+          onPress={tools.openWay}
+        />
+        <KkRehearsalEditor.More
+          label={FORMATION_MORE}
+          open={tools.menuOpen}
+          onPress={tools.openMenu}
         />
       </KkRehearsalEditor.Row>
     </KkRehearsalEditor.Tools>

@@ -7,6 +7,7 @@ import type { ActOriginSearch } from '@/features/acts/acts-origin';
 import { actPagePathOf, landingOriginOf } from '@/features/acts/acts-origin';
 import type { ActLoad } from '@/features/acts/hooks/use-act-load';
 import type { ActEditSearch, ActStudio } from '@/features/acts/schemas';
+import type { CastPerson } from '@/features/running-order/schemas';
 import { parsePositiveId } from '@/lib/positive-id';
 import { stepIdOfParam } from '../edit-view';
 import { MORE_LABEL } from '../practice-copy';
@@ -20,6 +21,7 @@ import {
   editSongsLinkOf,
   editSwapLinkOf,
   editTapsLinkOf,
+  editWayLinkOf,
   settingsLinkOf,
 } from '../rehearsal-links';
 import { useRehearsalAct } from './use-rehearsal-act';
@@ -31,7 +33,9 @@ const TAPS_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/new';
 const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
 const OPENING_ROUTE_ID = '/_app/acts_/$actId_/edit/opening';
 const FORMATION_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/formation';
+const WAY_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/way';
 const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
+  WAY_ROUTE_ID,
   HISTORY_ROUTE_ID,
   SONGS_ROUTE_ID,
   CROP_ROUTE_ID,
@@ -44,6 +48,7 @@ const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
 export interface EditorSource {
   actId: number;
   studio: ActStudio;
+  cast: readonly CastPerson[];
   viewerId: number | null;
   startStepId: number | null;
   title: string;
@@ -59,6 +64,7 @@ export interface EditorMenu {
 
 export interface PictureRoute {
   stepId: number | null;
+  way: boolean;
 }
 
 export interface EditorRoutes {
@@ -76,6 +82,7 @@ export interface EditorRoutes {
   openSwap: (stepId: number) => void;
   openPicture: (stepId: number | null) => void;
   showPicture: (stepId: number | null) => void;
+  openWay: (stepId: number) => void;
   close: () => void;
 }
 
@@ -91,12 +98,19 @@ export interface RehearsalEditor {
   routes: EditorRoutes;
 }
 
-const pictureRouteOf = (opening: boolean, stepId: number | null): PictureRoute | null => {
+const pictureRouteOf = (
+  opening: boolean,
+  formationStepId: number | null,
+  wayStepId: number | null,
+): PictureRoute | null => {
   if (opening) {
-    return { stepId: null };
+    return { stepId: null, way: false };
+  }
+  if (wayStepId !== null) {
+    return { stepId: wayStepId, way: true };
   }
 
-  return stepId === null ? null : { stepId };
+  return formationStepId === null ? null : { stepId: formationStepId, way: false };
 };
 
 export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): RehearsalEditor => {
@@ -114,6 +128,8 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const openingMatch = useMatch({ from: OPENING_ROUTE_ID, shouldThrow: false });
   const formationMatch = useMatch({ from: FORMATION_ROUTE_ID, shouldThrow: false });
   const formationStepId = stepIdOfParam(formationMatch?.params.stepId);
+  const wayMatch = useMatch({ from: WAY_ROUTE_ID, shouldThrow: false });
+  const wayStepId = stepIdOfParam(wayMatch?.params.stepId);
   const data = load.query.data;
   const studio = data?.studio ?? null;
   const away = data !== undefined && (studio === null || !editable);
@@ -134,6 +150,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
         : {
             actId,
             studio,
+            cast: data?.act.cast ?? [],
             viewerId: load.viewerId,
             startStepId: search.stepId ?? null,
             title: load.name,
@@ -169,7 +186,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       tapsOpen: tapsMatch !== undefined,
       tapsFrom,
       swapStepId: stepIdOfParam(swapMatch?.params.stepId),
-      picture: pictureRouteOf(openingMatch !== undefined, formationStepId),
+      picture: pictureRouteOf(openingMatch !== undefined, formationStepId, wayStepId),
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
         open((id) => editSongsLinkOf(id, origin));
@@ -186,6 +203,9 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       },
       openPicture: (stepId) => {
         open((id) => editPictureLinkOf(id, stepId, origin));
+      },
+      openWay: (stepId) => {
+        open((id) => editWayLinkOf(id, stepId, origin));
       },
       showPicture: (stepId) => {
         if (actId !== null) {

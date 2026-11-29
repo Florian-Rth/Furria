@@ -6,8 +6,8 @@ import type { StageSize } from '../models/studio-formation';
 import { anchoredTrackOf, formationAt } from '../models/studio-formation';
 import type { Keyframe } from '../models/studio-schemas';
 
-const SOFT_EASING: TimedKeyframe['easing'] = 'easeInOut';
-const HOLD_EASING: TimedKeyframe['easing'] = 'linear';
+export const SOFT_EASING: TimedKeyframe['easing'] = 'easeInOut';
+export const HOLD_EASING: TimedKeyframe['easing'] = 'linear';
 const TRACK_SPOT = 0;
 
 export interface StepPicture {
@@ -23,10 +23,11 @@ export interface PictureStep {
 
 export type PictureMoves = ReadonlyMap<number, StagePoint>;
 
-const isNear = (left: number, right: number): boolean =>
+export const isNear = (left: number, right: number): boolean =>
   Math.abs(left - right) <= KEY_TOLERANCE_SECONDS;
 
-const byTime = (left: TimedKeyframe, right: TimedKeyframe): number => left.seconds - right.seconds;
+export const byTime = (left: TimedKeyframe, right: TimedKeyframe): number =>
+  left.seconds - right.seconds;
 
 const stepsInTimeOf = (steps: readonly PictureStep[]): PictureStep[] =>
   steps.toSorted((left, right) => left.range.start - right.range.start);
@@ -47,31 +48,29 @@ export const stepPicturesOf = (steps: readonly PictureStep[]): StepPicture[] => 
       ];
 };
 
-const poseOf = (keyframes: readonly TimedKeyframe[], seconds: number): SpotPose | null =>
+export const poseOf = (keyframes: readonly TimedKeyframe[], seconds: number): SpotPose | null =>
   poseAt({ spotId: TRACK_SPOT, keyframes }, seconds);
 
-const heldAt = (
+export const pinnedAtOf = (
   keyframes: readonly TimedKeyframe[],
   seconds: number,
-  place: StagePoint | null,
 ): TimedKeyframe[] => {
   if (keyframes.some((keyframe) => isNear(keyframe.seconds, seconds))) {
     return [...keyframes];
   }
 
   const pose = poseOf(keyframes, seconds);
-  const position = place ?? pose?.position ?? null;
 
-  return position === null
+  return pose === null
     ? [...keyframes]
     : [
         ...keyframes,
         {
           seconds,
-          position,
+          position: pose.position,
           bend: null,
           easing: HOLD_EASING,
-          facingDegrees: pose?.facingDegrees ?? null,
+          facingDegrees: pose.facingDegrees,
         },
       ].toSorted(byTime);
 };
@@ -120,24 +119,37 @@ const isInside = (keyframe: TimedKeyframe, step: PictureStep): boolean =>
   keyframe.seconds > step.range.start + KEY_TOLERANCE_SECONDS &&
   keyframe.seconds <= step.range.end + KEY_TOLERANCE_SECONDS;
 
-const hasOwnPicture = (keyframes: readonly TimedKeyframe[], step: PictureStep): boolean => {
+export type HoldKind = 'place' | 'facing';
+
+const holdsOn = (kind: HoldKind, keyframe: TimedKeyframe, start: SpotPose): boolean =>
+  kind === 'place'
+    ? samePlace(keyframe.position, start.position)
+    : keyframe.facingDegrees === start.facingDegrees;
+
+const hasOwnPicture = (
+  keyframes: readonly TimedKeyframe[],
+  step: PictureStep,
+  kind: HoldKind,
+): boolean => {
   const first = keyframes[0];
-  const start = poseOf(keyframes, step.range.start)?.position ?? null;
+  const start = poseOf(keyframes, step.range.start);
 
   return keyframes.some(
     (keyframe) =>
       isInside(keyframe, step) &&
-      (keyframe === first || start === null || !samePlace(keyframe.position, start)),
+      (keyframe === first || start === null || !holdsOn(kind, keyframe, start)),
   );
 };
 
-const holdEndOf = (
+export const holdEndOf = (
   keyframes: readonly TimedKeyframe[],
   at: number,
   steps: readonly PictureStep[],
+  kind: HoldKind,
 ): number | null =>
   stepsInTimeOf(steps).find(
-    (step) => step.range.start >= at - KEY_TOLERANCE_SECONDS && hasOwnPicture(keyframes, step),
+    (step) =>
+      step.range.start >= at - KEY_TOLERANCE_SECONDS && hasOwnPicture(keyframes, step, kind),
   )?.range.start ?? null;
 
 const isHeld = (seconds: number, picture: StepPicture, holdEnd: number | null): boolean => {
@@ -149,21 +161,40 @@ const isHeld = (seconds: number, picture: StepPicture, holdEnd: number | null): 
   return beforeDance || afterPicture;
 };
 
-const holdsCarriedOf = (
+export type KeyChange = (keyframe: TimedKeyframe) => TimedKeyframe;
+
+export const holdsChangedOf = (
   keyframes: readonly TimedKeyframe[],
   picture: StepPicture,
   holdEnd: number | null,
-  place: StagePoint,
+  change: KeyChange,
 ): TimedKeyframe[] => {
-  const carried = keyframes.map((keyframe) =>
-    isHeld(keyframe.seconds, picture, holdEnd)
-      ? { ...keyframe, position: place, bend: null }
-      : keyframe,
+  const changed = keyframes.map((keyframe) =>
+    isHeld(keyframe.seconds, picture, holdEnd) ? change(keyframe) : keyframe,
   );
 
-  return holdEnd === null || holdEnd <= picture.at + KEY_TOLERANCE_SECONDS
-    ? carried
-    : heldAt(carried, holdEnd, place);
+  if (
+    holdEnd === null ||
+    holdEnd <= picture.at + KEY_TOLERANCE_SECONDS ||
+    changed.some((keyframe) => isNear(keyframe.seconds, holdEnd))
+  ) {
+    return changed;
+  }
+
+  const pose = poseOf(keyframes, holdEnd);
+
+  return pose === null
+    ? changed
+    : [
+        ...changed,
+        change({
+          seconds: holdEnd,
+          position: pose.position,
+          bend: null,
+          easing: HOLD_EASING,
+          facingDegrees: pose.facingDegrees,
+        }),
+      ].toSorted(byTime);
 };
 
 export const pictureTrackOf = (
@@ -172,12 +203,16 @@ export const pictureTrackOf = (
   steps: readonly PictureStep[],
   place: StagePoint,
 ): TimedKeyframe[] => {
-  const holdEnd = holdEndOf(keyframes, picture.at, steps);
+  const holdEnd = holdEndOf(keyframes, picture.at, steps, 'place');
   const pinned =
-    picture.wayStart === null ? [...keyframes] : heldAt(keyframes, picture.wayStart, null);
+    picture.wayStart === null ? [...keyframes] : pinnedAtOf(keyframes, picture.wayStart);
   const placed = placedAtOf(withoutWayOf(pinned, picture), picture.at, place);
 
-  return holdsCarriedOf(placed, picture, holdEnd, place);
+  return holdsChangedOf(placed, picture, holdEnd, (keyframe) => ({
+    ...keyframe,
+    position: place,
+    bend: null,
+  }));
 };
 
 export interface StoredTrack {
@@ -190,27 +225,20 @@ export interface PictureMusic {
   stage: StageSize;
 }
 
-export const pictureTracksOf = (
+export const anchoredTracksOf = (
   stored: readonly StoredTrack[],
-  paths: readonly SpotPath[],
-  picture: StepPicture,
   steps: readonly PictureStep[],
-  moves: PictureMoves,
   music: PictureMusic,
+  tracks: ReadonlyMap<number, readonly TimedKeyframe[]>,
 ): Record<number, Keyframe[]> => {
   const stepEnds = steps.map((step) => step.range.end);
 
   return Object.fromEntries(
-    [...moves].map(([spotId, place]) => [
+    [...tracks].map(([spotId, keyframes]) => [
       spotId,
       anchoredTrackOf(
         stored.find((track) => track.spotId === spotId)?.keyframes ?? [],
-        pictureTrackOf(
-          paths.find((path) => path.spotId === spotId)?.keyframes ?? [],
-          picture,
-          steps,
-          place,
-        ),
+        keyframes,
         music.segments,
         music.stage,
         stepEnds,
@@ -218,6 +246,31 @@ export const pictureTracksOf = (
     ]),
   );
 };
+
+export const pathKeyframesOf = (
+  paths: readonly SpotPath[],
+  spotId: number,
+): readonly TimedKeyframe[] => paths.find((path) => path.spotId === spotId)?.keyframes ?? [];
+
+export const pictureTracksOf = (
+  stored: readonly StoredTrack[],
+  paths: readonly SpotPath[],
+  picture: StepPicture,
+  steps: readonly PictureStep[],
+  moves: PictureMoves,
+  music: PictureMusic,
+): Record<number, Keyframe[]> =>
+  anchoredTracksOf(
+    stored,
+    steps,
+    music,
+    new Map(
+      [...moves].map(([spotId, place]) => [
+        spotId,
+        pictureTrackOf(pathKeyframesOf(paths, spotId), picture, steps, place),
+      ]),
+    ),
+  );
 
 const NO_FORMATION: ReadonlyMap<number, StagePoint> = new Map();
 

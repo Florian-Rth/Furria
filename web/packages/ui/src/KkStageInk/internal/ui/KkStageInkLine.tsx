@@ -2,7 +2,7 @@ import Box from '@mui/material/Box';
 import type { CSSObject, Theme } from '@mui/material/styles';
 import type { FC } from 'react';
 
-export type KkStageInkLineKind = 'way' | 'ghost' | 'rest';
+export type KkStageInkLineKind = 'way' | 'picked' | 'ghost' | 'rest';
 
 export interface KkStageInkPoint {
   x: number;
@@ -13,6 +13,7 @@ const palette = (theme: Theme) => (theme.vars ?? theme).palette;
 
 const strokes: Record<KkStageInkLineKind, (theme: Theme) => CSSObject> = {
   way: () => ({ strokeWidth: 2.5, strokeDasharray: '1.5 5' }),
+  picked: (theme) => ({ strokeWidth: 2.5, stroke: palette(theme).info.main }),
   ghost: () => ({ strokeWidth: 4, opacity: 0.5 }),
   rest: (theme) => ({ strokeWidth: 1.25, stroke: palette(theme).text.secondary, opacity: 0.55 }),
 };

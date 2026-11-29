@@ -976,9 +976,13 @@ steps, set formations, place videos. Nothing in it is ever "done"; whatever exis
 members practise. A step's **Aufstellung** is where everyone stands when the step ends; one more
 picture, *Anfang*, is where everyone stands before the first step. The way during a step leads
 from the previous step's end to its own; a step without its own Aufstellung holds the previous
-one, and nothing moves in music without steps. Phone and tablet offer the same tools (ruled
+one, and nothing moves in music without steps. An editor draws a way with the finger while the step
+plays slowly; where the finger lets go is where the dancer stands at the end, and the way is always
+soft (no corners, soft start and stop). A dancer's **Blick** (facing) at the step end holds like the
+Aufstellung until a later step turns on its own. Phone and tablet offer the same tools (ruled
 2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time edit page and the step setup).
-_UI copy_: *Bearbeiten*; Anfang, Aufstellung, *Schritt beginnt hier*, *Schritt endet hier*
+_UI copy_: *Bearbeiten*; Anfang, Aufstellung, *Schritt beginnt hier*, *Schritt endet hier*, Weg,
+*Weg gerade*, Blick, *Wer steht hier*
 _Avoid_: step setup, wizard, checklist (all retired 2026-11-28); card editor, desk editor,
 inspector; Zeitpunkt or Wegpunkt (for a keyframe)
 

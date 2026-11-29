@@ -20,12 +20,12 @@ export const KkStageInkHandle: FC<KkStageInkHandleProps> = ({ active }) => (
       boxSizing: 'border-box',
       borderRadius: '50%',
       backgroundColor: palette(theme).background.paper,
-      border: `${kkTokens.line.section}px solid ${palette(theme).primary.main}`,
+      border: `${kkTokens.line.section}px solid ${palette(theme).info.main}`,
       boxShadow: kkTokens.shadow.rest,
       transition: 'transform 160ms ease-out, background-color 160ms ease-out',
       '&[data-active="true"]': {
         transform: 'scale(1.4)',
-        backgroundColor: palette(theme).primary.main,
+        backgroundColor: palette(theme).info.main,
       },
     })}
   />

@@ -76,7 +76,7 @@ describe('edited', () => {
         'start',
         move(9),
         move(10),
-        { kind: 'stepRemove', stepId: 3 } as const,
+        { kind: 'stepDelete', stepId: 3 } as const,
         'end',
       ] as const,
       undos: 1,
@@ -90,7 +90,7 @@ describe('edited', () => {
 describe('undone and redone', () => {
   it('restores the document and redoes it', () => {
     const start = editStateOf(document({}));
-    const moved = applied(start, [move(9), { kind: 'stepRemove', stepId: 3 }], 0);
+    const moved = applied(start, [move(9), { kind: 'stepDelete', stepId: 3 }], 0);
     const back = undone(undone(moved));
     const again = redone(back);
 

@@ -52,75 +52,6 @@ const spansOf = (result: StudioDocument): Record<string, [number | null, number 
     Object.entries(result.steps).map(([id, step]) => [id, [step.startSeconds, step.endSeconds]]),
   );
 
-describe('stepMark', () => {
-  it.each<{ name: string; base: StudioDocument; at: number; spans: Record<string, number[]> }>([
-    {
-      name: 'opens an empty timeline',
-      base: document({}),
-      at: 5,
-      spans: { '-2': [0, 5], '-1': [5, 40] },
-    },
-    {
-      name: 'covers all music from its start',
-      base: document({}),
-      at: 0,
-      spans: { '-1': [0, 40] },
-    },
-    {
-      name: 'splits a step',
-      base: threeSteps,
-      at: 12,
-      spans: { 1: [0, 8], 2: [8, 12], 3: [16, 40], '-1': [12, 16] },
-    },
-    {
-      name: 'refuses a border',
-      base: threeSteps,
-      at: 8.005,
-      spans: { 1: [0, 8], 2: [8, 16], 3: [16, 40] },
-    },
-    {
-      name: 'fills a gap up to the next step',
-      base: gapped,
-      at: 10,
-      spans: { 1: [2, 8], 3: [16, 30], '-1': [10, 16] },
-    },
-    {
-      name: 'fills the music after the last step',
-      base: gapped,
-      at: 32,
-      spans: { 1: [2, 8], 3: [16, 30], '-1': [32, 40] },
-    },
-    {
-      name: 'refuses a step shorter than the border tolerance at the music end',
-      base: gapped,
-      at: 39.995,
-      spans: { 1: [2, 8], 3: [16, 30] },
-    },
-    {
-      name: 'refuses a mark right before the end of a step with a gap after it',
-      base: gapped,
-      at: 29.995,
-      spans: { 1: [2, 8], 3: [16, 30] },
-    },
-    {
-      name: 'fills the music before the first step',
-      base: gapped,
-      at: 0.5,
-      spans: { 1: [2, 8], 3: [16, 30], '-1': [0.5, 2] },
-    },
-  ])('$name', ({ base, at, spans }) => {
-    const result = changed(base, {
-      kind: 'stepMark',
-      stepId: -1,
-      openingStepId: -2,
-      atSeconds: at,
-      lengthSeconds: 40,
-    });
-
-    expect(spansOf(result)).toEqual(spans);
-  });
-});
-
 describe('stepMove', () => {
   it.each<{ name: string; base: StudioDocument; stepId: number; at: number; spans: object }>([
     {
@@ -174,31 +105,6 @@ describe('stepMove', () => {
     },
   ])('$name', ({ base, stepId, at, spans }) => {
     expect(spansOf(changed(base, { kind: 'stepMove', stepId, atSeconds: at }))).toEqual(spans);
-  });
-});
-
-describe('stepRemove spans', () => {
-  it.each<{ name: string; base: StudioDocument; removed: number; spans: object }>([
-    {
-      name: 'lets the touching step before take over',
-      base: threeSteps,
-      removed: 2,
-      spans: { 1: [0, 16], 3: [16, 40] },
-    },
-    {
-      name: 'leaves music without a step where the first step was',
-      base: threeSteps,
-      removed: 1,
-      spans: { 2: [8, 16], 3: [16, 40] },
-    },
-    {
-      name: 'leaves a gap where no step touches',
-      base: gapped,
-      removed: 3,
-      spans: { 1: [2, 8] },
-    },
-  ])('$name', ({ base, removed, spans }) => {
-    expect(spansOf(changed(base, { kind: 'stepRemove', stepId: removed }))).toEqual(spans);
   });
 });
 
@@ -381,13 +287,8 @@ describe('borders to check', () => {
     },
     {
       name: 'a split keeps the old end to check on the new step',
-      change: { kind: 'stepMark', stepId: -1, openingStepId: -2, atSeconds: 4, lengthSeconds: 16 },
+      change: { kind: 'stepSplit', stepId: 1, newStepId: -1, atSeconds: 4 },
       checks: { 1: [true, false], 2: [true, true], '-1': [false, true] },
-    },
-    {
-      name: 'a removed step leaves the grown end checked',
-      change: { kind: 'stepRemove', stepId: 2 },
-      checks: { 1: [true, false] },
     },
     {
       name: 'a moved end clears the flags of both touching steps',
@@ -414,36 +315,30 @@ describe('borders to check', () => {
   });
 });
 
-describe('stepMark in a part', () => {
+describe('stepSplit in a part', () => {
   it('keeps the new step in the part when it splits its last step', () => {
     const base = { ...threeSteps, parts: { 10: part('A', 1, 2) } };
 
-    const result = changed(base, {
-      kind: 'stepMark',
-      stepId: -1,
-      openingStepId: -2,
-      atSeconds: 12,
-      lengthSeconds: 40,
-    });
+    const result = changed(base, { kind: 'stepSplit', stepId: 2, newStepId: -1, atSeconds: 12 });
 
     expect(rangesOf(result)).toEqual({ 10: [1, -1] });
   });
 });
 
-describe('stepRemove', () => {
+describe('stepDelete in a part', () => {
   it.each([
     { name: 'hands the part start to the next step', removed: 1, parts: { 10: [2, 3] } },
     { name: 'hands the part end to the previous step', removed: 3, parts: { 10: [1, 2] } },
   ])('$name', ({ removed, parts }) => {
     const base = { ...threeSteps, parts: { 10: part('A', 1, 3) } };
 
-    expect(rangesOf(changed(base, { kind: 'stepRemove', stepId: removed }))).toEqual(parts);
+    expect(rangesOf(changed(base, { kind: 'stepDelete', stepId: removed }))).toEqual(parts);
   });
 
   it('drops a part whose only step goes', () => {
     const base = { ...threeSteps, parts: { 10: part('A', 2, 2), 11: part('B', 3, 3) } };
 
-    expect(Object.keys(changed(base, { kind: 'stepRemove', stepId: 2 }).parts)).toEqual(['11']);
+    expect(Object.keys(changed(base, { kind: 'stepDelete', stepId: 2 }).parts)).toEqual(['11']);
   });
 });
 
@@ -731,7 +626,7 @@ describe('songOrder', () => {
 describe('mergeKeyOf', () => {
   it.each<{ change: StudioChange; merges: boolean }>([
     { change: { kind: 'stepMove', stepId: 1, atSeconds: 2 }, merges: true },
-    { change: { kind: 'stepRemove', stepId: 1 }, merges: false },
+    { change: { kind: 'stepDelete', stepId: 1 }, merges: false },
     { change: { kind: 'stepEnd', stepId: 1, atSeconds: 4 }, merges: true },
     { change: { kind: 'stepCheck', stepId: 1, border: 'end' }, merges: false },
   ])('$change.kind merges: $merges', ({ change, merges }) => {

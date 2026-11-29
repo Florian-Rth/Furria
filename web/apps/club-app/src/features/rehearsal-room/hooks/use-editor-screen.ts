@@ -20,6 +20,7 @@ import { useStudioDocument } from '@/features/act-studio/hooks/use-studio-docume
 import { useStudioHistoryControls } from '@/features/act-studio/hooks/use-studio-history-controls';
 import { useAudioPeaks } from '@/features/acts/api';
 import type { ActStudio } from '@/features/acts/schemas';
+import type { CastPerson } from '@/features/running-order/schemas';
 import type { LooseStepWrites, SongWrites } from '../api';
 import { useLooseStepWrites, useSongWrites } from '../api';
 import type { EditorUndo } from './use-editor-undo';
@@ -45,6 +46,7 @@ export interface EditorScreen {
   full: ActStudio;
   crop: SongCrop<ActStudio> | null;
   studio: ActStudio;
+  cast: readonly CastPerson[];
   playback: StudioPlayback;
   practice: Practice;
   video: PracticeVideo;
@@ -57,7 +59,7 @@ export interface EditorScreen {
 }
 
 export const useEditorScreen = (
-  { actId, studio: source, viewerId, startStepId, title, tone }: EditorSource,
+  { actId, studio: source, cast, viewerId, startStepId, title, tone }: EditorSource,
   routes: EditorRoutes,
 ): EditorScreen => {
   const work = useStudioDocument(actId, source);
@@ -85,6 +87,7 @@ export const useEditorScreen = (
     full,
     crop,
     studio,
+    cast,
     playback,
     practice,
     video,

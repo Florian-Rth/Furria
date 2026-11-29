@@ -2,11 +2,11 @@ import { PRACTICE_FRONT } from '@furria/studio/practice-copy';
 import { Stage } from '@furria/studio/Stage';
 import { StudioStageReadout } from '@furria/studio/StudioStageReadout';
 import { KkStageMeasure } from '@furria/ui/KkStageMeasure';
-import { KkStageName } from '@furria/ui/KkStageName';
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import { FORMATION_PICTURE_LABEL } from '../edit-copy';
 import { useFormationStage } from '../hooks/use-formation-stage';
+import { RehearsalEditStageNames } from './RehearsalEditStageNames';
 
 export const RehearsalEditFormationStage: FC = () => {
   const { playback } = useEditor();
@@ -28,19 +28,6 @@ export const RehearsalEditFormationStage: FC = () => {
       lifted={dot.lifted}
     />
   ));
-  const names = work.names.map((name) => (
-    <KkStageName
-      key={name.key}
-      x={name.x}
-      y={name.y}
-      dx={name.dx}
-      dy={name.dy}
-      name={name.name}
-      free={name.free}
-      selected={name.selected}
-      size={name.size}
-    />
-  ));
 
   return (
     <Stage
@@ -60,7 +47,7 @@ export const RehearsalEditFormationStage: FC = () => {
       {wayLines}
       <KkStageMeasure measureRef={work.measureRef} />
       {dots}
-      {names}
+      <RehearsalEditStageNames names={work.names} />
     </Stage>
   );
 };

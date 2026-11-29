@@ -80,14 +80,8 @@ describe('studioOf', () => {
     expect(projected()).toEqual(base);
   });
 
-  it('lets a marked step join the part it splits', () => {
-    const studio = projected({
-      kind: 'stepMark',
-      stepId: -1,
-      openingStepId: -2,
-      atSeconds: 20,
-      lengthSeconds: 40,
-    });
+  it('lets a split step join the part it splits', () => {
+    const studio = projected({ kind: 'stepSplit', stepId: 13, newStepId: -1, atSeconds: 20 });
 
     expect([
       studio.steps.map((known) => [known.stepId, known.startSeconds, known.endSeconds]),

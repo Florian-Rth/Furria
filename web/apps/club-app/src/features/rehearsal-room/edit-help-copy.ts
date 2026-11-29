@@ -27,6 +27,14 @@ export const EDIT_HELP = {
     title: 'Formen und Übernehmen',
     text: '„Formen“ stellt die gewählten Plätze oder alle in eine Linie, einen Kreis, einen Block oder eine Reihe; jeder nimmt dabei den kürzesten Weg, sodass sich keine Wege kreuzen. „Spiegeln“ tauscht links und rechts. „Übernehmen“ setzt die Aufstellung eines anderen Schritts ein.',
   },
+  ways: {
+    title: 'Wege',
+    text: '„Weg“ zeigt alle am Anfang des Schritts. Halte einen Platz und zeichne seinen Weg: Der Schritt spielt dabei langsam, und wo du loslässt, steht er am Ende. Der Weg wird weich geglättet. Ziehe den Punkt auf einem Weg, um ihn zu biegen; „Weg gerade“ macht ihn wieder gerade.',
+  },
+  facing: {
+    title: 'Blick und Plätze',
+    text: 'Unter „Mehr“ wählst du den Blick der gewählten Plätze am Ende des Schritts. „Wer steht hier“ zeigt, wer den gewählten Platz tanzt, und tauscht ihn mit jemand anderem aus der Gruppe.',
+  },
   check: {
     title: 'Grenzen prüfen',
     text: 'Gelb gestrichelte Grenzen hat die App nach einer neuen Musikfassung nur geschätzt. Hör sie dir an und tippe „Passt“ oder verschiebe sie mit den Pfeilen.',

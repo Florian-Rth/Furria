@@ -358,3 +358,65 @@ export const movedTextOf = (count: number): string =>
 
 export const copiedFromOf = (number: number | null): string =>
   number === null ? 'Vom Anfang übernommen' : `Von Schritt ${number} übernommen`;
+
+export const WAY = 'Weg';
+export const WAY_CLOSE = 'Zurück zur Aufstellung';
+export const WAY_PICTURE_LABEL =
+  'Wege auf der Bühne: Platz halten und zeichnen, Punkt ziehen biegt den Weg, antippen wählt';
+export const WAY_TOOLS_LABEL = 'Werkzeuge für die Wege';
+export const WAY_HINT = 'Platz halten und zeichnen';
+export const WAY_PLAYING = 'Schritt spielt langsam';
+export const STRAIGHT_WAY = 'Weg gerade';
+export const WAY_BENT = 'Weg gebogen';
+
+export const wayTitleOf = (stepTitle: string): string => `${stepTitle} · Wege`;
+
+export const drawingFactOf = (number: number, firstName: string | null): string =>
+  `${number} ${firstName ?? FREE_SPOT} · zeichnet`;
+
+export const drawnTextOf = (number: number, firstName: string | null): string =>
+  firstName === null ? `Weg von Platz ${number} gezeichnet` : `Weg von ${firstName} gezeichnet`;
+
+export const straightenedTextOf = (count: number): string =>
+  count === 1 ? 'Weg gerade' : `${count} Wege gerade`;
+
+export const FORMATION_MORE = 'Mehr zur Aufstellung';
+export const FACING = 'Blick';
+export const FACING_COMPASS = 'Blickrichtung wählen';
+export const FACING_FREE = 'frei';
+export const FACING_FREE_LABEL = 'Blick frei lassen';
+export const FACING_MIXED = 'verschieden';
+
+const FACING_TEXT: Readonly<Record<number, string>> = {
+  0: 'nach vorn',
+  45: 'nach vorn rechts',
+  90: 'nach rechts',
+  135: 'nach hinten rechts',
+  180: 'nach hinten',
+  225: 'nach hinten links',
+  270: 'nach links',
+  315: 'nach vorn links',
+};
+
+export const facingTextOf = (point: number | null): string =>
+  point === null ? FACING_FREE : (FACING_TEXT[point] ?? `${point}°`);
+
+export const facingLabelOf = (point: number): string => `Blick ${facingTextOf(point)}`;
+
+export const facedTextOf = (point: number | null): string =>
+  point === null ? 'Blick frei' : `Blick ${facingTextOf(point)}`;
+
+export const HOLDER = 'Wer steht hier';
+export const HOLDS_HERE = 'steht hier';
+export const HOLDER_SWAP = 'tauschen';
+export const LEAVE_FREE = 'Frei lassen';
+
+export const holderTitleOf = (number: number): string => `Wer steht auf Platz ${number}?`;
+
+export const holderSwapLabelOf = (name: string, number: number): string =>
+  `${name} auf Platz ${number} stellen`;
+
+export const heldTextOf = (firstName: string, number: number): string =>
+  `${firstName} steht auf Platz ${number}`;
+
+export const freedTextOf = (number: number): string => `Platz ${number} frei`;

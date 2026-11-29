@@ -168,6 +168,7 @@ import { Route as AppManageKeysVenueIdHoldingsNewRouteImport } from './routes/_a
 import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId_.edit'
 import { Route as AppActsActIdEditStepsNewRouteImport } from './routes/_app/acts_.$actId_.edit.steps.new'
 import { Route as AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport } from './routes/_app/_personal.profile_.security_.passkeys.$passkeyId'
+import { Route as AppActsActIdEditStepsStepIdWayRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.way'
 import { Route as AppActsActIdEditStepsStepIdSwapRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.swap'
 import { Route as AppActsActIdEditStepsStepIdFormationRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.formation'
 import { Route as AppActsActIdEditSongsSongIdCropRouteImport } from './routes/_app/acts_.$actId_.edit.songs_.$songId.crop'
@@ -1025,6 +1026,12 @@ const AppPersonalProfileSecurityPasskeysPasskeyIdRoute =
     path: '/profile/security/passkeys/$passkeyId',
     getParentRoute: () => AppPersonalRoute,
   } as any)
+const AppActsActIdEditStepsStepIdWayRoute =
+  AppActsActIdEditStepsStepIdWayRouteImport.update({
+    id: '/steps/$stepId/way',
+    path: '/steps/$stepId/way',
+    getParentRoute: () => AppActsActIdEditRoute,
+  } as any)
 const AppActsActIdEditStepsStepIdSwapRoute =
   AppActsActIdEditStepsStepIdSwapRouteImport.update({
     id: '/steps/$stepId/swap',
@@ -1204,6 +1211,7 @@ export interface FileRoutesByFullPath {
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
   '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
+  '/acts/$actId/edit/steps/$stepId/way': typeof AppActsActIdEditStepsStepIdWayRoute
 }
 export interface FileRoutesByTo {
   '/claim-window': typeof ClaimWindowRoute
@@ -1363,6 +1371,7 @@ export interface FileRoutesByTo {
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
   '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
+  '/acts/$actId/edit/steps/$stepId/way': typeof AppActsActIdEditStepsStepIdWayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1528,6 +1537,7 @@ export interface FileRoutesById {
   '/_app/acts_/$actId_/edit/songs_/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
+  '/_app/acts_/$actId_/edit/steps/$stepId/way': typeof AppActsActIdEditStepsStepIdWayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1691,6 +1701,7 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/songs/$songId/crop'
     | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
+    | '/acts/$actId/edit/steps/$stepId/way'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/claim-window'
@@ -1850,6 +1861,7 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/songs/$songId/crop'
     | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
+    | '/acts/$actId/edit/steps/$stepId/way'
   id:
     | '__root__'
     | '/_app'
@@ -2014,6 +2026,7 @@ export interface FileRouteTypes {
     | '/_app/acts_/$actId_/edit/songs_/$songId/crop'
     | '/_app/acts_/$actId_/edit/steps/$stepId/formation'
     | '/_app/acts_/$actId_/edit/steps/$stepId/swap'
+    | '/_app/acts_/$actId_/edit/steps/$stepId/way'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -3146,6 +3159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport
       parentRoute: typeof AppPersonalRoute
     }
+    '/_app/acts_/$actId_/edit/steps/$stepId/way': {
+      id: '/_app/acts_/$actId_/edit/steps/$stepId/way'
+      path: '/steps/$stepId/way'
+      fullPath: '/acts/$actId/edit/steps/$stepId/way'
+      preLoaderRoute: typeof AppActsActIdEditStepsStepIdWayRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
     '/_app/acts_/$actId_/edit/steps/$stepId/swap': {
       id: '/_app/acts_/$actId_/edit/steps/$stepId/swap'
       path: '/steps/$stepId/swap'
@@ -3269,6 +3289,7 @@ interface AppActsActIdEditRouteChildren {
   AppActsActIdEditSongsSongIdCropRoute: typeof AppActsActIdEditSongsSongIdCropRoute
   AppActsActIdEditStepsStepIdFormationRoute: typeof AppActsActIdEditStepsStepIdFormationRoute
   AppActsActIdEditStepsStepIdSwapRoute: typeof AppActsActIdEditStepsStepIdSwapRoute
+  AppActsActIdEditStepsStepIdWayRoute: typeof AppActsActIdEditStepsStepIdWayRoute
 }
 
 const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
@@ -3280,6 +3301,7 @@ const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
   AppActsActIdEditStepsStepIdFormationRoute:
     AppActsActIdEditStepsStepIdFormationRoute,
   AppActsActIdEditStepsStepIdSwapRoute: AppActsActIdEditStepsStepIdSwapRoute,
+  AppActsActIdEditStepsStepIdWayRoute: AppActsActIdEditStepsStepIdWayRoute,
 }
 
 const AppActsActIdEditRouteWithChildren =

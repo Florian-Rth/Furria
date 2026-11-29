@@ -165,6 +165,22 @@ export interface StageShare {
   y: number;
 }
 
+export const freePointOf = (
+  origin: StagePoint,
+  delta: StageShare,
+  stage: { widthMetres: number; depthMetres: number },
+): StagePoint => {
+  const half = stage.widthMetres / 2;
+
+  return {
+    rightMetres: Math.min(half, Math.max(-half, origin.rightMetres - delta.x * stage.widthMetres)),
+    backMetres: Math.min(
+      stage.depthMetres,
+      Math.max(0, origin.backMetres + delta.y * stage.depthMetres),
+    ),
+  };
+};
+
 export const draggedPointOf = (
   origin: StagePoint,
   delta: StageShare,

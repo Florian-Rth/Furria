@@ -120,9 +120,10 @@ describe('savePlanOf', () => {
       planned(
         saved,
         { kind: 'tracks', tracks: { 32: [keyframe] } },
-        { kind: 'stepMark', stepId: -1, openingStepId: -2, atSeconds: 20, lengthSeconds: 40 },
+        { kind: 'stepSplit', stepId: 3, newStepId: -1, atSeconds: 20 },
         { kind: 'stepMove', stepId: 3, atSeconds: 14 },
-        { kind: 'stepRemove', stepId: 2 },
+        { kind: 'stepDelete', stepId: 2 },
+        { kind: 'stepEnd', stepId: 1, atSeconds: 14 },
         { kind: 'songOrder', songIds: [2, 1] },
       ),
     ).toEqual([
@@ -155,8 +156,8 @@ describe('savePlanOf', () => {
     {
       name: 'splits one saved step twice, the later split first',
       changes: [
-        { kind: 'stepMark', stepId: -1, openingStepId: -2, atSeconds: 30, lengthSeconds: 40 },
-        { kind: 'stepMark', stepId: -3, openingStepId: -4, atSeconds: 35, lengthSeconds: 40 },
+        { kind: 'stepSplit', stepId: 4, newStepId: -1, atSeconds: 30 },
+        { kind: 'stepSplit', stepId: -1, newStepId: -3, atSeconds: 35 },
       ],
       writes: ['stepAdd -3 35–40', 'stepAdd -1 30–35'],
     },
@@ -182,8 +183,8 @@ describe('savePlanOf', () => {
     {
       name: 'creates a step in music left without one',
       changes: [
-        { kind: 'stepRemove', stepId: 1 },
-        { kind: 'stepMark', stepId: -1, openingStepId: -2, atSeconds: 2, lengthSeconds: 40 },
+        { kind: 'stepDelete', stepId: 1 },
+        { kind: 'stepsAdd', steps: [{ stepId: -1, startSeconds: 2, endSeconds: 8 }] },
       ],
       writes: ['partRemove', 'stepRemove', 'stepAdd -1 2–8'],
     },
@@ -246,11 +247,14 @@ describe('savePlanOf', () => {
 
   it('opens an empty timeline with one create per step', () => {
     expect(
-      planned(
-        empty,
-        { kind: 'stepMark', stepId: -1, openingStepId: -2, atSeconds: 8, lengthSeconds: 40 },
-        { kind: 'stepMark', stepId: -3, openingStepId: -4, atSeconds: 16, lengthSeconds: 40 },
-      ),
+      planned(empty, {
+        kind: 'stepsAdd',
+        steps: [
+          { stepId: -1, startSeconds: 8, endSeconds: 16 },
+          { stepId: -2, startSeconds: 0, endSeconds: 8 },
+          { stepId: -3, startSeconds: 16, endSeconds: 40 },
+        ],
+      }),
     ).toEqual(['stepAdd -2 0–8', 'stepAdd -1 8–16', 'stepAdd -3 16–40']);
   });
 
@@ -293,8 +297,8 @@ describe('savePlanOf', () => {
     expect(
       planned(
         saved,
-        { kind: 'stepMark', stepId: -1, openingStepId: -2, atSeconds: 20, lengthSeconds: 40 },
-        { kind: 'stepRemove', stepId: -1 },
+        { kind: 'stepSplit', stepId: 3, newStepId: -1, atSeconds: 20 },
+        { kind: 'stepMerge', stepId: 3 },
         { kind: 'videoName', videoId: 5, name: 'Probe' },
         { kind: 'videoName', videoId: 5, name: null },
       ),

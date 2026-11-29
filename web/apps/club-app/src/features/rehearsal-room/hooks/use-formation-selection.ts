@@ -2,9 +2,11 @@ import { useState } from 'react';
 
 export interface FormationSelection {
   selected: readonly number[];
+  single: number | null;
   tap: (spotId: number | null) => void;
   hold: (spotId: number) => void;
   grab: (spotId: number) => readonly number[];
+  pick: (spotId: number) => void;
   selectAll: () => void;
   allSelected: boolean;
   clear: () => void;
@@ -19,6 +21,7 @@ export const useFormationSelection = (placedIds: readonly number[]): FormationSe
 
   return {
     selected,
+    single: selected.length === 1 ? (selected[0] ?? null) : null,
     tap: (spotId) => {
       const alone = selected.length === 1 && selected[0] === spotId;
       setPicked(spotId === null || alone ? NOTHING : [spotId]);
@@ -35,6 +38,9 @@ export const useFormationSelection = (placedIds: readonly number[]): FormationSe
       setPicked(grabbed);
 
       return grabbed;
+    },
+    pick: (spotId) => {
+      setPicked([spotId]);
     },
     selectAll: () => {
       setPicked(placedIds);

@@ -44,6 +44,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import EuroOutlinedIcon from '@mui/icons-material/EuroOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
+import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import FitScreenOutlinedIcon from '@mui/icons-material/FitScreenOutlined';
@@ -55,6 +56,7 @@ import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import FormatSizeOutlinedIcon from '@mui/icons-material/FormatSizeOutlined';
 import FullscreenRoundedIcon from '@mui/icons-material/FullscreenRounded';
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
+import GestureOutlinedIcon from '@mui/icons-material/GestureOutlined';
 import GridViewIcon from '@mui/icons-material/GridView';
 import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
 import Groups2Icon from '@mui/icons-material/Groups2';
@@ -134,6 +136,7 @@ import TableRestaurantOutlinedIcon from '@mui/icons-material/TableRestaurantOutl
 import TableRowsOutlinedIcon from '@mui/icons-material/TableRowsOutlined';
 import TextFieldsOutlinedIcon from '@mui/icons-material/TextFieldsOutlined';
 import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined';
+import TrendingFlatOutlinedIcon from '@mui/icons-material/TrendingFlatOutlined';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
@@ -295,7 +298,10 @@ export type KkIconName =
   | 'rowAcross'
   | 'rowDeep'
   | 'mirror'
-  | 'selectAll';
+  | 'selectAll'
+  | 'way'
+  | 'straightWay'
+  | 'facing';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -458,6 +464,9 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   rowDeep: AlignHorizontalCenterOutlinedIcon,
   mirror: FlipOutlinedIcon,
   selectAll: SelectAllOutlinedIcon,
+  way: GestureOutlinedIcon,
+  straightWay: TrendingFlatOutlinedIcon,
+  facing: ExploreOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {

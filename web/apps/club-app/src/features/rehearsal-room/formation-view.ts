@@ -1,17 +1,22 @@
-import type { SpotPath, StagePoint } from '@furria/studio/choreography-motion';
+import type { SpotPath, StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
 import { poseAt } from '@furria/studio/choreography-motion';
 import type { StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
 import { stageDotsAt, viewShareOf } from '@furria/studio/practice-stage';
+import type { StageNameSize, StageNameSpot } from '@furria/studio/stage-names';
+import { stageNamesOf } from '@furria/studio/stage-names';
 import { stepNumberOf } from '@furria/studio/step-names';
 import type { PictureMoves, PictureStep, StepPicture } from '@furria/studio/step-pictures';
 import { pictureFormationOf, stepPicturesOf } from '@furria/studio/step-pictures';
+import type { StudioDot } from '@furria/studio/studio-dots';
+import { KEY_TOLERANCE_SECONDS, samePlace } from '@furria/studio/studio-edits';
+import { bendHandleOf } from '@furria/studio/studio-movement';
 import type { StudioSpot, StudioStage, StudioStep } from '@furria/studio/studio-schemas';
 import { stepTitleOf } from '@furria/studio/timeline-step-copy';
 import type { KkRehearsalEditorStillState } from '@furria/ui/KkRehearsalEditor';
-import { OPENING, stillLabelOf, stillTextOf } from './edit-copy';
+import { FREE_SPOT, OPENING, pickedTextOf, stillLabelOf, stillTextOf } from './edit-copy';
 import { lineStepsOf } from './edit-view';
 
-const WAY_SAMPLES = 12;
+const SEGMENT_SAMPLES = 8;
 const SAME_SHARE = 0.002;
 
 export interface EditorPicture {
@@ -125,12 +130,32 @@ const isStill = (points: readonly ViewShare[]): boolean => {
   );
 };
 
-const sampledWayOf = (path: SpotPath, from: number, to: number, stage: StudioStage): ViewShare[] =>
-  Array.from({ length: WAY_SAMPLES + 1 }, (_, index) => {
-    const pose = poseAt(path, from + ((to - from) * index) / WAY_SAMPLES);
+const wayTimesOf = (path: SpotPath, from: number, to: number): number[] => {
+  const inner = path.keyframes
+    .map((keyframe) => keyframe.seconds)
+    .filter((seconds) => seconds > from && seconds < to);
+  const borders = [from, ...inner, to];
 
-    return pose === null ? null : viewShareOf(pose.position, stage);
-  }).filter((point) => point !== null);
+  return borders.flatMap((start, index) => {
+    const end = borders[index + 1];
+
+    return end === undefined
+      ? [start]
+      : Array.from(
+          { length: SEGMENT_SAMPLES },
+          (_, sample) => start + ((end - start) * sample) / SEGMENT_SAMPLES,
+        );
+  });
+};
+
+const sampledWayOf = (path: SpotPath, from: number, to: number, stage: StudioStage): ViewShare[] =>
+  wayTimesOf(path, from, to)
+    .map((seconds) => {
+      const pose = poseAt(path, seconds);
+
+      return pose === null ? null : viewShareOf(pose.position, stage);
+    })
+    .filter((point) => point !== null);
 
 export const formationWaysOf = (
   paths: readonly SpotPath[],
@@ -202,3 +227,149 @@ export const railStillOf = (
   state,
   onPress,
 });
+
+export interface FormationName {
+  key: string;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  name: string;
+  free: boolean;
+  selected: boolean;
+  size: StageNameSize;
+}
+
+interface BoxSize {
+  width: number;
+  height: number;
+}
+
+export const formationNamesOf = (
+  dots: readonly StudioDot[],
+  firstNames: ReadonlyMap<number, string | null>,
+  box: BoxSize | null,
+): FormationName[] => {
+  const named = dots.map((dot): StageNameSpot & { free: boolean; selected: boolean } => {
+    const firstName = firstNames.get(dot.spotId) ?? null;
+
+    return {
+      key: String(dot.spotId),
+      x: dot.x,
+      y: dot.y,
+      name: firstName ?? FREE_SPOT,
+      free: firstName === null,
+      selected: dot.selected,
+    };
+  });
+  const places = box === null ? null : stageNamesOf(named, box, 'large');
+
+  return named.flatMap((spot) => {
+    const tag = places?.get(spot.key);
+
+    return tag === undefined ? [] : [{ ...spot, ...tag }];
+  });
+};
+
+export const COMPASS_POINTS: readonly number[] = [0, 45, 90, 135, 180, 225, 270, 315];
+
+const FULL_TURN = 360;
+const COMPASS_STEP = 45;
+
+export const compassPointOf = (facing: number | null): number | null => {
+  if (facing === null) {
+    return null;
+  }
+  const turned = ((facing % FULL_TURN) + FULL_TURN) % FULL_TURN;
+
+  return (Math.round(turned / COMPASS_STEP) * COMPASS_STEP) % FULL_TURN;
+};
+
+export type CommonFacing = { kind: 'same'; point: number | null } | { kind: 'mixed' };
+
+export const commonFacingOf = (
+  paths: readonly SpotPath[],
+  spotIds: readonly number[],
+  seconds: number,
+): CommonFacing => {
+  const points = [
+    ...new Set(
+      paths
+        .filter((path) => spotIds.includes(path.spotId))
+        .map((path) => compassPointOf(poseAt(path, seconds)?.facingDegrees ?? null)),
+    ),
+  ];
+  const [only] = points;
+
+  return points.length === 1 && only !== undefined
+    ? { kind: 'same', point: only }
+    : { kind: 'mixed' };
+};
+
+export interface WayHandle {
+  key: string;
+  index: number;
+  x: number;
+  y: number;
+  active: boolean;
+}
+
+const movesBetween = (from: TimedKeyframe, to: TimedKeyframe): boolean =>
+  to.bend !== null || !samePlace(from.position, to.position);
+
+export const wayHandlesOf = (
+  keyframes: readonly TimedKeyframe[],
+  picture: StepPicture,
+  stage: StudioStage,
+  activeIndex: number | null,
+): WayHandle[] => {
+  const { wayStart, at } = picture;
+
+  if (wayStart === null) {
+    return [];
+  }
+
+  return keyframes.flatMap((from, index) => {
+    const to = keyframes[index + 1];
+    const point = bendHandleOf(keyframes, index);
+    if (
+      to === undefined ||
+      point === null ||
+      from.seconds < wayStart - KEY_TOLERANCE_SECONDS ||
+      to.seconds > at + KEY_TOLERANCE_SECONDS ||
+      !movesBetween(from, to)
+    ) {
+      return [];
+    }
+    const share = viewShareOf(point, stage);
+
+    return [{ key: String(index), index, x: share.x, y: share.y, active: index === activeIndex }];
+  });
+};
+
+export const sharesOfPoints = (points: readonly StagePoint[], stage: StudioStage): ViewShare[] =>
+  points.map((point) => viewShareOf(point, stage));
+
+const NAMED_MOST = 3;
+
+export interface FormationPicked {
+  text: string;
+  clear: () => void;
+}
+
+export const pickedOf = (
+  selected: readonly number[],
+  firstNames: ReadonlyMap<number, string | null>,
+  clear: () => void,
+): FormationPicked | null => {
+  const names = selected.flatMap((spotId) => {
+    const name = firstNames.get(spotId) ?? null;
+
+    return name === null ? [] : [name];
+  });
+  const named = names.length === selected.length && selected.length <= NAMED_MOST;
+
+  return selected.length === 0
+    ? null
+    : { text: named ? names.join(', ') : pickedTextOf(selected.length), clear };
+};

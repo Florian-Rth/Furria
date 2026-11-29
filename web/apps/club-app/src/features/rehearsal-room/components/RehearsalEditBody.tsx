@@ -50,6 +50,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
     ) : (
       <RehearsalEditFormation
         stepId={routes.picture.stepId}
+        way={routes.picture.way}
         editor={routes.editor}
         onLeave={routes.close}
       />

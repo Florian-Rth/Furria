@@ -11,6 +11,8 @@ const HINTS = [
   EDIT_HELP.parts,
   EDIT_HELP.formation,
   EDIT_HELP.shapes,
+  EDIT_HELP.ways,
+  EDIT_HELP.facing,
   EDIT_HELP.check,
   EDIT_HELP.songs,
   EDIT_HELP.add,

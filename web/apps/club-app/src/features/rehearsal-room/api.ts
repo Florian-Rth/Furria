@@ -318,6 +318,18 @@ export const useSongWrites = (actId: number): SongWrites => {
   return { cut, split, unsplit, order, add, remove, bringBack, replace, unreplace };
 };
 
+export const useSpotWrites = (actId: number): UseMutationResult<void, Error, SpotHolders> => {
+  const notice = useStudioWriteFailure(actId);
+
+  return useApiMutation({
+    request: (holderIds: SpotHolders, accessToken) =>
+      throughStudioEditor(actId, () => requestSpotHolders(actId, holderIds, accessToken)),
+    changes: ['actChoreography'],
+    notice,
+    key: ['actSpots', actId],
+  });
+};
+
 export interface StepsBroughtBack {
   added: readonly number[];
   cuts: readonly SongCutWrite[];
