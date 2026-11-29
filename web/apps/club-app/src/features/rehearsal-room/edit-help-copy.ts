@@ -3,6 +3,18 @@ export const EDIT_HELP = {
     title: 'Alles an der Linie',
     text: 'Ziehe die Musik unter die Linie. Unten stehen die Werkzeuge für das, was gerade an der Linie liegt.',
   },
+  newSteps: {
+    title: 'Neue Schritte',
+    text: 'Stelle die Linie in Musik ohne Schritt und tippe „Schritt beginnt hier“. Die Musik läuft los; tippe „Schritt endet hier“ am Ende jedes Schritts, der nächste beginnt dort. Am nächsten vorhandenen Schritt hält die Musik an. Die Pfeile verschieben das zuletzt getippte Ende um einen Schlag, „Fertig“ legt die Schritte an.',
+  },
+  steps: {
+    title: 'Schritte',
+    text: 'Liegt die Linie in einem Schritt, teilt „Teilen“ ihn an der Linie und die Pfeile verschieben sein Ende um einen Schlag. Unter „Mehr“ benennst du ihn, legst ihn mit dem nächsten zusammen oder löschst ihn; seine Musik bleibt dann ohne Schritt.',
+  },
+  check: {
+    title: 'Grenzen prüfen',
+    text: 'Gelb gestrichelte Grenzen hat die App nach einer neuen Musikfassung nur geschätzt. Hör sie dir an und tippe „Passt“ oder verschiebe sie mit den Pfeilen.',
+  },
   songs: {
     title: 'Songs',
     text: 'Tippe einen Song in der Musikspur an, um ihn zuzuschneiden, an der Linie zu teilen, durch eine neue Datei zu ersetzen oder zu entfernen. Das Noten-Symbol links öffnet die Liste der Songs: Reihenfolge, Entfernen und Einfügen.',

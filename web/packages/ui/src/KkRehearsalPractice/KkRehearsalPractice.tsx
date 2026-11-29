@@ -18,6 +18,7 @@ import { KkRehearsalPracticeTempo } from './internal/ui/KkRehearsalPracticeTempo
 
 export type { RehearsalRouteLink as KkRehearsalPracticeLink } from '../internal/rehearsal-link';
 export type { RehearsalLayerPlace as KkRehearsalPracticeLayerPlace } from '../internal/rehearsal-picture';
+export type { KkRehearsalPracticeMenuTone } from './internal/ui/KkRehearsalPracticeMenuRow';
 
 export const KkRehearsalPractice = Object.assign(KkRehearsalPracticeRoot, {
   Picture: KkRehearsalPracticePicture,

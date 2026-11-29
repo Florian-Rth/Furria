@@ -9,7 +9,7 @@ import { inkWash } from '../../../internal/ink-wash';
 import { percentOf, SCORE_FIGURES } from '../../../internal/score-paint';
 import { useReducedMotion } from '../../../internal/use-reduced-motion';
 import { kkTokens } from '../../../tokens';
-import { stepsBottom, stepsTop } from '../timeline-paint';
+import { stepBlockInset, stepsBottom, stepsTop } from '../timeline-paint';
 import type { KkTimelinePan } from '../use-sticky-name';
 import { useStickyName } from '../use-sticky-name';
 import { CUT_LABEL, watchWholeLabel } from '../watch-whole-label';
@@ -24,6 +24,8 @@ export interface KkTimelineStepBlock {
   movement: boolean;
   video: boolean;
   label: string;
+  checkStart?: boolean;
+  checkEnd?: boolean;
 }
 
 const DROP = { y: '-140%', opacity: 0 } as const;
@@ -34,7 +36,7 @@ const SETUP_SCALE = '[data-kk-timeline-scale="setup"] &';
 
 const blockPaint = (theme: Theme): CSSObject => ({
   position: 'absolute',
-  inset: '3px 1px 3px 1px',
+  inset: stepBlockInset,
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
   alignContent: 'center',
@@ -57,6 +59,16 @@ const blockPaint = (theme: Theme): CSSObject => ({
     borderColor: 'text.primary',
     borderWidth: kkTokens.line.section,
     backgroundColor: inkWash(theme, '10%'),
+  },
+  '&[data-check-start="true"]': {
+    borderLeftWidth: kkTokens.line.section,
+    borderLeftStyle: 'dashed',
+    borderLeftColor: (theme.vars ?? theme).palette.warning.main,
+  },
+  '&[data-check-end="true"]': {
+    borderRightWidth: kkTokens.line.section,
+    borderRightStyle: 'dashed',
+    borderRightColor: (theme.vars ?? theme).palette.warning.main,
   },
   '&[data-active="true"]': {
     boxShadow: `inset 0 ${kkTokens.line.page}px 0 ${(theme.vars ?? theme).palette.text.primary}`,
@@ -184,6 +196,8 @@ export const KkTimelineStep: FC<KkTimelineStepProps> = ({
       ref={sticky.chipRef}
       data-selected={selected}
       data-active={active}
+      data-check-start={block.checkStart === true}
+      data-check-end={block.checkEnd === true}
       onClick={select}
       sx={blockPaint}
     >
@@ -195,6 +209,8 @@ export const KkTimelineStep: FC<KkTimelineStepProps> = ({
       component="span"
       data-selected={selected}
       data-active={active}
+      data-check-start={block.checkStart === true}
+      data-check-end={block.checkEnd === true}
       sx={blockPaint}
     >
       {face}

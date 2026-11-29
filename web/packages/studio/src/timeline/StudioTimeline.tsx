@@ -18,6 +18,7 @@ import { TimelineWaveRow } from './internal/ui/TimelineWaveRow';
 import type {
   TimelineKeysLayer,
   TimelinePartsLayer,
+  TimelinePlayheadTag as TimelinePlayheadTagLayer,
   TimelineSongList,
   TimelineStepsLayer,
   TimelineVideosLayer,
@@ -26,7 +27,7 @@ import type {
 import { TIMELINE_LANE } from './studio-timeline-layers';
 import { TIMELINE_ROW_LABELS } from './timeline-copy';
 import type { TimelineDensity } from './timeline-geometry';
-import { currentStepNameOf, laneKeysShownOf } from './timeline-geometry';
+import { laneKeysShownOf } from './timeline-geometry';
 import type { CentreScrub } from './use-centre-scrub';
 
 interface StudioTimelineProps {
@@ -43,7 +44,7 @@ interface StudioTimelineProps {
   songList?: TimelineSongList | null;
   overlay?: ReactNode;
   focus?: KkTimelineLaneKind | null;
-  playheadTag?: boolean;
+  playheadTag?: TimelinePlayheadTagLayer | null;
   sx?: KkSx;
 }
 
@@ -61,7 +62,7 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
   songList = null,
   overlay = null,
   focus = null,
-  playheadTag = false,
+  playheadTag = null,
   sx,
 }) => {
   const rows: KkTimelineRows = {
@@ -84,7 +85,7 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
   const stepRow = steps === null ? null : <TimelineStepsRow steps={steps} density={density} />;
   const videoRow = videos === null ? null : <TimelineVideosRow videos={videos} />;
   const keyRow = keys === null ? null : <TimelineKeysRow keys={keys} />;
-  const tag = playheadTag ? <TimelinePlayheadTag name={currentStepNameOf(steps)} /> : null;
+  const tag = playheadTag === null ? null : <TimelinePlayheadTag name={playheadTag.name} />;
   const overlays = (
     <>
       {tag}

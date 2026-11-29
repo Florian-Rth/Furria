@@ -18,7 +18,6 @@ import type { CastPerson } from '@/features/running-order/schemas';
 import { actUploadPortOf } from '../act-upload-port';
 import type { VideoMutations } from '../api';
 import { useSongMutations, useVideoMutations } from '../api';
-import { useStepSetupRoute } from './use-step-setup-route';
 import { useStudioDeveloping } from './use-studio-developing';
 import { useStudioDocument } from './use-studio-document';
 import { useStudioMusicRoute } from './use-studio-music-route';
@@ -85,7 +84,6 @@ export const useStudioScreen = (
   };
   const history = useVisitHistory(actId);
   const openMusic = useStudioMusicRoute(actId);
-  const openStepSetup = useStepSetupRoute(actId);
 
   return {
     tone,
@@ -102,7 +100,6 @@ export const useStudioScreen = (
     uploads,
     history,
     openMusic,
-    openStepSetup,
     edits,
     studio,
     playback,

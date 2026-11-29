@@ -201,6 +201,131 @@ describe('stepRemove spans', () => {
   });
 });
 
+describe('steps made at the line', () => {
+  it.each<{ name: string; base: StudioDocument; change: StudioChange; spans: object }>([
+    {
+      name: 'adds touching steps into music without a step',
+      base: gapped,
+      change: {
+        kind: 'stepsAdd',
+        steps: [
+          { stepId: -1, startSeconds: 8, endSeconds: 12 },
+          { stepId: -2, startSeconds: 12, endSeconds: 16 },
+        ],
+      },
+      spans: { 1: [2, 8], 3: [16, 30], '-1': [8, 12], '-2': [12, 16] },
+    },
+    {
+      name: 'refuses every new step when one overlaps a step',
+      base: gapped,
+      change: {
+        kind: 'stepsAdd',
+        steps: [
+          { stepId: -1, startSeconds: 8, endSeconds: 12 },
+          { stepId: -2, startSeconds: 12, endSeconds: 17 },
+        ],
+      },
+      spans: { 1: [2, 8], 3: [16, 30] },
+    },
+    {
+      name: 'refuses new steps that overlap each other',
+      base: gapped,
+      change: {
+        kind: 'stepsAdd',
+        steps: [
+          { stepId: -1, startSeconds: 8, endSeconds: 13 },
+          { stepId: -2, startSeconds: 12, endSeconds: 16 },
+        ],
+      },
+      spans: { 1: [2, 8], 3: [16, 30] },
+    },
+    {
+      name: 'moves an end into music without a step',
+      base: gapped,
+      change: { kind: 'stepEnd', stepId: 1, atSeconds: 12 },
+      spans: { 1: [2, 12], 3: [16, 30] },
+    },
+    {
+      name: 'stops an end at the next step',
+      base: gapped,
+      change: { kind: 'stepEnd', stepId: 1, atSeconds: 17 },
+      spans: { 1: [2, 8], 3: [16, 30] },
+    },
+    {
+      name: 'moves the touching next start along with an end',
+      base: threeSteps,
+      change: { kind: 'stepEnd', stepId: 1, atSeconds: 6 },
+      spans: { 1: [0, 6], 2: [6, 16], 3: [16, 40] },
+    },
+    {
+      name: 'keeps an end behind its own start',
+      base: threeSteps,
+      change: { kind: 'stepEnd', stepId: 2, atSeconds: 8 },
+      spans: { 1: [0, 8], 2: [8, 16], 3: [16, 40] },
+    },
+    {
+      name: 'splits the step at the line',
+      base: threeSteps,
+      change: { kind: 'stepSplit', stepId: 2, newStepId: -1, atSeconds: 12 },
+      spans: { 1: [0, 8], 2: [8, 12], 3: [16, 40], '-1': [12, 16] },
+    },
+    {
+      name: 'splits only the named step',
+      base: threeSteps,
+      change: { kind: 'stepSplit', stepId: 1, newStepId: -1, atSeconds: 12 },
+      spans: { 1: [0, 8], 2: [8, 16], 3: [16, 40] },
+    },
+    {
+      name: 'merges a step with the next one',
+      base: threeSteps,
+      change: { kind: 'stepMerge', stepId: 1 },
+      spans: { 1: [0, 16], 3: [16, 40] },
+    },
+    {
+      name: 'merges across music without a step',
+      base: gapped,
+      change: { kind: 'stepMerge', stepId: 1 },
+      spans: { 1: [2, 30] },
+    },
+    {
+      name: 'keeps the last step when there is nothing to merge with',
+      base: gapped,
+      change: { kind: 'stepMerge', stepId: 3 },
+      spans: { 1: [2, 8], 3: [16, 30] },
+    },
+    {
+      name: 'deletes a step and leaves its music without a step',
+      base: threeSteps,
+      change: { kind: 'stepDelete', stepId: 2 },
+      spans: { 1: [0, 8], 3: [16, 40] },
+    },
+  ])('$name', ({ base, change, spans }) => {
+    expect(spansOf(changed(base, change))).toEqual(spans);
+  });
+
+  it.each<{ name: string; first: string; second: string; merged: string }>([
+    {
+      name: 'keeps the name of the first step',
+      first: 'Auftakt',
+      second: 'Gruß',
+      merged: 'Auftakt',
+    },
+    {
+      name: 'takes the next name when the first has none',
+      first: ' ',
+      second: 'Gruß',
+      merged: 'Gruß',
+    },
+  ])('$name', ({ first, second, merged }) => {
+    const base = produce(threeSteps, (draft) => {
+      draft.steps[1] = { ...threeSteps.steps[1], name: first } as StudioDocument['steps'][number];
+      draft.steps[2] = { ...threeSteps.steps[2], name: second } as StudioDocument['steps'][number];
+    });
+
+    expect(changed(base, { kind: 'stepMerge', stepId: 1 }).steps[1]?.name).toBe(merged);
+  });
+});
+
 const part = (
   name: string,
   firstStepId: number | null,
@@ -261,6 +386,26 @@ describe('borders to check', () => {
     {
       name: 'a removed step leaves the grown end checked',
       change: { kind: 'stepRemove', stepId: 2 },
+      checks: { 1: [true, false] },
+    },
+    {
+      name: 'a moved end clears the flags of both touching steps',
+      change: { kind: 'stepEnd', stepId: 1, atSeconds: 6 },
+      checks: { 1: [true, false], 2: [false, true] },
+    },
+    {
+      name: 'a checked start clears the touching end too',
+      change: { kind: 'stepCheck', stepId: 2, border: 'start' },
+      checks: { 1: [true, false], 2: [false, true] },
+    },
+    {
+      name: 'a checked last end clears only its own flag',
+      change: { kind: 'stepCheck', stepId: 2, border: 'end' },
+      checks: { 1: [true, true], 2: [true, false] },
+    },
+    {
+      name: 'a merged step ends checked, since its end moved',
+      change: { kind: 'stepMerge', stepId: 1 },
       checks: { 1: [true, false] },
     },
   ])('$name', ({ change, checks }) => {
@@ -382,6 +527,8 @@ describe('mergeKeyOf', () => {
   it.each<{ change: StudioChange; merges: boolean }>([
     { change: { kind: 'stepMove', stepId: 1, atSeconds: 2 }, merges: true },
     { change: { kind: 'stepRemove', stepId: 1 }, merges: false },
+    { change: { kind: 'stepEnd', stepId: 1, atSeconds: 4 }, merges: true },
+    { change: { kind: 'stepCheck', stepId: 1, border: 'end' }, merges: false },
   ])('$change.kind merges: $merges', ({ change, merges }) => {
     expect(mergeKeyOf(change) !== null).toBe(merges);
   });

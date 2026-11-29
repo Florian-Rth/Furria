@@ -1,52 +1,51 @@
 import type { FC } from 'react';
-import { uploadsCaptionOf } from '../edit-view';
-import type { WaitingSong } from '../hooks/use-crop-route';
+import type { EditorTools } from '../edit-view';
 import type { EditorSongs } from '../hooks/use-editor-songs';
-import { useAtMusicEnd } from '../hooks/use-music-end';
 import type { SongIntake } from '../hooks/use-song-intake';
 import type { SongReplacement } from '../hooks/use-song-replacement';
 import { RehearsalEditEndTools } from './RehearsalEditEndTools';
 import { RehearsalEditLineTools } from './RehearsalEditLineTools';
 import { RehearsalEditReplaceTools } from './RehearsalEditReplaceTools';
 import { RehearsalEditSongTools } from './RehearsalEditSongTools';
+import { RehearsalEditStepTools } from './RehearsalEditStepTools';
 import { RehearsalEditUploadTools } from './RehearsalEditUploadTools';
 import { RehearsalEditWaitTools } from './RehearsalEditWaitTools';
 
 interface RehearsalEditToolsProps {
+  tools: EditorTools;
   songs: EditorSongs;
   intake: SongIntake;
   replacement: SongReplacement;
-  waiting: WaitingSong | null;
+  onOpenTaps: (fromSeconds: number) => void;
 }
 
 export const RehearsalEditTools: FC<RehearsalEditToolsProps> = ({
+  tools,
   songs,
   intake,
   replacement,
-  waiting,
+  onOpenTaps,
 }) => {
-  const atEnd = useAtMusicEnd();
-  const uploads = uploadsCaptionOf(intake.files.rows);
-  const { selected, chain } = songs;
-  const empty = chain.length === 0;
-
-  if (waiting !== null) {
-    return <RehearsalEditWaitTools name={waiting.name} onLeave={waiting.onLeave} />;
+  switch (tools.kind) {
+    case 'waiting':
+      return <RehearsalEditWaitTools name={tools.waiting.name} onLeave={tools.waiting.onLeave} />;
+    case 'replace':
+      return <RehearsalEditReplaceTools replacement={replacement} active={tools.active} />;
+    case 'uploads':
+      return <RehearsalEditUploadTools caption={tools.caption} onDismiss={intake.files.dismiss} />;
+    case 'song':
+      return (
+        <RehearsalEditSongTools
+          songs={songs}
+          selected={tools.selected}
+          onReplace={replacement.start}
+        />
+      );
+    case 'end':
+      return <RehearsalEditEndTools intake={intake} empty={tools.empty} />;
+    case 'step':
+      return <RehearsalEditStepTools key={tools.step.stepId} step={tools.step} />;
+    case 'line':
+      return <RehearsalEditLineTools chain={songs.chain} onOpenTaps={onOpenTaps} />;
   }
-  if (replacement.active !== null) {
-    return <RehearsalEditReplaceTools replacement={replacement} active={replacement.active} />;
-  }
-  if (uploads !== null) {
-    return <RehearsalEditUploadTools caption={uploads} onDismiss={intake.files.dismiss} />;
-  }
-  if (selected !== null) {
-    return (
-      <RehearsalEditSongTools songs={songs} selected={selected} onReplace={replacement.start} />
-    );
-  }
-  if (atEnd) {
-    return <RehearsalEditEndTools intake={intake} empty={empty} />;
-  }
-
-  return <RehearsalEditLineTools chain={chain} />;
 };

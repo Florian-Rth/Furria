@@ -1,22 +1,33 @@
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import { StudioTimeline } from '@furria/studio/StudioTimeline';
 import type { TimelineSongList } from '@furria/studio/studio-timeline-layers';
+import { TimelineFlash } from '@furria/studio/TimelineFlash';
+import { TimelineOpenStep } from '@furria/studio/TimelineOpenStep';
 import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import { EDITOR_TIMELINE_LABEL } from '../edit-copy';
 import type { EditorStripSongs } from '../hooks/use-editor-strip';
 import { useEditorStrip } from '../hooks/use-editor-strip';
+import type { TapDraft } from '../hooks/use-step-taps';
+
+const NO_CUT_AWAY: readonly TimelineRange[] = [];
 
 interface RehearsalEditStripProps {
   songs: EditorStripSongs | null;
-  cutAway: readonly TimelineRange[];
+  cutAway?: readonly TimelineRange[];
   songList: TimelineSongList | null;
+  draft?: TapDraft | null;
 }
 
-export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({ songs, cutAway, songList }) => {
-  const { playback, practice, tone } = useEditor();
-  const strip = useEditorStrip(songs);
+export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
+  songs,
+  cutAway = NO_CUT_AWAY,
+  songList,
+  draft = null,
+}) => {
+  const { playback, tone } = useEditor();
+  const strip = useEditorStrip(songs, draft);
   const parts = strip.rows.parts.length === 0 ? null : { parts: strip.rows.parts, tone };
   const wave = {
     segments: playback.segments,
@@ -26,7 +37,21 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({ songs, cutAway
     regions: strip.regions,
     cutAway,
   };
-  const steps = { steps: strip.rows.steps, activeKey: practice.step?.stepId ?? null };
+  const open = strip.open === null ? null : <TimelineOpenStep seconds={strip.open} />;
+  const flash =
+    strip.flash === null ? null : (
+      <TimelineFlash key={strip.flash.key} seconds={strip.flash.seconds} />
+    );
+  const steps = {
+    steps: strip.steps,
+    activeKey: strip.activeKey,
+    note: (
+      <>
+        {open}
+        {flash}
+      </>
+    ),
+  };
   const videos = strip.videos.length === 0 ? null : { blocks: strip.videos };
 
   return (
@@ -41,8 +66,8 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({ songs, cutAway
         steps={steps}
         videos={videos}
         songList={songList}
+        playheadTag={strip.tag}
         ruler
-        playheadTag
       />
     </KkRehearsalPractice.Strip>
   );

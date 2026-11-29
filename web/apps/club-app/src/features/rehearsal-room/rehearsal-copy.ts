@@ -108,7 +108,7 @@ export const eightsTextOf = (counts: StepEights | null): string => {
     return '';
   }
   if (counts.eights === 0) {
-    return `${counts.rest} Zählzeiten`;
+    return counts.rest === 1 ? '1 Zählzeit' : `${counts.rest} Zählzeiten`;
   }
 
   return counts.rest === 0 ? `${counts.eights}×8` : `${counts.eights}×8+${counts.rest}`;

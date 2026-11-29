@@ -16,6 +16,7 @@ import {
   editHistoryLinkOf,
   editorLinkOf,
   editSongsLinkOf,
+  editTapsLinkOf,
   settingsLinkOf,
 } from '../rehearsal-links';
 import { useRehearsalAct } from './use-rehearsal-act';
@@ -23,10 +24,12 @@ import { useRehearsalAct } from './use-rehearsal-act';
 const HISTORY_ROUTE_ID = '/_app/acts_/$actId_/edit/history';
 const SONGS_ROUTE_ID = '/_app/acts_/$actId_/edit/songs';
 const CROP_ROUTE_ID = '/_app/acts_/$actId_/edit/songs_/$songId/crop';
+const TAPS_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/new';
 const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
   HISTORY_ROUTE_ID,
   SONGS_ROUTE_ID,
   CROP_ROUTE_ID,
+  TAPS_ROUTE_ID,
 ]);
 
 export interface EditorSource {
@@ -49,9 +52,12 @@ export interface EditorRoutes {
   historyOpen: boolean;
   songsOpen: boolean;
   cropSongId: number | null;
+  tapsOpen: boolean;
+  tapsFrom: number | null;
   editor: RehearsalLink | null;
   openSongs: () => void;
   openCrop: (songId: number) => void;
+  openTaps: (fromSeconds: number) => void;
   close: () => void;
 }
 
@@ -73,9 +79,11 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tapsFrom, setTapsFrom] = useState<number | null>(null);
   const historyMatch = useMatch({ from: HISTORY_ROUTE_ID, shouldThrow: false });
   const songsMatch = useMatch({ from: SONGS_ROUTE_ID, shouldThrow: false });
   const cropMatch = useMatch({ from: CROP_ROUTE_ID, shouldThrow: false });
+  const tapsMatch = useMatch({ from: TAPS_ROUTE_ID, shouldThrow: false });
   const data = load.query.data;
   const studio = data?.studio ?? null;
   const away = data !== undefined && (studio === null || !editable);
@@ -128,12 +136,18 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       historyOpen: historyMatch !== undefined,
       songsOpen: songsMatch !== undefined,
       cropSongId: parsePositiveId(cropMatch?.params.songId ?? ''),
+      tapsOpen: tapsMatch !== undefined,
+      tapsFrom,
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
         open((id) => editSongsLinkOf(id, origin));
       },
       openCrop: (songId) => {
         open((id) => editCropLinkOf(id, songId, origin));
+      },
+      openTaps: (fromSeconds) => {
+        setTapsFrom(fromSeconds);
+        open((id) => editTapsLinkOf(id, origin));
       },
       close: () => {
         const onChildRoute = router.state.matches.some((match) =>

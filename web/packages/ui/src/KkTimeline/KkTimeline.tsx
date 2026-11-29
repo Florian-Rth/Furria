@@ -7,6 +7,7 @@ import { KkTimelineBracket } from './internal/ui/KkTimelineBracket';
 import { KkTimelineCounts } from './internal/ui/KkTimelineCounts';
 import { KkTimelineCuts } from './internal/ui/KkTimelineCuts';
 import { KkTimelineDiamond } from './internal/ui/KkTimelineDiamond';
+import { KkTimelineFlash } from './internal/ui/KkTimelineFlash';
 import { KkTimelineHandle } from './internal/ui/KkTimelineHandle';
 import { KkTimelineKeyframes } from './internal/ui/KkTimelineKeyframes';
 import { KkTimelineLaneKeys } from './internal/ui/KkTimelineLaneKeys';
@@ -14,6 +15,7 @@ import { KkTimelineLaneNote } from './internal/ui/KkTimelineLaneNote';
 import { KkTimelineLaneSetup } from './internal/ui/KkTimelineLaneSetup';
 import { KkTimelineLoop } from './internal/ui/KkTimelineLoop';
 import { KkTimelineMarks } from './internal/ui/KkTimelineMarks';
+import { KkTimelineOpenStep } from './internal/ui/KkTimelineOpenStep';
 import { KkTimelineParts } from './internal/ui/KkTimelineParts';
 import { KkTimelinePlayed } from './internal/ui/KkTimelinePlayed';
 import { KkTimelinePlayheadTag } from './internal/ui/KkTimelinePlayheadTag';
@@ -86,4 +88,6 @@ export const KkTimeline = Object.assign(KkTimelineRoot, {
   Snap: KkTimelineSnap,
   SoundBand: KkTimelineSoundBand,
   Handle: KkTimelineHandle,
+  OpenStep: KkTimelineOpenStep,
+  Flash: KkTimelineFlash,
 });

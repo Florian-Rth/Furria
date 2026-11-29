@@ -17,6 +17,7 @@ const editsOf = (
 ): StudioDocumentEdit<ActStudio> => ({
   studio,
   change: editor.change,
+  newLocalId: editor.newLocalId,
   startGesture: editor.startGesture,
   endGesture: editor.endGesture,
   mark: (atSeconds, lengthSeconds) => {

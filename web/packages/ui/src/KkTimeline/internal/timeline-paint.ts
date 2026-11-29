@@ -1,5 +1,7 @@
 import { percentOf } from '../../internal/score-paint';
 
+export const stepBlockInset = '3px 1px 3px 1px';
+
 export type KkTimelineRowKind = 'ruler' | 'parts' | 'steps' | 'videos' | 'keys';
 
 export type KkTimelineRows = Readonly<Record<KkTimelineRowKind, boolean>>;

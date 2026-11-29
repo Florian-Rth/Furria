@@ -81,6 +81,39 @@ const planned = (from: StudioDocument, ...changes: StudioChange[]): string[] =>
     }
   });
 
+const flagged: StudioDocument = {
+  ...saved,
+  steps: {
+    1: { startSeconds: 0, endSeconds: 8, name: '', startNeedsCheck: false, endNeedsCheck: true },
+    2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: true, endNeedsCheck: true },
+  },
+};
+
+describe('borders checked without moving', () => {
+  it.each<{ name: string; changes: StudioChange[]; writes: string[] }>([
+    {
+      name: 'sends both sides of a checked shared border where they are',
+      changes: [{ kind: 'stepCheck', stepId: 2, border: 'start' }],
+      writes: ['stepEnd 1→8', 'stepStart 2→8'],
+    },
+    {
+      name: 'sends a checked start once its end moved',
+      changes: [
+        { kind: 'stepCheck', stepId: 2, border: 'start' },
+        { kind: 'stepEnd', stepId: 2, atSeconds: 12 },
+      ],
+      writes: ['stepEnd 2→12', 'stepEnd 1→8', 'stepStart 2→8'],
+    },
+    {
+      name: 'sends nothing for a moved border, the move clears it',
+      changes: [{ kind: 'stepMove', stepId: 2, atSeconds: 6 }],
+      writes: ['stepEnd 1→6', 'stepStart 2→6'],
+    },
+  ])('$name', ({ changes, writes }) => {
+    expect(planned(flagged, ...changes)).toEqual(writes);
+  });
+});
+
 describe('savePlanOf', () => {
   it('sends music first, removals before step spans and the choreography last', () => {
     expect(
@@ -126,6 +159,25 @@ describe('savePlanOf', () => {
         { kind: 'stepMark', stepId: -3, openingStepId: -4, atSeconds: 35, lengthSeconds: 40 },
       ],
       writes: ['stepAdd -3 35–40', 'stepAdd -1 30–35'],
+    },
+    {
+      name: 'removes the merged step before the first one grows over it',
+      changes: [{ kind: 'stepMerge', stepId: 2 }],
+      writes: ['stepRemove', 'stepEnd 2→24'],
+    },
+    {
+      name: 'creates touching steps made at the line in time order',
+      changes: [
+        { kind: 'stepDelete', stepId: 3 },
+        {
+          kind: 'stepsAdd',
+          steps: [
+            { stepId: -2, startSeconds: 20, endSeconds: 24 },
+            { stepId: -1, startSeconds: 16, endSeconds: 20 },
+          ],
+        },
+      ],
+      writes: ['stepRemove', 'stepAdd -1 16–20', 'stepAdd -2 20–24'],
     },
     {
       name: 'creates a step in music left without one',

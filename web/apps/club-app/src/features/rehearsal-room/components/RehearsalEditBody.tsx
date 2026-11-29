@@ -14,6 +14,7 @@ import { RehearsalEditFilePicks } from './RehearsalEditFilePicks';
 import { RehearsalEditHistorySheet } from './RehearsalEditHistorySheet';
 import { RehearsalEditLine } from './RehearsalEditLine';
 import { RehearsalEditSongsSheet } from './RehearsalEditSongsSheet';
+import { RehearsalEditTaps } from './RehearsalEditTaps';
 
 interface RehearsalEditBodyProps {
   source: EditorSource;
@@ -26,15 +27,21 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
   const songs = useEditorSongs(screen, routes.openCrop, intake.add);
   const replacement = useSongReplacement(screen, songs.chain, routes.openCrop, songs.unselect);
   const { lost, waiting } = useCropRoute(screen, routes);
+  const line = routes.tapsOpen ? (
+    <RehearsalEditTaps from={routes.tapsFrom} editor={routes.editor} onLeave={routes.close} />
+  ) : (
+    <RehearsalEditLine
+      songs={songs}
+      intake={intake}
+      replacement={replacement}
+      waiting={waiting}
+      onOpenSongs={routes.openSongs}
+      onOpenTaps={routes.openTaps}
+    />
+  );
   const zones =
     screen.crop === null ? (
-      <RehearsalEditLine
-        songs={songs}
-        intake={intake}
-        replacement={replacement}
-        waiting={waiting}
-        onOpenSongs={routes.openSongs}
-      />
+      line
     ) : (
       <RehearsalEditCrop key={screen.crop.song.songId} crop={screen.crop} onLeave={routes.close} />
     );

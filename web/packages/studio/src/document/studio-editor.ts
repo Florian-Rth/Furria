@@ -51,7 +51,7 @@ export interface StudioEditor<TStudio extends Studio = Studio> {
   subscribe: (listener: () => void) => () => void;
   newLocalId: () => number;
   serverIdOf: (collection: CreatedCollection, id: number) => number | null;
-  change: (change: StudioChange) => void;
+  change: (change: StudioChange) => boolean;
   startGesture: () => void;
   endGesture: () => void;
   undo: () => void;
@@ -340,9 +340,12 @@ export const createStudioEditor = <TStudio extends Studio>(
     serverIdOf: (collection, id) => serverIdOf(session.ids, collection, id),
     change: (change) => {
       const edit = edited(session.edit, change, clock.now());
-      if (edit !== session.edit) {
-        update({ edit }, [{ kind: 'changed', at: clock.now() }]);
+      if (edit === session.edit) {
+        return false;
       }
+      update({ edit }, [{ kind: 'changed', at: clock.now() }]);
+
+      return true;
     },
     startGesture: () => {
       if (session.edit.gesture === null) {

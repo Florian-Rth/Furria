@@ -13,6 +13,8 @@ export interface TimelineStep {
   range: TimelineRange | null;
   movement: boolean;
   video: boolean;
+  checkStart?: boolean;
+  checkEnd?: boolean;
 }
 
 interface TimelineStepsProps {
