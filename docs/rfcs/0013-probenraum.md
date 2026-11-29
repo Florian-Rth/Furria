@@ -340,13 +340,30 @@ Goal: songs are added, replaced and removed in the editor; the music page keeps 
 - [ ] Entfernen (song tools and song list) → "ohne Musik" rows (Zurückholen · Einzeln … · Löschen)
 - [ ] Current music page reduced to its video part (songs live in the editor now); it goes in phase 16
 
-### Phase 13 — Editor: steps and parts (helper 3)
+### Phase 13a — Editor: steps at the line (helper 3)
 Goal: steps are made and changed at the line.
-- [ ] "Schritt beginnt hier" → playing tap flow "Schritt endet hier" (auto-stops at the next existing step), Früher/Später, Fertig
-- [ ] Tap feedback: blue border flash, "Schritt n · auf k" on the line, soft click via the mix player
-- [ ] Step tools: Teilen, Name, Tauschen, Zusammenlegen, Löschen; parts ("Teil beginnt hier", name, end)
-- [ ] `needs_check` borders gold with "Passt" / Früher-Später; setup wizard route and `ST/setup` (except reused pieces) removed
-- [ ] Help sheet for the editor (steps)
+(Phase 13 was split on 2026-11-29 — the tap flow, the step tools, the border checks and the wizard
+removal fill one session; 13a builds those, 13b adds Tauschen and parts.)
+- [x] "Schritt beginnt hier" → playing tap flow "Schritt endet hier" (auto-stops at the next existing step), Früher/Später, Fertig
+- [x] Tap feedback: blue border flash, "Schritt n · auf k" on the line, soft click via the mix player
+- [x] Step tools: Teilen, ◀ Ende ▶, Name, Zusammenlegen, Löschen
+- [x] `needs_check` borders gold with "Passt" / Früher-Später; setup wizard route and `ST/setup` (except reused pieces) removed
+- [x] Help sheet for the editor (steps)
+
+Decided while building (2026-11-29):
+- Document (`@furria/studio`): new changes `stepsAdd` (several steps in free music, all or nothing, touching allowed), `stepEnd` (moves an end; a touching next start moves along, like `stepMove` does for starts), `stepSplit` (only the named step, strictly inside), `stepMerge` (with the next step in time order, across a gap too; keeps the first name unless it is empty; the merged end counts as checked, since the save sends it as a move), `stepCheck` ("Passt": clears the border's flag and the touching neighbour's flag on the same border) and `stepDelete` (leaves music without a step, like the server's DELETE). The old `stepMark`/`stepRemove` (tiling, absorbing) stay for the job editor and go with it in phase 15. A flag cleared without a move is saved as a same-spot `PUT …/start` / `…/end` (the server re-anchors at the same moment and clears the flag) — no backend change. `StudioEditor.change` reports whether the change applied.
+- Rules for steps made at the line live in `@furria/studio/line-steps` (tested): free music at the line, a draft of taps (start snapped to the nearest count inside the free music, each tap snapped to the nearest count at least 0,25 s after the last border, closing at the next existing step or the end of the music), nudges by one count (±0,1 s without counts), the split point (the line at least 0,25 s inside, snapped to a count) and the ranges an end or start may move in.
+- Tap flow: child route `edit/steps/new` (like crop); the start is the line at the press (kept in the editor's routes, so the route change does not drift it), playback starts. The draft stays local; each tap draws a new step, the open step is a dashed block clipped at the line (`Timeline.OpenStep`), the new border flashes blue (`Timeline.Flash`), the pill reads "Schritt n · auf k" for 1,2 s and a soft click plays (`MixPlayer.click`). Reaching the next step (or the music's end) closes the open step there, pauses and locks "Schritt endet hier"; ◀ Ende ▶ moves the last tapped border by one count; Fertig writes all finished steps as one `stepsAdd` with the undo bar ("3 Schritte angelegt"), the open step is dropped; ✕ or back discards. Existing step numbers stay as they are until Fertig.
+- Step tools (line in a step): Teilen · ◀ Ende ▶ · ⋯ (`KkRehearsalEditor.More`, pauses playback so the menu acts on the shown step). A flagged border shows a gold "Anfang/Ende prüfen", gold dashed edges on the timeline block (editor only) and Passt · ◀ Anfang/Ende ▶ · ⋯ (start first). ⋯ menu: Name (value shown; sheet with a text field, ≤ 80 characters), "Mit Schritt n zusammenlegen", Löschen (red). Every step action names itself in the undo bar (`edits.change(change, text, fact?)`, only when the change applied); the undo bar's text now wraps instead of being cut at 390 px. Aufstellung joins the row in phase 14. A start after a gap is only moved through its check (Passt/◀ ▶) or by re-tapping — not designed otherwise.
+- Kit: `KkRehearsalEditor.Go` (wide main action), `.More` (menu key), `.Shift` (◀ text ▶ with move objects), `.Fact` tones (gold, blue); `KkRehearsalPractice.MenuRow` value + danger tone; `KkTimeline.OpenStep`/`.Flash`, step blocks with check edges; `StudioTimeline` `playheadTag` carries the pill's name; icons `merge`, `stepStart`.
+- Removed: the step-setup route, page, port and route hooks, `ACT_STEP_SETUP_PATH`, `StudioScreen.openStepSetup`, 36 studio `setup/` modules (wizard stages, borders, names, video match, transport, timeline view) and `setup-stages`, the dead wizard copy, the job step list's setup block and `KkLesson`. The step list pieces the job editor still uses stay until phase 15.
+- Browser-checked at 420×740 (light) and 390×664 (light, dark) on dev dance 3 with a flagged border: Passt (both flags cleared on the server), menu, rename, Teilen + Rückgängig, Zusammenlegen + Rückgängig, tap flow in the gap with flash/tag, auto-stop at the next step, Fertig (three steps saved, snapped to counts, the last ending at the next step). Test data restored. Accepted: undoing a merge or delete after it was saved brings the step back under a new server id (keyframes are time-anchored, nothing else references it).
+
+### Phase 13b — Editor: Tauschen and parts
+Goal: step contents are swapped and parts are made at the line.
+- [ ] Tauschen mode ("3 Gruß ↔ 7 Spagatreihe"): name and formation of two steps swap, the music stays
+- [ ] Parts: "Teil beginnt hier" (splits a part), part name, part end, dissolve
+- [ ] Help sheet for the editor (Tauschen, parts)
 
 ### Phase 14 — Editor: Aufstellung (helper 1)
 Goal: formations are set per step end with presets that never cross.

@@ -63,8 +63,7 @@ export const KkRehearsalEditorUndo: FC<KkRehearsalEditorUndoProps> = ({
         <Typography
           component="span"
           variant="caption"
-          noWrap
-          sx={{ fontWeight: 800, color: 'inherit' }}
+          sx={{ fontWeight: 800, lineHeight: 1.2, color: 'inherit', textWrap: 'balance' }}
         >
           {text}
         </Typography>

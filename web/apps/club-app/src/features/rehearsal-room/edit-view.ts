@@ -1,11 +1,12 @@
 import type { CentreTarget } from '@furria/studio/centre-targets';
-import type { MusicSegment } from '@furria/studio/music-timeline';
-import { musicSegmentsOf, segmentKeyOf } from '@furria/studio/music-timeline';
+import type { MusicSegment, TimedStudioStep, TimelineRange } from '@furria/studio/music-timeline';
+import { isStepOnTimeline, musicSegmentsOf, segmentKeyOf } from '@furria/studio/music-timeline';
 import { croppedStepsOf } from '@furria/studio/song-crop';
+import { unnamedStepNameOf } from '@furria/studio/step-names';
 import { songNameOf } from '@furria/studio/studio-copy';
-import type { Studio, StudioSong, StudioVideo } from '@furria/studio/studio-schemas';
+import type { Studio, StudioSong, StudioStep, StudioVideo } from '@furria/studio/studio-schemas';
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
-import type { TimelineBlock, TimelineRegion } from '@furria/studio/Timeline';
+import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/Timeline';
 import { songMetaTextOf, VIDEO_TITLE } from './edit-copy';
 
 export interface ChainSong {
@@ -15,6 +16,8 @@ export interface ChainSong {
   name: string;
   meta: string;
 }
+
+export const STEP_NAME_MAX_LENGTH = 80;
 
 const SONG_TARGET_PREFIX = 'song:';
 
@@ -115,3 +118,64 @@ export const videoBlocksOf = (
       },
     };
   });
+
+export const lineStepsOf = (steps: readonly StudioStep[]): TimedStudioStep[] =>
+  steps.filter(isStepOnTimeline);
+
+export const checkedRowsOf = (
+  rows: readonly TimelineStep[],
+  steps: readonly StudioStep[],
+): TimelineStep[] => {
+  const flagged = new Map(steps.map((step) => [step.stepId, step]));
+
+  return rows.map((row) => {
+    const step = flagged.get(row.key);
+
+    return {
+      ...row,
+      checkStart: step?.startNeedsCheck === true,
+      checkEnd: step?.endNeedsCheck === true,
+    };
+  });
+};
+
+export interface DraftSpan {
+  key: number;
+  number: number;
+  range: TimelineRange;
+}
+
+export const draftRowsOf = (
+  rows: readonly TimelineStep[],
+  spans: readonly DraftSpan[],
+): TimelineStep[] =>
+  [
+    ...rows,
+    ...spans.map(
+      (span): TimelineStep => ({
+        key: span.key,
+        number: span.number,
+        name: unnamedStepNameOf(span.number),
+        label: unnamedStepNameOf(span.number),
+        range: span.range,
+        movement: false,
+        video: false,
+      }),
+    ),
+  ].sort((left, right) => (left.range?.start ?? 0) - (right.range?.start ?? 0));
+
+export type EditorTools =
+  | { kind: 'song'; selected: ChainSong }
+  | { kind: 'step'; step: TimedStudioStep }
+  | { kind: 'line' };
+
+export const editorToolsOf = (selected: ChainSong | null, step: StudioStep | null): EditorTools => {
+  if (selected !== null) {
+    return { kind: 'song', selected };
+  }
+
+  return step !== null && isStepOnTimeline(step) ? { kind: 'step', step } : { kind: 'line' };
+};
+
+export const stepsBeforeOf = (steps: readonly TimedStudioStep[], seconds: number): number =>
+  steps.filter((step) => step.startSeconds < seconds).length;

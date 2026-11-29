@@ -50,6 +50,10 @@ export interface TimelineVideoSound {
   band: TimelineSoundBand;
 }
 
+export interface TimelinePlayheadTag {
+  name: string | null;
+}
+
 export interface TimelineStepsLayer {
   steps: readonly TimelineStep[];
   activeKey: number | null;

@@ -163,7 +163,6 @@
     "./KkLanePhone": "./src/KkLanePhone/KkLanePhone.tsx",
     "./KkLaneProgress": "./src/KkLaneProgress.tsx",
     "./KkLaneWide": "./src/KkLaneWide.ts",
-    "./KkLesson": "./src/KkLesson/KkLesson.tsx",
     "./KkHeading": "./src/KkHeading.tsx",
     "./KkHeadlineField": "./src/KkHeadlineField.tsx",
     "./KkHealthStrip": "./src/KkHealthStrip/KkHealthStrip.tsx",

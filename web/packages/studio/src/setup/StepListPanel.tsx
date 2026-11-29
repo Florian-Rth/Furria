@@ -1,12 +1,6 @@
 import { JobActionButton } from '@furria/studio/JobActionButton';
 import { StepListGroup } from '@furria/studio/StepListGroup';
-import {
-  STEP_LIST_EMPTY,
-  STEP_LIST_LIST,
-  STEP_LIST_SETUP_OWNER,
-  STEP_SETUP_TITLE,
-  stepGroupKeyOf,
-} from '@furria/studio/step-setup-copy';
+import { STEP_LIST_EMPTY, STEP_LIST_LIST, stepGroupKeyOf } from '@furria/studio/step-setup-copy';
 import type { StudioScreen } from '@furria/studio/studio-screen';
 import { useJobConfirm } from '@furria/studio/use-job-confirm';
 import { useStepList } from '@furria/studio/use-step-list';
@@ -30,16 +24,6 @@ export const StepListPanel: FC<StepListPanelProps> = ({ screen }) => {
 
   return (
     <KkJobPanel label={STEP_LIST_LIST}>
-      <KkJobPanel.Block label={STEP_SETUP_TITLE}>
-        <KkJobPanel.Context
-          owner={STEP_LIST_SETUP_OWNER}
-          title={STEP_SETUP_TITLE}
-          meta={list.setup.text}
-        />
-        <KkJobPanel.Tools>
-          <JobActionButton action={list.setup.action} />
-        </KkJobPanel.Tools>
-      </KkJobPanel.Block>
       <KkStudioStepList label={STEP_LIST_LIST}>{groups}</KkStudioStepList>
       {empty}
       <KkJobPanel.Tools>

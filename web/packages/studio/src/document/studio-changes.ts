@@ -7,6 +7,14 @@ import { sameValue } from './same-value';
 import type { SongSettings, StudioDocument } from './studio-document';
 import { idsOf, itemOf, stepBetween } from './studio-document';
 
+export type StepBorderSide = 'start' | 'end';
+
+export interface StepSpanAdd {
+  stepId: number;
+  startSeconds: number;
+  endSeconds: number;
+}
+
 export type StudioChange =
   | { kind: 'songOrder'; songIds: readonly number[] }
   | ({ kind: 'songSettings'; songId: number } & SongSettings)
@@ -18,8 +26,14 @@ export type StudioChange =
       lengthSeconds: number;
     }
   | { kind: 'stepMove'; stepId: number; atSeconds: number }
+  | { kind: 'stepsAdd'; steps: readonly StepSpanAdd[] }
+  | { kind: 'stepEnd'; stepId: number; atSeconds: number }
+  | { kind: 'stepSplit'; stepId: number; newStepId: number; atSeconds: number }
+  | { kind: 'stepMerge'; stepId: number }
+  | { kind: 'stepCheck'; stepId: number; border: StepBorderSide }
   | { kind: 'stepName'; stepId: number; name: string }
   | { kind: 'stepRemove'; stepId: number }
+  | { kind: 'stepDelete'; stepId: number }
   | { kind: 'partAdd'; partId: number; firstStepId: number; lastStepId: number; name: string }
   | {
       kind: 'partSettings';
@@ -70,7 +84,22 @@ const touchingBeforeOf = (timeline: readonly TimedStep[], index: number): TimedS
     : null;
 };
 
-const stepSplit = (
+const touchingAfterOf = (timeline: readonly TimedStep[], index: number): TimedStep | null => {
+  const before = timeline[index];
+  const after = timeline[index + 1];
+
+  return before !== undefined &&
+    after !== undefined &&
+    nearBorder(before.endSeconds, after.startSeconds)
+    ? after
+    : null;
+};
+
+const overlapping = (left: StepSpanAdd, right: TimedStep | StepSpanAdd): boolean =>
+  left.startSeconds < right.endSeconds - STEP_BORDER_TOLERANCE_SECONDS &&
+  right.startSeconds < left.endSeconds - STEP_BORDER_TOLERANCE_SECONDS;
+
+const splitInto = (
   draft: Draft<StudioDocument>,
   holding: TimedStep,
   stepId: number,
@@ -107,7 +136,7 @@ const stepMarked: Edit<'stepMark'> = (
 
   const holding = holdingStepOf(timeline, atSeconds);
   if (holding !== null) {
-    stepSplit(draft, holding, stepId, atSeconds);
+    splitInto(draft, holding, stepId, atSeconds);
     return;
   }
 
@@ -234,6 +263,101 @@ const stepRemoved: Edit<'stepRemove'> = (draft, { stepId }) => {
   dropStep(draft, stepId);
 };
 
+const stepsAdded: Edit<'stepsAdd'> = (draft, { steps }) => {
+  const timeline = timelineStepsOf(draft);
+  const fits = steps.every(
+    (added, index) =>
+      itemOf(draft.steps, added.stepId) === null &&
+      added.endSeconds - added.startSeconds >= STEP_BORDER_TOLERANCE_SECONDS &&
+      !timeline.some((step) => overlapping(added, step)) &&
+      !steps.some((other, otherIndex) => otherIndex !== index && overlapping(added, other)),
+  );
+  if (!fits) {
+    return;
+  }
+
+  for (const added of steps) {
+    draft.steps[added.stepId] = stepBetween(added.startSeconds, added.endSeconds, false);
+  }
+};
+
+const stepEnded: Edit<'stepEnd'> = (draft, { stepId, atSeconds }) => {
+  const timeline = timelineStepsOf(draft);
+  const index = timeline.findIndex((step) => step.stepId === stepId);
+  const moved = timeline[index];
+  const step = itemOf(draft.steps, stepId);
+  if (moved === undefined || step === null || nearBorder(moved.endSeconds, atSeconds)) {
+    return;
+  }
+
+  const touching = touchingAfterOf(timeline, index);
+  const fitsAfter =
+    touching === null
+      ? atSeconds <= (timeline[index + 1]?.startSeconds ?? Number.POSITIVE_INFINITY)
+      : atSeconds < touching.endSeconds - STEP_BORDER_TOLERANCE_SECONDS;
+  if (!fitsAfter || atSeconds <= moved.startSeconds + STEP_BORDER_TOLERANCE_SECONDS) {
+    return;
+  }
+
+  step.endSeconds = atSeconds;
+  step.endNeedsCheck = false;
+  const next = touching === null ? null : itemOf(draft.steps, touching.stepId);
+  if (next !== null) {
+    next.startSeconds = atSeconds;
+    next.startNeedsCheck = false;
+  }
+};
+
+const stepSplitAt: Edit<'stepSplit'> = (draft, { stepId, newStepId, atSeconds }) => {
+  const holding = holdingStepOf(timelineStepsOf(draft), atSeconds);
+  if (holding?.stepId === stepId && itemOf(draft.steps, newStepId) === null) {
+    splitInto(draft, holding, newStepId, atSeconds);
+  }
+};
+
+const stepMerged: Edit<'stepMerge'> = (draft, { stepId }) => {
+  const timeline = timelineStepsOf(draft);
+  const index = timeline.findIndex((step) => step.stepId === stepId);
+  const following = timeline[index + 1];
+  const step = itemOf(draft.steps, stepId);
+  const next = following === undefined ? null : itemOf(draft.steps, following.stepId);
+  if (index < 0 || following === undefined || step === null || next === null) {
+    return;
+  }
+
+  step.endSeconds = following.endSeconds;
+  step.endNeedsCheck = false;
+  if (step.name.trim() === '') {
+    step.name = next.name;
+  }
+  dropStep(draft, following.stepId);
+};
+
+const stepChecked: Edit<'stepCheck'> = (draft, { stepId, border }) => {
+  const timeline = timelineStepsOf(draft);
+  const index = timeline.findIndex((step) => step.stepId === stepId);
+  const step = itemOf(draft.steps, stepId);
+  if (index < 0 || step === null) {
+    return;
+  }
+
+  const touching =
+    border === 'start' ? touchingBeforeOf(timeline, index) : touchingAfterOf(timeline, index);
+  const neighbour = touching === null ? null : itemOf(draft.steps, touching.stepId);
+  if (border === 'start') {
+    step.startNeedsCheck = false;
+    if (neighbour !== null) {
+      neighbour.endNeedsCheck = false;
+    }
+    return;
+  }
+
+  step.endNeedsCheck = false;
+  if (neighbour !== null) {
+    neighbour.startNeedsCheck = false;
+  }
+};
+
 const partAdded: Edit<'partAdd'> = (draft, { partId, firstStepId, lastStepId, name }) => {
   if (itemOf(draft.parts, partId) === null && rangeFits(draft, partId, firstStepId, lastStepId)) {
     draft.parts[partId] = { name, firstStepId, lastStepId };
@@ -324,11 +448,29 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
     case 'stepMove':
       stepMoved(draft, change);
       return;
+    case 'stepsAdd':
+      stepsAdded(draft, change);
+      return;
+    case 'stepEnd':
+      stepEnded(draft, change);
+      return;
+    case 'stepSplit':
+      stepSplitAt(draft, change);
+      return;
+    case 'stepMerge':
+      stepMerged(draft, change);
+      return;
+    case 'stepCheck':
+      stepChecked(draft, change);
+      return;
     case 'stepName':
       stepRenamed(draft, change);
       return;
     case 'stepRemove':
       stepRemoved(draft, change);
+      return;
+    case 'stepDelete':
+      dropStep(draft, change.stepId);
       return;
     case 'partAdd':
       partAdded(draft, change);
@@ -379,6 +521,8 @@ export const mergeKeyOf = (change: StudioChange): string | null => {
       return `song:${change.songId}`;
     case 'stepMove':
       return `stepMove:${change.stepId}`;
+    case 'stepEnd':
+      return `stepEnd:${change.stepId}`;
     case 'stepName':
       return `stepName:${change.stepId}`;
     case 'partSettings':

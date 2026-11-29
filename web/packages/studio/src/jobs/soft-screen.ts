@@ -17,9 +17,7 @@ export const softScreenOf = (screen: StudioScreen): StudioScreen => {
     ...screen,
     document: {
       ...work,
-      change: (change) => {
-        work.change(softened(change));
-      },
+      change: (change) => work.change(softened(change)),
     },
   };
 };

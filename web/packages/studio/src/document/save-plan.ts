@@ -276,6 +276,35 @@ const stepSpanWritesOf = (saved: StudioDocument, current: StudioDocument): SaveW
   );
 };
 
+const checkedBorderWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] =>
+  keptIdsOf(saved.steps, current.steps).flatMap((stepId): SaveWrite[] => {
+    const before = itemOf(saved.steps, stepId);
+    const after = itemOf(current.steps, stepId);
+    if (before === null || after === null) {
+      return [];
+    }
+
+    const startChecked =
+      before.startNeedsCheck &&
+      !after.startNeedsCheck &&
+      after.startSeconds !== null &&
+      after.startSeconds === before.startSeconds;
+    const endChecked =
+      before.endNeedsCheck &&
+      !after.endNeedsCheck &&
+      after.endSeconds !== null &&
+      after.endSeconds === before.endSeconds;
+
+    return [
+      ...(startChecked && after.startSeconds !== null
+        ? [{ kind: 'stepStart' as const, stepId, atSeconds: after.startSeconds }]
+        : []),
+      ...(endChecked && after.endSeconds !== null
+        ? [{ kind: 'stepEnd' as const, stepId, atSeconds: after.endSeconds }]
+        : []),
+    ];
+  });
+
 const stepNamesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] =>
   idsOf(current.steps).flatMap((stepId): SaveWrite[] => {
     const step = itemOf(current.steps, stepId);
@@ -395,6 +424,7 @@ export const savePlanOf = (saved: StudioDocument, current: StudioDocument): Save
     (stepId): SaveWrite => ({ kind: 'stepRemove', stepId }),
   ),
   ...stepSpanWritesOf(saved, current),
+  ...checkedBorderWritesOf(saved, current),
   ...stepNamesOf(saved, current),
   ...orderedPartWritesOf(saved, current),
   ...videoWritesOf(saved, current),

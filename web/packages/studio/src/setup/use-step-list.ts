@@ -1,14 +1,8 @@
 import type { JobAction } from '@furria/studio/job-view';
 import { jobActionOf } from '@furria/studio/job-view';
-import { setupProgressOf, setupResumeOf, timedStepsOf } from '@furria/studio/setup-progress';
+import { timedStepsOf } from '@furria/studio/setup-progress';
 import type { StepGroup } from '@furria/studio/step-list';
-import {
-  SETUP_OPEN_TEXT,
-  SETUP_RESUME,
-  SETUP_START_SETUP,
-  STEP_LIST_ADD,
-  STEP_LIST_ADD_LABEL,
-} from '@furria/studio/step-setup-copy';
+import { STEP_LIST_ADD, STEP_LIST_ADD_LABEL } from '@furria/studio/step-setup-copy';
 import type { StudioScreen } from '@furria/studio/studio-screen';
 import { markSecondsOf } from '@furria/studio/studio-steps';
 import type { JobConfirm } from '@furria/studio/use-job-confirm';
@@ -19,22 +13,16 @@ import type { StepListPart, StepListRow } from '@furria/studio/use-step-list-row
 import { useStepListRows } from '@furria/studio/use-step-list-rows';
 import { useState } from 'react';
 
-export interface StepListSetup {
-  text: string;
-  action: JobAction;
-}
-
 export interface StepList {
   groups: StepGroup<StepListRow>[];
   parts: ReadonlyMap<number, StepListPart>;
   detail: StepListDetail | null;
   partDetail: StepListPartDetail | null;
   add: JobAction;
-  setup: StepListSetup;
 }
 
 export const useStepList = (screen: StudioScreen, confirm: JobConfirm): StepList => {
-  const { playback, studio } = screen;
+  const { playback } = screen;
   const work = screen.document;
   const { steps, player, length } = playback;
   const moves = usePartMoves(screen);
@@ -42,10 +30,6 @@ export const useStepList = (screen: StudioScreen, confirm: JobConfirm): StepList
   const timed = timedStepsOf(steps);
   const rows = useStepListRows(screen, timed, moves, partId, setPartId, confirm);
   const details = useStepListDetail(screen, timed, moves, partId, setPartId, confirm);
-  const resume = setupResumeOf(
-    setupProgressOf(timed),
-    studio.videos.some((video) => video.placement === 'onTimeline'),
-  );
 
   return {
     groups: rows.groups,
@@ -61,15 +45,5 @@ export const useStepList = (screen: StudioScreen, confirm: JobConfirm): StepList
       },
       { label: STEP_LIST_ADD_LABEL, disabled: length <= 0 },
     ),
-    setup: {
-      text: SETUP_OPEN_TEXT[resume.open](resume.count, resume.total),
-      action: jobActionOf(
-        'setup',
-        resume.open === 'nothing' ? SETUP_START_SETUP : SETUP_RESUME,
-        'steps',
-        screen.openStepSetup,
-        { tone: resume.open === 'nothing' ? 'quiet' : 'accent' },
-      ),
-    },
   };
 };

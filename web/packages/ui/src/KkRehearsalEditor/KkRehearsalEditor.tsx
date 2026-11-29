@@ -13,9 +13,12 @@ import { KkRehearsalEditorClock } from './internal/ui/KkRehearsalEditorClock';
 import { KkRehearsalEditorClose } from './internal/ui/KkRehearsalEditorClose';
 import { KkRehearsalEditorEdge } from './internal/ui/KkRehearsalEditorEdge';
 import { KkRehearsalEditorFact } from './internal/ui/KkRehearsalEditorFact';
+import { KkRehearsalEditorGo } from './internal/ui/KkRehearsalEditorGo';
+import { KkRehearsalEditorMore } from './internal/ui/KkRehearsalEditorMore';
 import { KkRehearsalEditorNote } from './internal/ui/KkRehearsalEditorNote';
 import { KkRehearsalEditorNudge } from './internal/ui/KkRehearsalEditorNudge';
 import { KkRehearsalEditorSaved } from './internal/ui/KkRehearsalEditorSaved';
+import { KkRehearsalEditorShift } from './internal/ui/KkRehearsalEditorShift';
 import { KkRehearsalEditorSong } from './internal/ui/KkRehearsalEditorSong';
 import { KkRehearsalEditorTile } from './internal/ui/KkRehearsalEditorTile';
 import { KkRehearsalEditorTitle } from './internal/ui/KkRehearsalEditorTitle';
@@ -41,6 +44,9 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Fact: KkRehearsalEditorFact,
   Row: KkRehearsalEditorRow,
   Tile: KkRehearsalEditorTile,
+  Go: KkRehearsalEditorGo,
+  More: KkRehearsalEditorMore,
+  Shift: KkRehearsalEditorShift,
   Crop: KkRehearsalEditorCrop,
   Clock: KkRehearsalEditorClock,
   Note: KkRehearsalEditorNote,

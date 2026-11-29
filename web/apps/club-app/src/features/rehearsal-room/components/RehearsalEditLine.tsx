@@ -1,21 +1,24 @@
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import { SONGS_OPEN_LABEL } from '../edit-copy';
+import { editorToolsOf } from '../edit-view';
 import type { EditorSongs } from '../hooks/use-editor-songs';
-import { RehearsalEditLineTools } from './RehearsalEditLineTools';
 import { RehearsalEditPicture } from './RehearsalEditPicture';
-import { RehearsalEditSongTools } from './RehearsalEditSongTools';
 import { RehearsalEditStrip } from './RehearsalEditStrip';
+import { RehearsalEditTools } from './RehearsalEditTools';
 import { RehearsalPracticeDock } from './RehearsalPracticeDock';
-
-const NO_CUT_AWAY = [] as const;
 
 interface RehearsalEditLineProps {
   songs: EditorSongs;
   onOpenSongs: () => void;
+  onOpenTaps: (fromSeconds: number) => void;
 }
 
-export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({ songs, onOpenSongs }) => {
+export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
+  songs,
+  onOpenSongs,
+  onOpenTaps,
+}) => {
   const { practice } = useEditor();
   const { selected } = songs;
   const stripSongs = {
@@ -25,19 +28,14 @@ export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({ songs, onOpenSon
   };
   const songList =
     songs.chain.length === 0 ? null : { label: SONGS_OPEN_LABEL, onOpen: onOpenSongs };
-  const tools =
-    selected === null ? (
-      <RehearsalEditLineTools chain={songs.chain} />
-    ) : (
-      <RehearsalEditSongTools songs={songs} selected={selected} />
-    );
+  const tools = editorToolsOf(selected, practice.step);
 
   return (
     <>
       <RehearsalEditPicture />
-      <RehearsalEditStrip songs={stripSongs} cutAway={NO_CUT_AWAY} songList={songList} />
+      <RehearsalEditStrip songs={stripSongs} songList={songList} />
       <RehearsalPracticeDock practice={practice} />
-      {tools}
+      <RehearsalEditTools tools={tools} songs={songs} onOpenTaps={onOpenTaps} />
     </>
   );
 };

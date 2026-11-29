@@ -10,6 +10,7 @@ export const SETTINGS_PATH = '/acts/$actId/settings';
 export const EDIT_HISTORY_PATH = '/acts/$actId/edit/history';
 export const EDIT_SONGS_PATH = '/acts/$actId/edit/songs';
 export const EDIT_CROP_PATH = '/acts/$actId/edit/songs/$songId/crop';
+export const EDIT_TAPS_PATH = '/acts/$actId/edit/steps/new';
 
 export interface RehearsalLink {
   to: string;
@@ -87,5 +88,10 @@ export const editCropLinkOf = (
   to: EDIT_CROP_PATH,
   params: { actId: String(actId), songId: String(songId) },
   search,
+  resetScroll: false,
+});
+
+export const editTapsLinkOf = (actId: number, search: ActOriginSearch): RehearsalLink => ({
+  ...linkOf(EDIT_TAPS_PATH, actId, search),
   resetScroll: false,
 });

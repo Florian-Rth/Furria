@@ -4,6 +4,7 @@ import { musicSegmentsOf } from '@furria/studio/music-timeline';
 import { playerKeyActionsOf } from '@furria/studio/practice-key-actions';
 import type { SongCrop } from '@furria/studio/song-crop';
 import { songCropOf } from '@furria/studio/song-crop';
+import type { StudioChange } from '@furria/studio/studio-changes';
 import { useCarriedLine } from '@furria/studio/use-carried-line';
 import type { Practice } from '@furria/studio/use-practice';
 import { usePractice } from '@furria/studio/use-practice';
@@ -31,6 +32,11 @@ export interface EditorSave {
   retry: () => void;
 }
 
+export interface EditorEdits {
+  change: (change: StudioChange, undoText: string, undoFact?: string) => void;
+  newLocalId: () => number;
+}
+
 export interface EditorScreen {
   actId: number;
   title: string;
@@ -44,6 +50,7 @@ export interface EditorScreen {
   save: EditorSave;
   undo: EditorUndo;
   writes: SongWrites;
+  edits: EditorEdits;
 }
 
 export const useEditorScreen = (
@@ -78,5 +85,13 @@ export const useEditorScreen = (
     save: { status: controls.status ?? 'saved', retry: controls.retry },
     undo,
     writes,
+    edits: {
+      change: (change, undoText, undoFact) => {
+        if (work.change(change)) {
+          undo.name({ text: undoText, fact: undoFact ?? null });
+        }
+      },
+      newLocalId: work.newLocalId,
+    },
   };
 };

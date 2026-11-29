@@ -22,6 +22,7 @@ const WATCH_INTERVAL_MS = 200;
 const FINISHED_RUN_GRACE_SECONDS = 1;
 const CLICK_SECONDS = 0.06;
 const CLICK_PEAK_GAIN = 0.6;
+const SOFT_CLICK_PEAK_GAIN = 0.25;
 const CLICK_SILENT_GAIN = 0.0001;
 const CLICK_HERTZ = 1046;
 const ACCENT_CLICK_HERTZ = 1568;
@@ -46,6 +47,7 @@ export interface MixPlayer {
   setLoop: (range: TimelineRange | null) => void;
   setRate: (rate: number) => void;
   setCountIn: (beats: number) => void;
+  click: () => void;
   position: () => number;
   leadCount: () => number | null;
   state: () => MixPlayerState;
@@ -65,12 +67,17 @@ interface MixLead {
 
 const leadStartOf = (lead: MixLead): number => lead.musicStart - lead.countIn.leadSeconds;
 
-const scheduleClick = (audio: AudioContext, at: number, accent: boolean): MixClick => {
+const scheduleClick = (
+  audio: AudioContext,
+  at: number,
+  accent: boolean,
+  peakGain: number = CLICK_PEAK_GAIN,
+): MixClick => {
   const tone = audio.createOscillator();
   const level = audio.createGain();
   tone.frequency.value = accent ? ACCENT_CLICK_HERTZ : CLICK_HERTZ;
   level.gain.setValueAtTime(CLICK_SILENT_GAIN, at);
-  level.gain.exponentialRampToValueAtTime(CLICK_PEAK_GAIN, at + CLICK_SECONDS / 6);
+  level.gain.exponentialRampToValueAtTime(peakGain, at + CLICK_SECONDS / 6);
   level.gain.exponentialRampToValueAtTime(CLICK_SILENT_GAIN, at + CLICK_SECONDS);
   tone.connect(level);
   level.connect(audio.destination);
@@ -345,6 +352,10 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
     },
     setCountIn: (beats) => {
       publish({ countInBeats: beats });
+    },
+    click: () => {
+      const audio = sharedAudioContext();
+      scheduleClick(audio, audio.currentTime + START_LATENCY_SECONDS, false, SOFT_CLICK_PEAK_GAIN);
     },
     position,
     leadCount: () => {

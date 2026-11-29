@@ -1,4 +1,5 @@
 import type { SaveStatus } from '@furria/studio/autosave';
+import type { StepBorderSide } from '@furria/studio/studio-changes';
 import type { CutEdge } from '@furria/studio/studio-cuts';
 import { clockOf } from '@furria/studio/timeline-step-copy';
 
@@ -31,6 +32,21 @@ export const NUDGES_LABEL = 'Schnitt fein verschieben';
 export const UNDO_TEXT = 'Rückgängig';
 export const SAVE_RETRY_LABEL = 'Erneut speichern';
 export const VIDEO_TITLE = 'Trainervideo';
+export const STEP_STARTS_HERE = 'Schritt beginnt hier';
+export const STEP_ENDS_HERE = 'Schritt endet hier';
+export const TAPS_CANCEL = 'Neue Schritte verwerfen';
+const TAPS_REACHED_STEP = 'bis zum nächsten Schritt';
+const TAPS_REACHED_END = 'bis zum Ende der Musik';
+export const STEP_MORE = 'Mehr zum Schritt';
+export const STEP_MENU_LABEL = 'Mehr zum Schritt';
+export const STEP_NAME = 'Name';
+export const STEP_NAME_TITLE = 'Schritt benennen';
+export const STEP_NAME_SAVE = 'Speichern';
+export const STEP_NAME_SHEET_ID = 'rehearsal-step-name';
+export const STEP_DELETE = 'Löschen';
+export const BORDER_FITS = 'Passt';
+const END_SHIFT = 'Ende';
+const START_SHIFT = 'Anfang';
 export const VERSIONS_LABEL = 'Gespeicherte Fassungen';
 export const VERSION_CURRENT = 'aktuell';
 export const VERSION_RESTORE = 'Wiederherstellen';
@@ -108,3 +124,54 @@ export const SONGS_REORDERED = 'Reihenfolge der Songs geändert';
 
 export const versionRestoredOf = (version: number): string =>
   `Fassung ${version} wiederhergestellt`;
+
+const SHIFT_TEXT: Record<StepBorderSide, string> = { start: START_SHIFT, end: END_SHIFT };
+
+export const shiftTextOf = (border: StepBorderSide): string => SHIFT_TEXT[border];
+
+export const shiftLabelOf = (border: StepBorderSide): string =>
+  `${SHIFT_TEXT[border]} des Schritts verschieben`;
+
+export const earlierLabelOf = (border: StepBorderSide): string => `${SHIFT_TEXT[border]} früher`;
+
+export const laterLabelOf = (border: StepBorderSide): string => `${SHIFT_TEXT[border]} später`;
+
+export const checkFactOf = (border: StepBorderSide): string => `${SHIFT_TEXT[border]} prüfen`;
+
+export const mergeWithOf = (number: number): string => `Mit Schritt ${number} zusammenlegen`;
+
+const openStepTitleOf = (startSeconds: number): string => `ab ${clockOf(startSeconds)}`;
+
+const MUSIC_END_TOLERANCE_SECONDS = 0.01;
+
+export const tapsTitleOf = (open: number | null, limit: number, length: number): string => {
+  if (open !== null) {
+    return openStepTitleOf(open);
+  }
+
+  return limit >= length - MUSIC_END_TOLERANCE_SECONDS ? TAPS_REACHED_END : TAPS_REACHED_STEP;
+};
+
+export const newStepsOf = (count: number): string | null => (count === 0 ? null : `${count} neu`);
+
+export const tappedTagOf = (number: number, count: number | null): string =>
+  count === null ? `Schritt ${number}` : `Schritt ${number} · auf ${count}`;
+
+export const stepsMadeOf = (count: number): string =>
+  count === 1 ? '1 Schritt angelegt' : `${count} Schritte angelegt`;
+
+export const stepSplitOf = (number: number): string => `Schritt ${number} geteilt`;
+
+export const STEPS_MERGED = 'Zusammengelegt';
+
+export const mergedStepsOf = (number: number): string => `Schritt ${number} und ${number + 1}`;
+
+export const stepDeletedOf = (number: number): string => `Schritt ${number} gelöscht`;
+
+export const stepRenamedOf = (number: number): string => `Schritt ${number} umbenannt`;
+
+export const borderMovedOf = (border: StepBorderSide, number: number): string =>
+  `${SHIFT_TEXT[border]} von Schritt ${number} verschoben`;
+
+export const borderCheckedOf = (border: StepBorderSide, number: number): string =>
+  `${SHIFT_TEXT[border]} von Schritt ${number} passt`;

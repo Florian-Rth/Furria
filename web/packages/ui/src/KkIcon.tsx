@@ -75,6 +75,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
+import MergeOutlinedIcon from '@mui/icons-material/MergeOutlined';
 import MonitorHeartOutlinedIcon from '@mui/icons-material/MonitorHeartOutlined';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -113,6 +114,7 @@ import ShortTextOutlinedIcon from '@mui/icons-material/ShortTextOutlined';
 import SkipNextRoundedIcon from '@mui/icons-material/SkipNextRounded';
 import SkipPreviousRoundedIcon from '@mui/icons-material/SkipPreviousRounded';
 import SportsBarOutlinedIcon from '@mui/icons-material/SportsBarOutlined';
+import StartOutlinedIcon from '@mui/icons-material/StartOutlined';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import StraightenOutlinedIcon from '@mui/icons-material/StraightenOutlined';
@@ -267,7 +269,9 @@ export type KkIconName =
   | 'split'
   | 'history'
   | 'moveUp'
-  | 'moveDown';
+  | 'moveDown'
+  | 'merge'
+  | 'stepStart';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -416,6 +420,8 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   history: HistoryOutlinedIcon,
   moveUp: ArrowUpwardOutlinedIcon,
   moveDown: ArrowDownwardOutlinedIcon,
+  merge: MergeOutlinedIcon,
+  stepStart: StartOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {
