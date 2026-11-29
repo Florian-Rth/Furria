@@ -1,5 +1,6 @@
 using System.Data;
 using System.Diagnostics.Contracts;
+using Furria.Application.Authorization;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Application.Studio;
@@ -66,7 +67,8 @@ public sealed class ActStudioService
         var editorship = await _gate.EditorshipOfAsync(accountId, act, ct);
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
         var canEditSettings = scope is not null && scope.Covers(act.Group?.GroupId);
-        var seesStudio = editorship.InCast || editorship.LeadsGroup;
+        var seesStudio =
+            editorship.InCast || editorship.LeadsGroup || await ReadsEveryDanceAsync(accountId, ct);
         var editable = ActStudioGate.IsEditable(act);
         if (!seesStudio && !canEditSettings && !await BelongsToGroupAsync(accountId, act, ct))
             return Result<ActStudioDetails>.Forbidden(NoTieMessage);
@@ -198,7 +200,9 @@ public sealed class ActStudioService
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
         var manages = scope?.Covers(groupId) == true;
         var mayLook =
-            manages || await _authorizer.IsGroupMemberOrAdminAsync(accountId, groupId, ct);
+            manages
+            || await _authorizer.IsGroupMemberOrAdminAsync(accountId, groupId, ct)
+            || await ReadsEveryDanceAsync(accountId, ct);
         if (!mayLook)
             return Result<GroupDancesDetails>.Forbidden(NoTieMessage);
 
@@ -234,6 +238,9 @@ public sealed class ActStudioService
             BySession(dances, ClubSession.RelevantYearOf(ClubClock.Today(_timeProvider)))
         );
     }
+
+    private Task<bool> ReadsEveryDanceAsync(int accountId, CancellationToken ct) =>
+        _authorizer.IsGrantedAsync(accountId, FurriaPermissions.ActsReadDances, ct);
 
     private async Task<bool> BelongsToGroupAsync(
         int accountId,

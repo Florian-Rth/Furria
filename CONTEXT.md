@@ -890,7 +890,9 @@ Where a group meets a dance **act**'s training material: its landing, *Üben* an
 for its editors *Bearbeiten* and *Einstellungen*. It is reached from the group hub (one row per
 dance of the relevant session, *Frühere Sessionen* below) and from the Start tile *Üben*, and is
 marked Beta. Only dance acts have one; an ended session's Probenraum is read-only, practice still
-works (ruled 2026-11-27, Probenraum rework).
+works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Tänze aller Gruppen
+ansehen* (`acts.read_dances`) opens every group's Probenraum read-only from its group hub (ruled
+2026-11-29).
 _UI copy_: Probenraum, Üben, Schritte, Bearbeiten, Einstellungen, Frühere Sessionen
 _Avoid_: Sessionsauftritt or *Stück* in member-facing copy; studio, hall mode, *Gruppentraining*
 (retired 2026-11-27)
@@ -911,8 +913,9 @@ evening cast, stand-in, evening copy (retired 2026-11-28)
 **Co-editor** (act):
 A member of the act's group whom a **group admin** has entrusted with one **act**'s training
 material — she edits it like the group admin does, but never the act's group. The
-group (the act's cast) sees the training material; planners open the act page too, but without
-it; anyone else is refused. Only a group member can be made a co-editor, and only while the act
+group (the act's cast) sees the training material, and so does anyone granted *Tänze aller
+Gruppen ansehen* (`acts.read_dances`), read-only (ruled 2026-11-29); planners open the act page
+too, but without it; anyone else is refused. Only a group member can be made a co-editor, and only while the act
 is neither archived nor closed; leaving the group ends it (built 2026-10-29, RFC 0001 phase 5;
 cast = group 2026-11-28).
 _UI copy_: *Bearbeiten mit*, *mitbearbeiten*

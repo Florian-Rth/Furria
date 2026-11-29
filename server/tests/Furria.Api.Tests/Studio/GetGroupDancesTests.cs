@@ -124,13 +124,14 @@ public sealed class GetGroupDancesTests : IClassFixture<ApiTestFixture>
     [Theory]
     [InlineData(GardeAdmin, true)]
     [InlineData(Anna, false)]
+    [InlineData(Clara, false)]
     public async Task Should_ListAnArchivedDanceAmongEarlierOnes_When_TheViewerManagesTheGroup(
         string viewer,
         bool listed
     )
     {
         var ct = TestContext.Current.CancellationToken;
-        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var ctx = await _fixture.BuildAsync(GardeWithDanceReader(_fixture.Today), ct);
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
         await GardetanzAsync(ctx, ct);
         var archivedId = await GardetanzAsync(ctx, ct, name: "Alter Tanz");

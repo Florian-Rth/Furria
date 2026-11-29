@@ -85,6 +85,28 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_ShowTheStudioReadOnly_When_TheViewerMayReadEveryGroupsDances()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceReader(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+
+        var studio = await StudioOfAsync(clara, actId);
+
+        Assert.Equal(
+            (false, false, false, false),
+            (
+                studio.Viewer.InCast,
+                studio.Viewer.CanEditSettings,
+                studio.Viewer.CanEditStudio,
+                studio.Viewer.CanGrantCoEditors
+            )
+        );
+        Assert.NotNull(studio.Studio);
+    }
+
+    [Fact]
     public async Task Should_OfferOnlyTheSettingsToRestoreIt_When_TheActIsArchived()
     {
         var ct = TestContext.Current.CancellationToken;

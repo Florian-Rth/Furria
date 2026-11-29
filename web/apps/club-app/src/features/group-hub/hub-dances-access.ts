@@ -5,8 +5,12 @@ export interface HubDancesAccess {
   creates: boolean;
 }
 
-export const toHubDancesAccess = (hub: GroupHub, plansRunningOrder: boolean): HubDancesAccess => {
+export const toHubDancesAccess = (
+  hub: GroupHub,
+  plansRunningOrder: boolean,
+  readsEveryDance: boolean,
+): HubDancesAccess => {
   const creates = hub.viewerIsAdmin || plansRunningOrder;
 
-  return { sees: creates || hub.viewerIsMember, creates };
+  return { sees: creates || hub.viewerIsMember || readsEveryDance, creates };
 };
