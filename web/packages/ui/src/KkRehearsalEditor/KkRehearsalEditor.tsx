@@ -31,6 +31,7 @@ import { KkRehearsalEditorUndo } from './internal/ui/KkRehearsalEditorUndo';
 import { KkRehearsalEditorUpload } from './internal/ui/KkRehearsalEditorUpload';
 import { KkRehearsalEditorValue } from './internal/ui/KkRehearsalEditorValue';
 import { KkRehearsalEditorVersion } from './internal/ui/KkRehearsalEditorVersion';
+import { KkRehearsalEditorVideo } from './internal/ui/KkRehearsalEditorVideo';
 
 export type { KkRehearsalEditorTone } from './internal/editor-paint';
 export type { KkRehearsalEditorLooseKey } from './internal/ui/KkRehearsalEditorLoose';
@@ -39,6 +40,7 @@ export type { KkRehearsalEditorSaveState } from './internal/ui/KkRehearsalEditor
 export type { KkRehearsalEditorStillState } from './internal/ui/KkRehearsalEditorStill';
 export type { KkRehearsalEditorEmphasis } from './internal/ui/KkRehearsalEditorTile';
 export type { KkRehearsalEditorVersionMark } from './internal/ui/KkRehearsalEditorVersion';
+export type { KkRehearsalEditorVideoKey } from './internal/ui/KkRehearsalEditorVideo';
 
 export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Picture: KkRehearsalEditorPicture,
@@ -69,6 +71,7 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Song: KkRehearsalEditorSong,
   Insert: KkRehearsalEditorInsert,
   Loose: KkRehearsalEditorLoose,
+  Video: KkRehearsalEditorVideo,
   FilePick: KkRehearsalEditorFilePick,
   Version: KkRehearsalEditorVersion,
   Rail: KkRehearsalEditorRail,

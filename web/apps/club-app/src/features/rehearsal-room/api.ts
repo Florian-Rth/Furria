@@ -2,8 +2,8 @@ import type { SongReturn } from '@furria/studio/song-return';
 import { songOrderOf } from '@furria/studio/song-return';
 import type { ReturnSlot, StepReturn } from '@furria/studio/step-return';
 import type { SongSettings } from '@furria/studio/studio-document';
+import type { SongSplitInput } from '@furria/studio/studio-music';
 import type { VideoAlignment } from '@furria/studio/studio-schemas';
-import type { StudioSongSplit } from '@furria/studio/studio-screen';
 import type { SpotHolders } from '@furria/studio/studio-spots';
 import type { KkNoticeRequest } from '@furria/ui/KkNotice';
 import type { UseMutationResult } from '@tanstack/react-query';
@@ -130,7 +130,7 @@ export interface SongAdding {
 
 export interface SongWrites {
   cut: UseMutationResult<void, Error, SongCutWrite>;
-  split: UseMutationResult<SplitSong, Error, StudioSongSplit>;
+  split: UseMutationResult<SplitSong, Error, SongSplitInput>;
   unsplit: UseMutationResult<void, Error, SongUnsplit>;
   order: UseMutationResult<void, Error, readonly number[]>;
   add: UseMutationResult<number[], Error, SongAdding>;
@@ -248,7 +248,7 @@ export const useSongWrites = (actId: number): SongWrites => {
     key,
   });
   const split = useApiMutation({
-    request: (input: StudioSongSplit, accessToken) =>
+    request: (input: SongSplitInput, accessToken) =>
       throughStudioEditor(actId, () => requestSongSplit(actId, input, accessToken)),
     changes: SONG_CHANGES,
     notice,

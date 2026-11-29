@@ -17,9 +17,9 @@ import { TimelineVideosRow } from './internal/ui/TimelineVideosRow';
 import { TimelineWaveRow } from './internal/ui/TimelineWaveRow';
 import type {
   TimelineKeysLayer,
+  TimelineLaneList,
   TimelinePartsLayer,
   TimelinePlayheadTag as TimelinePlayheadTagLayer,
-  TimelineSongList,
   TimelineStepsLayer,
   TimelineVideosLayer,
   TimelineWaveLayer,
@@ -29,6 +29,12 @@ import { TIMELINE_ROW_LABELS } from './timeline-copy';
 import type { TimelineDensity } from './timeline-geometry';
 import { laneKeysShownOf } from './timeline-geometry';
 import type { CentreScrub } from './use-centre-scrub';
+
+const laneActionOf = (
+  lane: KkTimelineLaneKind,
+  list: TimelineLaneList | null,
+): KkTimelineLaneAction | null =>
+  list === null ? null : { lane, label: list.label, onPress: list.onOpen };
 
 interface StudioTimelineProps {
   label: string;
@@ -41,7 +47,8 @@ interface StudioTimelineProps {
   steps?: TimelineStepsLayer | null;
   videos?: TimelineVideosLayer | null;
   keys?: TimelineKeysLayer | null;
-  songList?: TimelineSongList | null;
+  songList?: TimelineLaneList | null;
+  videoList?: TimelineLaneList | null;
   overlay?: ReactNode;
   focus?: KkTimelineLaneKind | null;
   playheadTag?: TimelinePlayheadTagLayer | null;
@@ -60,6 +67,7 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
   videos = null,
   keys = null,
   songList = null,
+  videoList = null,
   overlay = null,
   focus = null,
   playheadTag = null,
@@ -92,14 +100,15 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
       {overlay}
     </>
   );
-  const laneAction: KkTimelineLaneAction | null =
-    songList === null ? null : { lane: 'wave', label: songList.label, onPress: songList.onOpen };
+  const laneActions = [laneActionOf('wave', songList), laneActionOf('videos', videoList)].filter(
+    (action) => action !== null,
+  );
   const laneKeys = laneKeysShownOf(density) ? (
     <KkTimeline.LaneKeys
       rows={rows}
       labels={TIMELINE_ROW_LABELS}
       focus={focus}
-      action={laneAction}
+      actions={laneActions}
     />
   ) : null;
 

@@ -1,6 +1,6 @@
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import { StudioTimeline } from '@furria/studio/StudioTimeline';
-import type { TimelineSongList } from '@furria/studio/studio-timeline-layers';
+import type { TimelineLaneList } from '@furria/studio/studio-timeline-layers';
 import { TimelineFlash } from '@furria/studio/TimelineFlash';
 import { TimelineLoose } from '@furria/studio/TimelineLoose';
 import { TimelineOpenStep } from '@furria/studio/TimelineOpenStep';
@@ -22,7 +22,8 @@ const NO_CUT_AWAY: readonly TimelineRange[] = [];
 interface RehearsalEditStripProps {
   songs: EditorStripSongs | null;
   cutAway?: readonly TimelineRange[];
-  songList: TimelineSongList | null;
+  songList: TimelineLaneList | null;
+  videoList?: TimelineLaneList | null;
   draft?: TapDraft | null;
   pickedStepId?: number | null;
   loose?: EditorStripLoose | null;
@@ -34,6 +35,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   songs,
   cutAway = NO_CUT_AWAY,
   songList,
+  videoList = null,
   draft = null,
   pickedStepId = null,
   loose = null,
@@ -68,7 +70,8 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
       </>
     ),
   };
-  const videoLane = strip.videos.length === 0 ? null : { blocks: strip.videos };
+  const videoLane =
+    strip.videos.length === 0 && videoList === null ? null : { blocks: strip.videos };
   const ruler = density === 'track';
   const tag = ruler ? strip.tag : null;
 
@@ -84,6 +87,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
         steps={steps}
         videos={videoLane}
         songList={songList}
+        videoList={videoList}
         playheadTag={tag}
         ruler={ruler}
       />

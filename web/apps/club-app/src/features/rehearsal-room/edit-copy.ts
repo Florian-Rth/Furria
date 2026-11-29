@@ -5,6 +5,7 @@ import { cutClockOf } from '@furria/studio/studio-copy';
 import type { CutEdge } from '@furria/studio/studio-cuts';
 import { clockOf } from '@furria/studio/timeline-step-copy';
 import type { KkIconName } from '@furria/ui/KkIcon';
+import type { VideoPlaceState } from './edit-view';
 import type { UndoAction } from './hooks/use-editor-undo';
 
 export const EDITOR_SCREEN_LABEL = 'Bearbeiten';
@@ -59,6 +60,9 @@ export const VIDEO_CHECKED = 'Video geprüft';
 export const VIDEO_MOVED = 'Video verschoben';
 export const VIDEO_UPLOAD_LABEL = 'Video wird hochgeladen';
 export const VIDEO_UPLOAD_DISMISS = 'Fehlgeschlagenes Hochladen ausblenden';
+export const VIDEOS_TITLE = 'Videos';
+export const VIDEOS_OPEN_LABEL = 'Alle Videos';
+export const NO_VIDEOS = 'Noch keine Videos';
 export const STEP_STARTS_HERE = 'Schritt beginnt hier';
 export const STEP_ENDS_HERE = 'Schritt endet hier';
 export const TAPS_CANCEL = 'Neue Schritte verwerfen';
@@ -476,6 +480,28 @@ export const videoPlacedTextOf = (stepsText: string | null, startSeconds: number
 
 export const videoNudgeLabelOf = (delta: number): string =>
   `Video ${String(Math.abs(delta)).replace('.', ',')} s ${delta > 0 ? 'später' : 'früher'}`;
+
+export const VIDEO_PLACE_TEXT: Record<Exclude<VideoPlaceState, 'placed'>, string> = {
+  processing: VIDEO_WAITING,
+  failed: 'Ließ sich nicht vorbereiten',
+  noMusic: NO_MUSIC,
+  cutAway: 'Musik dazu weggeschnitten',
+  musicMissing: 'Song dazu entfernt',
+  aligning: 'Wird angelegt …',
+  notFound: VIDEO_NOT_FOUND,
+};
+
+export const placedVideoMetaOf = (stepsText: string | null, unsure: boolean): string => {
+  const steps = stepsText ?? VIDEO_NO_STEP;
+
+  return unsure ? `${steps} · ${VIDEO_UNSURE}` : steps;
+};
+
+export const videoShowLabelOf = (title: string): string => `${title} an der Linie zeigen`;
+
+export const videoCheckLabelOf = (title: string): string => `${title} an der Linie prüfen`;
+
+export const videoDeleteLabelOf = (title: string): string => `${title} löschen`;
 
 export const videoUploadTextOf = (count: number, meta: string): string =>
   count === 1 ? `Video · ${meta}` : `${count} Videos · ${meta}`;

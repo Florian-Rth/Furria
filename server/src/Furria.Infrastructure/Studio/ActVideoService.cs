@@ -173,25 +173,6 @@ public sealed class ActVideoService
         return preferred == 0 ? Result.NotFound(UnknownVideoMessage) : Result.Success();
     }
 
-    public async Task<Result> RemoveAsync(
-        int accountId,
-        ActVideoCommand command,
-        CancellationToken ct
-    )
-    {
-        var editable = await _gate.EditableStudioAsync(accountId, command.ActId, ct);
-        if (!editable.IsSuccess)
-            return editable;
-
-        var removed = await _dbContext
-            .MediaItems.Where(item =>
-                VideoRowsOf(command.ActId, command.VideoId).Any(row => row.MediaItemId == item.Id)
-            )
-            .ExecuteDeleteAsync(ct);
-
-        return removed == 0 ? Result.NotFound(UnknownVideoMessage) : Result.Success();
-    }
-
     private async Task<Result> PlaceAtAsync(
         ActVideo video,
         double startSeconds,

@@ -117,7 +117,6 @@ import { Route as AppBeerListManageDrinksRouteImport } from './routes/_app/beer-
 import { Route as AppBeerListManageCratesRouteImport } from './routes/_app/beer-list_.manage.crates'
 import { Route as AppBeerListManageCodeRouteImport } from './routes/_app/beer-list_.manage.code'
 import { Route as AppAnnouncementsAnnouncementIdEditRouteImport } from './routes/_app/announcements_.$announcementId_.edit'
-import { Route as AppActsActIdVideosRouteImport } from './routes/_app/acts_.$actId_.videos'
 import { Route as AppActsActIdStepsRouteImport } from './routes/_app/acts_.$actId_.steps'
 import { Route as AppActsActIdSettingsRouteImport } from './routes/_app/acts_.$actId_.settings'
 import { Route as AppActsActIdPracticeRouteImport } from './routes/_app/acts_.$actId_.practice'
@@ -148,6 +147,7 @@ import { Route as AppBeerListManagePotsBeerPotIdRouteImport } from './routes/_ap
 import { Route as AppBeerListManagePersonsPersonIdRouteImport } from './routes/_app/beer-list_.manage.persons.$personId'
 import { Route as AppBeerListManageDrinksBeerDrinkIdRouteImport } from './routes/_app/beer-list_.manage.drinks_.$beerDrinkId'
 import { Route as AppActsActIdStepsStepIdRouteImport } from './routes/_app/acts_.$actId_.steps.$stepId'
+import { Route as AppActsActIdEditVideosRouteImport } from './routes/_app/acts_.$actId_.edit.videos'
 import { Route as AppActsActIdEditSongsRouteImport } from './routes/_app/acts_.$actId_.edit.songs'
 import { Route as AppActsActIdEditOpeningRouteImport } from './routes/_app/acts_.$actId_.edit.opening'
 import { Route as AppActsActIdEditHistoryRouteImport } from './routes/_app/acts_.$actId_.edit.history'
@@ -168,7 +168,7 @@ import { Route as AppManageKeysVenueIdHoldingsNewRouteImport } from './routes/_a
 import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId_.edit'
 import { Route as AppActsActIdEditStepsNewRouteImport } from './routes/_app/acts_.$actId_.edit.steps.new'
 import { Route as AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport } from './routes/_app/_personal.profile_.security_.passkeys.$passkeyId'
-import { Route as AppActsActIdEditVideosVideoIdCheckRouteImport } from './routes/_app/acts_.$actId_.edit.videos.$videoId.check'
+import { Route as AppActsActIdEditVideosVideoIdCheckRouteImport } from './routes/_app/acts_.$actId_.edit.videos_.$videoId.check'
 import { Route as AppActsActIdEditStepsStepIdWayRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.way'
 import { Route as AppActsActIdEditStepsStepIdSwapRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.swap'
 import { Route as AppActsActIdEditStepsStepIdFormationRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.formation'
@@ -731,11 +731,6 @@ const AppAnnouncementsAnnouncementIdEditRoute =
     path: '/announcements/$announcementId/edit',
     getParentRoute: () => AppRoute,
   } as any)
-const AppActsActIdVideosRoute = AppActsActIdVideosRouteImport.update({
-  id: '/acts_/$actId_/videos',
-  path: '/acts/$actId/videos',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppActsActIdStepsRoute = AppActsActIdStepsRouteImport.update({
   id: '/acts_/$actId_/steps',
   path: '/acts/$actId/steps',
@@ -910,6 +905,11 @@ const AppActsActIdStepsStepIdRoute = AppActsActIdStepsStepIdRouteImport.update({
   path: '/$stepId',
   getParentRoute: () => AppActsActIdStepsRoute,
 } as any)
+const AppActsActIdEditVideosRoute = AppActsActIdEditVideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
+  getParentRoute: () => AppActsActIdEditRoute,
+} as any)
 const AppActsActIdEditSongsRoute = AppActsActIdEditSongsRouteImport.update({
   id: '/songs',
   path: '/songs',
@@ -1029,7 +1029,7 @@ const AppPersonalProfileSecurityPasskeysPasskeyIdRoute =
   } as any)
 const AppActsActIdEditVideosVideoIdCheckRoute =
   AppActsActIdEditVideosVideoIdCheckRouteImport.update({
-    id: '/videos/$videoId/check',
+    id: '/videos_/$videoId/check',
     path: '/videos/$videoId/check',
     getParentRoute: () => AppActsActIdEditRoute,
   } as any)
@@ -1132,7 +1132,6 @@ export interface FileRoutesByFullPath {
   '/acts/$actId/practice': typeof AppActsActIdPracticeRoute
   '/acts/$actId/settings': typeof AppActsActIdSettingsRoute
   '/acts/$actId/steps': typeof AppActsActIdStepsRouteWithChildren
-  '/acts/$actId/videos': typeof AppActsActIdVideosRoute
   '/announcements/$announcementId/edit': typeof AppAnnouncementsAnnouncementIdEditRoute
   '/beer-list/manage/code': typeof AppBeerListManageCodeRoute
   '/beer-list/manage/crates': typeof AppBeerListManageCratesRoute
@@ -1177,6 +1176,7 @@ export interface FileRoutesByFullPath {
   '/acts/$actId/edit/history': typeof AppActsActIdEditHistoryRoute
   '/acts/$actId/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/acts/$actId/edit/songs': typeof AppActsActIdEditSongsRoute
+  '/acts/$actId/edit/videos': typeof AppActsActIdEditVideosRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/beer-list/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
@@ -1293,7 +1293,6 @@ export interface FileRoutesByTo {
   '/acts/$actId/practice': typeof AppActsActIdPracticeRoute
   '/acts/$actId/settings': typeof AppActsActIdSettingsRoute
   '/acts/$actId/steps': typeof AppActsActIdStepsRouteWithChildren
-  '/acts/$actId/videos': typeof AppActsActIdVideosRoute
   '/announcements/$announcementId/edit': typeof AppAnnouncementsAnnouncementIdEditRoute
   '/beer-list/manage/code': typeof AppBeerListManageCodeRoute
   '/beer-list/manage/crates': typeof AppBeerListManageCratesRoute
@@ -1338,6 +1337,7 @@ export interface FileRoutesByTo {
   '/acts/$actId/edit/history': typeof AppActsActIdEditHistoryRoute
   '/acts/$actId/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/acts/$actId/edit/songs': typeof AppActsActIdEditSongsRoute
+  '/acts/$actId/edit/videos': typeof AppActsActIdEditVideosRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/beer-list/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
@@ -1460,7 +1460,6 @@ export interface FileRoutesById {
   '/_app/acts_/$actId_/practice': typeof AppActsActIdPracticeRoute
   '/_app/acts_/$actId_/settings': typeof AppActsActIdSettingsRoute
   '/_app/acts_/$actId_/steps': typeof AppActsActIdStepsRouteWithChildren
-  '/_app/acts_/$actId_/videos': typeof AppActsActIdVideosRoute
   '/_app/announcements_/$announcementId_/edit': typeof AppAnnouncementsAnnouncementIdEditRoute
   '/_app/beer-list_/manage/code': typeof AppBeerListManageCodeRoute
   '/_app/beer-list_/manage/crates': typeof AppBeerListManageCratesRoute
@@ -1505,6 +1504,7 @@ export interface FileRoutesById {
   '/_app/acts_/$actId_/edit/history': typeof AppActsActIdEditHistoryRoute
   '/_app/acts_/$actId_/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/_app/acts_/$actId_/edit/songs': typeof AppActsActIdEditSongsRoute
+  '/_app/acts_/$actId_/edit/videos': typeof AppActsActIdEditVideosRoute
   '/_app/acts_/$actId_/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
   '/_app/beer-list_/manage/drinks_/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/_app/beer-list_/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
@@ -1547,7 +1547,7 @@ export interface FileRoutesById {
   '/_app/acts_/$actId_/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/way': typeof AppActsActIdEditStepsStepIdWayRoute
-  '/_app/acts_/$actId_/edit/videos/$videoId/check': typeof AppActsActIdEditVideosVideoIdCheckRoute
+  '/_app/acts_/$actId_/edit/videos_/$videoId/check': typeof AppActsActIdEditVideosVideoIdCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1625,7 +1625,6 @@ export interface FileRouteTypes {
     | '/acts/$actId/practice'
     | '/acts/$actId/settings'
     | '/acts/$actId/steps'
-    | '/acts/$actId/videos'
     | '/announcements/$announcementId/edit'
     | '/beer-list/manage/code'
     | '/beer-list/manage/crates'
@@ -1670,6 +1669,7 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/history'
     | '/acts/$actId/edit/opening'
     | '/acts/$actId/edit/songs'
+    | '/acts/$actId/edit/videos'
     | '/acts/$actId/steps/$stepId'
     | '/beer-list/manage/drinks/$beerDrinkId'
     | '/beer-list/manage/persons/$personId'
@@ -1786,7 +1786,6 @@ export interface FileRouteTypes {
     | '/acts/$actId/practice'
     | '/acts/$actId/settings'
     | '/acts/$actId/steps'
-    | '/acts/$actId/videos'
     | '/announcements/$announcementId/edit'
     | '/beer-list/manage/code'
     | '/beer-list/manage/crates'
@@ -1831,6 +1830,7 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/history'
     | '/acts/$actId/edit/opening'
     | '/acts/$actId/edit/songs'
+    | '/acts/$actId/edit/videos'
     | '/acts/$actId/steps/$stepId'
     | '/beer-list/manage/drinks/$beerDrinkId'
     | '/beer-list/manage/persons/$personId'
@@ -1952,7 +1952,6 @@ export interface FileRouteTypes {
     | '/_app/acts_/$actId_/practice'
     | '/_app/acts_/$actId_/settings'
     | '/_app/acts_/$actId_/steps'
-    | '/_app/acts_/$actId_/videos'
     | '/_app/announcements_/$announcementId_/edit'
     | '/_app/beer-list_/manage/code'
     | '/_app/beer-list_/manage/crates'
@@ -1997,6 +1996,7 @@ export interface FileRouteTypes {
     | '/_app/acts_/$actId_/edit/history'
     | '/_app/acts_/$actId_/edit/opening'
     | '/_app/acts_/$actId_/edit/songs'
+    | '/_app/acts_/$actId_/edit/videos'
     | '/_app/acts_/$actId_/steps/$stepId'
     | '/_app/beer-list_/manage/drinks_/$beerDrinkId'
     | '/_app/beer-list_/manage/persons/$personId'
@@ -2039,7 +2039,7 @@ export interface FileRouteTypes {
     | '/_app/acts_/$actId_/edit/steps/$stepId/formation'
     | '/_app/acts_/$actId_/edit/steps/$stepId/swap'
     | '/_app/acts_/$actId_/edit/steps/$stepId/way'
-    | '/_app/acts_/$actId_/edit/videos/$videoId/check'
+    | '/_app/acts_/$actId_/edit/videos_/$videoId/check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2815,13 +2815,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAnnouncementsAnnouncementIdEditRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/acts_/$actId_/videos': {
-      id: '/_app/acts_/$actId_/videos'
-      path: '/acts/$actId/videos'
-      fullPath: '/acts/$actId/videos'
-      preLoaderRoute: typeof AppActsActIdVideosRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/acts_/$actId_/steps': {
       id: '/_app/acts_/$actId_/steps'
       path: '/acts/$actId/steps'
@@ -3032,6 +3025,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdStepsStepIdRouteImport
       parentRoute: typeof AppActsActIdStepsRoute
     }
+    '/_app/acts_/$actId_/edit/videos': {
+      id: '/_app/acts_/$actId_/edit/videos'
+      path: '/videos'
+      fullPath: '/acts/$actId/edit/videos'
+      preLoaderRoute: typeof AppActsActIdEditVideosRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
     '/_app/acts_/$actId_/edit/songs': {
       id: '/_app/acts_/$actId_/edit/songs'
       path: '/songs'
@@ -3172,8 +3172,8 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport
       parentRoute: typeof AppPersonalRoute
     }
-    '/_app/acts_/$actId_/edit/videos/$videoId/check': {
-      id: '/_app/acts_/$actId_/edit/videos/$videoId/check'
+    '/_app/acts_/$actId_/edit/videos_/$videoId/check': {
+      id: '/_app/acts_/$actId_/edit/videos_/$videoId/check'
       path: '/videos/$videoId/check'
       fullPath: '/acts/$actId/edit/videos/$videoId/check'
       preLoaderRoute: typeof AppActsActIdEditVideosVideoIdCheckRouteImport
@@ -3305,6 +3305,7 @@ interface AppActsActIdEditRouteChildren {
   AppActsActIdEditHistoryRoute: typeof AppActsActIdEditHistoryRoute
   AppActsActIdEditOpeningRoute: typeof AppActsActIdEditOpeningRoute
   AppActsActIdEditSongsRoute: typeof AppActsActIdEditSongsRoute
+  AppActsActIdEditVideosRoute: typeof AppActsActIdEditVideosRoute
   AppActsActIdEditStepsNewRoute: typeof AppActsActIdEditStepsNewRoute
   AppActsActIdEditSongsSongIdCropRoute: typeof AppActsActIdEditSongsSongIdCropRoute
   AppActsActIdEditStepsStepIdFormationRoute: typeof AppActsActIdEditStepsStepIdFormationRoute
@@ -3317,6 +3318,7 @@ const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
   AppActsActIdEditHistoryRoute: AppActsActIdEditHistoryRoute,
   AppActsActIdEditOpeningRoute: AppActsActIdEditOpeningRoute,
   AppActsActIdEditSongsRoute: AppActsActIdEditSongsRoute,
+  AppActsActIdEditVideosRoute: AppActsActIdEditVideosRoute,
   AppActsActIdEditStepsNewRoute: AppActsActIdEditStepsNewRoute,
   AppActsActIdEditSongsSongIdCropRoute: AppActsActIdEditSongsSongIdCropRoute,
   AppActsActIdEditStepsStepIdFormationRoute:
@@ -3402,7 +3404,6 @@ interface AppRouteChildren {
   AppActsActIdPracticeRoute: typeof AppActsActIdPracticeRoute
   AppActsActIdSettingsRoute: typeof AppActsActIdSettingsRoute
   AppActsActIdStepsRoute: typeof AppActsActIdStepsRouteWithChildren
-  AppActsActIdVideosRoute: typeof AppActsActIdVideosRoute
   AppAnnouncementsAnnouncementIdEditRoute: typeof AppAnnouncementsAnnouncementIdEditRoute
   AppClubNewsSlugRoute: typeof AppClubNewsSlugRoute
   AppEventsEventIdEditRoute: typeof AppEventsEventIdEditRoute
@@ -3524,7 +3525,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppActsActIdPracticeRoute: AppActsActIdPracticeRoute,
   AppActsActIdSettingsRoute: AppActsActIdSettingsRoute,
   AppActsActIdStepsRoute: AppActsActIdStepsRouteWithChildren,
-  AppActsActIdVideosRoute: AppActsActIdVideosRoute,
   AppAnnouncementsAnnouncementIdEditRoute:
     AppAnnouncementsAnnouncementIdEditRoute,
   AppClubNewsSlugRoute: AppClubNewsSlugRoute,

@@ -61,7 +61,11 @@ export const EDIT_HELP = {
   },
   videos: {
     title: 'Trainervideos',
-    text: 'Unter den drei Punkten lädst du mit „Video hinzufügen“ eines oder mehrere Videos hoch. Die App sucht die Musik im Ton des Videos und legt es an die passende Stelle. Tippe ein Video in der Videospur an: „Bevorzugen“ zeigt es bei seinen Schritten vor den anderen Videos, „Löschen“ entfernt es.',
+    text: 'Unter den drei Punkten lädst du mit „Video hinzufügen“ eines oder mehrere Videos hoch. Die App sucht die Musik im Ton des Videos und legt es an die passende Stelle. Tippe ein Video in der Videospur an: Oben läuft dann dieses Video, „Bevorzugen“ zeigt es bei seinen Schritten vor den anderen Videos, „Löschen“ entfernt es.',
+  },
+  videoList: {
+    title: 'Alle Videos',
+    text: 'Das Videosymbol vor der Videospur öffnet die Liste aller Videos. Ein Video auf der Musik springt beim Antippen an seine Stelle. Videos ohne Stelle – Musik nicht gefunden, weggeschnitten oder Song entfernt – legst du mit „Prüfen“ an die Linie oder löschst sie.',
   },
   videoCheck: {
     title: 'Video prüfen',

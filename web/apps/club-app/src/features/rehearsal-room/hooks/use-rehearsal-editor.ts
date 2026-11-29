@@ -22,6 +22,7 @@ import {
   editSongsLinkOf,
   editSwapLinkOf,
   editTapsLinkOf,
+  editVideosLinkOf,
   editWayLinkOf,
   settingsLinkOf,
 } from '../rehearsal-links';
@@ -37,8 +38,10 @@ const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
 const OPENING_ROUTE_ID = '/_app/acts_/$actId_/edit/opening';
 const FORMATION_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/formation';
 const WAY_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/way';
-const CHECK_ROUTE_ID = '/_app/acts_/$actId_/edit/videos/$videoId/check';
+const VIDEOS_ROUTE_ID = '/_app/acts_/$actId_/edit/videos';
+const CHECK_ROUTE_ID = '/_app/acts_/$actId_/edit/videos_/$videoId/check';
 const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
+  VIDEOS_ROUTE_ID,
   CHECK_ROUTE_ID,
   WAY_ROUTE_ID,
   HISTORY_ROUTE_ID,
@@ -76,6 +79,7 @@ export interface PictureRoute {
 export interface EditorRoutes {
   historyOpen: boolean;
   songsOpen: boolean;
+  videosOpen: boolean;
   cropSongId: number | null;
   tapsOpen: boolean;
   tapsFrom: number | null;
@@ -84,6 +88,7 @@ export interface EditorRoutes {
   picture: PictureRoute | null;
   editor: RehearsalLink | null;
   openSongs: () => void;
+  openVideos: () => void;
   openCrop: (songId: number) => void;
   openTaps: (fromSeconds: number) => void;
   openSwap: (stepId: number) => void;
@@ -140,6 +145,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const formationStepId = stepIdOfParam(formationMatch?.params.stepId);
   const wayMatch = useMatch({ from: WAY_ROUTE_ID, shouldThrow: false });
   const wayStepId = stepIdOfParam(wayMatch?.params.stepId);
+  const videosMatch = useMatch({ from: VIDEOS_ROUTE_ID, shouldThrow: false });
   const checkMatch = useMatch({ from: CHECK_ROUTE_ID, shouldThrow: false });
   const data = load.query.data;
   const studio = data?.studio ?? null;
@@ -197,6 +203,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
     routes: {
       historyOpen: historyMatch !== undefined,
       songsOpen: songsMatch !== undefined,
+      videosOpen: videosMatch !== undefined,
       cropSongId: parsePositiveId(cropMatch?.params.songId ?? ''),
       tapsOpen: tapsMatch !== undefined,
       tapsFrom,
@@ -206,6 +213,9 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
         open((id) => editSongsLinkOf(id, origin));
+      },
+      openVideos: () => {
+        open((id) => editVideosLinkOf(id, origin));
       },
       openCrop: (songId) => {
         open((id) => editCropLinkOf(id, songId, origin));

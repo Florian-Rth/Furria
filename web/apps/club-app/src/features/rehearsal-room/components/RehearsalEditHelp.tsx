@@ -20,6 +20,7 @@ const HINTS = [
   EDIT_HELP.crop,
   EDIT_HELP.loose,
   EDIT_HELP.videos,
+  EDIT_HELP.videoList,
   EDIT_HELP.videoCheck,
   EDIT_HELP.undo,
   EDIT_HELP.saved,

@@ -969,8 +969,11 @@ its steps. Older ones drop out of practice silently (ruled 2026-11-28, Probenrau
 A place the sound matched only faintly is **unsure** until an editor checks it (*Prüfen*: hear
 the video's own sound along the music, nudge, *Passt*); a video whose music was not found at all
 is placed by hand the same way. Deleting a video can be undone until the next video is deleted
-(2026-11-29).
-_UI copy_: Video; *Bevorzugen* (puts it on top for its steps); *Stelle unsicher*; *Prüfen*
+(2026-11-29). Every video of the act — placed or not (music not found, its music cut away or its
+song removed) — stays reachable in the editor's video list; a chosen video fills the editor's
+picture (2026-11-29).
+_UI copy_: Video; *Bevorzugen* (puts it on top for its steps); *Stelle unsicher*; *Prüfen*;
+*Alle Videos*
 _Avoid_: clip (for the whole video), main video
 
 **Edit page** (act):

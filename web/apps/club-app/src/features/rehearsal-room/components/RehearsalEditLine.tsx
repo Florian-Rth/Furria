@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
-import { SONGS_OPEN_LABEL } from '../edit-copy';
+import { SONGS_OPEN_LABEL, VIDEOS_OPEN_LABEL } from '../edit-copy';
+import type { EditorPicks } from '../edit-picks';
 import type { WaitingSong } from '../hooks/use-crop-route';
 import type { EditorSongs } from '../hooks/use-editor-songs';
 import { useEditorTools } from '../hooks/use-editor-tools';
@@ -20,7 +21,9 @@ interface RehearsalEditLineProps {
   waiting: WaitingSong | null;
   loose: EditorLoose;
   videos: EditorVideos;
+  picks: EditorPicks;
   onOpenSongs: () => void;
+  onOpenVideos: () => void;
 }
 
 export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
@@ -30,47 +33,41 @@ export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
   waiting,
   loose,
   videos,
+  picks,
   onOpenSongs,
+  onOpenVideos,
 }) => {
-  const { practice } = useEditor();
+  const { full, practice, uploads } = useEditor();
   const tools = useEditorTools(songs, intake, replacement, waiting, loose, videos);
-  const { selected } = songs;
   const stripSongs = {
     chain: songs.chain,
-    selectedSongId: selected?.song.songId ?? null,
-    onTap: (songId: number) => {
-      loose.unselect();
-      videos.unselect();
-      songs.select(songId);
-    },
+    selectedSongId: songs.selected?.song.songId ?? null,
+    onTap: picks.song,
   };
   const stripLoose = {
     chips: loose.chips,
     selectedKey: loose.selected?.key ?? null,
-    onTap: (key: string) => {
-      songs.unselect();
-      videos.unselect();
-      loose.select(key);
-    },
+    onTap: picks.loose,
   };
   const stripVideos = {
     selectedVideoId: videos.selected?.videoId ?? null,
     draft: null,
-    onTap: (videoId: number) => {
-      songs.unselect();
-      loose.unselect();
-      videos.select(videoId);
-    },
+    onTap: picks.video,
   };
   const songList =
     songs.chain.length === 0 ? null : { label: SONGS_OPEN_LABEL, onOpen: onOpenSongs };
+  const videoList =
+    full.videos.length === 0 && uploads.rows.length === 0
+      ? null
+      : { label: VIDEOS_OPEN_LABEL, onOpen: onOpenVideos };
 
   return (
     <>
-      <RehearsalEditPicture />
+      <RehearsalEditPicture chosen={videos.selected} />
       <RehearsalEditStrip
         songs={stripSongs}
         songList={songList}
+        videoList={videoList}
         loose={stripLoose}
         videos={stripVideos}
       />

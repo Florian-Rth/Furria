@@ -32,6 +32,8 @@ const RULER_LINE = {
   borderBottomColor: 'divider',
 } as const;
 
+const NO_ACTIONS: readonly KkTimelineLaneAction[] = [];
+
 const SETUP_SCALE = '[data-kk-timeline-scale="setup"] &';
 const SETUP_ICON = '1rem';
 
@@ -45,7 +47,7 @@ interface KkTimelineLaneKeysProps {
   rows: KkTimelineRows;
   labels: KkTimelineLaneLabels;
   focus?: KkTimelineLaneKind | null;
-  action?: KkTimelineLaneAction | null;
+  actions?: readonly KkTimelineLaneAction[];
   sx?: KkSx;
 }
 
@@ -53,7 +55,7 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
   rows,
   labels,
   focus = null,
-  action = null,
+  actions = NO_ACTIONS,
   sx,
 }) => {
   const keys = shownLanesOf(rows).map((kind) => {
@@ -72,8 +74,9 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
           {labels[kind]}
         </Typography>
       );
-
-    const pressable = action?.lane === kind;
+    const action = actions.find((candidate) => candidate.lane === kind) ?? null;
+    const pressable = action !== null;
+    const title = action?.label ?? labels[kind];
 
     return (
       <Stack
@@ -81,12 +84,12 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
         direction="row"
         component={pressable ? ButtonBase : 'div'}
         aria-hidden={pressable ? undefined : true}
-        aria-label={pressable ? action.label : undefined}
-        onClick={pressable ? action.onPress : undefined}
+        aria-label={pressable ? title : undefined}
+        onClick={action?.onPress}
         data-kk-timeline-lane-key={kind}
         data-pressable={pressable}
         data-focus={kind === focus}
-        title={labels[kind]}
+        title={title}
         style={LANE_PLACES[kind]}
         sx={(theme) => ({
           position: 'absolute',

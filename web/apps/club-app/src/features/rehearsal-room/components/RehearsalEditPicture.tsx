@@ -1,16 +1,21 @@
 import { PracticeStageLayer } from '@furria/studio/PracticeStageLayer';
+import type { StudioVideo } from '@furria/studio/studio-schemas';
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import { KkVideo } from '@furria/ui/KkVideo';
 import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import { EDITOR_PICTURE_LABEL } from '../edit-copy';
-import { usePracticePicture } from '../hooks/use-practice-picture';
+import { useEditPicture } from '../hooks/use-edit-picture';
 import { RehearsalEditOverlay } from './RehearsalEditOverlay';
 
-export const RehearsalEditPicture: FC = () => {
+interface RehearsalEditPictureProps {
+  chosen?: StudioVideo | null;
+}
+
+export const RehearsalEditPicture: FC<RehearsalEditPictureProps> = ({ chosen = null }) => {
   const { title, studio, playback, video } = useEditor();
-  const picture = usePracticePicture(video.hero);
+  const picture = useEditPicture(chosen);
   const swap = picture.plan.swappable ? (
     <KkRehearsalPractice.Swap label={picture.swapLabel} onSwap={picture.swap} />
   ) : null;
@@ -21,8 +26,8 @@ export const RehearsalEditPicture: FC = () => {
         <KkVideo label={title} fit="fill">
           <KkVideo.Picture
             label={title}
-            source={video.source}
-            videoRef={video.ref}
+            source={picture.source}
+            videoRef={picture.ref}
             mirrored={video.mirrored}
             focus="top"
           />

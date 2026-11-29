@@ -1,8 +1,7 @@
 export const ACT_PRACTICE_PATH = '/acts/$actId/practice';
 export const ACT_EDIT_PATH = '/acts/$actId/edit';
-export const ACT_VIDEOS_PATH = '/acts/$actId/videos';
 
-export type ActScreen = { kind: 'practice' } | { kind: 'edit' } | { kind: 'videos' };
+export type ActScreen = { kind: 'practice' } | { kind: 'edit' };
 
 export interface ActScreenLink {
   to: string;
@@ -17,8 +16,6 @@ export const actScreenLinkOf = (actId: number, screen: ActScreen): ActScreenLink
       return { to: ACT_PRACTICE_PATH, params: { actId: id } };
     case 'edit':
       return { to: ACT_EDIT_PATH, params: { actId: id } };
-    case 'videos':
-      return { to: ACT_VIDEOS_PATH, params: { actId: id } };
   }
 };
 

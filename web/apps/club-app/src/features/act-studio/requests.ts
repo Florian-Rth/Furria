@@ -1,7 +1,7 @@
 import type { SongSettings } from '@furria/studio/studio-document';
+import type { SongSplitInput } from '@furria/studio/studio-music';
 import type { Choreography, VideoAlignment } from '@furria/studio/studio-schemas';
 import { VideoAlignmentSchema } from '@furria/studio/studio-schemas';
-import type { StudioSongSplit } from '@furria/studio/studio-screen';
 import type {
   PartOpening,
   PartSettingsInput,
@@ -82,7 +82,7 @@ export const requestSongSettings = (
 
 export const requestSongSplit = (
   actId: number,
-  { songId, atSeconds }: StudioSongSplit,
+  { songId, atSeconds }: SongSplitInput,
   accessToken: string,
 ): Promise<SplitSong> =>
   apiFetch(`${songsPathOf(actId)}/${songId}/split`, {
@@ -303,17 +303,6 @@ export const requestVideoAlignment = (
   apiFetch(`${videosPathOf(actId)}/${videoId}/alignment`, {
     method: 'POST',
     schema: VideoAlignmentSchema,
-    accessToken,
-  });
-
-export const requestVideoRemoval = (
-  actId: number,
-  videoId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${videosPathOf(actId)}/${videoId}`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
     accessToken,
   });
 

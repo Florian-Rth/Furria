@@ -75,7 +75,7 @@ export interface TimelineKeysLayer {
   note?: ReactNode;
 }
 
-export interface TimelineSongList {
+export interface TimelineLaneList {
   label: string;
   onOpen: () => void;
 }

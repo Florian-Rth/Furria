@@ -10,6 +10,11 @@ const MAX_TEMPO_BPM = 300;
 const TEMPO_GRAIN = 10;
 const BEAT_GRAIN = 1000;
 
+export interface SongSplitInput {
+  songId: number;
+  atSeconds: number;
+}
+
 export interface OutsideMusic {
   steps: number;
   videos: number;

@@ -3,6 +3,7 @@ import { Navigate } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { EditorContext } from '../edit-context';
 import { EDITOR_SCREEN_LABEL } from '../edit-copy';
+import { editorPicksOf } from '../edit-picks';
 import { useCropRoute } from '../hooks/use-crop-route';
 import { useEditorScreen } from '../hooks/use-editor-screen';
 import { useEditorSongs } from '../hooks/use-editor-songs';
@@ -23,6 +24,7 @@ import { RehearsalEditLooseSheet } from './RehearsalEditLooseSheet';
 import { RehearsalEditSongsSheet } from './RehearsalEditSongsSheet';
 import { RehearsalEditSwap } from './RehearsalEditSwap';
 import { RehearsalEditTaps } from './RehearsalEditTaps';
+import { RehearsalEditVideosSheet } from './RehearsalEditVideosSheet';
 
 interface RehearsalEditBodyProps {
   source: EditorSource;
@@ -37,6 +39,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
   const replacement = useSongReplacement(screen, songs.chain, routes.openCrop, songs.unselect);
   const loose = useLooseSteps(screen, songs.chain);
   const videos = useEditorVideos(screen.studio);
+  const picks = editorPicksOf(songs, loose, videos);
   useVideoPlacing(screen);
   const { lost, waiting, checked } = useCropRoute(screen, routes);
   const free = routes.tapsOpen ? (
@@ -49,7 +52,9 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
       waiting={waiting}
       loose={loose}
       videos={videos}
+      picks={picks}
       onOpenSongs={routes.openSongs}
+      onOpenVideos={routes.openVideos}
     />
   );
   const pictured =
@@ -99,6 +104,11 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
         open={routes.songsOpen}
         songs={songs}
         intake={intake}
+        onClose={routes.close}
+      />
+      <RehearsalEditVideosSheet
+        open={routes.videosOpen}
+        onShow={picks.showVideo}
         onClose={routes.close}
       />
       <RehearsalEditHistorySheet open={routes.historyOpen} onClose={routes.close} />

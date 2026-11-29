@@ -128,6 +128,45 @@ const isPlaced = (
 export const isCheckableVideo = (video: StudioVideo): boolean =>
   video.state === 'ready' && video.durationSeconds !== null;
 
+export type VideoPlaceState =
+  | 'placed'
+  | 'processing'
+  | 'failed'
+  | 'noMusic'
+  | 'cutAway'
+  | 'musicMissing'
+  | 'aligning'
+  | 'notFound';
+
+export const videoPlaceStateOf = (
+  video: StudioVideo,
+  hasMusic: boolean,
+  aligning: boolean,
+): VideoPlaceState => {
+  if (video.state === 'processing') {
+    return 'processing';
+  }
+  if (video.state === 'failed') {
+    return 'failed';
+  }
+  if (isPlaced(video)) {
+    return 'placed';
+  }
+  if (!hasMusic) {
+    return 'noMusic';
+  }
+  if (video.placement === 'cutAway' || video.placement === 'musicMissing') {
+    return video.placement;
+  }
+
+  return aligning ? 'aligning' : 'notFound';
+};
+
+export const videoListOrderOf = (videos: readonly StudioVideo[]): StudioVideo[] => [
+  ...videos.filter(isPlaced).toSorted((left, right) => left.startSeconds - right.startSeconds),
+  ...videos.filter((video) => !isPlaced(video)),
+];
+
 export interface VideoDraft {
   videoId: number;
   startSeconds: number;

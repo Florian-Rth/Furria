@@ -4,6 +4,7 @@ import { useState } from 'react';
 export interface EditorVideos {
   selected: StudioVideo | null;
   select: (videoId: number) => void;
+  show: (videoId: number) => void;
   unselect: () => void;
 }
 
@@ -16,6 +17,7 @@ export const useEditorVideos = (studio: Studio): EditorVideos => {
     select: (videoId) => {
       setSelectedId((current) => (current === videoId ? null : videoId));
     },
+    show: setSelectedId,
     unselect: () => {
       setSelectedId(null);
     },
