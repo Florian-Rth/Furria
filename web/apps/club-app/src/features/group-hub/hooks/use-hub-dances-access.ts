@@ -11,6 +11,6 @@ export const useHubDancesAccess = (hub: GroupHub): HubDancesAccess => {
   return toHubDancesAccess(
     hub,
     usePlansRunningOrder(),
-    permissions.has(PERMISSION_KEYS.actsReadDances),
+    permissions.has(PERMISSION_KEYS.actsEditDances),
   );
 };

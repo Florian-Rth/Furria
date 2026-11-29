@@ -15,17 +15,17 @@ internal static class StudioSeeds
             );
         };
 
-    internal static Action<SeedContextBuilder> GardeWithDanceReader(DateOnly today) =>
+    internal static Action<SeedContextBuilder> GardeWithDanceEditor(DateOnly today) =>
         builder =>
         {
             GardeWithDancers(today)(builder);
             builder.Roles(roles =>
                 roles.AddRoleWithHolder(
-                    "tanzsichtung",
-                    "clara-tanzsichtung",
-                    "Tanzsichtung",
+                    "tanzaufsicht",
+                    "clara-tanzaufsicht",
+                    "Tanzaufsicht",
                     Clara,
-                    FurriaPermissions.ActsReadDances
+                    FurriaPermissions.ActsEditDances
                 )
             );
         };

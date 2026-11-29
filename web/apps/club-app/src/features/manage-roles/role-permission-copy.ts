@@ -91,9 +91,9 @@ const PERMISSION_COPY: Record<PermissionKey, RolePermissionCopy> = {
     title: 'Den Jeck-Check führen',
     line: 'Vorschläge der Gruppen aufnehmen, umformulieren oder ablehnen; die höchstens zehn Aussagen ordnen, umformulieren und löschen.',
   },
-  [PERMISSION_KEYS.actsReadDances]: {
-    title: 'Tänze aller Gruppen ansehen',
-    line: 'Den Probenraum jedes Tanzes öffnen und üben, auch den anderer Gruppen. Bearbeiten bleibt bei der Gruppe.',
+  [PERMISSION_KEYS.actsEditDances]: {
+    title: 'Tänze aller Gruppen bearbeiten',
+    line: 'Den Probenraum jedes Tanzes öffnen und bearbeiten wie die Leitung der Gruppe: Musik, Schritte, Aufstellungen, Videos, Plätze und wer mitbearbeitet.',
   },
   [PERMISSION_KEYS.beerListManage]: {
     title: 'Die Bierliste führen',

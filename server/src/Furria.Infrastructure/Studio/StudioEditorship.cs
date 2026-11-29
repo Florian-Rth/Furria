@@ -8,5 +8,11 @@ public sealed record StudioEditorship
 
     public required bool LeadsGroup { get; init; }
 
-    public bool MayEditStudio => LeadsGroup || IsCoEditor;
+    public required bool EditsEveryDance { get; init; }
+
+    public bool MayGrantCoEditors => LeadsGroup || EditsEveryDance;
+
+    public bool MayEditStudio => MayGrantCoEditors || IsCoEditor;
+
+    public bool SeesStudio => InCast || MayGrantCoEditors;
 }

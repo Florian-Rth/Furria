@@ -131,7 +131,7 @@ public sealed class GetGroupDancesTests : IClassFixture<ApiTestFixture>
     )
     {
         var ct = TestContext.Current.CancellationToken;
-        var ctx = await _fixture.BuildAsync(GardeWithDanceReader(_fixture.Today), ct);
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
         await GardetanzAsync(ctx, ct);
         var archivedId = await GardetanzAsync(ctx, ct, name: "Alter Tanz");

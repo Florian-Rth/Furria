@@ -1,4 +1,5 @@
 using System.Diagnostics.Contracts;
+using Furria.Application.Authorization;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
@@ -12,7 +13,7 @@ namespace Furria.Infrastructure.Studio;
 public sealed class ActStudioGate
 {
     private const string NotStudioEditorMessage =
-        "Das Studio bearbeitet nur die Leitung der Gruppe oder wer den Auftritt mitbearbeitet.";
+        "Das Studio bearbeitet nur die Leitung der Gruppe, wer den Auftritt mitbearbeitet oder alle Tänze bearbeiten darf.";
     private const string ArchivedActMessage =
         "Ein archivierter Auftritt lässt sich nicht bearbeiten.";
     private const string ClosedSessionMessage =
@@ -59,6 +60,7 @@ public sealed class ActStudioGate
             IsCoEditor =
                 castMemberId is { } memberId && await IsCoEditorAsync(act.ActId, memberId, ct),
             LeadsGroup = await LeadsGroupAsync(accountId, act, ct),
+            EditsEveryDance = await EditsEveryDanceAsync(accountId, ct),
         };
     }
 
@@ -99,8 +101,14 @@ public sealed class ActStudioGate
             : Result<ActSummary>.Forbidden(NotStudioEditorMessage);
     }
 
-    public async Task<bool> LeadsGroupAsync(int accountId, ActSummary act, CancellationToken ct) =>
-        act.Group is { } group && await _authorizer.IsGroupAdminAsync(accountId, group.GroupId, ct);
+    public async Task<bool> MayGrantCoEditorsAsync(
+        int accountId,
+        ActSummary act,
+        CancellationToken ct
+    ) => await LeadsGroupAsync(accountId, act, ct) || await EditsEveryDanceAsync(accountId, ct);
+
+    public Task<bool> EditsEveryDanceAsync(int accountId, CancellationToken ct) =>
+        _authorizer.IsGrantedAsync(accountId, FurriaPermissions.ActsEditDances, ct);
 
     [Pure]
     public static Result? ReadOnlyRefusalOf(ActSummary act) =>
@@ -110,6 +118,9 @@ public sealed class ActStudioGate
 
     [Pure]
     public static bool IsEditable(ActSummary act) => ReadOnlyRefusalOf(act) is null;
+
+    private async Task<bool> LeadsGroupAsync(int accountId, ActSummary act, CancellationToken ct) =>
+        act.Group is { } group && await _authorizer.IsGroupAdminAsync(accountId, group.GroupId, ct);
 
     private Task<bool> IsCoEditorAsync(int actId, int personId, CancellationToken ct) =>
         _dbContext.ActCoEditors.AnyAsync(

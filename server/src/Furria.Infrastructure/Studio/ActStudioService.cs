@@ -1,6 +1,5 @@
 using System.Data;
 using System.Diagnostics.Contracts;
-using Furria.Application.Authorization;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Application.Studio;
@@ -17,8 +16,8 @@ namespace Furria.Infrastructure.Studio;
 public sealed class ActStudioService
 {
     private const string NoTieMessage = "Dieser Auftritt gehört nicht zu deinen Gruppen.";
-    private const string NotGroupAdminMessage =
-        "Mitbearbeiter ernennt nur die Leitung der Gruppe des Auftritts.";
+    private const string NotCoEditorGranterMessage =
+        "Mitbearbeiter ernennt nur die Leitung der Gruppe oder wer alle Tänze bearbeiten darf.";
     private const string NotInGroupMessage =
         "Mitbearbeiten kann nur, wer in der Gruppe des Auftritts ist.";
     private const string NoCoEditorMessage = "Diese Person bearbeitet den Auftritt nicht mit.";
@@ -67,8 +66,7 @@ public sealed class ActStudioService
         var editorship = await _gate.EditorshipOfAsync(accountId, act, ct);
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
         var canEditSettings = scope is not null && scope.Covers(act.Group?.GroupId);
-        var seesStudio =
-            editorship.InCast || editorship.LeadsGroup || await ReadsEveryDanceAsync(accountId, ct);
+        var seesStudio = editorship.SeesStudio;
         var editable = ActStudioGate.IsEditable(act);
         if (!seesStudio && !canEditSettings && !await BelongsToGroupAsync(accountId, act, ct))
             return Result<ActStudioDetails>.Forbidden(NoTieMessage);
@@ -87,7 +85,7 @@ public sealed class ActStudioService
                     InCast = editorship.InCast,
                     CanEditSettings = !act.IsClosed && canEditSettings,
                     CanEditStudio = editable && editorship.MayEditStudio,
-                    CanGrantCoEditors = editable && editorship.LeadsGroup,
+                    CanGrantCoEditors = editable && editorship.MayGrantCoEditors,
                 },
                 CoEditors = seesStudio ? await CoEditorsOfAsync(act, ct) : [],
                 Content = seesStudio ? await _reader.ContentOfAsync(act, ct) : null,
@@ -104,8 +102,8 @@ public sealed class ActStudioService
         var act = await _gate.ActAsync(command.ActId, ct);
         if (act is null)
             return Result.NotFound(ActStudioGate.UnknownActMessage);
-        if (!await _gate.LeadsGroupAsync(accountId, act, ct))
-            return Result.Forbidden(NotGroupAdminMessage);
+        if (!await _gate.MayGrantCoEditorsAsync(accountId, act, ct))
+            return Result.Forbidden(NotCoEditorGranterMessage);
         if (ActStudioGate.ReadOnlyRefusalOf(act) is { } refused)
             return refused;
         if (act.Cast.All(member => member.PersonId != command.PersonId))
@@ -134,8 +132,8 @@ public sealed class ActStudioService
         var act = await _gate.ActAsync(command.ActId, ct);
         if (act is null)
             return Result.NotFound(ActStudioGate.UnknownActMessage);
-        if (!await _gate.LeadsGroupAsync(accountId, act, ct))
-            return Result.Forbidden(NotGroupAdminMessage);
+        if (!await _gate.MayGrantCoEditorsAsync(accountId, act, ct))
+            return Result.Forbidden(NotCoEditorGranterMessage);
         if (ActStudioGate.ReadOnlyRefusalOf(act) is { } refused)
             return refused;
 
@@ -202,7 +200,7 @@ public sealed class ActStudioService
         var mayLook =
             manages
             || await _authorizer.IsGroupMemberOrAdminAsync(accountId, groupId, ct)
-            || await ReadsEveryDanceAsync(accountId, ct);
+            || await _gate.EditsEveryDanceAsync(accountId, ct);
         if (!mayLook)
             return Result<GroupDancesDetails>.Forbidden(NoTieMessage);
 
@@ -238,9 +236,6 @@ public sealed class ActStudioService
             BySession(dances, ClubSession.RelevantYearOf(ClubClock.Today(_timeProvider)))
         );
     }
-
-    private Task<bool> ReadsEveryDanceAsync(int accountId, CancellationToken ct) =>
-        _authorizer.IsGrantedAsync(accountId, FurriaPermissions.ActsReadDances, ct);
 
     private async Task<bool> BelongsToGroupAsync(
         int accountId,

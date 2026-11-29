@@ -169,7 +169,7 @@ export const PERMISSION_KEYS = {
   systemView: 'system.view',
   claimWindowManage: 'claim_window.manage',
   groupMatcherManage: 'group_matcher.manage',
-  actsReadDances: 'acts.read_dances',
+  actsEditDances: 'acts.edit_dances',
 } as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[keyof typeof PERMISSION_KEYS];

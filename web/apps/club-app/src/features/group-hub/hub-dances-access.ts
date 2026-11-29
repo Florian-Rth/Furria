@@ -8,9 +8,9 @@ export interface HubDancesAccess {
 export const toHubDancesAccess = (
   hub: GroupHub,
   plansRunningOrder: boolean,
-  readsEveryDance: boolean,
+  editsEveryDance: boolean,
 ): HubDancesAccess => {
   const creates = hub.viewerIsAdmin || plansRunningOrder;
 
-  return { sees: creates || hub.viewerIsMember || readsEveryDance, creates };
+  return { sees: creates || hub.viewerIsMember || editsEveryDance, creates };
 };

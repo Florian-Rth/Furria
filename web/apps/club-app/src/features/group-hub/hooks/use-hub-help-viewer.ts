@@ -28,7 +28,7 @@ export const useHubHelpViewer = (hub: GroupHub | undefined): HubHelpViewer | und
   const dancesAccess = toHubDancesAccess(
     hub,
     plansRunningOrder,
-    permissions.has(PERMISSION_KEYS.actsReadDances),
+    permissions.has(PERMISSION_KEYS.actsEditDances),
   );
   const hasHistory = hub.pastMembers.length > 0 || hub.pastAdmins.length > 0;
 

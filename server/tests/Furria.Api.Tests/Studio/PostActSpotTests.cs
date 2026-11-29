@@ -52,4 +52,22 @@ public sealed class PostActSpotTests : IClassFixture<ApiTestFixture>
             studio.Studio!.Spots.Select(spot => spot.Number).Order()
         );
     }
+
+    [Fact]
+    public async Task Should_AddTheSpot_When_TheEditorMayEditEveryGroupsDances()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+
+        var (response, _) = await clara.POSTAsync<
+            PostActSpot,
+            PostActSpotRequest,
+            PostActSpotResponse
+        >(new() { ActId = actId });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Single((await StudioOfAsync(clara, actId)).Studio!.Spots);
+    }
 }
