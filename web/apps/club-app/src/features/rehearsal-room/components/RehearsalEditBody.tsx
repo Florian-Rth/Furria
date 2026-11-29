@@ -14,6 +14,7 @@ import { RehearsalEditFilePicks } from './RehearsalEditFilePicks';
 import { RehearsalEditHistorySheet } from './RehearsalEditHistorySheet';
 import { RehearsalEditLine } from './RehearsalEditLine';
 import { RehearsalEditSongsSheet } from './RehearsalEditSongsSheet';
+import { RehearsalEditSwap } from './RehearsalEditSwap';
 import { RehearsalEditTaps } from './RehearsalEditTaps';
 
 interface RehearsalEditBodyProps {
@@ -22,12 +23,12 @@ interface RehearsalEditBodyProps {
 }
 
 export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }) => {
-  const screen = useEditorScreen(source, routes.cropSongId);
+  const screen = useEditorScreen(source, routes);
   const intake = useSongIntake(screen, routes.openCrop);
   const songs = useEditorSongs(screen, routes.openCrop, intake.add);
   const replacement = useSongReplacement(screen, songs.chain, routes.openCrop, songs.unselect);
   const { lost, waiting } = useCropRoute(screen, routes);
-  const line = routes.tapsOpen ? (
+  const free = routes.tapsOpen ? (
     <RehearsalEditTaps from={routes.tapsFrom} editor={routes.editor} onLeave={routes.close} />
   ) : (
     <RehearsalEditLine
@@ -36,9 +37,19 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes }
       replacement={replacement}
       waiting={waiting}
       onOpenSongs={routes.openSongs}
-      onOpenTaps={routes.openTaps}
     />
   );
+  const line =
+    routes.swapStepId === null ? (
+      free
+    ) : (
+      <RehearsalEditSwap
+        key={routes.swapStepId}
+        stepId={routes.swapStepId}
+        editor={routes.editor}
+        onLeave={routes.close}
+      />
+    );
   const zones =
     screen.crop === null ? (
       line

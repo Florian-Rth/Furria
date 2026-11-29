@@ -8,8 +8,8 @@ export interface FreeLine {
   start: () => void;
 }
 
-export const useFreeLine = (openTaps: (fromSeconds: number) => void): FreeLine => {
-  const { playback } = useEditor();
+export const useFreeLine = (): FreeLine => {
+  const { playback, routes } = useEditor();
   const { player, length, steps } = playback;
   const lineSteps = lineStepsOf(steps);
   const free = usePlaybackSelection(
@@ -27,7 +27,7 @@ export const useFreeLine = (openTaps: (fromSeconds: number) => void): FreeLine =
       if (!player.state().playing) {
         player.play();
       }
-      openTaps(fromSeconds);
+      routes.openTaps(fromSeconds);
     },
   };
 };

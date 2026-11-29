@@ -4,7 +4,13 @@ import { isStepOnTimeline, musicSegmentsOf, segmentKeyOf } from '@furria/studio/
 import { croppedStepsOf } from '@furria/studio/song-crop';
 import { unnamedStepNameOf } from '@furria/studio/step-names';
 import { songNameOf, uploadMetaOf } from '@furria/studio/studio-copy';
-import type { Studio, StudioSong, StudioStep, StudioVideo } from '@furria/studio/studio-schemas';
+import type {
+  Studio,
+  StudioPart,
+  StudioSong,
+  StudioStep,
+  StudioVideo,
+} from '@furria/studio/studio-schemas';
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
 import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/Timeline';
 import {
@@ -28,7 +34,12 @@ export interface ChainSong {
   meta: string;
 }
 
-export const STEP_NAME_MAX_LENGTH = 80;
+export const NAME_MAX_LENGTH = 80;
+
+const STEP_ID_PARAM_PATTERN = /^-?[1-9]\d*$/;
+
+export const stepIdOfParam = (raw: string | undefined): number | null =>
+  raw !== undefined && STEP_ID_PARAM_PATTERN.test(raw) ? Number(raw) : null;
 
 const SONG_TARGET_PREFIX = 'song:';
 
@@ -264,3 +275,35 @@ export const editorToolsOf = ({
 
 export const stepsBeforeOf = (steps: readonly TimedStudioStep[], seconds: number): number =>
   steps.filter((step) => step.startSeconds < seconds).length;
+
+export interface StepParts {
+  holding: StudioPart | null;
+  startable: boolean;
+  ending: StudioPart | null;
+}
+
+export const stepPartsOf = (
+  parts: readonly StudioPart[],
+  steps: readonly TimedStudioStep[],
+  stepId: number,
+): StepParts => {
+  const order = steps.map((step) => step.stepId);
+  const index = order.indexOf(stepId);
+  const lastIndexOf = (part: StudioPart): number => {
+    const lastStepId = part.stepIds.at(-1);
+
+    return lastStepId === undefined ? -1 : order.indexOf(lastStepId);
+  };
+  const placed = parts.filter((part) => !part.adrift && lastIndexOf(part) >= 0);
+  const holding = placed.find((part) => part.stepIds.includes(stepId)) ?? null;
+  const before =
+    placed
+      .filter((part) => lastIndexOf(part) < index)
+      .sort((left, right) => lastIndexOf(right) - lastIndexOf(left))[0] ?? null;
+
+  return {
+    holding,
+    startable: holding === null || holding.stepIds[0] !== stepId,
+    ending: holding === null ? before : holding.stepIds.at(-1) === stepId ? null : holding,
+  };
+};

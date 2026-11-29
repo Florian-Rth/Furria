@@ -1,0 +1,128 @@
+import { useKkSheetCommands } from '@furria/ui/sheet-store';
+import { useState } from 'react';
+import { useEditor } from '../edit-context';
+import {
+  NAME_SAVE,
+  NAME_SHEET_ID,
+  newPartOf,
+  newPartTitleOf,
+  PART_CREATE,
+  PART_NAME_TITLE,
+  PART_RENAMED,
+  partFactOf,
+  STEP_NAME_TITLE,
+  stepRenamedOf,
+} from '../edit-copy';
+import { NAME_MAX_LENGTH } from '../edit-view';
+import type { EditorEdits } from './use-editor-screen';
+
+export type NamingTarget =
+  | { kind: 'step'; stepId: number; number: number; name: string }
+  | { kind: 'part'; partId: number; name: string; firstStepId: number; lastStepId: number }
+  | { kind: 'newPart'; stepId: number; number: number };
+
+interface NamingRule {
+  title: string;
+  saveLabel: string;
+  mayBeEmpty: boolean;
+  current: string;
+  save: (name: string, edits: EditorEdits) => void;
+}
+
+const ruleOf = (target: NamingTarget): NamingRule => {
+  switch (target.kind) {
+    case 'step':
+      return {
+        title: STEP_NAME_TITLE,
+        saveLabel: NAME_SAVE,
+        mayBeEmpty: true,
+        current: target.name,
+        save: (name, edits) => {
+          edits.change(
+            { kind: 'stepName', stepId: target.stepId, name },
+            stepRenamedOf(target.number),
+          );
+        },
+      };
+    case 'part':
+      return {
+        title: PART_NAME_TITLE,
+        saveLabel: NAME_SAVE,
+        mayBeEmpty: false,
+        current: target.name,
+        save: (name, edits) => {
+          edits.change(
+            {
+              kind: 'partSettings',
+              partId: target.partId,
+              name,
+              firstStepId: target.firstStepId,
+              lastStepId: target.lastStepId,
+            },
+            PART_RENAMED,
+            partFactOf(name),
+          );
+        },
+      };
+    case 'newPart':
+      return {
+        title: newPartTitleOf(target.number),
+        saveLabel: PART_CREATE,
+        mayBeEmpty: false,
+        current: '',
+        save: (name, edits) => {
+          edits.change(
+            { kind: 'partStart', partId: edits.newLocalId(), stepId: target.stepId, name },
+            newPartOf(target.number),
+            partFactOf(name),
+          );
+        },
+      };
+  }
+};
+
+export interface Naming {
+  title: string;
+  saveLabel: string;
+  draft: string;
+  canSave: boolean;
+  start: (target: NamingTarget) => void;
+  rename: (name: string) => void;
+  save: () => void;
+}
+
+const canSaveOf = (rule: NamingRule | null, trimmed: string): boolean =>
+  rule !== null &&
+  trimmed.length <= NAME_MAX_LENGTH &&
+  (rule.mayBeEmpty || trimmed !== '') &&
+  trimmed !== rule.current;
+
+export const useNaming = (): Naming => {
+  const { edits } = useEditor();
+  const sheets = useKkSheetCommands();
+  const [target, setTarget] = useState<NamingTarget | null>(null);
+  const [draft, setDraft] = useState('');
+  const rule = target === null ? null : ruleOf(target);
+  const trimmed = draft.trim();
+  const canSave = canSaveOf(rule, trimmed);
+
+  return {
+    title: rule?.title ?? STEP_NAME_TITLE,
+    saveLabel: rule?.saveLabel ?? NAME_SAVE,
+    draft,
+    canSave,
+    start: (next) => {
+      setTarget(next);
+      setDraft(ruleOf(next).current);
+      sheets.open(NAME_SHEET_ID);
+    },
+    rename: setDraft,
+    save: () => {
+      if (rule === null || !canSave) {
+        return;
+      }
+      rule.save(trimmed, edits);
+      sheets.close();
+    },
+  };
+};

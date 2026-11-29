@@ -17,7 +17,6 @@ interface RehearsalEditLineProps {
   replacement: SongReplacement;
   waiting: WaitingSong | null;
   onOpenSongs: () => void;
-  onOpenTaps: (fromSeconds: number) => void;
 }
 
 export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
@@ -26,7 +25,6 @@ export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
   replacement,
   waiting,
   onOpenSongs,
-  onOpenTaps,
 }) => {
   const { practice } = useEditor();
   const tools = useEditorTools(songs, intake, replacement, waiting);
@@ -44,13 +42,7 @@ export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
       <RehearsalEditPicture />
       <RehearsalEditStrip songs={stripSongs} songList={songList} />
       <RehearsalPracticeDock practice={practice} />
-      <RehearsalEditTools
-        tools={tools}
-        songs={songs}
-        intake={intake}
-        replacement={replacement}
-        onOpenTaps={onOpenTaps}
-      />
+      <RehearsalEditTools tools={tools} songs={songs} intake={intake} replacement={replacement} />
     </>
   );
 };

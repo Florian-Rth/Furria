@@ -7,6 +7,8 @@ const HINTS = [
   EDIT_HELP.line,
   EDIT_HELP.newSteps,
   EDIT_HELP.steps,
+  EDIT_HELP.swap,
+  EDIT_HELP.parts,
   EDIT_HELP.check,
   EDIT_HELP.songs,
   EDIT_HELP.add,

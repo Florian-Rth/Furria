@@ -22,7 +22,9 @@ import {
 } from '../edit-copy';
 import { lineStepsOf } from '../edit-view';
 import { eightsTextOf } from '../rehearsal-copy';
-import type { NamedStep } from './use-step-name';
+import type { NamingTarget } from './use-naming';
+import type { PartMenu } from './use-step-parts';
+import { useStepParts } from './use-step-parts';
 
 export interface BorderShift {
   border: StepBorderSide;
@@ -34,8 +36,10 @@ export interface StepMenu {
   open: boolean;
   title: string;
   mergeNumber: number | null;
+  part: PartMenu;
   close: () => void;
   rename: () => void;
+  swap: (() => void) | null;
   merge: () => void;
   remove: () => void;
 }
@@ -80,13 +84,23 @@ const shiftRangeOf = (
 
 export const useStepTools = (
   step: TimedStudioStep,
-  startNaming: (step: NamedStep) => void,
+  startNaming: (target: NamingTarget) => void,
 ): StepTools => {
-  const { playback, edits } = useEditor();
+  const { playback, edits, routes } = useEditor();
   const { player, countMarks, length, steps } = playback;
   const [menuOpen, setMenuOpen] = useState(false);
   const lineSteps = lineStepsOf(steps);
+  const closeMenu = (): void => {
+    setMenuOpen(false);
+  };
+  const closingMenu =
+    (action: () => void): (() => void) =>
+    () => {
+      closeMenu();
+      action();
+    };
   const number = stepNumberOf(steps, step.stepId);
+  const part = useStepParts(step, number, startNaming, closeMenu);
   const title = stepTitleOf(number, step.name);
   const check = checkOf(step);
   const border: StepBorderSide = check ?? 'end';
@@ -138,25 +152,27 @@ export const useStepTools = (
       open: menuOpen,
       title,
       mergeNumber: hasNext ? number + 1 : null,
-      close: () => {
-        setMenuOpen(false);
-      },
-      rename: () => {
-        setMenuOpen(false);
-        startNaming({ stepId: step.stepId, number, name: step.name });
-      },
-      merge: () => {
-        setMenuOpen(false);
+      part,
+      close: closeMenu,
+      rename: closingMenu(() => {
+        startNaming({ kind: 'step', stepId: step.stepId, number, name: step.name });
+      }),
+      swap:
+        lineSteps.length > 1
+          ? closingMenu(() => {
+              routes.openSwap(step.stepId);
+            })
+          : null,
+      merge: closingMenu(() => {
         edits.change(
           { kind: 'stepMerge', stepId: step.stepId },
           STEPS_MERGED,
           mergedStepsOf(number),
         );
-      },
-      remove: () => {
-        setMenuOpen(false);
+      }),
+      remove: closingMenu(() => {
         edits.change({ kind: 'stepDelete', stepId: step.stepId }, stepDeletedOf(number));
-      },
+      }),
     },
     openMenu: () => {
       player.pause();

@@ -8,6 +8,7 @@ import { actPagePathOf, landingOriginOf } from '@/features/acts/acts-origin';
 import type { ActLoad } from '@/features/acts/hooks/use-act-load';
 import type { ActEditSearch, ActStudio } from '@/features/acts/schemas';
 import { parsePositiveId } from '@/lib/positive-id';
+import { stepIdOfParam } from '../edit-view';
 import { MORE_LABEL } from '../practice-copy';
 import { linkPropsOf } from '../rehearsal-link-props';
 import type { RehearsalLink } from '../rehearsal-links';
@@ -16,6 +17,7 @@ import {
   editHistoryLinkOf,
   editorLinkOf,
   editSongsLinkOf,
+  editSwapLinkOf,
   editTapsLinkOf,
   settingsLinkOf,
 } from '../rehearsal-links';
@@ -25,11 +27,13 @@ const HISTORY_ROUTE_ID = '/_app/acts_/$actId_/edit/history';
 const SONGS_ROUTE_ID = '/_app/acts_/$actId_/edit/songs';
 const CROP_ROUTE_ID = '/_app/acts_/$actId_/edit/songs_/$songId/crop';
 const TAPS_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/new';
+const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
 const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
   HISTORY_ROUTE_ID,
   SONGS_ROUTE_ID,
   CROP_ROUTE_ID,
   TAPS_ROUTE_ID,
+  SWAP_ROUTE_ID,
 ]);
 
 export interface EditorSource {
@@ -54,10 +58,12 @@ export interface EditorRoutes {
   cropSongId: number | null;
   tapsOpen: boolean;
   tapsFrom: number | null;
+  swapStepId: number | null;
   editor: RehearsalLink | null;
   openSongs: () => void;
   openCrop: (songId: number) => void;
   openTaps: (fromSeconds: number) => void;
+  openSwap: (stepId: number) => void;
   close: () => void;
 }
 
@@ -84,6 +90,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const songsMatch = useMatch({ from: SONGS_ROUTE_ID, shouldThrow: false });
   const cropMatch = useMatch({ from: CROP_ROUTE_ID, shouldThrow: false });
   const tapsMatch = useMatch({ from: TAPS_ROUTE_ID, shouldThrow: false });
+  const swapMatch = useMatch({ from: SWAP_ROUTE_ID, shouldThrow: false });
   const data = load.query.data;
   const studio = data?.studio ?? null;
   const away = data !== undefined && (studio === null || !editable);
@@ -138,6 +145,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       cropSongId: parsePositiveId(cropMatch?.params.songId ?? ''),
       tapsOpen: tapsMatch !== undefined,
       tapsFrom,
+      swapStepId: stepIdOfParam(swapMatch?.params.stepId),
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
         open((id) => editSongsLinkOf(id, origin));
@@ -148,6 +156,9 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       openTaps: (fromSeconds) => {
         setTapsFrom(fromSeconds);
         open((id) => editTapsLinkOf(id, origin));
+      },
+      openSwap: (stepId) => {
+        open((id) => editSwapLinkOf(id, stepId, origin));
       },
       close: () => {
         const onChildRoute = router.state.matches.some((match) =>

@@ -2,18 +2,18 @@ import type { TimedStudioStep } from '@furria/studio/music-timeline';
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
 import { BORDER_FITS, EDITOR_TOOLS_LABEL, SPLIT, STEP_MORE } from '../edit-copy';
-import { useStepName } from '../hooks/use-step-name';
+import { useNaming } from '../hooks/use-naming';
 import { useStepTools } from '../hooks/use-step-tools';
 import { RehearsalEditBorderShift } from './RehearsalEditBorderShift';
+import { RehearsalEditNameSheet } from './RehearsalEditNameSheet';
 import { RehearsalEditStepMenu } from './RehearsalEditStepMenu';
-import { RehearsalEditStepNameSheet } from './RehearsalEditStepNameSheet';
 
 interface RehearsalEditStepToolsProps {
   step: TimedStudioStep;
 }
 
 export const RehearsalEditStepTools: FC<RehearsalEditStepToolsProps> = ({ step }) => {
-  const naming = useStepName();
+  const naming = useNaming();
   const tools = useStepTools(step, naming.start);
   const fact =
     tools.fact === null ? null : <KkRehearsalEditor.Fact text={tools.fact} tone={tools.factTone} />;
@@ -52,7 +52,7 @@ export const RehearsalEditStepTools: FC<RehearsalEditStepToolsProps> = ({ step }
         </KkRehearsalEditor.Row>
       </KkRehearsalEditor.Tools>
       <RehearsalEditStepMenu menu={tools.menu} />
-      <RehearsalEditStepNameSheet flow={naming} />
+      <RehearsalEditNameSheet flow={naming} />
     </>
   );
 };

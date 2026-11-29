@@ -16,7 +16,6 @@ interface RehearsalEditToolsProps {
   songs: EditorSongs;
   intake: SongIntake;
   replacement: SongReplacement;
-  onOpenTaps: (fromSeconds: number) => void;
 }
 
 export const RehearsalEditTools: FC<RehearsalEditToolsProps> = ({
@@ -24,7 +23,6 @@ export const RehearsalEditTools: FC<RehearsalEditToolsProps> = ({
   songs,
   intake,
   replacement,
-  onOpenTaps,
 }) => {
   switch (tools.kind) {
     case 'waiting':
@@ -46,6 +44,6 @@ export const RehearsalEditTools: FC<RehearsalEditToolsProps> = ({
     case 'step':
       return <RehearsalEditStepTools key={tools.step.stepId} step={tools.step} />;
     case 'line':
-      return <RehearsalEditLineTools chain={songs.chain} onOpenTaps={onOpenTaps} />;
+      return <RehearsalEditLineTools chain={songs.chain} />;
   }
 };

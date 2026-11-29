@@ -24,7 +24,7 @@ import type { SongWrites } from '../api';
 import { useSongWrites } from '../api';
 import type { EditorUndo } from './use-editor-undo';
 import { useEditorUndo } from './use-editor-undo';
-import type { EditorSource } from './use-rehearsal-editor';
+import type { EditorRoutes, EditorSource } from './use-rehearsal-editor';
 
 const NO_HISTORY: readonly HistoryRecord[] = [];
 
@@ -52,16 +52,18 @@ export interface EditorScreen {
   undo: EditorUndo;
   writes: SongWrites;
   edits: EditorEdits;
+  routes: EditorRoutes;
 }
 
 export const useEditorScreen = (
   { actId, studio: source, viewerId, startStepId, title, tone }: EditorSource,
-  cropSongId: number | null,
+  routes: EditorRoutes,
 ): EditorScreen => {
   const work = useStudioDocument(actId, source);
   const controls = useStudioHistoryControls(actId);
   const full = work.studio;
   useStudioDeveloping(actId, full);
+  const { cropSongId } = routes;
   const crop = cropSongId === null ? null : songCropOf(full, cropSongId);
   const studio = crop?.studio ?? full;
   const peaksByItem = useAudioPeaks(musicSegmentsOf(studio));
@@ -95,5 +97,6 @@ export const useEditorScreen = (
       },
       newLocalId: work.newLocalId,
     },
+    routes,
   };
 };

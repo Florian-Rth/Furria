@@ -11,6 +11,14 @@ export const EDIT_HELP = {
     title: 'Schritte',
     text: 'Liegt die Linie in einem Schritt, teilt „Teilen“ ihn an der Linie und die Pfeile verschieben sein Ende um einen Schlag. Unter „Mehr“ benennst du ihn, legst ihn mit dem nächsten zusammen oder löschst ihn; seine Musik bleibt dann ohne Schritt.',
   },
+  swap: {
+    title: 'Tauschen',
+    text: 'Unter „Mehr“ startet „Tauschen“. Ziehe einen zweiten Schritt unter die Linie und tippe „Tauschen“: Name und Aufstellung der beiden Schritte tauschen, die Musik bleibt, wo sie ist. Die Wege passen sich der Länge des neuen Platzes an.',
+  },
+  parts: {
+    title: 'Teile',
+    text: 'Unter „Mehr“ beginnt mit „Teil beginnt hier“ ein Teil am Schritt an der Linie. Er reicht bis zum nächsten Teil oder bis zum letzten Schritt; liegt der Schritt schon in einem Teil, wird dieser dort geteilt. „Teil endet hier“ kürzt einen Teil oder verlängert den Teil davor bis hierher. Dort benennst du den Teil auch oder löst ihn auf, die Schritte bleiben.',
+  },
   check: {
     title: 'Grenzen prüfen',
     text: 'Gelb gestrichelte Grenzen hat die App nach einer neuen Musikfassung nur geschätzt. Hör sie dir an und tippe „Passt“ oder verschiebe sie mit den Pfeilen.',

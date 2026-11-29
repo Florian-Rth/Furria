@@ -167,6 +167,7 @@ import { Route as AppManageKeysVenueIdHoldingsNewRouteImport } from './routes/_a
 import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId_.edit'
 import { Route as AppActsActIdEditStepsNewRouteImport } from './routes/_app/acts_.$actId_.edit.steps.new'
 import { Route as AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport } from './routes/_app/_personal.profile_.security_.passkeys.$passkeyId'
+import { Route as AppActsActIdEditStepsStepIdSwapRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.swap'
 import { Route as AppActsActIdEditSongsSongIdCropRouteImport } from './routes/_app/acts_.$actId_.edit.songs_.$songId.crop'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -1017,6 +1018,12 @@ const AppPersonalProfileSecurityPasskeysPasskeyIdRoute =
     path: '/profile/security/passkeys/$passkeyId',
     getParentRoute: () => AppPersonalRoute,
   } as any)
+const AppActsActIdEditStepsStepIdSwapRoute =
+  AppActsActIdEditStepsStepIdSwapRouteImport.update({
+    id: '/steps/$stepId/swap',
+    path: '/steps/$stepId/swap',
+    getParentRoute: () => AppActsActIdEditRoute,
+  } as any)
 const AppActsActIdEditSongsSongIdCropRoute =
   AppActsActIdEditSongsSongIdCropRouteImport.update({
     id: '/songs_/$songId/crop',
@@ -1181,6 +1188,7 @@ export interface FileRoutesByFullPath {
   '/manage/persons/intakes/$intakeId/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/manage/persons/intakes/$intakeId/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
+  '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 export interface FileRoutesByTo {
   '/claim-window': typeof ClaimWindowRoute
@@ -1337,6 +1345,7 @@ export interface FileRoutesByTo {
   '/manage/persons/intakes/$intakeId/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/manage/persons/intakes/$intakeId/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
+  '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1499,6 +1508,7 @@ export interface FileRoutesById {
   '/_app/manage/persons_/intakes_/$intakeId_/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/_app/manage/persons_/intakes_/$intakeId_/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
   '/_app/acts_/$actId_/edit/songs_/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
+  '/_app/acts_/$actId_/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1659,6 +1669,7 @@ export interface FileRouteTypes {
     | '/manage/persons/intakes/$intakeId/edit'
     | '/manage/persons/intakes/$intakeId/review'
     | '/acts/$actId/edit/songs/$songId/crop'
+    | '/acts/$actId/edit/steps/$stepId/swap'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/claim-window'
@@ -1815,6 +1826,7 @@ export interface FileRouteTypes {
     | '/manage/persons/intakes/$intakeId/edit'
     | '/manage/persons/intakes/$intakeId/review'
     | '/acts/$actId/edit/songs/$songId/crop'
+    | '/acts/$actId/edit/steps/$stepId/swap'
   id:
     | '__root__'
     | '/_app'
@@ -1976,6 +1988,7 @@ export interface FileRouteTypes {
     | '/_app/manage/persons_/intakes_/$intakeId_/edit'
     | '/_app/manage/persons_/intakes_/$intakeId_/review'
     | '/_app/acts_/$actId_/edit/songs_/$songId/crop'
+    | '/_app/acts_/$actId_/edit/steps/$stepId/swap'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -3101,6 +3114,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport
       parentRoute: typeof AppPersonalRoute
     }
+    '/_app/acts_/$actId_/edit/steps/$stepId/swap': {
+      id: '/_app/acts_/$actId_/edit/steps/$stepId/swap'
+      path: '/steps/$stepId/swap'
+      fullPath: '/acts/$actId/edit/steps/$stepId/swap'
+      preLoaderRoute: typeof AppActsActIdEditStepsStepIdSwapRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
     '/_app/acts_/$actId_/edit/songs_/$songId/crop': {
       id: '/_app/acts_/$actId_/edit/songs_/$songId/crop'
       path: '/songs/$songId/crop'
@@ -3207,6 +3227,7 @@ interface AppActsActIdEditRouteChildren {
   AppActsActIdEditSongsRoute: typeof AppActsActIdEditSongsRoute
   AppActsActIdEditStepsNewRoute: typeof AppActsActIdEditStepsNewRoute
   AppActsActIdEditSongsSongIdCropRoute: typeof AppActsActIdEditSongsSongIdCropRoute
+  AppActsActIdEditStepsStepIdSwapRoute: typeof AppActsActIdEditStepsStepIdSwapRoute
 }
 
 const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
@@ -3214,6 +3235,7 @@ const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
   AppActsActIdEditSongsRoute: AppActsActIdEditSongsRoute,
   AppActsActIdEditStepsNewRoute: AppActsActIdEditStepsNewRoute,
   AppActsActIdEditSongsSongIdCropRoute: AppActsActIdEditSongsSongIdCropRoute,
+  AppActsActIdEditStepsStepIdSwapRoute: AppActsActIdEditStepsStepIdSwapRoute,
 }
 
 const AppActsActIdEditRouteWithChildren =

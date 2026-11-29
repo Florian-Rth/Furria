@@ -378,9 +378,16 @@ Decided while building (2026-11-29):
 
 ### Phase 13b — Editor: Tauschen and parts
 Goal: step contents are swapped and parts are made at the line.
-- [ ] Tauschen mode ("3 Gruß ↔ 7 Spagatreihe"): name and formation of two steps swap, the music stays
-- [ ] Parts: "Teil beginnt hier" (splits a part), part name, part end, dissolve
-- [ ] Help sheet for the editor (Tauschen, parts)
+- [x] Tauschen mode ("3 Gruß ↔ 7 Spagatreihe"): name and formation of two steps swap, the music stays
+- [x] Parts: "Teil beginnt hier" (splits a part), part name, part end, dissolve
+- [x] Help sheet for the editor (Tauschen, parts)
+
+Decided while building (2026-11-29):
+- Document (`@furria/studio`, tested): `stepSwap` swaps the names and carries the keyframes of each step's (start, end] — its way and its Aufstellung — into the other step, scaled to its length and re-anchored by the end-anchor rule (an end on a song border stays on the song it ends). Borders, border flags, parts, videos and practice positions stay with the music. A swap is refused whole when a step lies beyond the music or a carried keyframe finds no song. `partStart` splits the part the step lies in, otherwise the new part runs to the step before the next part or to the last step; it needs a name (the server refuses empty part names). `partEnd` shortens the part the step lies in, or stretches the nearest part before it over steps without a part. No new save writes: names, parts and tracks are diffed as before. `placeCuts` is shared (generic) for the document's song cuts; `timelineSecondsOf`, `anchorAt` and `endAnchorAt` take any `MusicCut`.
+- Tauschen: step menu row (only with two or more steps) → child route `edit/steps/$stepId/swap` (a local id of a step made in this visit is allowed in the path; a step that is gone sends back to the editor). The picked step is outlined in the step lane, the line picks the other; caption "3 Gruß ↔ 7 Spagatreihe", before that "Schritt 1 ↔ …" with "Mit welchem Schritt?"; *Tauschen* writes one change (undo bar "Getauscht · Schritt 1 und 3") and returns to the editor, ✕ cancels. Two unnamed steps without formation change nothing, so no undo bar shows.
+- Parts live in the step menu: *Teil beginnt hier* (sheet "Neuer Teil ab Schritt n", name required, *Anlegen*), *Teil endet hier* (value: the part it applies to), *Name des Teils*, *Teil auflösen* (steps stay). One name sheet serves steps and parts (`use-naming`); part actions in `use-step-parts` are null when they do not apply. Undo texts: "Neuer Teil ab Schritt n · „Name“", "Teil endet bei Schritt n", "Teil umbenannt", "Teil aufgelöst". Icons `swap`, `partStart`, `partEnd`.
+- The editor's route commands (`openTaps`, `openSwap`) come from the editor context instead of being handed through four components.
+- Browser-checked at 420×740 (light) and 390×664 (light, dark) on dev dance 3: rename, Tauschen + Rückgängig, part start, split, end, stretch over a part-less step, rename, dissolve; no console errors; test data restored (no parts, unnamed steps). Not seen: swapped formations (dance 3 has none; covered by tests). Not taken from review: one mode union for the editor zones, a shared layout for the tap and swap modes, and the strip's per-mode props (13a patterns; revisit with the tablet layout in phase 17).
 
 ### Phase 14 — Editor: Aufstellung (helper 1)
 Goal: formations are set per step end with presets that never cross.

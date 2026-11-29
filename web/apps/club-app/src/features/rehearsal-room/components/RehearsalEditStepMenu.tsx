@@ -1,15 +1,20 @@
 import { KkBottomDrawer } from '@furria/ui/KkBottomDrawer';
 import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
-import { mergeWithOf, STEP_DELETE, STEP_MENU_LABEL, STEP_NAME } from '../edit-copy';
+import { mergeWithOf, STEP_DELETE, STEP_MENU_LABEL, STEP_NAME, SWAP } from '../edit-copy';
 import type { StepMenu } from '../hooks/use-step-tools';
 import { CLOSE_LABEL } from '../rehearsal-copy';
+import { RehearsalEditPartRows } from './RehearsalEditPartRows';
 
 interface RehearsalEditStepMenuProps {
   menu: StepMenu;
 }
 
 export const RehearsalEditStepMenu: FC<RehearsalEditStepMenuProps> = ({ menu }) => {
+  const swap =
+    menu.swap === null ? null : (
+      <KkRehearsalPractice.MenuRow label={SWAP} icon="swap" onSelect={menu.swap} />
+    );
   const merge =
     menu.mergeNumber === null ? null : (
       <KkRehearsalPractice.MenuRow
@@ -33,7 +38,9 @@ export const RehearsalEditStepMenu: FC<RehearsalEditStepMenuProps> = ({ menu }) 
           value={menu.title}
           onSelect={menu.rename}
         />
+        {swap}
         {merge}
+        <RehearsalEditPartRows part={menu.part} />
         <KkRehearsalPractice.MenuRow
           label={STEP_DELETE}
           icon="delete"

@@ -7,12 +7,11 @@ import { useLineContext } from '../hooks/use-line-context';
 
 interface RehearsalEditLineToolsProps {
   chain: readonly ChainSong[];
-  onOpenTaps: (fromSeconds: number) => void;
 }
 
-export const RehearsalEditLineTools: FC<RehearsalEditLineToolsProps> = ({ chain, onOpenTaps }) => {
+export const RehearsalEditLineTools: FC<RehearsalEditLineToolsProps> = ({ chain }) => {
   const context = useLineContext(chain);
-  const line = useFreeLine(onOpenTaps);
+  const line = useFreeLine();
   const fact = context.fact === null ? null : <KkRehearsalEditor.Fact text={context.fact} />;
   const start =
     chain.length === 0 ? null : (

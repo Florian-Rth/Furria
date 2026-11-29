@@ -1,4 +1,6 @@
-import type { DocumentSong } from './studio-document';
+import type { MusicCut } from '../models/music-timeline';
+import { placeCuts } from '../models/music-timeline';
+import type { DocumentSong, StudioDocument } from './studio-document';
 import { idsOf, itemOf } from './studio-document';
 
 const OVERLAP_TOLERANCE_SECONDS = 1e-6;
@@ -25,3 +27,20 @@ export const hasOverlappingCuts = (songs: Readonly<Record<number, DocumentSong>>
 
     return song !== null && overlapsASiblingIn(songs, songId, song);
   });
+
+export const placedCutsOf = (document: StudioDocument): MusicCut[] =>
+  placeCuts(
+    document.songOrder.flatMap((songId) => {
+      const song = itemOf(document.songs, songId);
+
+      return song === null
+        ? []
+        : [
+            {
+              mediaItemId: song.mediaItemId,
+              sourceStart: song.startSeconds,
+              sourceEnd: song.endSeconds,
+            },
+          ];
+    }),
+  );

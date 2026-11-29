@@ -6,6 +6,7 @@ import ArrowUpwardOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import AutoFixHighOutlinedIcon from '@mui/icons-material/AutoFixHighOutlined';
 import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
+import BookmarkAddOutlinedIcon from '@mui/icons-material/BookmarkAddOutlined';
 import BorderOuterOutlinedIcon from '@mui/icons-material/BorderOuterOutlined';
 import BrokenImageOutlinedIcon from '@mui/icons-material/BrokenImageOutlined';
 import CakeOutlinedIcon from '@mui/icons-material/CakeOutlined';
@@ -65,6 +66,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import InstallMobileOutlinedIcon from '@mui/icons-material/InstallMobileOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import IosShareIcon from '@mui/icons-material/IosShare';
+import KeyboardTabOutlinedIcon from '@mui/icons-material/KeyboardTabOutlined';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 import LayersClearOutlinedIcon from '@mui/icons-material/LayersClearOutlined';
@@ -118,6 +120,7 @@ import StartOutlinedIcon from '@mui/icons-material/StartOutlined';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import StraightenOutlinedIcon from '@mui/icons-material/StraightenOutlined';
+import SwapHorizOutlinedIcon from '@mui/icons-material/SwapHorizOutlined';
 import TableRestaurantOutlinedIcon from '@mui/icons-material/TableRestaurantOutlined';
 import TableRowsOutlinedIcon from '@mui/icons-material/TableRowsOutlined';
 import TextFieldsOutlinedIcon from '@mui/icons-material/TextFieldsOutlined';
@@ -271,7 +274,10 @@ export type KkIconName =
   | 'moveUp'
   | 'moveDown'
   | 'merge'
-  | 'stepStart';
+  | 'stepStart'
+  | 'swap'
+  | 'partStart'
+  | 'partEnd';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -422,6 +428,9 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   moveDown: ArrowDownwardOutlinedIcon,
   merge: MergeOutlinedIcon,
   stepStart: StartOutlinedIcon,
+  swap: SwapHorizOutlinedIcon,
+  partStart: BookmarkAddOutlinedIcon,
+  partEnd: KeyboardTabOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {

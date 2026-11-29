@@ -2,18 +2,18 @@ import { KkSheet } from '@furria/ui/KkSheet';
 import { KkTextField } from '@furria/ui/KkTextField';
 import type { KkSheetAction } from '@furria/ui/sheet-actions';
 import type { ChangeEvent, FC } from 'react';
-import { STEP_NAME, STEP_NAME_SAVE, STEP_NAME_SHEET_ID, STEP_NAME_TITLE } from '../edit-copy';
-import { STEP_NAME_MAX_LENGTH } from '../edit-view';
-import type { StepName } from '../hooks/use-step-name';
+import { NAME_LABEL, NAME_SHEET_ID } from '../edit-copy';
+import { NAME_MAX_LENGTH } from '../edit-view';
+import type { Naming } from '../hooks/use-naming';
 import { CLOSE_LABEL } from '../rehearsal-copy';
 
-interface RehearsalEditStepNameSheetProps {
-  flow: StepName;
+interface RehearsalEditNameSheetProps {
+  flow: Naming;
 }
 
-export const RehearsalEditStepNameSheet: FC<RehearsalEditStepNameSheetProps> = ({ flow }) => {
+export const RehearsalEditNameSheet: FC<RehearsalEditNameSheetProps> = ({ flow }) => {
   const save: KkSheetAction = {
-    label: STEP_NAME_SAVE,
+    label: flow.saveLabel,
     onClick: flow.save,
     disabled: !flow.canSave,
   };
@@ -22,12 +22,12 @@ export const RehearsalEditStepNameSheet: FC<RehearsalEditStepNameSheetProps> = (
   };
 
   return (
-    <KkSheet id={STEP_NAME_SHEET_ID} title={STEP_NAME_TITLE} closeLabel={CLOSE_LABEL}>
+    <KkSheet id={NAME_SHEET_ID} title={flow.title} closeLabel={CLOSE_LABEL}>
       <KkSheet.Body>
         <KkTextField
-          name="stepName"
-          label={STEP_NAME}
-          maxLength={STEP_NAME_MAX_LENGTH}
+          name="name"
+          label={NAME_LABEL}
+          maxLength={NAME_MAX_LENGTH}
           value={flow.draft}
           onChange={rename}
           autoFocus

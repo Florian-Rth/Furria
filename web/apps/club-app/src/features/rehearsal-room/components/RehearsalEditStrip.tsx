@@ -18,6 +18,7 @@ interface RehearsalEditStripProps {
   cutAway?: readonly TimelineRange[];
   songList: TimelineSongList | null;
   draft?: TapDraft | null;
+  pickedStepId?: number | null;
 }
 
 export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
@@ -25,6 +26,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   cutAway = NO_CUT_AWAY,
   songList,
   draft = null,
+  pickedStepId = null,
 }) => {
   const { playback, tone } = useEditor();
   const strip = useEditorStrip(songs, draft);
@@ -45,6 +47,7 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   const steps = {
     steps: strip.steps,
     activeKey: strip.activeKey,
+    selectedKey: pickedStepId,
     note: (
       <>
         {open}

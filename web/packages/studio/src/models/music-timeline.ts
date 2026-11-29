@@ -26,6 +26,11 @@ export interface MusicSegment {
   beats: BeatSection[];
 }
 
+export type MusicCut = Pick<
+  MusicSegment,
+  'mediaItemId' | 'sourceStart' | 'sourceEnd' | 'timelineStart' | 'timelineEnd'
+>;
+
 export interface BeatGrid {
   firstBeatSeconds: number;
   beatSeconds: number;
@@ -53,15 +58,22 @@ export interface CountAt {
 
 type SegmentCut = Omit<MusicSegment, 'timelineStart' | 'timelineEnd'>;
 
-const placeCuts = (cuts: readonly SegmentCut[]): MusicSegment[] => {
+interface SourceCut {
+  sourceStart: number;
+  sourceEnd: number;
+}
+
+type PlacedCut<TCut extends SourceCut> = TCut & { timelineStart: number; timelineEnd: number };
+
+export const placeCuts = <TCut extends SourceCut>(cuts: readonly TCut[]): PlacedCut<TCut>[] => {
   let timelineStart = 0;
 
   return cuts.map((cut) => {
     const timelineEnd = timelineStart + (cut.sourceEnd - cut.sourceStart);
-    const segment = { ...cut, timelineStart, timelineEnd };
+    const placed = { ...cut, timelineStart, timelineEnd };
     timelineStart = timelineEnd;
 
-    return segment;
+    return placed;
   });
 };
 
@@ -92,7 +104,9 @@ const songCutOf = (song: StudioSong): SegmentCut => ({
 });
 
 export const musicSegmentsOf = (studio: Studio): MusicSegment[] =>
-  placeCuts([...studio.songs].sort((left, right) => left.position - right.position).map(songCutOf));
+  placeCuts<SegmentCut>(
+    [...studio.songs].sort((left, right) => left.position - right.position).map(songCutOf),
+  );
 
 export const canPractise = (studio: Studio | null): boolean =>
   studio !== null && musicSegmentsOf(studio).some((segment) => segment.audible);
@@ -112,12 +126,12 @@ export const segmentAt = (
   segments.find((segment) => seconds >= segment.timelineStart && seconds < segment.timelineEnd) ??
   null;
 
-const startsIn = (segment: MusicSegment, anchor: MusicAnchor): boolean =>
+const startsIn = (segment: MusicCut, anchor: MusicAnchor): boolean =>
   segment.mediaItemId === anchor.sourceMediaItemId &&
   anchor.seconds >= segment.sourceStart - EDGE_TOLERANCE_SECONDS;
 
 export const timelineSecondsOf = (
-  segments: readonly MusicSegment[],
+  segments: readonly MusicCut[],
   anchor: MusicAnchor,
 ): number | null => {
   const segment =

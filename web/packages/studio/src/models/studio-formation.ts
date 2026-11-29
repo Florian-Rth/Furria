@@ -1,6 +1,6 @@
 import type { SpotPath, StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
 import { poseAt } from '@furria/studio/choreography-motion';
-import type { MusicAnchor, MusicSegment } from '@furria/studio/music-timeline';
+import type { MusicAnchor, MusicCut, MusicSegment } from '@furria/studio/music-timeline';
 import { timelineSecondsOf } from '@furria/studio/music-timeline';
 import type { TimeSpan } from '@furria/studio/studio-edits';
 import {
@@ -257,10 +257,7 @@ export const formationAt = (
   return points;
 };
 
-export const anchorAt = (
-  segments: readonly MusicSegment[],
-  seconds: number,
-): MusicAnchor | null => {
+export const anchorAt = (segments: readonly MusicCut[], seconds: number): MusicAnchor | null => {
   const last = segments.at(-1);
   const segment =
     segments.find(
@@ -278,10 +275,7 @@ export const anchorAt = (
       };
 };
 
-export const endAnchorAt = (
-  segments: readonly MusicSegment[],
-  seconds: number,
-): MusicAnchor | null => {
+export const endAnchorAt = (segments: readonly MusicCut[], seconds: number): MusicAnchor | null => {
   const segment = segments.find(
     (candidate) =>
       seconds > candidate.timelineStart + KEY_TOLERANCE_SECONDS &&

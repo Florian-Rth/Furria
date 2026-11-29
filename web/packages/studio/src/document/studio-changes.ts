@@ -4,6 +4,7 @@ import type { Keyframe, StudioPerson } from '../models/studio-schemas';
 import type { TimedStep } from './document-projection';
 import { timelineStepsOf } from './document-projection';
 import { sameValue } from './same-value';
+import { swappedTracksOf } from './step-swap';
 import type { SongSettings, StudioDocument } from './studio-document';
 import { idsOf, itemOf, stepBetween } from './studio-document';
 
@@ -34,6 +35,7 @@ export type StudioChange =
   | { kind: 'stepName'; stepId: number; name: string }
   | { kind: 'stepRemove'; stepId: number }
   | { kind: 'stepDelete'; stepId: number }
+  | { kind: 'stepSwap'; stepId: number; otherStepId: number }
   | { kind: 'partAdd'; partId: number; firstStepId: number; lastStepId: number; name: string }
   | {
       kind: 'partSettings';
@@ -43,6 +45,8 @@ export type StudioChange =
       lastStepId: number;
     }
   | { kind: 'partRemove'; partId: number }
+  | { kind: 'partStart'; partId: number; stepId: number; name: string }
+  | { kind: 'partEnd'; stepId: number }
   | { kind: 'videoName'; videoId: number; name: string | null }
   | { kind: 'videoStart'; videoId: number; startSeconds: number }
   | { kind: 'spotAdd'; spotId: number }
@@ -358,6 +362,97 @@ const stepChecked: Edit<'stepCheck'> = (draft, { stepId, border }) => {
   }
 };
 
+const stepsSwapped: Edit<'stepSwap'> = (draft, { stepId, otherStepId }) => {
+  const timeline = timelineStepsOf(draft);
+  const left = timeline.find((step) => step.stepId === stepId);
+  const right = timeline.find((step) => step.stepId === otherStepId);
+  const leftStep = itemOf(draft.steps, stepId);
+  const rightStep = itemOf(draft.steps, otherStepId);
+  if (
+    stepId === otherStepId ||
+    left === undefined ||
+    right === undefined ||
+    leftStep === null ||
+    rightStep === null
+  ) {
+    return;
+  }
+
+  const tracks = swappedTracksOf(draft, left, right);
+  if (tracks === null) {
+    return;
+  }
+
+  const leftName = leftStep.name;
+  leftStep.name = rightStep.name;
+  rightStep.name = leftName;
+  for (const spotId of idsOf(tracks)) {
+    const keyframes = itemOf(tracks, spotId);
+    if (keyframes !== null) {
+      draft.tracks[spotId] = keyframes;
+    }
+  }
+};
+
+interface PartSpan {
+  partId: number;
+  range: StepRange;
+}
+
+const partSpansOf = (document: StudioDocument, order: readonly number[]): PartSpan[] =>
+  idsOf(document.parts).flatMap((partId) => {
+    const part = itemOf(document.parts, partId);
+    const range = part === null ? null : rangeOf(order, part.firstStepId, part.lastStepId);
+
+    return range === null ? [] : [{ partId, range }];
+  });
+
+const holdingSpanOf = (spans: readonly PartSpan[], index: number): PartSpan | null =>
+  spans.find(({ range }) => range.first <= index && index <= range.last) ?? null;
+
+const freeEndOf = (spans: readonly PartSpan[], index: number, lastIndex: number): number =>
+  spans
+    .filter(({ range }) => range.first > index)
+    .reduce((end, { range }) => Math.min(end, range.first - 1), lastIndex);
+
+const partStarted: Edit<'partStart'> = (draft, { partId, stepId, name }) => {
+  const order = orderOf(draft);
+  const index = order.indexOf(stepId);
+  if (index < 0 || name.trim() === '' || itemOf(draft.parts, partId) !== null) {
+    return;
+  }
+
+  const spans = partSpansOf(draft, order);
+  const holding = holdingSpanOf(spans, index);
+  const split = holding === null ? null : itemOf(draft.parts, holding.partId);
+  if (holding !== null && (split === null || holding.range.first === index)) {
+    return;
+  }
+
+  const lastIndex =
+    holding === null ? freeEndOf(spans, index, order.length - 1) : holding.range.last;
+  draft.parts[partId] = { name, firstStepId: stepId, lastStepId: order[lastIndex] ?? stepId };
+  if (split !== null) {
+    split.lastStepId = order[index - 1] ?? null;
+  }
+};
+
+const partEnded: Edit<'partEnd'> = (draft, { stepId }) => {
+  const order = orderOf(draft);
+  const index = order.indexOf(stepId);
+  const spans = partSpansOf(draft, order);
+  const before = spans
+    .filter(({ range }) => range.last < index)
+    .sort((left, right) => right.range.last - left.range.last);
+  const ending = holdingSpanOf(spans, index) ?? before[0] ?? null;
+  const part = ending === null ? null : itemOf(draft.parts, ending.partId);
+  if (index < 0 || ending === null || part === null || ending.range.last === index) {
+    return;
+  }
+
+  part.lastStepId = stepId;
+};
+
 const partAdded: Edit<'partAdd'> = (draft, { partId, firstStepId, lastStepId, name }) => {
   if (itemOf(draft.parts, partId) === null && rangeFits(draft, partId, firstStepId, lastStepId)) {
     draft.parts[partId] = { name, firstStepId, lastStepId };
@@ -472,6 +567,9 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
     case 'stepDelete':
       dropStep(draft, change.stepId);
       return;
+    case 'stepSwap':
+      stepsSwapped(draft, change);
+      return;
     case 'partAdd':
       partAdded(draft, change);
       return;
@@ -482,6 +580,12 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
       delete draft.parts[change.partId];
       return;
     }
+    case 'partStart':
+      partStarted(draft, change);
+      return;
+    case 'partEnd':
+      partEnded(draft, change);
+      return;
     case 'videoName': {
       const video = itemOf(draft.videos, change.videoId);
       if (video !== null) {

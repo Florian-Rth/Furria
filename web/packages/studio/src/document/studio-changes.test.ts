@@ -1,8 +1,9 @@
 import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
+import type { Keyframe } from '../models/studio-schemas';
 import type { StudioChange } from './studio-changes';
 import { applyChange, mergeKeyOf } from './studio-changes';
-import type { DocumentPart, StudioDocument } from './studio-document';
+import type { DocumentPart, DocumentSong, DocumentStep, StudioDocument } from './studio-document';
 
 const lena = { personId: 7, firstName: 'Lena', lastName: 'Berg', portrait: null };
 
@@ -488,6 +489,210 @@ describe('partAdd and partSettings', () => {
       });
     },
   );
+});
+
+describe('stepSwap', () => {
+  const step = (startSeconds: number, endSeconds: number, name: string): DocumentStep => ({
+    startSeconds,
+    endSeconds,
+    name,
+    startNeedsCheck: false,
+    endNeedsCheck: false,
+  });
+  const keyAt = (sourceMediaItemId: number, seconds: number, rightMetres: number): Keyframe => ({
+    sourceMediaItemId,
+    seconds,
+    position: { rightMetres, backMetres: 2 },
+    bend: null,
+    easing: 'linear',
+    facingDegrees: null,
+  });
+  const songOf = (mediaItemId: number, startSeconds: number, endSeconds: number): DocumentSong => ({
+    mediaItemId,
+    startSeconds,
+    endSeconds,
+    firstBeatSeconds: null,
+    tempoBpm: null,
+  });
+  const keysOf = (result: StudioDocument, spotId: number): number[][] =>
+    (result.tracks[spotId] ?? []).map((key) => [
+      key.sourceMediaItemId,
+      key.seconds,
+      key.position.rightMetres,
+    ]);
+
+  it('swaps the names and carries each way into the other step, scaled to its length', () => {
+    const base = document({
+      songOrder: [1],
+      songs: { 1: songOf(1, 10, 70) },
+      steps: { 1: step(0, 8, 'A'), 2: step(8, 16, ''), 3: step(20, 36, 'C') },
+      spotOrder: [5, 6],
+      tracks: {
+        5: [
+          keyAt(1, 10, 0),
+          keyAt(1, 14, 4),
+          keyAt(1, 18, 8),
+          keyAt(1, 26, 16),
+          keyAt(1, 28, 18),
+          keyAt(1, 46, 36),
+        ],
+        6: [keyAt(1, 26, 16)],
+      },
+    });
+
+    const result = changed(base, { kind: 'stepSwap', stepId: 1, otherStepId: 3 });
+
+    expect([result.steps[1]?.name, result.steps[3]?.name]).toEqual(['C', 'A']);
+    expect(spansOf(result)).toEqual(spansOf(base));
+    expect(keysOf(result, 5)).toEqual([
+      [1, 10, 0],
+      [1, 18, 36],
+      [1, 26, 16],
+      [1, 28, 18],
+      [1, 38, 4],
+      [1, 46, 8],
+    ]);
+    expect(keysOf(result, 6)).toEqual([[1, 26, 16]]);
+  });
+
+  it('keeps the shared border of neighbouring steps apart', () => {
+    const base = document({
+      songOrder: [1],
+      songs: { 1: songOf(1, 0, 40) },
+      steps: { 1: step(0, 8, ''), 2: step(8, 24, '') },
+      spotOrder: [5],
+      tracks: { 5: [keyAt(1, 0, 0), keyAt(1, 8, 8), keyAt(1, 16, 16), keyAt(1, 24, 24)] },
+    });
+
+    const result = changed(base, { kind: 'stepSwap', stepId: 1, otherStepId: 2 });
+
+    expect(keysOf(result, 5)).toEqual([
+      [1, 0, 0],
+      [1, 4, 16],
+      [1, 8, 24],
+      [1, 24, 8],
+    ]);
+  });
+
+  it('keeps an end that lands on a song border on the song it ends', () => {
+    const base = document({
+      songOrder: [1, 2],
+      songs: { 1: songOf(1, 0, 10), 2: songOf(2, 5, 25) },
+      steps: { 1: step(0, 10, ''), 2: step(10, 30, '') },
+      spotOrder: [5],
+      tracks: { 5: [keyAt(1, 10, 10), keyAt(2, 25, 30)] },
+    });
+
+    const result = changed(base, { kind: 'stepSwap', stepId: 2, otherStepId: 1 });
+
+    expect(keysOf(result, 5)).toEqual([
+      [1, 10, 30],
+      [2, 25, 10],
+    ]);
+  });
+
+  it.each([
+    { name: 'a step with itself', otherStepId: 1 },
+    { name: 'a step that is not there', otherStepId: 9 },
+    { name: 'a step beyond the music', otherStepId: 4 },
+  ])('leaves the dance as it is for $name', ({ otherStepId }) => {
+    const base = document({
+      songOrder: [1],
+      songs: { 1: songOf(1, 0, 40) },
+      steps: { 1: step(0, 8, 'A'), 4: step(36, 48, 'D') },
+      spotOrder: [5],
+      tracks: { 5: [keyAt(1, 4, 4), keyAt(1, 38, 38)] },
+    });
+
+    expect(changed(base, { kind: 'stepSwap', stepId: 1, otherStepId })).toEqual(base);
+  });
+});
+
+describe('parts at the line', () => {
+  const fiveSteps = document({
+    steps: Object.fromEntries(
+      [1, 2, 3, 4, 5].map((stepId) => [
+        stepId,
+        {
+          startSeconds: (stepId - 1) * 8,
+          endSeconds: stepId * 8,
+          name: '',
+          startNeedsCheck: false,
+          endNeedsCheck: false,
+        },
+      ]),
+    ),
+  });
+
+  it.each<{ name: string; parts: Record<number, DocumentPart>; stepId: number; ranges: object }>([
+    { name: 'runs to the last step without parts', parts: {}, stepId: 3, ranges: { '-1': [3, 5] } },
+    {
+      name: 'splits the part it starts in',
+      parts: { 10: part('A', 1, 5) },
+      stepId: 3,
+      ranges: { 10: [1, 2], '-1': [3, 5] },
+    },
+    {
+      name: 'stops before the next part',
+      parts: { 10: part('A', 1, 2), 11: part('C', 4, 5) },
+      stepId: 3,
+      ranges: { 10: [1, 2], 11: [4, 5], '-1': [3, 3] },
+    },
+    {
+      name: 'fills the steps before the first part',
+      parts: { 10: part('A', 3, 4) },
+      stepId: 1,
+      ranges: { 10: [3, 4], '-1': [1, 2] },
+    },
+    {
+      name: 'refuses the first step of a part',
+      parts: { 10: part('A', 3, 5) },
+      stepId: 3,
+      ranges: { 10: [3, 5] },
+    },
+  ])('partStart $name', ({ parts, stepId, ranges }) => {
+    const result = changed(
+      { ...fiveSteps, parts },
+      { kind: 'partStart', partId: -1, stepId, name: 'B' },
+    );
+
+    expect(rangesOf(result)).toEqual(ranges);
+  });
+
+  it('refuses a part without a name', () => {
+    const result = changed(fiveSteps, { kind: 'partStart', partId: -1, stepId: 2, name: '  ' });
+
+    expect(result.parts).toEqual({});
+  });
+
+  it.each<{ name: string; parts: Record<number, DocumentPart>; stepId: number; ranges: object }>([
+    {
+      name: 'shortens the part it ends in',
+      parts: { 10: part('A', 1, 5) },
+      stepId: 3,
+      ranges: { 10: [1, 3] },
+    },
+    {
+      name: 'stretches the part before over steps without a part',
+      parts: { 10: part('A', 1, 2) },
+      stepId: 4,
+      ranges: { 10: [1, 4] },
+    },
+    {
+      name: 'stretches the nearest part before',
+      parts: { 10: part('A', 1, 1), 11: part('B', 2, 2), 12: part('C', 5, 5) },
+      stepId: 3,
+      ranges: { 10: [1, 1], 11: [2, 3], 12: [5, 5] },
+    },
+    {
+      name: 'leaves steps before every part alone',
+      parts: { 10: part('A', 3, 4) },
+      stepId: 2,
+      ranges: { 10: [3, 4] },
+    },
+  ])('partEnd $name', ({ parts, stepId, ranges }) => {
+    expect(rangesOf(changed({ ...fiveSteps, parts }, { kind: 'partEnd', stepId }))).toEqual(ranges);
+  });
 });
 
 describe('spots', () => {
