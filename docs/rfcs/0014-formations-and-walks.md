@@ -124,9 +124,18 @@ which keeps drawn ways soft; switches and walks only reach the editor's tools in
 
 ### Phase 2 — Keyframes follow step borders
 Goal: re-cutting steps never leaves pictures or walks behind.
-- [ ] Start/end moves, split, merge, *Zusammenlegen*, step removal retime picture keyframes
-- [ ] Walks keep their length in counts, clamped; removed steps fold into the next picture
-- [ ] Swap carries each step's start Aufstellung and the walk into it (today it still carries the
+Done 2026-11-30: every border change (start/end nudges, split, merge, delete, steps made at the
+line) carries the tracks in the same undo step (`tracksFollowingBordersOf`, studio
+rehearsal/border-tracks.ts). A moved start or dance end takes its keyframe and the walk into it
+along, measured in counts across tempo changes (half seconds without a beat grid); the walk out of
+it starts no earlier than the step; holds keep their time. A removed start folds into the next one
+(its switch moves there unless the dancer changes there anyway; a walk into it leads into a switch
+that follows). A new start squeezes a run of movement across it; a walk that ends before it becomes
+the walk into the new step. A walk squeezed by a shorter step does not grow back when the step grows
+again (undo does) — windows stay derived (ADR-0047 amended).
+- [x] Start/end moves, split, merge, *Zusammenlegen*, step removal retime picture keyframes
+- [x] Walks keep their length in counts, clamped; removed steps fold into the next picture
+- [x] Swap carries each step's start Aufstellung and the walk into it (today it still carries the
   keyframes inside the step — the walk out and the next step's start); tests for each border change
 
 ### Phase 3 — Aufstellung mode on the phone + Hinlaufen

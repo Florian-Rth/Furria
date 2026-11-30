@@ -10,11 +10,13 @@ export const COUNTLESS_COUNT_SECONDS = 0.5;
 
 export type WalkEdge = 'start' | 'end';
 
-export type SpotTracks = ReadonlyMap<number, readonly TimedKeyframe[]>;
+export type Track = readonly TimedKeyframe[];
 
-const NO_TRACKS: SpotTracks = new Map();
+export type SpotTracks = ReadonlyMap<number, Track>;
 
-const clampedTo = (seconds: number, room: TimelineRange): number =>
+export const NO_TRACKS: SpotTracks = new Map();
+
+export const clampedTo = (seconds: number, room: TimelineRange): number =>
   Math.min(room.end, Math.max(room.start, seconds));
 
 export const countsMovedOf = (
@@ -42,6 +44,65 @@ export const countsMovedOf = (
 
 const isWindow = (window: TimelineRange): boolean =>
   window.end - window.start > KEY_TOLERANCE_SECONDS;
+
+interface CountSpan {
+  index: number;
+  from: CountMark;
+  to: CountMark;
+}
+
+const countSpanAt = (marks: readonly CountMark[], index: number): CountSpan | null => {
+  const at = Math.min(Math.max(index, 0), marks.length - 2);
+  const from = marks[at];
+  const to = marks[at + 1];
+
+  return from === undefined || to === undefined || to.seconds <= from.seconds
+    ? null
+    : { index: at, from, to };
+};
+
+export const countsAtOf = (seconds: number, marks: readonly CountMark[]): number => {
+  const span = countSpanAt(
+    marks,
+    marks.findLastIndex((mark) => mark.seconds <= seconds),
+  );
+
+  return span === null
+    ? seconds / COUNTLESS_COUNT_SECONDS
+    : span.index + (seconds - span.from.seconds) / (span.to.seconds - span.from.seconds);
+};
+
+export const secondsAtCountsOf = (counts: number, marks: readonly CountMark[]): number => {
+  const span = countSpanAt(marks, Math.floor(counts));
+
+  return span === null
+    ? counts * COUNTLESS_COUNT_SECONDS
+    : span.from.seconds + (counts - span.index) * (span.to.seconds - span.from.seconds);
+};
+
+const snappedTo = (seconds: number, target: number): number =>
+  isNear(seconds, target) ? target : seconds;
+
+export const fittedWindowOf = (
+  window: TimelineRange,
+  pictureAt: number,
+  room: TimelineRange,
+  marks: readonly CountMark[],
+): TimelineRange => {
+  const countsAfter = countsAtOf(pictureAt, marks) - countsAtOf(window.end, marks);
+  const counts = countsAtOf(window.end, marks) - countsAtOf(window.start, marks);
+  const wantedEnd = clampedTo(
+    secondsAtCountsOf(countsAtOf(room.end, marks) - countsAfter, marks),
+    room,
+  );
+  const end = snappedTo(
+    wantedEnd > room.start + KEY_TOLERANCE_SECONDS ? wantedEnd : room.end,
+    window.end,
+  );
+  const start = clampedTo(secondsAtCountsOf(countsAtOf(end, marks) - counts, marks), room);
+
+  return { start: snappedTo(start, window.start), end };
+};
 
 export const defaultWalkWindowOf = (
   picture: StepPicture,
@@ -147,11 +208,29 @@ const movedWindowOf = (
     ? { start: countsMovedOf(window.start, counts, marks, room), end: window.end }
     : { start: window.start, end: countsMovedOf(window.end, counts, marks, room) };
 
-const retimedOf = (from: TimelineRange, to: TimelineRange): ((seconds: number) => number) => {
-  const scale = (to.end - to.start) / (from.end - from.start);
+export const retimedOf = (
+  from: TimelineRange,
+  to: TimelineRange,
+): ((seconds: number) => number) => {
+  const span = from.end - from.start;
+  if (span <= KEY_TOLERANCE_SECONDS) {
+    return () => to.end;
+  }
+
+  const scale = (to.end - to.start) / span;
 
   return (seconds) => to.start + (seconds - from.start) * scale;
 };
+
+export const wayOf = (
+  keyframes: readonly TimedKeyframe[],
+  walk: TimelineRange,
+): readonly TimedKeyframe[] =>
+  keyframes.filter(
+    (keyframe) =>
+      keyframe.seconds > walk.start + KEY_TOLERANCE_SECONDS &&
+      keyframe.seconds <= walk.end + KEY_TOLERANCE_SECONDS,
+  );
 
 export const walkWindowMoved = (
   paths: readonly SpotPath[],
@@ -176,45 +255,45 @@ export const walkWindowMoved = (
 
   return new Map(
     walks.map(({ path, walk }) => {
-      const way = path.keyframes
-        .filter(
-          (keyframe) =>
-            keyframe.seconds > walk.start + KEY_TOLERANCE_SECONDS &&
-            keyframe.seconds <= walk.end + KEY_TOLERANCE_SECONDS,
-        )
-        .map((keyframe) => ({ ...keyframe, seconds: retimed(keyframe.seconds) }));
+      const way = wayOf(path.keyframes, walk).map((keyframe) => ({
+        ...keyframe,
+        seconds: retimed(keyframe.seconds),
+      }));
 
       return [path.spotId, rewalkedOf(path.keyframes, picture, retimed(walk.start), way)] as const;
     }),
   );
 };
 
-export const walkRemoved = (paths: readonly SpotPath[], picture: StepPicture): SpotTracks => {
+export const switchedTrackOf = (
+  keyframes: readonly TimedKeyframe[],
+  picture: StepPicture,
+): readonly TimedKeyframe[] => {
   const room = picture.walkRoom;
-  if (room === null) {
-    return NO_TRACKS;
+  const place = poseOf(keyframes, picture.at);
+  if (room === null || place === null || walkOf(keyframes, picture) === null) {
+    return keyframes;
   }
 
-  return new Map(
-    walksOf(paths, picture).flatMap(({ path }) => {
-      const place = poseOf(path.keyframes, picture.at);
-      if (place === null) {
-        return [];
-      }
-      const kept = path.keyframes.filter(
-        (keyframe) =>
-          keyframe.seconds <= room.start + KEY_TOLERANCE_SECONDS ||
-          keyframe.seconds > picture.at + KEY_TOLERANCE_SECONDS,
-      );
-      const switched: TimedKeyframe = {
-        seconds: picture.at,
-        position: place.position,
-        bend: null,
-        easing: SWITCH_EASING,
-        facingDegrees: place.facingDegrees,
-      };
-
-      return [[path.spotId, [...kept, switched].toSorted(byTime)]] as const;
-    }),
+  const kept = keyframes.filter(
+    (keyframe) =>
+      keyframe.seconds <= room.start + KEY_TOLERANCE_SECONDS ||
+      keyframe.seconds > picture.at + KEY_TOLERANCE_SECONDS,
   );
+  const switched: TimedKeyframe = {
+    seconds: picture.at,
+    position: place.position,
+    bend: null,
+    easing: SWITCH_EASING,
+    facingDegrees: place.facingDegrees,
+  };
+
+  return [...kept, switched].toSorted(byTime);
 };
+
+export const walkRemoved = (paths: readonly SpotPath[], picture: StepPicture): SpotTracks =>
+  changedOf(paths, ({ keyframes }) => {
+    const switched = switchedTrackOf(keyframes, picture);
+
+    return switched === keyframes ? null : switched;
+  });

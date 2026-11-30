@@ -990,7 +990,10 @@ holds the place before and is there at once when the step starts — nothing wal
 **walk** into a step lies in the step before it (or the music without steps before it), by default
 its last eight counts, and arrives as the step starts; it never reaches into the step. Its start
 and end move in counts, so speed and timing follow the music. Moving an Aufstellung moves only
-where the walks arrive; drawn ways and bends stay. An editor draws a way with the finger while the
+where the walks arrive; drawn ways and bends stay. Re-cutting steps carries the dance: a moved
+step start takes its Aufstellung and the walk into it along (still the same counts), a removed
+step start folds into the next one, and *Tauschen* swaps where two steps start and the walks into
+them. An editor draws a way with the finger while the
 music before the step plays slowly; where the finger lets go is where the dancer stands when the
 step starts, and the way is always soft (no corners, soft start and stop). A dancer's **Blick**
 (facing) at the step start holds like the Aufstellung until a later step turns on its own. Phone

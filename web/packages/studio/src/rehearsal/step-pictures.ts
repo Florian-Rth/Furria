@@ -65,7 +65,7 @@ export const poseOf = (keyframes: readonly TimedKeyframe[], seconds: number): Sp
 const isInRoom = (seconds: number, room: TimelineRange): boolean =>
   seconds > room.start + KEY_TOLERANCE_SECONDS && seconds <= room.end + KEY_TOLERANCE_SECONDS;
 
-const movesInto = (keyframes: readonly TimedKeyframe[], index: number): boolean => {
+export const movesInto = (keyframes: readonly TimedKeyframe[], index: number): boolean => {
   const keyframe = keyframes[index];
   const before = keyframes[index - 1];
 

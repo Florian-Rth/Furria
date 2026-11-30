@@ -30,6 +30,13 @@ export type MusicCut = Pick<
   'mediaItemId' | 'sourceStart' | 'sourceEnd' | 'timelineStart' | 'timelineEnd'
 >;
 
+export type BeatCut = Pick<MusicSegment, 'sourceStart' | 'sourceEnd' | 'timelineStart' | 'beats'>;
+
+export type SongBeats = Pick<
+  StudioSong,
+  'startSeconds' | 'endSeconds' | 'firstBeatSeconds' | 'tempoBpm'
+>;
+
 export interface BeatGrid {
   firstBeatSeconds: number;
   beatSeconds: number;
@@ -68,7 +75,7 @@ export const placeCuts = <TCut extends SourceCut>(cuts: readonly TCut[]): Placed
   });
 };
 
-const songSectionsOf = (song: StudioSong): BeatSection[] =>
+export const beatSectionsOf = (song: SongBeats): BeatSection[] =>
   song.firstBeatSeconds === null ||
   song.tempoBpm === null ||
   song.tempoBpm <= 0 ||
@@ -91,7 +98,7 @@ const songCutOf = (song: StudioSong): SegmentCut => ({
   audible: song.state === 'ready',
   sourceStart: song.startSeconds,
   sourceEnd: song.endSeconds,
-  beats: songSectionsOf(song),
+  beats: beatSectionsOf(song),
 });
 
 export const musicSegmentsOf = (studio: Studio): MusicSegment[] =>
@@ -157,7 +164,7 @@ export const beatGridAt = (segment: MusicSegment, sourceSeconds: number): BeatGr
 export const countOfBeat = (beatIndex: number): number =>
   (((beatIndex % COUNTS_PER_EIGHT) + COUNTS_PER_EIGHT) % COUNTS_PER_EIGHT) + 1;
 
-const countMarksInSection = (segment: MusicSegment, section: BeatSection): CountMark[] => {
+const countMarksInSection = (segment: BeatCut, section: BeatSection): CountMark[] => {
   const { firstBeatSeconds: firstBeat, beatSeconds: beat } = gridOf(section);
   const start = Math.max(segment.sourceStart, section.sourceStart);
   const end = Math.min(segment.sourceEnd, section.sourceEnd);
@@ -178,7 +185,7 @@ const countMarksInSection = (segment: MusicSegment, section: BeatSection): Count
   return marks;
 };
 
-export const countMarksOf = (segments: readonly MusicSegment[]): CountMark[] =>
+export const countMarksOf = (segments: readonly BeatCut[]): CountMark[] =>
   segments.flatMap((segment) =>
     segment.beats.flatMap((section) => countMarksInSection(segment, section)),
   );

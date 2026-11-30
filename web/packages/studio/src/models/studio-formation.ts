@@ -222,11 +222,10 @@ const turnOf = (degrees: number | null): number | null =>
 
 const NO_STEP_ENDS: readonly number[] = [];
 
-export const anchoredTrackOf = (
+export const anchoredKeyframesOf = (
   stored: readonly Keyframe[],
   timed: readonly TimedKeyframe[],
-  segments: readonly MusicSegment[],
-  stage: StageSize,
+  segments: readonly MusicCut[],
   stepEnds: readonly number[] = NO_STEP_ENDS,
 ): Keyframe[] => {
   const offTimeline = stored.filter((keyframe) => timelineSecondsOf(segments, keyframe) === null);
@@ -242,13 +241,31 @@ export const anchoredTrackOf = (
       : [
           {
             ...anchor,
-            position: onStageOf(keyframe.position, stage),
+            position: keyframe.position,
             bend: keyframe.bend,
             easing: keyframe.easing,
-            facingDegrees: turnOf(keyframe.facingDegrees),
+            facingDegrees: keyframe.facingDegrees,
           },
         ];
   });
 
   return [...onTimeline, ...offTimeline];
 };
+
+export const anchoredTrackOf = (
+  stored: readonly Keyframe[],
+  timed: readonly TimedKeyframe[],
+  segments: readonly MusicSegment[],
+  stage: StageSize,
+  stepEnds: readonly number[] = NO_STEP_ENDS,
+): Keyframe[] =>
+  anchoredKeyframesOf(
+    stored,
+    timed.map((keyframe) => ({
+      ...keyframe,
+      position: onStageOf(keyframe.position, stage),
+      facingDegrees: turnOf(keyframe.facingDegrees),
+    })),
+    segments,
+    stepEnds,
+  );

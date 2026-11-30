@@ -1,4 +1,4 @@
-import type { MusicSegment } from './music-timeline';
+import type { MusicCut } from './music-timeline';
 import { EDGE_TOLERANCE_SECONDS, timelineSecondsOf } from './music-timeline';
 import type { Choreography, Keyframe } from './studio-schemas';
 
@@ -38,7 +38,7 @@ export interface SpotPose {
 }
 
 const timedKeyframeOf = (
-  segments: readonly MusicSegment[],
+  segments: readonly MusicCut[],
   keyframe: Keyframe,
 ): TimedKeyframe | null => {
   const seconds = timelineSecondsOf(segments, {
@@ -57,17 +57,22 @@ const timedKeyframeOf = (
       };
 };
 
-export const spotPathsOf = (
-  choreography: Choreography | null,
-  segments: readonly MusicSegment[],
+export const timedPathsOf = (
+  tracks: readonly { spotId: number; keyframes: readonly Keyframe[] }[],
+  segments: readonly MusicCut[],
 ): SpotPath[] =>
-  (choreography?.tracks ?? []).map((track) => ({
+  tracks.map((track) => ({
     spotId: track.spotId,
     keyframes: track.keyframes
       .map((keyframe) => timedKeyframeOf(segments, keyframe))
       .filter((keyframe) => keyframe !== null)
       .sort((left, right) => left.seconds - right.seconds),
   }));
+
+export const spotPathsOf = (
+  choreography: Choreography | null,
+  segments: readonly MusicCut[],
+): SpotPath[] => timedPathsOf(choreography?.tracks ?? [], segments);
 
 export const easedProgress = (easing: KeyframeEasing, progress: number): number => {
   const clamped = Math.min(1, Math.max(0, progress));

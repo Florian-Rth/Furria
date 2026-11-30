@@ -37,6 +37,15 @@ place in a run of movement — a lone piece eases in and out, a longer run eases
 piece and out at its last; pins and holds are linear; switches jump. Moving an Aufstellung moves
 only the arrival and the hold; waypoints and bends stay.
 
+**Re-cut steps carry the dance.** A moved step start takes its Aufstellung and the walk into it
+along: the walk keeps its length in counts and is squeezed only when the step before gets too
+short; the walk out of it starts no earlier than the step; pauses keep their time. A removed step
+start folds into the next one: its switch moves there unless the dancer changes there anyway, and
+a walk into it then leads into the next Aufstellung when that one switches. A new step start
+squeezes a run of movement that crosses it so the run starts there; a walk that ends before it
+becomes the walk into the new step. Swapping two steps swaps where each starts and the walk into
+it; the steps after each hold the new place until they change on their own.
+
 ## Considered and rejected
 
 **Store walk windows in the choreography document.** A second source of truth that can disagree

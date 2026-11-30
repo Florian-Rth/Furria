@@ -1,8 +1,10 @@
 import type { Draft } from 'immer';
+import { current, isDraft } from 'immer';
 import { nearBorder, STEP_BORDER_TOLERANCE_SECONDS } from '../models/step-borders';
 import type { Keyframe } from '../models/studio-schemas';
 import type { TimedStep } from './document-projection';
 import { timelineStepsOf } from './document-projection';
+import { carriedTracksOf, documentMotionOf } from './document-tracks';
 import { sameValue } from './same-value';
 import { swappedTracksOf } from './step-swap';
 import type { SongSettings, StudioDocument } from './studio-document';
@@ -299,23 +301,26 @@ const stepChecked: Edit<'stepCheck'> = (draft, { stepId, border }) => {
   }
 };
 
+const snapshotOf = (draft: Draft<StudioDocument>): StudioDocument =>
+  isDraft(draft) ? current(draft) : draft;
+
+const tracksStored = (
+  draft: Draft<StudioDocument>,
+  tracks: ReadonlyMap<number, readonly Keyframe[]>,
+): void => {
+  for (const [spotId, keyframes] of tracks) {
+    draft.tracks[spotId] = [...keyframes];
+  }
+};
+
 const stepsSwapped: Edit<'stepSwap'> = (draft, { stepId, otherStepId }) => {
-  const timeline = timelineStepsOf(draft);
-  const left = timeline.find((step) => step.stepId === stepId);
-  const right = timeline.find((step) => step.stepId === otherStepId);
   const leftStep = itemOf(draft.steps, stepId);
   const rightStep = itemOf(draft.steps, otherStepId);
-  if (
-    stepId === otherStepId ||
-    left === undefined ||
-    right === undefined ||
-    leftStep === null ||
-    rightStep === null
-  ) {
+  if (stepId === otherStepId || leftStep === null || rightStep === null) {
     return;
   }
 
-  const tracks = swappedTracksOf(draft, left, right);
+  const tracks = swappedTracksOf(snapshotOf(draft), stepId, otherStepId);
   if (tracks === null) {
     return;
   }
@@ -323,12 +328,7 @@ const stepsSwapped: Edit<'stepSwap'> = (draft, { stepId, otherStepId }) => {
   const leftName = leftStep.name;
   leftStep.name = rightStep.name;
   rightStep.name = leftName;
-  for (const spotId of idsOf(tracks)) {
-    const keyframes = itemOf(tracks, spotId);
-    if (keyframes !== null) {
-      draft.tracks[spotId] = keyframes;
-    }
-  }
+  tracksStored(draft, tracks);
 };
 
 interface PartSpan {
@@ -435,7 +435,7 @@ const songSet: Edit<'songSettings'> = (draft, change) => {
   }
 };
 
-export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange): void => {
+const editApplied = (draft: Draft<StudioDocument>, change: StudioChange): void => {
   switch (change.kind) {
     case 'songOrder':
       songOrdered(draft, change);
@@ -501,6 +501,25 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
     case 'tracks':
       tracksSet(draft, change);
       return;
+  }
+};
+
+const BORDER_CHANGE_KINDS: ReadonlySet<StudioChange['kind']> = new Set([
+  'stepMove',
+  'stepEnd',
+  'stepsAdd',
+  'stepSplit',
+  'stepMerge',
+  'stepDelete',
+]);
+
+export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange): void => {
+  const motionBefore = BORDER_CHANGE_KINDS.has(change.kind)
+    ? documentMotionOf(snapshotOf(draft))
+    : null;
+  editApplied(draft, change);
+  if (motionBefore !== null) {
+    tracksStored(draft, carriedTracksOf(snapshotOf(draft), motionBefore));
   }
 };
 
