@@ -52,7 +52,7 @@ const spotOf = (id: string | null): number | null =>
 export const useFormationStage = (): FormationStage => {
   const { studio, playback } = useEditor();
   const { stage, player, paths, ownSpotId } = playback;
-  const { pictures, formation, wayStart, spotIds, selection, place } = useFormation();
+  const { pictures, formation, spotIds, selection, place } = useFormation();
   const { picture } = pictures.current;
   const held = useRef<HeldDrag | null>(null);
   const [draft, setDraft] = useState<PictureMoves | null>(null);
@@ -68,7 +68,7 @@ export const useFormationStage = (): FormationStage => {
     new Map([...waiting, ...shown]),
     facingsAt(paths, picture.at),
   );
-  const ways = formationWaysOf(paths, picture, wayStart, draft, stage);
+  const ways = formationWaysOf(paths, picture, pictures.steps, draft, stage);
   const dots = studioDotsAt(scene, 0, selection.selected, false).map((dot) => ({
     ...dot,
     dimmed: waiting.has(dot.spotId),

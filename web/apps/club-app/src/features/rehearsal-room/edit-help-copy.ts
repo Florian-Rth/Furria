@@ -25,7 +25,7 @@ export const EDIT_HELP = {
   },
   formation: {
     title: 'Aufstellung',
-    text: '„Aufstellung“ zeigt, wo alle am Ende des Schritts stehen, und die Wege dorthin. Tippe einen Platz an, halte weitere, um mehrere zu wählen, und ziehe sie an ihren Platz. Die Leiste darunter wechselt zu „Anfang“ – wo alle vor dem ersten Schritt stehen – und zu den anderen Schritten. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',
+    text: '„Aufstellung“ zeigt, wo alle stehen, wenn der Schritt beginnt, und die Wege dorthin. Tippe einen Platz an, halte weitere, um mehrere zu wählen, und ziehe sie an ihren Platz. Wer keinen Weg hat, wechselt dorthin, wenn der Schritt beginnt; wer einen Weg hat, behält ihn und kommt am neuen Platz an. Die Leiste darunter wechselt zu den anderen Schritten und zum „Schluss“ – wo alle am Ende des Tanzes stehen. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',
   },
   shapes: {
     title: 'Formen und Übernehmen',
@@ -33,11 +33,11 @@ export const EDIT_HELP = {
   },
   ways: {
     title: 'Wege',
-    text: '„Weg“ zeigt alle am Anfang des Schritts. Halte einen Platz und zeichne seinen Weg: Der Schritt spielt dabei langsam, und wo du loslässt, steht er am Ende. Der Weg wird weich geglättet. Ziehe den Punkt auf einem Weg, um ihn zu biegen; „Weg gerade“ macht ihn wieder gerade. Die Leiste darunter wechselt zu den Wegen der anderen Schritte.',
+    text: '„Weg“ zeigt die Wege in den Schritt hinein; sie liegen im Schritt davor. Halte einen Platz und zeichne seinen Weg: Der Schritt davor spielt dabei langsam, und wo du loslässt, steht er, wenn der Schritt beginnt. Der Weg wird weich geglättet. Ziehe den Punkt auf einem Weg, um ihn zu biegen; „Weg gerade“ macht ihn wieder gerade. Die Leiste darunter wechselt zu den Wegen in die anderen Schritte und zum Schluss.',
   },
   facing: {
     title: 'Blick und Plätze',
-    text: 'Unter „Mehr“ wählst du den Blick der gewählten Plätze am Ende des Schritts. „Wer steht hier“ zeigt, wer den gewählten Platz tanzt, und tauscht ihn mit jemand anderem aus der Gruppe.',
+    text: 'Unter „Mehr“ wählst du den Blick der gewählten Plätze, wenn der Schritt beginnt. „Wer steht hier“ zeigt, wer den gewählten Platz tanzt, und tauscht ihn mit jemand anderem aus der Gruppe.',
   },
   check: {
     title: 'Grenzen prüfen',

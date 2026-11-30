@@ -152,8 +152,8 @@ import { Route as AppBeerListManageDrinksBeerDrinkIdRouteImport } from './routes
 import { Route as AppActsActIdStepsStepIdRouteImport } from './routes/_app/acts_.$actId_.steps.$stepId'
 import { Route as AppActsActIdEditVideosRouteImport } from './routes/_app/acts_.$actId_.edit.videos'
 import { Route as AppActsActIdEditSongsRouteImport } from './routes/_app/acts_.$actId_.edit.songs'
-import { Route as AppActsActIdEditOpeningRouteImport } from './routes/_app/acts_.$actId_.edit.opening'
 import { Route as AppActsActIdEditHistoryRouteImport } from './routes/_app/acts_.$actId_.edit.history'
+import { Route as AppActsActIdEditEndRouteImport } from './routes/_app/acts_.$actId_.edit.end'
 import { Route as AppPersonalProfileSecurityPasswordRouteImport } from './routes/_app/_personal.profile_.security_.password'
 import { Route as AppPersonalProfileSecurityLoginEmailRouteImport } from './routes/_app/_personal.profile_.security_.login-email'
 import { Route as AppPersonalProfileContactEditRouteImport } from './routes/_app/_personal.profile_.contact.edit'
@@ -170,6 +170,7 @@ import { Route as AppManagePersonsPersonIdFeeReductionsFeeReductionIdRouteImport
 import { Route as AppManageKeysVenueIdHoldingsNewRouteImport } from './routes/_app/manage.keys_.$venueId_.holdings.new'
 import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId_.edit'
 import { Route as AppActsActIdEditStepsNewRouteImport } from './routes/_app/acts_.$actId_.edit.steps.new'
+import { Route as AppActsActIdEditEndWayRouteImport } from './routes/_app/acts_.$actId_.edit.end_.way'
 import { Route as AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport } from './routes/_app/_personal.profile_.security_.passkeys.$passkeyId'
 import { Route as AppActsActIdEditVideosVideoIdCheckRouteImport } from './routes/_app/acts_.$actId_.edit.videos_.$videoId.check'
 import { Route as AppActsActIdEditStepsStepIdWayRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.way'
@@ -933,14 +934,14 @@ const AppActsActIdEditSongsRoute = AppActsActIdEditSongsRouteImport.update({
   path: '/songs',
   getParentRoute: () => AppActsActIdEditRoute,
 } as any)
-const AppActsActIdEditOpeningRoute = AppActsActIdEditOpeningRouteImport.update({
-  id: '/opening',
-  path: '/opening',
-  getParentRoute: () => AppActsActIdEditRoute,
-} as any)
 const AppActsActIdEditHistoryRoute = AppActsActIdEditHistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => AppActsActIdEditRoute,
+} as any)
+const AppActsActIdEditEndRoute = AppActsActIdEditEndRouteImport.update({
+  id: '/end',
+  path: '/end',
   getParentRoute: () => AppActsActIdEditRoute,
 } as any)
 const AppPersonalProfileSecurityPasswordRoute =
@@ -1039,6 +1040,11 @@ const AppActsActIdEditStepsNewRoute =
     path: '/steps/new',
     getParentRoute: () => AppActsActIdEditRoute,
   } as any)
+const AppActsActIdEditEndWayRoute = AppActsActIdEditEndWayRouteImport.update({
+  id: '/end_/way',
+  path: '/end/way',
+  getParentRoute: () => AppActsActIdEditRoute,
+} as any)
 const AppPersonalProfileSecurityPasskeysPasskeyIdRoute =
   AppPersonalProfileSecurityPasskeysPasskeyIdRouteImport.update({
     id: '/profile_/security_/passkeys/$passkeyId',
@@ -1194,8 +1200,8 @@ export interface FileRoutesByFullPath {
   '/profile/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/profile/security/password': typeof AppPersonalProfileSecurityPasswordRoute
+  '/acts/$actId/edit/end': typeof AppActsActIdEditEndRoute
   '/acts/$actId/edit/history': typeof AppActsActIdEditHistoryRoute
-  '/acts/$actId/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/acts/$actId/edit/songs': typeof AppActsActIdEditSongsRoute
   '/acts/$actId/edit/videos': typeof AppActsActIdEditVideosRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
@@ -1223,6 +1229,7 @@ export interface FileRoutesByFullPath {
   '/manage/sessions/$sessionId/edit': typeof AppManageSessionsSessionIdEditRoute
   '/manage/venues/$venueId/edit': typeof AppManageVenuesVenueIdEditRoute
   '/profile/security/passkeys/$passkeyId': typeof AppPersonalProfileSecurityPasskeysPasskeyIdRoute
+  '/acts/$actId/edit/end/way': typeof AppActsActIdEditEndWayRoute
   '/acts/$actId/edit/steps/new': typeof AppActsActIdEditStepsNewRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/manage/keys/$venueId/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
@@ -1357,8 +1364,8 @@ export interface FileRoutesByTo {
   '/profile/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/profile/security/password': typeof AppPersonalProfileSecurityPasswordRoute
+  '/acts/$actId/edit/end': typeof AppActsActIdEditEndRoute
   '/acts/$actId/edit/history': typeof AppActsActIdEditHistoryRoute
-  '/acts/$actId/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/acts/$actId/edit/songs': typeof AppActsActIdEditSongsRoute
   '/acts/$actId/edit/videos': typeof AppActsActIdEditVideosRoute
   '/acts/$actId/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
@@ -1386,6 +1393,7 @@ export interface FileRoutesByTo {
   '/manage/sessions/$sessionId/edit': typeof AppManageSessionsSessionIdEditRoute
   '/manage/venues/$venueId/edit': typeof AppManageVenuesVenueIdEditRoute
   '/profile/security/passkeys/$passkeyId': typeof AppPersonalProfileSecurityPasskeysPasskeyIdRoute
+  '/acts/$actId/edit/end/way': typeof AppActsActIdEditEndWayRoute
   '/acts/$actId/edit/steps/new': typeof AppActsActIdEditStepsNewRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/manage/keys/$venueId/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
@@ -1527,8 +1535,8 @@ export interface FileRoutesById {
   '/_app/_personal/profile_/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/_app/_personal/profile_/security_/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
   '/_app/_personal/profile_/security_/password': typeof AppPersonalProfileSecurityPasswordRoute
+  '/_app/acts_/$actId_/edit/end': typeof AppActsActIdEditEndRoute
   '/_app/acts_/$actId_/edit/history': typeof AppActsActIdEditHistoryRoute
-  '/_app/acts_/$actId_/edit/opening': typeof AppActsActIdEditOpeningRoute
   '/_app/acts_/$actId_/edit/songs': typeof AppActsActIdEditSongsRoute
   '/_app/acts_/$actId_/edit/videos': typeof AppActsActIdEditVideosRoute
   '/_app/acts_/$actId_/steps/$stepId': typeof AppActsActIdStepsStepIdRoute
@@ -1556,6 +1564,7 @@ export interface FileRoutesById {
   '/_app/manage/sessions_/$sessionId/edit': typeof AppManageSessionsSessionIdEditRoute
   '/_app/manage/venues_/$venueId_/edit': typeof AppManageVenuesVenueIdEditRoute
   '/_app/_personal/profile_/security_/passkeys/$passkeyId': typeof AppPersonalProfileSecurityPasskeysPasskeyIdRoute
+  '/_app/acts_/$actId_/edit/end_/way': typeof AppActsActIdEditEndWayRoute
   '/_app/acts_/$actId_/edit/steps/new': typeof AppActsActIdEditStepsNewRoute
   '/_app/manage/groups_/kinds/$groupKindId_/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/_app/manage/keys_/$venueId_/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
@@ -1695,8 +1704,8 @@ export interface FileRouteTypes {
     | '/profile/contact/edit'
     | '/profile/security/login-email'
     | '/profile/security/password'
+    | '/acts/$actId/edit/end'
     | '/acts/$actId/edit/history'
-    | '/acts/$actId/edit/opening'
     | '/acts/$actId/edit/songs'
     | '/acts/$actId/edit/videos'
     | '/acts/$actId/steps/$stepId'
@@ -1724,6 +1733,7 @@ export interface FileRouteTypes {
     | '/manage/sessions/$sessionId/edit'
     | '/manage/venues/$venueId/edit'
     | '/profile/security/passkeys/$passkeyId'
+    | '/acts/$actId/edit/end/way'
     | '/acts/$actId/edit/steps/new'
     | '/manage/groups/kinds/$groupKindId/edit'
     | '/manage/keys/$venueId/holdings/new'
@@ -1858,8 +1868,8 @@ export interface FileRouteTypes {
     | '/profile/contact/edit'
     | '/profile/security/login-email'
     | '/profile/security/password'
+    | '/acts/$actId/edit/end'
     | '/acts/$actId/edit/history'
-    | '/acts/$actId/edit/opening'
     | '/acts/$actId/edit/songs'
     | '/acts/$actId/edit/videos'
     | '/acts/$actId/steps/$stepId'
@@ -1887,6 +1897,7 @@ export interface FileRouteTypes {
     | '/manage/sessions/$sessionId/edit'
     | '/manage/venues/$venueId/edit'
     | '/profile/security/passkeys/$passkeyId'
+    | '/acts/$actId/edit/end/way'
     | '/acts/$actId/edit/steps/new'
     | '/manage/groups/kinds/$groupKindId/edit'
     | '/manage/keys/$venueId/holdings/new'
@@ -2027,8 +2038,8 @@ export interface FileRouteTypes {
     | '/_app/_personal/profile_/contact/edit'
     | '/_app/_personal/profile_/security_/login-email'
     | '/_app/_personal/profile_/security_/password'
+    | '/_app/acts_/$actId_/edit/end'
     | '/_app/acts_/$actId_/edit/history'
-    | '/_app/acts_/$actId_/edit/opening'
     | '/_app/acts_/$actId_/edit/songs'
     | '/_app/acts_/$actId_/edit/videos'
     | '/_app/acts_/$actId_/steps/$stepId'
@@ -2056,6 +2067,7 @@ export interface FileRouteTypes {
     | '/_app/manage/sessions_/$sessionId/edit'
     | '/_app/manage/venues_/$venueId_/edit'
     | '/_app/_personal/profile_/security_/passkeys/$passkeyId'
+    | '/_app/acts_/$actId_/edit/end_/way'
     | '/_app/acts_/$actId_/edit/steps/new'
     | '/_app/manage/groups_/kinds/$groupKindId_/edit'
     | '/_app/manage/keys_/$venueId_/holdings/new'
@@ -3094,18 +3106,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdEditSongsRouteImport
       parentRoute: typeof AppActsActIdEditRoute
     }
-    '/_app/acts_/$actId_/edit/opening': {
-      id: '/_app/acts_/$actId_/edit/opening'
-      path: '/opening'
-      fullPath: '/acts/$actId/edit/opening'
-      preLoaderRoute: typeof AppActsActIdEditOpeningRouteImport
-      parentRoute: typeof AppActsActIdEditRoute
-    }
     '/_app/acts_/$actId_/edit/history': {
       id: '/_app/acts_/$actId_/edit/history'
       path: '/history'
       fullPath: '/acts/$actId/edit/history'
       preLoaderRoute: typeof AppActsActIdEditHistoryRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
+    '/_app/acts_/$actId_/edit/end': {
+      id: '/_app/acts_/$actId_/edit/end'
+      path: '/end'
+      fullPath: '/acts/$actId/edit/end'
+      preLoaderRoute: typeof AppActsActIdEditEndRouteImport
       parentRoute: typeof AppActsActIdEditRoute
     }
     '/_app/_personal/profile_/security_/password': {
@@ -3218,6 +3230,13 @@ declare module '@tanstack/react-router' {
       path: '/steps/new'
       fullPath: '/acts/$actId/edit/steps/new'
       preLoaderRoute: typeof AppActsActIdEditStepsNewRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
+    '/_app/acts_/$actId_/edit/end_/way': {
+      id: '/_app/acts_/$actId_/edit/end_/way'
+      path: '/end/way'
+      fullPath: '/acts/$actId/edit/end/way'
+      preLoaderRoute: typeof AppActsActIdEditEndWayRouteImport
       parentRoute: typeof AppActsActIdEditRoute
     }
     '/_app/_personal/profile_/security_/passkeys/$passkeyId': {
@@ -3373,10 +3392,11 @@ const AppManageGroupMatcherRouteWithChildren =
   )
 
 interface AppActsActIdEditRouteChildren {
+  AppActsActIdEditEndRoute: typeof AppActsActIdEditEndRoute
   AppActsActIdEditHistoryRoute: typeof AppActsActIdEditHistoryRoute
-  AppActsActIdEditOpeningRoute: typeof AppActsActIdEditOpeningRoute
   AppActsActIdEditSongsRoute: typeof AppActsActIdEditSongsRoute
   AppActsActIdEditVideosRoute: typeof AppActsActIdEditVideosRoute
+  AppActsActIdEditEndWayRoute: typeof AppActsActIdEditEndWayRoute
   AppActsActIdEditStepsNewRoute: typeof AppActsActIdEditStepsNewRoute
   AppActsActIdEditSongsSongIdCropRoute: typeof AppActsActIdEditSongsSongIdCropRoute
   AppActsActIdEditStepsStepIdFormationRoute: typeof AppActsActIdEditStepsStepIdFormationRoute
@@ -3386,10 +3406,11 @@ interface AppActsActIdEditRouteChildren {
 }
 
 const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
+  AppActsActIdEditEndRoute: AppActsActIdEditEndRoute,
   AppActsActIdEditHistoryRoute: AppActsActIdEditHistoryRoute,
-  AppActsActIdEditOpeningRoute: AppActsActIdEditOpeningRoute,
   AppActsActIdEditSongsRoute: AppActsActIdEditSongsRoute,
   AppActsActIdEditVideosRoute: AppActsActIdEditVideosRoute,
+  AppActsActIdEditEndWayRoute: AppActsActIdEditEndWayRoute,
   AppActsActIdEditStepsNewRoute: AppActsActIdEditStepsNewRoute,
   AppActsActIdEditSongsSongIdCropRoute: AppActsActIdEditSongsSongIdCropRoute,
   AppActsActIdEditStepsStepIdFormationRoute:

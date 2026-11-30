@@ -981,19 +981,27 @@ _Avoid_: clip (for the whole video), main video
 Where the act's editors build the dance during the season: one screen around the music with its
 fixed "now" line, where every change happens at that line — add and crop songs, start and end
 steps, set formations, place videos. Nothing in it is ever "done"; whatever exists is what the
-members practise. A step's **Aufstellung** is where everyone stands when the step ends; one more
-picture, *Anfang*, is where everyone stands before the first step. The way during a step leads
-from the previous step's end to its own; a step without its own Aufstellung holds the previous
-one, and nothing moves in music without steps. An editor draws a way with the finger while the step
-plays slowly; where the finger lets go is where the dancer stands at the end, and the way is always
-soft (no corners, soft start and stop). A dancer's **Blick** (facing) at the step end holds like the
-Aufstellung until a later step turns on its own. Phone and tablet offer the same tools; on a
-landscape tablet they sit inline in a panel beside the big stage instead of in sheets (ruled
-2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time edit page and the step setup).
-_UI copy_: *Bearbeiten*; Anfang, Aufstellung, *Schritt beginnt hier*, *Schritt endet hier*, Weg,
-*Weg gerade*, Blick, *Wer steht hier*
-_Avoid_: step setup, wizard, checklist (all retired 2026-11-28); card editor, desk editor,
-inspector; Zeitpunkt or Wegpunkt (for a keyframe)
+members practise. A step's **Aufstellung** is where everyone stands when the step **starts**; one
+more picture, *Schluss*, is where everyone stands when the dance ends (ruled 2026-11-30, RFC 0014,
+[ADR-0047](docs/adr/0047-a-step-s-aufstellung-is-where-it-starts-walks-are-timed-in-counts.md);
+until then the Aufstellung was the step's end and *Anfang* stood before the first step). A step
+without its own Aufstellung holds the previous one. A changed Aufstellung **switches**: the dancer
+holds the place before and is there at once when the step starts — nothing walks by itself. A
+**walk** into a step lies in the step before it (or the music without steps before it), by default
+its last eight counts, and arrives as the step starts; it never reaches into the step. Its start
+and end move in counts, so speed and timing follow the music. Moving an Aufstellung moves only
+where the walks arrive; drawn ways and bends stay. An editor draws a way with the finger while the
+music before the step plays slowly; where the finger lets go is where the dancer stands when the
+step starts, and the way is always soft (no corners, soft start and stop). A dancer's **Blick**
+(facing) at the step start holds like the Aufstellung until a later step turns on its own. Phone
+and tablet offer the same tools; on a landscape tablet they sit inline in a panel beside the big
+stage instead of in sheets (ruled 2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time
+edit page and the step setup).
+_UI copy_: *Bearbeiten*; Aufstellung, *Beginn*, *Schluss*, *Schritt beginnt hier*, *Schritt endet
+hier*, *Hinlaufen*, *Laufen*, *Nicht laufen*, Weg, *Weg gerade*, Blick, *Wer steht hier*
+_Avoid_: Anfang (for a picture, retired 2026-11-30); automatic moves (a changed Aufstellung never
+walks by itself); step setup, wizard, checklist (all retired 2026-11-28); card editor, desk
+editor, inspector; Zeitpunkt or Wegpunkt (for a keyframe)
 
 **Spot**, **choreography** (act):
 A **spot** is a numbered place in the formation (*Platz 1…n*), held by at most one member of the

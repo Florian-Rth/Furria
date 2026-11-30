@@ -64,6 +64,8 @@ describe('easedProgress', () => {
     ['easeIn', 0.5, 0.25],
     ['easeOut', 0.5, 0.75],
     ['easeInOut', 0.75, 0.875],
+    ['jump', 0.99, 0],
+    ['jump', 1, 1],
   ] as const)('eases %s at %s to %s', (easing, progress, expected) => {
     expect(easedProgress(easing, progress)).toBeCloseTo(expected);
   });
@@ -104,5 +106,41 @@ describe('poseAt', () => {
     const pose = poseAt(path, seconds);
 
     expect([pose?.position, pose?.moving]).toEqual([position, moving]);
+  });
+
+  it.each([
+    [7.9, at(-2, 1), 0],
+    [8, at(2, 3), 90],
+  ])(
+    'holds the place before a switch and is there at once at %s seconds',
+    (seconds, position, facing) => {
+      const switching: SpotPath = {
+        spotId: 3,
+        keyframes: [
+          keyframe(4, { position: at(-2, 1), facingDegrees: 0 }),
+          keyframe(8, { position: at(2, 3), easing: 'jump', facingDegrees: 90 }),
+          keyframe(12, { position: at(2, 3), facingDegrees: 90 }),
+        ],
+      };
+      const pose = poseAt(switching, seconds);
+
+      expect([pose?.position, pose?.facingDegrees, pose?.moving]).toEqual([
+        position,
+        facing,
+        false,
+      ]);
+    },
+  );
+
+  it('is already there when a switch lies a rounding error after the moment', () => {
+    const switching: SpotPath = {
+      spotId: 3,
+      keyframes: [
+        keyframe(4, { position: at(-2, 1) }),
+        keyframe(8 + 1e-9, { position: at(2, 3), easing: 'jump' }),
+      ],
+    };
+
+    expect(poseAt(switching, 8)?.position).toEqual(at(2, 3));
   });
 });

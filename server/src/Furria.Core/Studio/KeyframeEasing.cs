@@ -6,4 +6,5 @@ public enum KeyframeEasing
     EaseIn = 2,
     EaseOut = 3,
     EaseInOut = 4,
+    Jump = 5,
 }

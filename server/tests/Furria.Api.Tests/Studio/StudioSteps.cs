@@ -447,6 +447,21 @@ internal static class StudioSteps
         int songMediaItemId,
         params (double Seconds, double RightMetres)[] keyframes
     ) =>
+        EasedTrackAt(
+            spotId,
+            songMediaItemId,
+            [
+                .. keyframes.Select(keyframe =>
+                    (keyframe.Seconds, keyframe.RightMetres, KeyframeEasing.Linear)
+                ),
+            ]
+        );
+
+    internal static ChoreographyTrackDataDto EasedTrackAt(
+        int spotId,
+        int songMediaItemId,
+        params (double Seconds, double RightMetres, KeyframeEasing Easing)[] keyframes
+    ) =>
         new()
         {
             SpotId = spotId,
@@ -458,7 +473,7 @@ internal static class StudioSteps
                     Seconds = keyframe.Seconds,
                     Position = new() { RightMetres = keyframe.RightMetres, BackMetres = 1 },
                     Bend = null,
-                    Easing = KeyframeEasing.Linear,
+                    Easing = keyframe.Easing,
                     FacingDegrees = null,
                 }),
             ],

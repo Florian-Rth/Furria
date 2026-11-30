@@ -95,6 +95,7 @@
     "./TimelineLoose": "./src/timeline/TimelineLoose.tsx",
     "./timeline-geometry": "./src/timeline/timeline-geometry.ts",
     "./step-pictures": "./src/rehearsal/step-pictures.ts",
+    "./step-walks": "./src/rehearsal/step-walks.ts",
     "./step-ways": "./src/rehearsal/step-ways.ts",
     "./formation-shapes": "./src/rehearsal/formation-shapes.ts"
   },

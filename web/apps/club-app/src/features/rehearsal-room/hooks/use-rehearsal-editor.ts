@@ -35,7 +35,8 @@ const SONGS_ROUTE_ID = '/_app/acts_/$actId_/edit/songs';
 const CROP_ROUTE_ID = '/_app/acts_/$actId_/edit/songs_/$songId/crop';
 const TAPS_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/new';
 const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
-const OPENING_ROUTE_ID = '/_app/acts_/$actId_/edit/opening';
+const END_ROUTE_ID = '/_app/acts_/$actId_/edit/end';
+const END_WAY_ROUTE_ID = '/_app/acts_/$actId_/edit/end_/way';
 const FORMATION_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/formation';
 const WAY_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/way';
 const VIDEOS_ROUTE_ID = '/_app/acts_/$actId_/edit/videos';
@@ -49,7 +50,8 @@ const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
   CROP_ROUTE_ID,
   TAPS_ROUTE_ID,
   SWAP_ROUTE_ID,
-  OPENING_ROUTE_ID,
+  END_ROUTE_ID,
+  END_WAY_ROUTE_ID,
   FORMATION_ROUTE_ID,
 ]);
 
@@ -95,7 +97,7 @@ export interface EditorRoutes {
   openCheck: (videoId: number) => void;
   openPicture: (stepId: number | null) => void;
   showPicture: (stepId: number | null) => void;
-  openWay: (stepId: number) => void;
+  openWay: (stepId: number | null) => void;
   close: () => void;
 }
 
@@ -112,13 +114,21 @@ export interface RehearsalEditor {
   uploads: VideoUploads;
 }
 
-const pictureRouteOf = (
-  opening: boolean,
-  formationStepId: number | null,
-  wayStepId: number | null,
-): PictureRoute | null => {
-  if (opening) {
-    return { stepId: null, way: false };
+interface PictureMatches {
+  end: boolean;
+  endWay: boolean;
+  formationStepId: number | null;
+  wayStepId: number | null;
+}
+
+const pictureRouteOf = ({
+  end,
+  endWay,
+  formationStepId,
+  wayStepId,
+}: PictureMatches): PictureRoute | null => {
+  if (end || endWay) {
+    return { stepId: null, way: endWay };
   }
   if (wayStepId !== null) {
     return { stepId: wayStepId, way: true };
@@ -140,7 +150,8 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const cropMatch = useMatch({ from: CROP_ROUTE_ID, shouldThrow: false });
   const tapsMatch = useMatch({ from: TAPS_ROUTE_ID, shouldThrow: false });
   const swapMatch = useMatch({ from: SWAP_ROUTE_ID, shouldThrow: false });
-  const openingMatch = useMatch({ from: OPENING_ROUTE_ID, shouldThrow: false });
+  const endMatch = useMatch({ from: END_ROUTE_ID, shouldThrow: false });
+  const endWayMatch = useMatch({ from: END_WAY_ROUTE_ID, shouldThrow: false });
   const formationMatch = useMatch({ from: FORMATION_ROUTE_ID, shouldThrow: false });
   const formationStepId = stepIdOfParam(formationMatch?.params.stepId);
   const wayMatch = useMatch({ from: WAY_ROUTE_ID, shouldThrow: false });
@@ -209,7 +220,12 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       tapsFrom,
       swapStepId: stepIdOfParam(swapMatch?.params.stepId),
       checkVideoId: parsePositiveId(checkMatch?.params.videoId ?? ''),
-      picture: pictureRouteOf(openingMatch !== undefined, formationStepId, wayStepId),
+      picture: pictureRouteOf({
+        end: endMatch !== undefined,
+        endWay: endWayMatch !== undefined,
+        formationStepId,
+        wayStepId,
+      }),
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
         open((id) => editSongsLinkOf(id, origin));

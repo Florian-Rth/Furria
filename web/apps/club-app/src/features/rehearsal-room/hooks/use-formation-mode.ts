@@ -1,4 +1,4 @@
-import type { StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
+import type { StagePoint } from '@furria/studio/choreography-motion';
 import type { PictureMoves } from '@furria/studio/step-pictures';
 import {
   anchoredTracksOf,
@@ -6,6 +6,7 @@ import {
   pictureTracksOf,
   wayStartFormationOf,
 } from '@furria/studio/step-pictures';
+import type { SpotTracks } from '@furria/studio/step-walks';
 import { useState } from 'react';
 import { useEditor } from '../edit-context';
 import { pictureNameOf, scopeTextOf } from '../edit-copy';
@@ -22,8 +23,6 @@ import { useFormationSelection } from './use-formation-selection';
 import { usePictureLine } from './use-picture-line';
 
 export type FormationSheet = 'shapes' | 'copy' | 'menu' | 'facing' | 'holders' | null;
-
-export type SpotTracks = ReadonlyMap<number, readonly TimedKeyframe[]>;
 
 export interface FormationMode {
   pictures: EditorPictures;
@@ -46,7 +45,7 @@ export interface FormationMode {
   place: (moves: PictureMoves, text: string) => void;
   commit: (tracks: SpotTracks, text: string) => void;
   show: (stepId: number | null) => void;
-  showWay: (stepId: number) => void;
+  showWay: (stepId: number | null) => void;
   openWay: (() => void) | null;
   leave: () => void;
 }
@@ -76,16 +75,14 @@ export const useFormationMode = (
   const stored = studio.choreography?.tracks ?? [];
   const music = { segments, stage };
   const fact = pictureNameOf(pictures.current.number);
-  const wayStepId = picture.stepId;
-  const wayFrom = picture.wayStart;
   const placedScopeIds = selection.selected.length > 0 ? selection.selected : placedIds;
-  const showWay = (next: number): void => {
-    const from = pictures.all.find((entry) => entry.picture.stepId === next)?.picture.wayStart;
-    if (from === undefined || from === null || placedIds.length === 0) {
+  const showWay = (next: number | null): void => {
+    const room = pictures.all.find((entry) => entry.picture.stepId === next)?.picture.walkRoom;
+    if (room === undefined || room === null || placedIds.length === 0) {
       return;
     }
     player.pause();
-    player.seek(from);
+    player.seek(room.start);
     routes.openWay(next);
   };
 
@@ -134,15 +131,15 @@ export const useFormationMode = (
       if (target === undefined) {
         return;
       }
-      player.seek(target.picture.wayStart ?? target.picture.at);
+      player.seek(target.picture.at);
       routes.showPicture(next);
     },
     showWay,
     openWay:
-      wayStepId === null || wayFrom === null || placedIds.length === 0
+      picture.walkRoom === null || placedIds.length === 0
         ? null
         : () => {
-            showWay(wayStepId);
+            showWay(picture.stepId);
           },
     leave: onLeave,
   };

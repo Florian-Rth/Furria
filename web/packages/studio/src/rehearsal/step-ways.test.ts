@@ -24,7 +24,7 @@ const step = (stepId: number, start: number, end: number): PictureStep => ({
 });
 
 const steps = [step(1, 0, 4), step(2, 4, 8), step(3, 8, 12), step(4, 12, 16)];
-const second: StepPicture = { stepId: 2, wayStart: 4, at: 8 };
+const third: StepPicture = { stepId: 3, at: 8, walkRoom: { start: 4, end: 8 } };
 
 const drawing = (
   from: number,
@@ -57,7 +57,7 @@ describe('drawnTrackOf', () => {
   it('turns a straight stroke over the whole step into one soft straight way', () => {
     const track = drawnTrackOf(
       startingAtOrigin,
-      second,
+      third,
       steps,
       drawing(4, 8, (share) => [3 * share, 0]),
     );
@@ -73,7 +73,7 @@ describe('drawnTrackOf', () => {
 
   it('keeps an arc as a bent way through the drawn middle', () => {
     const arc = (share: number): [number, number] => [4 * share, Math.sin(Math.PI * share)];
-    const track = drawnTrackOf(startingAtOrigin, second, steps, drawing(4, 8, arc));
+    const track = drawnTrackOf(startingAtOrigin, third, steps, drawing(4, 8, arc));
     const end = track.find((keyframe) => keyframe.seconds === 8);
 
     expect(placesOf(track).map(([seconds]) => seconds)).toEqual([0, 4, 8, 16]);
@@ -84,7 +84,7 @@ describe('drawnTrackOf', () => {
   it('follows a winding stroke closely with several soft pieces', () => {
     const winding = (share: number): [number, number] => [4 * share, Math.sin(4 * Math.PI * share)];
     const samples = drawing(4, 8, winding);
-    const track = drawnTrackOf(startingAtOrigin, second, steps, samples);
+    const track = drawnTrackOf(startingAtOrigin, third, steps, samples);
     const way = Array.from({ length: 401 }, (_, index) => pointAt(track, 4 + index / 100));
     const missOf = (sample: WaySample): number =>
       Math.min(
@@ -107,7 +107,7 @@ describe('drawnTrackOf', () => {
 
       return share < 0.75 ? [2, 0] : [2 + 8 * (share - 0.75), 0];
     };
-    const track = drawnTrackOf(startingAtOrigin, second, steps, drawing(4, 8, paused));
+    const track = drawnTrackOf(startingAtOrigin, third, steps, drawing(4, 8, paused));
     const way = track.filter((keyframe) => keyframe.seconds > 4 && keyframe.seconds <= 8);
 
     expect(placesOf(way)).toEqual([
@@ -121,7 +121,7 @@ describe('drawnTrackOf', () => {
   it('lets the dancer arrive early and stand when the finger lifts before the step ends', () => {
     const track = drawnTrackOf(
       startingAtOrigin,
-      second,
+      third,
       steps,
       drawing(4, 6, (share) => [2 * share, 0]),
     );
@@ -138,7 +138,7 @@ describe('drawnTrackOf', () => {
   it('places the arrival on the grid and lets later steps without a picture hold it', () => {
     const track = drawnTrackOf(
       startingAtOrigin,
-      second,
+      third,
       steps,
       drawing(4, 8, (share) => [1.13 * share, 0.61 * share]),
     );
@@ -148,10 +148,10 @@ describe('drawnTrackOf', () => {
   });
 
   it.each([
-    { case: 'a finger that never moves', picture: second, samples: drawing(4, 8, () => [0, 0]) },
+    { case: 'a finger that never moves', picture: third, samples: drawing(4, 8, () => [0, 0]) },
     {
-      case: 'a stroke on the opening',
-      picture: { stepId: null, wayStart: null, at: 0 },
+      case: 'a stroke on the first step',
+      picture: { stepId: 1, at: 0, walkRoom: null },
       samples: drawing(0, 0, (share) => [share, 0]),
     },
   ])('leaves the way as it was for $case', ({ picture, samples }) => {
@@ -162,7 +162,7 @@ describe('drawnTrackOf', () => {
     const facing = [key(4, 0, 0, 0), key(8, 2, 2, 90)];
     const track = drawnTrackOf(
       facing,
-      second,
+      third,
       steps,
       drawing(4, 6, (share) => [2 * share, 0]),
     );
@@ -179,7 +179,7 @@ describe('straightTrackOf', () => {
       { ...key(8, 2, 2), bend: { rightMetres: 3, backMetres: 0 }, easing: 'easeOut' },
       key(12, 2, 2),
     ];
-    const track = straightTrackOf(drawn, second, steps);
+    const track = straightTrackOf(drawn, third);
 
     expect(placesOf(track)).toEqual([
       [4, 0, 0],
@@ -197,7 +197,7 @@ describe('facedTrackOf', () => {
   it('faces the dancer at the end of the step and through the steps that hold it', () => {
     const keyframes = [key(4, 0, 0, 0), key(8, 2, 2, 0), key(12, 2, 2, 0), key(16, 4, 4, 0)];
 
-    expect(facingsOf(facedTrackOf(keyframes, second, steps, 90))).toEqual([
+    expect(facingsOf(facedTrackOf(keyframes, third, steps, 90))).toEqual([
       [4, 0],
       [8, 90],
       [12, 90],
@@ -208,7 +208,7 @@ describe('facedTrackOf', () => {
   it('stops at a later step that turns on its own', () => {
     const keyframes = [key(4, 0, 0, 0), key(8, 2, 2, 0), key(12, 2, 2, 180), key(16, 2, 2, 180)];
 
-    expect(facingsOf(facedTrackOf(keyframes, second, steps, 90))).toEqual([
+    expect(facingsOf(facedTrackOf(keyframes, third, steps, 90))).toEqual([
       [4, 0],
       [8, 90],
       [12, 180],
@@ -219,7 +219,7 @@ describe('facedTrackOf', () => {
   it('holds the new facing up to a later step that turns on its own', () => {
     const keyframes = [key(4, 0, 0, 0), key(8, 2, 2, 0), key(16, 2, 2, 180)];
 
-    expect(facingsOf(facedTrackOf(keyframes, second, steps, 90))).toEqual([
+    expect(facingsOf(facedTrackOf(keyframes, third, steps, 90))).toEqual([
       [4, 0],
       [8, 90],
       [12, 90],
@@ -230,19 +230,36 @@ describe('facedTrackOf', () => {
   it('turns the keys of a drawn way gradually', () => {
     const keyframes = [key(4, 0, 0, 0), key(6, 1, 0, 0), key(8, 2, 0, 0)];
 
-    expect(facingsOf(facedTrackOf(keyframes, second, steps, 90))).toEqual([
+    expect(facingsOf(facedTrackOf(keyframes, third, steps, 90))).toEqual([
       [4, 0],
       [6, 45],
       [8, 90],
     ]);
   });
 
-  it('faces the opening and the music before the first step', () => {
+  it.each([
+    { case: 'without a keyframe there', keyframes: [key(0, 0, 0, 0)] },
+    { case: 'with a standing keyframe there', keyframes: [key(0, 0, 0, 0), key(8, 0, 0, 0)] },
+  ])('turns a dancer without a walk at once where the step starts, $case', ({ keyframes }) => {
+    const track = facedTrackOf(keyframes, third, steps, 90);
+
+    expect([facingsOf(track), poseAt({ spotId: 1, keyframes: track }, 7.9)?.facingDegrees]).toEqual(
+      [
+        [
+          [0, 0],
+          [8, 90],
+        ],
+        0,
+      ],
+    );
+  });
+
+  it('faces the first step and the music before it', () => {
     const keyframes = [key(0, 0, 0, 0), key(2, 0, 0, 0), key(6, 1, 1, 180)];
-    const opening: StepPicture = { stepId: null, wayStart: null, at: 2 };
+    const first: StepPicture = { stepId: 1, at: 2, walkRoom: null };
 
     expect(
-      facingsOf(facedTrackOf(keyframes, opening, [step(1, 2, 6), step(2, 6, 10)], null)),
+      facingsOf(facedTrackOf(keyframes, first, [step(1, 2, 6), step(2, 6, 10)], null)),
     ).toEqual([
       [0, null],
       [2, null],

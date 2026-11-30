@@ -1,4 +1,5 @@
 import type { SpotPath } from '@furria/studio/choreography-motion';
+import { SWITCH_EASING } from '@furria/studio/choreography-motion';
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import { stepRangeOf } from '@furria/studio/music-timeline';
 import { stepNumberOf } from '@furria/studio/step-names';
@@ -42,6 +43,7 @@ const movesWithin = (paths: readonly SpotPath[], range: TimelineRange): boolean 
         before !== undefined &&
         keyframe.seconds > range.start &&
         before.seconds < range.end &&
+        keyframe.easing !== SWITCH_EASING &&
         (keyframe.bend !== null || !isSamePlace(before.position, keyframe.position))
       );
     }),

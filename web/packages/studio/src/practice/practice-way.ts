@@ -1,5 +1,5 @@
 import type { StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
-import { easedProgress, pointOnMove } from '@furria/studio/choreography-motion';
+import { easedProgress, pointOnMove, walksBetween } from '@furria/studio/choreography-motion';
 import type { CountMark, TimelineRange } from '@furria/studio/music-timeline';
 
 const LOOKAHEAD_COUNTS = 8;
@@ -20,10 +20,7 @@ interface Move {
 
 const STILL: OwnWay = { phase: 'still' };
 
-const isMoving = ({ from, to }: Move): boolean =>
-  to.bend !== null ||
-  from.position.rightMetres !== to.position.rightMetres ||
-  from.position.backMetres !== to.position.backMetres;
+const isMoving = ({ from, to }: Move): boolean => walksBetween(from, to);
 
 const movesOf = (keyframes: readonly TimedKeyframe[]): Move[] =>
   keyframes.slice(1).map((to, index) => ({ from: keyframes[index] ?? to, to }));

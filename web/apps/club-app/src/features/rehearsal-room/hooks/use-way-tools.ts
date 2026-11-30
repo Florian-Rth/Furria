@@ -4,13 +4,7 @@ import { isStraightWayOf, straightTrackOf } from '@furria/studio/step-ways';
 import { sameTrack } from '@furria/studio/studio-movement';
 import type { KkRehearsalEditorTone } from '@furria/ui/KkRehearsalEditor';
 import { useEditor } from '../edit-context';
-import {
-  drawingFactOf,
-  straightenedTextOf,
-  WAY_HINT,
-  wayStillLabelOf,
-  wayTitleOf,
-} from '../edit-copy';
+import { drawingFactOf, straightenedTextOf, WAY_HINT, waysIntoOf } from '../edit-copy';
 import { useFormation } from '../formation-context';
 import type { FormationPicked, RailStill } from '../formation-view';
 import { pickedOf, railStillOf } from '../formation-view';
@@ -49,7 +43,7 @@ export const useWayTools = (): WayTools => {
   const straightened = new Map<number, readonly TimedKeyframe[]>(
     placedScopeIds.flatMap((spotId) => {
       const keyframes = pathKeyframesOf(playback.paths, spotId);
-      const track = straightTrackOf(keyframes, picture, pictures.steps);
+      const track = straightTrackOf(keyframes, picture);
 
       return isStraightWayOf(keyframes, picture) || sameTrack(track, keyframes)
         ? []
@@ -62,7 +56,7 @@ export const useWayTools = (): WayTools => {
       : (studio.spots.find((spot) => spot.spotId === drawingSpotId) ?? null);
 
   return {
-    title: wayTitleOf(current.title),
+    title: waysIntoOf(current.number, current.title),
     number: current.number,
     fact:
       drawingSpot === null
@@ -72,16 +66,16 @@ export const useWayTools = (): WayTools => {
             tone: 'blue',
           },
     stills: stills.flatMap((still) => {
-      const { stepId, wayStart } = still.entry.picture;
+      const { stepId, walkRoom } = still.entry.picture;
 
-      return stepId === null || wayStart === null
+      return walkRoom === null
         ? []
         : [
             {
               ...railStillOf(still, still.current ? 'current' : 'plain', () => {
                 showWay(stepId);
               }),
-              label: wayStillLabelOf(still.entry.title),
+              label: waysIntoOf(still.entry.number, still.entry.title),
             },
           ];
     }),

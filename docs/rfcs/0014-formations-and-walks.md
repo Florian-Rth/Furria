@@ -1,7 +1,7 @@
 ---
 rfc: 0014
 title: Formations where a step starts, walks the editor times in counts
-status: draft
+status: in-progress
 github_issue: 110
 branch: feat/rfc-110-formations-and-walks (on top of feat/rfc-109-probenraum)
 created: 2026-11-30
@@ -111,19 +111,23 @@ Each phase leaves the app building with green suites; each fits a ~120k-token se
 ### Phase 1 — Start pictures, switches and walks in the model
 Goal: @furria/studio and the backend speak the new model; the editor keeps working on it with the
 rail relabelled.
-- [ ] Backend: `KeyframeEasing.Jump`; choreography validation and merging accept it (endpoint test)
-- [ ] Studio schema + `poseAt`/`easedProgress` honour `jump` (hold, then arrive at the moment)
-- [ ] `stepPicturesOf` → pictures at step start + *Schluss*; holds and own-picture rules follow
-- [ ] Placing a dancer: switch (`jump`) without a walk; arrival + hold with a walk; waypoints kept
-- [ ] Walk changes `walkInto` / `walkWindowMoved` / `walkRemoved` + `walkWindowOf`, count snapping
-- [ ] Fixed easing rule (no inherited easing); tests for every rule above
-- [ ] Editor rail *1 … n · Schluss*, captions; ADR-0047 + CONTEXT.md (Edit page, Aufstellung, walk)
+Done 2026-11-30: *Schluss* lives at `edit/end` and `edit/end/way` (the old `edit/opening` is gone);
+a walk's pieces ease by their place in a run of movement (a lone straight walk eases in and out),
+which keeps drawn ways soft; switches and walks only reach the editor's tools in phase 3.
+- [x] Backend: `KeyframeEasing.Jump`; choreography validation and merging accept it (endpoint test)
+- [x] Studio schema + `poseAt`/`easedProgress` honour `jump` (hold, then arrive at the moment)
+- [x] `stepPicturesOf` → pictures at step start + *Schluss*; holds and own-picture rules follow
+- [x] Placing a dancer: switch (`jump`) without a walk; arrival + hold with a walk; waypoints kept
+- [x] Walk changes `walkInto` / `walkWindowMoved` / `walkRemoved` + `walkWindowOf`, count snapping
+- [x] Fixed easing rule (no inherited easing); tests for every rule above
+- [x] Editor rail *1 … n · Schluss*, captions; ADR-0047 + CONTEXT.md (Edit page, Aufstellung, walk)
 
 ### Phase 2 — Keyframes follow step borders
 Goal: re-cutting steps never leaves pictures or walks behind.
 - [ ] Start/end moves, split, merge, *Zusammenlegen*, step removal retime picture keyframes
 - [ ] Walks keep their length in counts, clamped; removed steps fold into the next picture
-- [ ] Swap keeps its own retiming; tests for each border change
+- [ ] Swap carries each step's start Aufstellung and the walk into it (today it still carries the
+  keyframes inside the step — the walk out and the next step's start); tests for each border change
 
 ### Phase 3 — Aufstellung mode on the phone + Hinlaufen
 Goal: an editor sets formations and walks on a phone without hunting.

@@ -1,10 +1,9 @@
-import type { KeyframeEasing, StagePoint, TimedKeyframe } from '../models/choreography-motion';
-import { facingOnMove, pointOnMove } from '../models/choreography-motion';
+import type { StagePoint, TimedKeyframe } from '../models/choreography-motion';
+import { facingOnMove, pointOnMove, SWITCH_EASING } from '../models/choreography-motion';
 import { KEY_TOLERANCE_SECONDS, snappedToGrid } from '../models/studio-edits';
 import { STRAIGHT_METRES } from '../models/studio-movement';
 import type { PictureStep, StepPicture } from './step-pictures';
 import {
-  byTime,
   HOLD_EASING,
   holdEndOf,
   holdsChangedOf,
@@ -12,7 +11,10 @@ import {
   pictureTrackOf,
   pinnedAtOf,
   poseOf,
+  rewalkedOf,
   SOFT_EASING,
+  walkEasingOf,
+  walkOf,
 } from './step-pictures';
 
 const FIT_METRES = 0.15;
@@ -137,39 +139,21 @@ const movesOf = (start: StagePoint, keys: readonly WayKey[]): boolean[] =>
       key.bend !== null || distanceOf(keys[index - 1]?.position ?? start, key.position) > 0,
   );
 
-const easingOf = (moving: readonly boolean[], index: number): KeyframeEasing => {
-  if (moving[index] !== true) {
-    return HOLD_EASING;
-  }
-
-  const startsAtRest = moving[index - 1] !== true;
-  const stopsAtRest = moving[index + 1] !== true;
-
-  if (startsAtRest && stopsAtRest) {
-    return SOFT_EASING;
-  }
-  if (startsAtRest) {
-    return 'easeIn';
-  }
-
-  return stopsAtRest ? 'easeOut' : 'linear';
-};
-
 const ownSamplesOf = (
   samples: readonly WaySample[],
-  wayStart: number,
+  from: number,
   at: number,
   start: StagePoint,
 ): WaySample[] => {
   const inStep = samples
-    .filter((sample) => sample.seconds > wayStart + KEY_TOLERANCE_SECONDS)
+    .filter((sample) => sample.seconds > from + KEY_TOLERANCE_SECONDS)
     .map((sample) => ({ ...sample, seconds: Math.min(at, sample.seconds) }))
     .toSorted((left, right) => left.seconds - right.seconds);
   const latest = inStep.filter(
     (sample, index) => !isNear(sample.seconds, inStep[index + 1]?.seconds ?? Number.NaN),
   );
 
-  return [{ seconds: wayStart, point: start }, ...latest];
+  return [{ seconds: from, point: start }, ...latest];
 };
 
 const arrivalOf = (point: StagePoint): StagePoint => ({
@@ -183,14 +167,15 @@ export const drawnTrackOf = (
   steps: readonly PictureStep[],
   samples: readonly WaySample[],
 ): TimedKeyframe[] => {
-  const { wayStart, at } = picture;
-  const start = wayStart === null ? null : poseOf(keyframes, wayStart);
+  const { walkRoom, at } = picture;
+  const start = walkRoom === null ? null : poseOf(keyframes, walkRoom.start);
 
-  if (wayStart === null || start === null || at <= wayStart) {
+  if (walkRoom === null || start === null || at <= walkRoom.start) {
     return [...keyframes];
   }
 
-  const drawn = ownSamplesOf(samples, wayStart, at, start.position);
+  const from = walkRoom.start;
+  const drawn = ownSamplesOf(samples, from, at, start.position);
   const last = drawn.at(-1);
   const moved = drawn.some((sample) => distanceOf(sample.point, start.position) > REST_METRES);
 
@@ -200,7 +185,7 @@ export const drawnTrackOf = (
 
   const arrival = arrivalOf(last.point);
   const placed = pictureTrackOf(keyframes, picture, steps, arrival);
-  const endFacing = placed.find((keyframe) => isNear(keyframe.seconds, at))?.facingDegrees ?? null;
+  const endFacing = poseOf(placed, at)?.facingDegrees ?? null;
   const fitted = restingKeysOf(
     start.position,
     fittedKeysOf([...drawn.slice(0, -1), { ...last, point: arrival }], 0, drawn.length - 1),
@@ -210,11 +195,12 @@ export const drawnTrackOf = (
     seconds: key.seconds,
     position: key.position,
     bend: key.bend,
-    easing: easingOf(moving, index),
+    easing: walkEasingOf(moving, index),
     facingDegrees: isNear(key.seconds, at)
       ? endFacing
-      : facingOnMove(start.facingDegrees, endFacing, (key.seconds - wayStart) / (at - wayStart)),
+      : facingOnMove(start.facingDegrees, endFacing, (key.seconds - from) / (at - from)),
   }));
+
   const arrived = way.at(-1);
   const held: TimedKeyframe[] =
     arrived === undefined || isNear(arrived.seconds, at)
@@ -229,46 +215,44 @@ export const drawnTrackOf = (
           },
         ];
 
-  return [
-    ...placed.filter(
-      (keyframe) =>
-        keyframe.seconds <= wayStart + KEY_TOLERANCE_SECONDS ||
-        keyframe.seconds > at + KEY_TOLERANCE_SECONDS,
-    ),
-    ...way,
-    ...held,
-  ].toSorted(byTime);
+  return rewalkedOf(placed, picture, from, [...way, ...held]);
 };
 
 export const straightTrackOf = (
   keyframes: readonly TimedKeyframe[],
   picture: StepPicture,
-  steps: readonly PictureStep[],
 ): TimedKeyframe[] => {
+  const walk = walkOf(keyframes, picture);
   const end = poseOf(keyframes, picture.at);
 
-  if (picture.wayStart === null || end === null) {
+  if (walk === null || end === null) {
     return [...keyframes];
   }
 
-  return pictureTrackOf(keyframes, picture, steps, end.position).map((keyframe) =>
-    isNear(keyframe.seconds, picture.at) ? { ...keyframe, easing: SOFT_EASING } : keyframe,
-  );
+  return rewalkedOf(keyframes, picture, walk.start, [
+    {
+      seconds: walk.end,
+      position: end.position,
+      bend: null,
+      easing: SOFT_EASING,
+      facingDegrees: end.facingDegrees,
+    },
+  ]);
 };
 
 export const isStraightWayOf = (
   keyframes: readonly TimedKeyframe[],
   picture: StepPicture,
 ): boolean => {
-  const { wayStart, at } = picture;
+  const walk = walkOf(keyframes, picture);
 
   return (
-    wayStart === null ||
+    walk === null ||
     keyframes.every(
       (keyframe) =>
-        keyframe.seconds <= wayStart + KEY_TOLERANCE_SECONDS ||
-        keyframe.seconds > at + KEY_TOLERANCE_SECONDS ||
-        (isNear(keyframe.seconds, at) && keyframe.bend === null),
+        keyframe.seconds <= walk.start + KEY_TOLERANCE_SECONDS ||
+        keyframe.seconds > walk.end + KEY_TOLERANCE_SECONDS ||
+        (isNear(keyframe.seconds, walk.end) && keyframe.bend === null),
     )
   );
 };
@@ -279,19 +263,27 @@ export const facedTrackOf = (
   steps: readonly PictureStep[],
   facingDegrees: number | null,
 ): TimedKeyframe[] => {
-  const { wayStart, at } = picture;
-  const pinned = pinnedAtOf(keyframes, at);
-  const holdEnd = holdEndOf(pinned, at, steps, 'facing');
-  const start = wayStart === null ? null : poseOf(pinned, wayStart);
+  const { at } = picture;
+  const walk = walkOf(keyframes, picture);
+  const switching = walk === null && picture.walkRoom !== null;
+  const pinned = pinnedAtOf(keyframes, at, switching ? SWITCH_EASING : HOLD_EASING);
+  const holdEnd = holdEndOf(pinned, picture, steps, 'facing');
+  const start = walk === null ? null : poseOf(pinned, walk.start);
+  const arrival = walk?.end ?? at;
   const turned = pinned.map((keyframe) => {
-    if (isNear(keyframe.seconds, at)) {
-      return { ...keyframe, facingDegrees };
+    if (
+      keyframe.seconds >= arrival - KEY_TOLERANCE_SECONDS &&
+      keyframe.seconds <= at + KEY_TOLERANCE_SECONDS
+    ) {
+      return switching && isNear(keyframe.seconds, at)
+        ? { ...keyframe, facingDegrees, easing: SWITCH_EASING }
+        : { ...keyframe, facingDegrees };
     }
     if (
-      wayStart === null ||
+      walk === null ||
       start === null ||
-      keyframe.seconds <= wayStart + KEY_TOLERANCE_SECONDS ||
-      keyframe.seconds > at
+      keyframe.seconds <= walk.start + KEY_TOLERANCE_SECONDS ||
+      keyframe.seconds > walk.end
     ) {
       return keyframe;
     }
@@ -301,7 +293,7 @@ export const facedTrackOf = (
       facingDegrees: facingOnMove(
         start.facingDegrees,
         facingDegrees,
-        (keyframe.seconds - wayStart) / (at - wayStart),
+        (keyframe.seconds - walk.start) / (walk.end - walk.start),
       ),
     };
   });

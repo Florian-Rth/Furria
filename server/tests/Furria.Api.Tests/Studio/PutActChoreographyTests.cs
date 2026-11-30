@@ -1,4 +1,5 @@
 using System.Net;
+using Furria.Core.Studio;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -132,6 +133,44 @@ public sealed class PutActChoreographyTests : IClassFixture<ApiTestFixture>
                 choreography.Version,
                 choreography.Tracks.Single().Keyframes.Single().Position.RightMetres
             )
+        );
+    }
+
+    [Fact]
+    public async Task Should_KeepTheSwitch_When_AnEditorTurnsAWalkIntoAJumpToTheSamePlace()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        var march = await UploadSongAsync(admin, actId, ct);
+        var spotId = await AddSpotAsync(admin, actId);
+        var (_, first) = await SaveChoreographyAsync(
+            admin,
+            actId,
+            null,
+            [TrackAt(spotId, march, (1, 0), (4, 2))]
+        );
+
+        var (response, _) = await SaveChoreographyAsync(
+            admin,
+            actId,
+            first,
+            [
+                EasedTrackAt(
+                    spotId,
+                    march,
+                    (1, 0, KeyframeEasing.Linear),
+                    (4, 2, KeyframeEasing.Jump)
+                ),
+            ]
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var choreography = (await StudioOfAsync(admin, actId)).Studio!.Choreography!;
+        Assert.Equal(
+            [KeyframeEasing.Linear, KeyframeEasing.Jump],
+            choreography.Tracks.Single().Keyframes.Select(keyframe => keyframe.Easing)
         );
     }
 

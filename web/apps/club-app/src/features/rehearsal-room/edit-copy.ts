@@ -328,7 +328,7 @@ export const FORMATION_PICTURE_LABEL =
   'Aufstellung auf der Bühne: Platz antippen wählt ihn, halten wählt mehrere, ziehen verschiebt';
 export const FORMATION_TOOLS_LABEL = 'Werkzeuge für die Aufstellung';
 export const FORMATION_RAIL_LABEL = 'Aufstellungen des Tanzes';
-export const OPENING = 'Anfang';
+export const DANCE_END = 'Schluss';
 export const SHAPES = 'Formen';
 export const COPY_FROM = 'Übernehmen';
 export const COPY_FROM_TITLE = 'Übernehmen von';
@@ -362,12 +362,12 @@ export const shapedTextOf = (shape: FormationShape): string => SHAPED_TEXT[shape
 const spotsTextOf = (count: number): string => (count === 1 ? '1 Platz' : `${count} Plätze`);
 
 export const pictureNameOf = (number: number | null): string =>
-  number === null ? OPENING : `Schritt ${number}`;
+  number === null ? DANCE_END : `Schritt ${number}`;
 
-export const pictureTitleOf = (stepTitle: string): string => `${stepTitle} · Ende`;
+export const pictureTitleOf = (stepTitle: string): string => `${stepTitle} · Beginn`;
 
 export const stillTextOf = (number: number | null): string =>
-  number === null ? OPENING : String(number);
+  number === null ? DANCE_END : String(number);
 
 export const stillLabelOf = (
   number: number | null,
@@ -375,7 +375,7 @@ export const stillLabelOf = (
   suggested: boolean,
 ): string => {
   const picture =
-    number === null ? 'Aufstellung am Anfang' : `Aufstellung am Ende von ${stepTitle}`;
+    number === null ? 'Aufstellung am Schluss' : `Aufstellung zu Beginn von ${stepTitle}`;
 
   return suggested ? `${picture}, vorgeschlagen` : picture;
 };
@@ -399,7 +399,7 @@ export const movedTextOf = (count: number): string =>
   count === 1 ? 'Platz verschoben' : `${count} Plätze verschoben`;
 
 export const copiedFromOf = (number: number | null): string =>
-  number === null ? 'Vom Anfang übernommen' : `Von Schritt ${number} übernommen`;
+  number === null ? 'Vom Schluss übernommen' : `Von Schritt ${number} übernommen`;
 
 export const WAY = 'Weg';
 export const WAY_CLOSE = 'Zurück zur Aufstellung';
@@ -411,9 +411,8 @@ export const WAY_RAIL_LABEL = 'Wege des Tanzes';
 export const STRAIGHT_WAY = 'Weg gerade';
 export const WAY_BENT = 'Weg gebogen';
 
-export const wayTitleOf = (stepTitle: string): string => `${stepTitle} · Wege`;
-
-export const wayStillLabelOf = (stepTitle: string): string => `Wege von ${stepTitle}`;
+export const waysIntoOf = (number: number | null, stepTitle: string): string =>
+  number === null ? 'Wege zum Schluss' : `Wege zu ${stepTitle}`;
 
 export const drawingFactOf = (number: number, firstName: string | null): string =>
   `${number} ${firstName ?? FREE_SPOT} · zeichnet`;

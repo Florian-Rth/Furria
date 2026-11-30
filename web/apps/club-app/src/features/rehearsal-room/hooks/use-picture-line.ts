@@ -4,7 +4,7 @@ import { KEY_TOLERANCE_SECONDS } from '@furria/studio/studio-edits';
 import { useEffect } from 'react';
 
 export const usePictureLine = (player: MixPlayer, picture: StepPicture | null): void => {
-  const from = picture === null ? null : (picture.wayStart ?? picture.at);
+  const from = picture === null ? null : (picture.walkRoom?.start ?? picture.at);
   const to = picture?.at ?? null;
 
   useEffect(() => {
@@ -13,7 +13,7 @@ export const usePictureLine = (player: MixPlayer, picture: StepPicture | null): 
     }
     const position = player.position();
     if (position < from - KEY_TOLERANCE_SECONDS || position > to + KEY_TOLERANCE_SECONDS) {
-      player.seek(from);
+      player.seek(to);
     }
   }, [player, from, to]);
 };

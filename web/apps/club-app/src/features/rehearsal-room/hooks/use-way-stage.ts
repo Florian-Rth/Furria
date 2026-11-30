@@ -38,7 +38,7 @@ const withPathOf = (paths: readonly SpotPath[], bentPath: SpotPath | null): Spot
 export const useWayStage = (): WayStage => {
   const { studio, playback } = useEditor();
   const { stage, player, paths, ownSpotId } = playback;
-  const { pictures, wayStart, selection, drawingSpotId } = useFormation();
+  const { pictures, selection, drawingSpotId } = useFormation();
   const { picture } = pictures.current;
   const seconds = usePlaybackSeconds(player);
   const drawing = useWayDrawing();
@@ -70,7 +70,7 @@ export const useWayStage = (): WayStage => {
           },
         ];
   const ways = [
-    ...formationWaysOf(undrawn, picture, wayStart, null, stage).map(
+    ...formationWaysOf(undrawn, picture, pictures.steps, null, stage).map(
       (way): WayStageLine => ({
         ...way,
         kind: selection.selected.includes(Number(way.key)) ? 'picked' : 'rest',

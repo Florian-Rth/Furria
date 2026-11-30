@@ -106,7 +106,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(RunningOrderHoldKind)] = "pin block mustRule mustWish",
         [typeof(AnchorPlacement)] = "onTimeline cutAway musicMissing",
         [typeof(VideoPlacement)] = "onTimeline cutAway musicMissing unaligned",
-        [typeof(KeyframeEasing)] = "linear easeIn easeOut easeInOut",
+        [typeof(KeyframeEasing)] = "linear easeIn easeOut easeInOut jump",
         [typeof(ChoreographyVersionKind)] = "saved restored spotRemoved musicReplaced",
         [typeof(BeerStockMovementKind)] = "delivery correction handoverCarry handedOver",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",

@@ -60,7 +60,7 @@ export const KeyframeSchema = z.object({
   seconds: z.number(),
   position: StagePointSchema,
   bend: StagePointSchema.nullable(),
-  easing: z.enum(['linear', 'easeIn', 'easeOut', 'easeInOut']),
+  easing: z.enum(['linear', 'easeIn', 'easeOut', 'easeInOut', 'jump']),
   facingDegrees: z.number().nullable(),
 });
 export type Keyframe = z.infer<typeof KeyframeSchema>;

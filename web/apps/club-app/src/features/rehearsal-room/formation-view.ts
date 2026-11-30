@@ -1,20 +1,25 @@
 import type { SpotPath, StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
-import { poseAt } from '@furria/studio/choreography-motion';
+import { poseAt, walksBetween } from '@furria/studio/choreography-motion';
 import type { StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
 import { stageDotsAt, viewShareOf } from '@furria/studio/practice-stage';
 import type { StageNameSize, StageNameSpot } from '@furria/studio/stage-names';
 import { stageNamesOf } from '@furria/studio/stage-names';
 import { stepNumberOf } from '@furria/studio/step-names';
 import type { PictureMoves, PictureStep, StepPicture } from '@furria/studio/step-pictures';
-import { pictureFormationOf, stepPicturesOf } from '@furria/studio/step-pictures';
+import {
+  pictureFormationOf,
+  pictureTrackOf,
+  stepPicturesOf,
+  walkOf,
+} from '@furria/studio/step-pictures';
 import type { StudioDot } from '@furria/studio/studio-dots';
-import { KEY_TOLERANCE_SECONDS, samePlace } from '@furria/studio/studio-edits';
+import { KEY_TOLERANCE_SECONDS } from '@furria/studio/studio-edits';
 import { presetPointsOf } from '@furria/studio/studio-formation';
 import { bendHandleOf } from '@furria/studio/studio-movement';
 import type { StudioSpot, StudioStage, StudioStep } from '@furria/studio/studio-schemas';
 import { stepTitleOf } from '@furria/studio/timeline-step-copy';
 import type { KkRehearsalEditorStillState } from '@furria/ui/KkRehearsalEditor';
-import { FREE_SPOT, OPENING, pickedTextOf, stillLabelOf, stillTextOf } from './edit-copy';
+import { DANCE_END, FREE_SPOT, pickedTextOf, stillLabelOf, stillTextOf } from './edit-copy';
 import { lineStepsOf } from './edit-view';
 
 const SEGMENT_SAMPLES = 8;
@@ -78,7 +83,7 @@ export const editorPicturesOf = (
     return {
       picture,
       number,
-      title: step === undefined || number === null ? OPENING : stepTitleOf(number, step.name),
+      title: step === undefined || number === null ? DANCE_END : stepTitleOf(number, step.name),
     };
   });
   const index = all.findIndex((entry) => entry.picture.stepId === stepId);
@@ -178,30 +183,33 @@ const sampledWayOf = (path: SpotPath, from: number, to: number, stage: StudioSta
     })
     .filter((point) => point !== null);
 
+const shownPathOf = (
+  path: SpotPath,
+  picture: StepPicture,
+  steps: readonly PictureStep[],
+  moves: PictureMoves | null,
+): SpotPath => {
+  const moved = moves?.get(path.spotId);
+
+  return moved === undefined
+    ? path
+    : { spotId: path.spotId, keyframes: pictureTrackOf(path.keyframes, picture, steps, moved) };
+};
+
 export const formationWaysOf = (
   paths: readonly SpotPath[],
   picture: StepPicture,
-  wayStart: ReadonlyMap<number, StagePoint>,
+  steps: readonly PictureStep[],
   moves: PictureMoves | null,
   stage: StudioStage,
-): FormationWay[] => {
-  const from = picture.wayStart;
-
-  if (from === null) {
-    return [];
-  }
-
-  return paths.flatMap((path) => {
-    const start = wayStart.get(path.spotId);
-    const moved = moves?.get(path.spotId);
-    const points =
-      moved === undefined || start === undefined
-        ? sampledWayOf(path, from, picture.at, stage)
-        : [viewShareOf(start, stage), viewShareOf(moved, stage)];
+): FormationWay[] =>
+  paths.flatMap((path) => {
+    const shown = shownPathOf(path, picture, steps, moves);
+    const walk = walkOf(shown.keyframes, picture);
+    const points = walk === null ? [] : sampledWayOf(shown, walk.start, walk.end, stage);
 
     return isStill(points) ? [] : [{ key: String(path.spotId), points }];
   });
-};
 
 export const formationEchoesOf = (ways: readonly FormationWay[]): FormationEcho[] =>
   ways.flatMap((way) => {
@@ -223,7 +231,7 @@ export const formationStillsOf = (
   stage: StudioStage,
 ): FormationStill[] =>
   pictures.all.map((entry) => ({
-    key: entry.picture.stepId === null ? 'opening' : String(entry.picture.stepId),
+    key: entry.picture.stepId === null ? 'end' : String(entry.picture.stepId),
     entry,
     dots: stageDotsAt(
       pictureSceneOf(spots, ownSpotId, stage, pictureFormationOf(paths, entry.picture), NO_FACINGS),
@@ -335,18 +343,15 @@ export interface WayHandle {
   active: boolean;
 }
 
-const movesBetween = (from: TimedKeyframe, to: TimedKeyframe): boolean =>
-  to.bend !== null || !samePlace(from.position, to.position);
-
 export const wayHandlesOf = (
   keyframes: readonly TimedKeyframe[],
   picture: StepPicture,
   stage: StudioStage,
   activeIndex: number | null,
 ): WayHandle[] => {
-  const { wayStart, at } = picture;
+  const { walkRoom, at } = picture;
 
-  if (wayStart === null) {
+  if (walkRoom === null) {
     return [];
   }
 
@@ -356,9 +361,9 @@ export const wayHandlesOf = (
     if (
       to === undefined ||
       point === null ||
-      from.seconds < wayStart - KEY_TOLERANCE_SECONDS ||
+      from.seconds < walkRoom.start - KEY_TOLERANCE_SECONDS ||
       to.seconds > at + KEY_TOLERANCE_SECONDS ||
-      !movesBetween(from, to)
+      !walksBetween(from, to)
     ) {
       return [];
     }

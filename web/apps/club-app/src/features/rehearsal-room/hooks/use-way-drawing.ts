@@ -40,7 +40,7 @@ export const useWayDrawing = (): WayDrawing => {
   const { pictures, wayStart, selection, firstNames, drawingSpotId, markDrawing, commit } =
     useFormation();
   const { picture } = pictures.current;
-  const wayFrom = picture.wayStart;
+  const wayFrom = picture.walkRoom?.start ?? null;
   const drawing = useRef<Drawing | null>(null);
   const [points, setPoints] = useState<readonly StagePoint[]>(NO_POINTS);
 
