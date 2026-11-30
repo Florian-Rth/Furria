@@ -24,7 +24,11 @@ export const RehearsalPracticeStrip: FC<RehearsalPracticeStripProps> = ({
   const { rows, centre } = usePracticeStrip(studio, playback, practice);
   const parts = { parts: rows.parts, tone };
   const wave = { segments: playback.segments, peaks: playback.peaksByItem };
-  const steps = { steps: rows.steps, activeKey: practice.step?.stepId ?? null };
+  const steps = {
+    steps: rows.steps,
+    activeKey: practice.step?.stepId ?? null,
+    walks: rows.walks,
+  };
 
   return (
     <KkRehearsalPractice.Strip>

@@ -8,7 +8,7 @@ import { usePlaybackSeconds } from '@furria/studio/use-playback-seconds';
 import { useStageGestures } from '@furria/studio/use-stage-gestures';
 import { useEditor } from '../edit-context';
 import { useFormation } from '../formation-context';
-import type { WayHandle, WayLine } from '../formation-view';
+import type { WayHandle, WayHandleRef, WayLine } from '../formation-view';
 import { formationWaysOf, pickedWaysOf, sharesOfPoints, wayHandlesOf } from '../formation-view';
 import type { EditStageCanvas } from './use-edit-stage-names';
 import { useEditStageNames } from './use-edit-stage-names';
@@ -26,6 +26,15 @@ export interface WayStage extends EditStageCanvas {
 
 const idOf = (prefix: string, id: string | null): number | null =>
   id?.startsWith(prefix) === true ? Number(id.slice(prefix.length)) : null;
+
+const handleRefOf = (id: string | null): WayHandleRef | null => {
+  if (id?.startsWith(BEND) !== true) {
+    return null;
+  }
+  const [spotId, index] = id.slice(BEND.length).split(':').map(Number);
+
+  return spotId === undefined || index === undefined ? null : { spotId, index };
+};
 
 const withPathOf = (paths: readonly SpotPath[], bentPath: SpotPath | null): SpotPath[] =>
   paths.map((path) => (path.spotId === bentPath?.spotId ? bentPath : path));
@@ -52,7 +61,6 @@ export const useWayStage = (): WayStage => {
       : dot,
   );
   const stageNames = useEditStageNames(dots);
-  const singlePath = shown.find((path) => path.spotId === selection.single) ?? null;
   const undrawn = shown.filter((path) => path.spotId !== drawingSpotId);
   const drawn: WayLine[] =
     drawingSpotId === null
@@ -71,15 +79,15 @@ export const useWayStage = (): WayStage => {
     ),
     ...drawn,
   ];
+  const held =
+    bend.bent === null ? null : { spotId: bend.bent.path.spotId, index: bend.bent.index };
   const handles =
-    drawingSpotId === null && singlePath !== null
-      ? wayHandlesOf(singlePath.keyframes, picture, stage, bend.bent?.index ?? null)
-      : [];
+    drawingSpotId === null ? wayHandlesOf(shown, selection.selected, picture, stage, held) : [];
 
   const gestures = useStageGestures({
     targets: () => [
       ...handles.map((handle) => ({
-        id: `${BEND}${handle.index}`,
+        id: `${BEND}${handle.key}`,
         x: handle.x,
         y: handle.y,
         selected: true,
@@ -94,7 +102,7 @@ export const useWayStage = (): WayStage => {
       })),
     ],
     onTap: (id) => {
-      if (idOf(BEND, id) === null) {
+      if (handleRefOf(id) === null) {
         selection.tap(idOf(DOT, id));
       }
     },
@@ -106,9 +114,10 @@ export const useWayStage = (): WayStage => {
     },
     onHoldEnd: drawing.finish,
     onDragStart: (id, share) => {
-      const index = idOf(BEND, id);
-      if (index !== null && singlePath !== null) {
-        bend.grab(singlePath, index);
+      const grabbed = handleRefOf(id);
+      const path = shown.find((candidate) => candidate.spotId === grabbed?.spotId);
+      if (grabbed !== null && path !== undefined) {
+        bend.grab(path, grabbed.index);
         return true;
       }
       const spotId = idOf(DOT, id);

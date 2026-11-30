@@ -6,6 +6,7 @@ import { pictureFormationOf, stepPicturesOf } from './step-pictures';
 import {
   countsMovedOf,
   defaultWalkWindowOf,
+  stepWalksOf,
   walkInto,
   walkRemoved,
   walkWindowMoved,
@@ -145,6 +146,24 @@ describe('walkWindowOf', () => {
     ).toEqual([
       [{ start: 0, end: 4 }, 2],
       [{ start: 4, end: 8 }, 4],
+    ]);
+  });
+});
+
+describe('stepWalksOf', () => {
+  it('lists the window of every step walked into, the dance end as no step', () => {
+    const steps = [
+      { stepId: 1, range: { start: 0, end: 4 } },
+      { stepId: 2, range: { start: 4, end: 8 } },
+      { stepId: 3, range: { start: 8, end: 12 } },
+    ];
+    const paths = [
+      path(1, [key(0, 0, 0), key(2, 0, 0), key(4, 2, 0), key(8, 4, 0, 'jump'), key(12, 5, 0)]),
+    ];
+
+    expect(stepWalksOf(paths, steps)).toEqual([
+      { stepId: 2, window: { start: 2, end: 4 } },
+      { stepId: null, window: { start: 8, end: 12 } },
     ]);
   });
 });

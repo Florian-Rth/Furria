@@ -17,6 +17,8 @@ import { KkTimelineRuler } from './internal/ui/KkTimelineRuler';
 import { KkTimelineSteps } from './internal/ui/KkTimelineSteps';
 import { KkTimelineTicks } from './internal/ui/KkTimelineTicks';
 import { KkTimelineTrim } from './internal/ui/KkTimelineTrim';
+import { KkTimelineWalks } from './internal/ui/KkTimelineWalks';
+import { KkTimelineWalkTicks } from './internal/ui/KkTimelineWalkTicks';
 import { KkTimelineWave } from './internal/ui/KkTimelineWave';
 
 export type { KkTimelineHalfSide } from './internal/layout/KkTimelineHalf';
@@ -35,6 +37,7 @@ export type { KkTimelinePart } from './internal/ui/KkTimelinePartBand';
 export type { KkTimelineTick } from './internal/ui/KkTimelineRuler';
 export type { KkTimelineStepBlock } from './internal/ui/KkTimelineStep';
 export type { KkTimelineTickMark } from './internal/ui/KkTimelineTick';
+export type { KkTimelineWalkBand } from './internal/ui/KkTimelineWalk';
 export type { KkTimelinePan } from './internal/use-sticky-name';
 
 export const KkTimeline = Object.assign(KkTimelineRoot, {
@@ -53,6 +56,8 @@ export const KkTimeline = Object.assign(KkTimelineRoot, {
   PlayheadTag: KkTimelinePlayheadTag,
   Steps: KkTimelineSteps,
   Ticks: KkTimelineTicks,
+  Walks: KkTimelineWalks,
+  WalkTicks: KkTimelineWalkTicks,
   Trim: KkTimelineTrim,
   OpenStep: KkTimelineOpenStep,
   Flash: KkTimelineFlash,

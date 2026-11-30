@@ -17,6 +17,7 @@ import type { EditorVideos } from '../hooks/use-editor-videos';
 import type { EditorLoose } from '../hooks/use-loose-steps';
 import type { SongIntake } from '../hooks/use-song-intake';
 import type { SongReplacement } from '../hooks/use-song-replacement';
+import { useStripWalks } from '../hooks/use-strip-walks';
 import { RehearsalEditFrame } from './RehearsalEditFrame';
 import { RehearsalEditListTools } from './RehearsalEditListTools';
 import { RehearsalEditMini } from './RehearsalEditMini';
@@ -48,6 +49,7 @@ export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
   const { full, uploads, wide, routes } = useEditor();
   const tools = useEditorTools(songs, intake, replacement, waiting, loose, videos);
   const picture = useEditPicture(videos.selected);
+  const walks = useStripWalks();
   const stripSongs = {
     chain: songs.chain,
     selectedSongId: songs.selected?.song.songId ?? null,
@@ -103,6 +105,7 @@ export const RehearsalEditLine: FC<RehearsalEditLineProps> = ({
       videoList={videoList}
       loose={stripLoose}
       videos={stripVideos}
+      walks={walks}
     />
   );
 

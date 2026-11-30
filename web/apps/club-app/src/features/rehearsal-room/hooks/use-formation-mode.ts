@@ -32,6 +32,7 @@ export interface FormationMode {
   formation: ReadonlyMap<number, StagePoint>;
   wayStart: ReadonlyMap<number, StagePoint>;
   walk: TimelineRange | null;
+  walkWindow: TimelineRange | null;
   spotIds: readonly number[];
   placedIds: readonly number[];
   scopeIds: readonly number[];
@@ -87,12 +88,14 @@ export const useFormationMode = (
   const fact = pictureNameOf(pictures.current.number);
   const placedScopeIds = selection.selected.length > 0 ? selection.selected : placedIds;
   const enterWay = (next: number | null, open: (stepId: number | null) => void): void => {
-    const room = pictures.all.find((entry) => entry.picture.stepId === next)?.picture.walkRoom;
-    if (room === undefined || room === null || placedIds.length === 0) {
+    const target = pictures.all.find((entry) => entry.picture.stepId === next)?.picture;
+    const room = target?.walkRoom ?? null;
+    if (target === undefined || room === null || placedIds.length === 0) {
       return;
     }
+    const window = walkWindowOf(paths, target) ?? defaultWalkWindowOf(target, countMarks);
     player.pause();
-    player.seek(room.start);
+    player.seek(window?.start ?? room.start);
     open(next);
   };
   const enterWalk = (range: TimelineRange, open: () => void): void => {
@@ -117,6 +120,7 @@ export const useFormationMode = (
     formation,
     wayStart: wayStartFormationOf(paths, picture),
     walk,
+    walkWindow,
     spotIds,
     placedIds,
     scopeIds: selection.selected.length > 0 ? selection.selected : spotIds,

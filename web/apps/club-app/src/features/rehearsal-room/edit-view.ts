@@ -22,7 +22,12 @@ import type {
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
 import type { CountCell } from '@furria/studio/studio-timing';
 import { videoCoversStep } from '@furria/studio/studio-videos';
-import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/timeline-types';
+import type {
+  TimelineBlock,
+  TimelineRegion,
+  TimelineStep,
+  TimelineWalk,
+} from '@furria/studio/timeline-types';
 import {
   alsoHoldsOf,
   beatTextOf,
@@ -229,6 +234,21 @@ export const videoIdOfTarget = (key: string): number | null => {
 
   return Number.isInteger(videoId) ? videoId : null;
 };
+
+const WALK_TARGET_PREFIX = 'walk:';
+
+export const walkTargetsOf = (walks: readonly TimelineWalk[]): CentreTarget[] =>
+  walks.map((walk) => ({
+    key: `${WALK_TARGET_PREFIX}${walk.key}`,
+    seconds: walk.range.start,
+    until: walk.range.end,
+    lane: TIMELINE_LANE.steps,
+  }));
+
+export const walkOfTarget = (key: string, walks: readonly TimelineWalk[]): TimelineWalk | null =>
+  key.startsWith(WALK_TARGET_PREFIX)
+    ? (walks.find((walk) => walk.key === key.slice(WALK_TARGET_PREFIX.length)) ?? null)
+    : null;
 
 export const coveredStepNumbersOf = (
   video: StudioVideo,

@@ -3,7 +3,12 @@ import type { TimelineLooseChip } from '@furria/studio/TimelineLoose';
 import { currentStepNameOf } from '@furria/studio/timeline-geometry';
 import type { TimelineRows } from '@furria/studio/timeline-rows';
 import { timelineRowsOf } from '@furria/studio/timeline-rows';
-import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/timeline-types';
+import type {
+  TimelineBlock,
+  TimelineRegion,
+  TimelineStep,
+  TimelineWalk,
+} from '@furria/studio/timeline-types';
 import type { CentreScrub } from '@furria/studio/use-centre-scrub';
 import { useCentreScrub } from '@furria/studio/use-centre-scrub';
 import { useState } from 'react';
@@ -22,6 +27,8 @@ import {
   videoBlocksOf,
   videoIdOfTarget,
   videoTargetsOf,
+  walkOfTarget,
+  walkTargetsOf,
 } from '../edit-view';
 import type { TapDraft } from './use-step-taps';
 
@@ -29,6 +36,7 @@ export interface EditorStripView {
   centre: CentreScrub;
   rows: TimelineRows;
   steps: readonly TimelineStep[];
+  walks: readonly TimelineWalk[];
   activeKey: number | null;
   tag: TimelinePlayheadTag;
   open: number | null;
@@ -50,6 +58,11 @@ export interface EditorStripLoose {
   onTap: (key: string) => void;
 }
 
+export interface EditorStripWalks {
+  selectedKey: string | null;
+  onTap: (walk: TimelineWalk) => void;
+}
+
 export interface EditorStripVideos {
   selectedVideoId: number | null;
   draft: VideoDraft | null;
@@ -58,6 +71,7 @@ export interface EditorStripVideos {
 
 const NO_REGIONS: readonly TimelineRegion[] = [];
 const NO_LOOSE: readonly LooseChip[] = [];
+const NO_WALKS: readonly TimelineWalk[] = [];
 const NO_PICK = (): void => undefined;
 
 export const useEditorStrip = (
@@ -65,11 +79,14 @@ export const useEditorStrip = (
   draft: TapDraft | null,
   loose: EditorStripLoose | null,
   videos: EditorStripVideos | null,
+  walks: EditorStripWalks | null,
 ): EditorStripView => {
   const { studio, playback, practice } = useEditor();
   const [pxPerSecond, setPxPerSecond] = useState(0);
   const looseChips = loose?.chips ?? NO_LOOSE;
   const { length } = playback;
+  const rows = timelineRowsOf(studio, playback.paths, practice.step?.stepId ?? null);
+  const shownWalks = draft === null ? rows.walks : NO_WALKS;
   const centre = useCentreScrub({
     player: playback.player,
     length,
@@ -79,11 +96,16 @@ export const useEditorStrip = (
         ...(songs === null ? [] : songTargetsOf(songs.chain)),
         ...looseTargetsOf(looseChips, pxPerSecond, length),
         ...(videos === null ? [] : videoTargetsOf(studio.videos, videos.draft)),
+        ...(walks === null ? [] : walkTargetsOf(shownWalks)),
       ],
       onTap: (key) => {
         const songId = songIdOfTarget(key);
         const looseKey = looseKeyOfTarget(key);
         const videoId = videoIdOfTarget(key);
+        const walk = walkOfTarget(key, shownWalks);
+        if (walk !== null && walks !== null) {
+          walks.onTap(walk);
+        }
         if (videoId !== null && videos !== null) {
           videos.onTap(videoId);
         }
@@ -100,7 +122,6 @@ export const useEditorStrip = (
     setPxPerSecond(centre.pxPerSecond);
   }
 
-  const rows = timelineRowsOf(studio, playback.paths, practice.step?.stepId ?? null);
   const checked = checkedRowsOf(rows.steps, studio.steps);
   const activeKey = draft === null ? (practice.step?.stepId ?? null) : null;
 
@@ -108,6 +129,7 @@ export const useEditorStrip = (
     centre,
     rows,
     steps: draft === null ? checked : draftRowsOf(checked, draft.spans),
+    walks: shownWalks,
     activeKey,
     tag: { name: draft === null ? currentStepNameOf({ steps: checked, activeKey }) : draft.tag },
     open: draft?.open ?? null,

@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { FORMATION_PICTURE_LABEL, WALK_PICTURE_LABEL, WAY_PICTURE_LABEL } from '../edit-copy';
 import { useEditPicture } from '../hooks/use-edit-picture';
 import type { PicturePane } from '../hooks/use-rehearsal-editor';
+import { useStripWalks } from '../hooks/use-strip-walks';
 import { RehearsalEditFormationPanel } from './RehearsalEditFormationPanel';
 import { RehearsalEditFormationStage } from './RehearsalEditFormationStage';
 import { RehearsalEditFrame } from './RehearsalEditFrame';
@@ -49,6 +50,7 @@ export const RehearsalEditFormationWide: FC<RehearsalEditFormationWideProps> = (
 }) => {
   const picture = useEditPicture(null);
   const { label, PaneStage, PaneTools } = WIDE_PANES[pane];
+  const walks = useStripWalks();
 
   return (
     <RehearsalEditFrame
@@ -60,7 +62,7 @@ export const RehearsalEditFormationWide: FC<RehearsalEditFormationWideProps> = (
         </KkRehearsalEditor.Picture>
       }
       mini={<RehearsalEditMini picture={picture} swappable={false} />}
-      strip={<RehearsalEditStrip pickedStepId={stepId} density="track" />}
+      strip={<RehearsalEditStrip pickedStepId={stepId} walks={walks} density="track" />}
       tools={<PaneTools />}
     />
   );

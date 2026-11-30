@@ -13,6 +13,7 @@ import type {
   EditorStripLoose,
   EditorStripSongs,
   EditorStripVideos,
+  EditorStripWalks,
 } from '../hooks/use-editor-strip';
 import { useEditorStrip } from '../hooks/use-editor-strip';
 import type { TapDraft } from '../hooks/use-step-taps';
@@ -28,6 +29,7 @@ interface RehearsalEditStripProps {
   pickedStepId?: number | null;
   loose?: EditorStripLoose | null;
   videos?: EditorStripVideos | null;
+  walks?: EditorStripWalks | null;
   density?: TimelineDensity;
 }
 
@@ -40,10 +42,11 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   pickedStepId = null,
   loose = null,
   videos = null,
+  walks = null,
   density = 'track',
 }) => {
   const { playback, tone } = useEditor();
-  const strip = useEditorStrip(songs, draft, loose, videos);
+  const strip = useEditorStrip(songs, draft, loose, videos, walks);
   const parts = strip.rows.parts.length === 0 ? null : { parts: strip.rows.parts, tone };
   const ruler = density === 'track';
   const wave = {
@@ -63,6 +66,8 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
     steps: strip.steps,
     activeKey: strip.activeKey,
     selectedKey: pickedStepId,
+    walks: strip.walks,
+    selectedWalkKey: walks?.selectedKey ?? null,
     note: (
       <>
         <TimelineLoose chips={strip.loose} />

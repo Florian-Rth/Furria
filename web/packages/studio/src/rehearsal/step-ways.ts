@@ -1,5 +1,6 @@
 import type { StagePoint, TimedKeyframe } from '../models/choreography-motion';
 import { facingOnMove, pointOnMove, SWITCH_EASING } from '../models/choreography-motion';
+import type { TimelineRange } from '../models/music-timeline';
 import { KEY_TOLERANCE_SECONDS, snappedToGrid } from '../models/studio-edits';
 import { STRAIGHT_METRES } from '../models/studio-movement';
 import type { PictureStep, StepPicture } from './step-pictures';
@@ -16,6 +17,7 @@ import {
   walkEasingOf,
   walkOf,
 } from './step-pictures';
+import { isInsideRoom, retimedOf } from './step-walks';
 
 const FIT_METRES = 0.15;
 const REST_METRES = 0.05;
@@ -139,21 +141,51 @@ const movesOf = (start: StagePoint, keys: readonly WayKey[]): boolean[] =>
       key.bend !== null || distanceOf(keys[index - 1]?.position ?? start, key.position) > 0,
   );
 
-const ownSamplesOf = (
+const windowSamplesOf = (
   samples: readonly WaySample[],
-  from: number,
-  at: number,
+  window: TimelineRange,
   start: StagePoint,
 ): WaySample[] => {
-  const inStep = samples
-    .filter((sample) => sample.seconds > from + KEY_TOLERANCE_SECONDS)
-    .map((sample) => ({ ...sample, seconds: Math.min(at, sample.seconds) }))
+  const inWindow = samples
+    .filter((sample) => sample.seconds > window.start + KEY_TOLERANCE_SECONDS)
+    .map((sample) => ({ ...sample, seconds: Math.min(window.end, sample.seconds) }))
     .toSorted((left, right) => left.seconds - right.seconds);
-  const latest = inStep.filter(
-    (sample, index) => !isNear(sample.seconds, inStep[index + 1]?.seconds ?? Number.NaN),
+  const latest = inWindow.filter(
+    (sample, index) => !isNear(sample.seconds, inWindow[index + 1]?.seconds ?? Number.NaN),
   );
 
-  return [{ seconds: from, point: start }, ...latest];
+  return [{ seconds: window.start, point: start }, ...latest];
+};
+
+const stoppedAtOf = (samples: readonly WaySample[]): number | null => {
+  const last = samples.at(-1);
+  if (last === undefined) {
+    return null;
+  }
+  const lastMoving = samples.findLastIndex(
+    (sample) => distanceOf(sample.point, last.point) > REST_METRES,
+  );
+
+  return samples[lastMoving + 1]?.seconds ?? null;
+};
+
+const stretchedToWindowOf = (samples: readonly WaySample[], window: TimelineRange): WaySample[] => {
+  const last = samples.at(-1);
+  const stoppedAt = stoppedAtOf(samples);
+  if (
+    last === undefined ||
+    stoppedAt === null ||
+    stoppedAt <= window.start + KEY_TOLERANCE_SECONDS
+  ) {
+    return [...samples];
+  }
+  const retimed = retimedOf({ start: window.start, end: stoppedAt }, window);
+  const moving = samples.filter((sample) => sample.seconds < stoppedAt - KEY_TOLERANCE_SECONDS);
+
+  return [
+    ...moving.map((sample) => ({ ...sample, seconds: retimed(sample.seconds) })),
+    { seconds: window.end, point: last.point },
+  ];
 };
 
 const arrivalOf = (point: StagePoint): StagePoint => ({
@@ -166,18 +198,19 @@ export const drawnTrackOf = (
   picture: StepPicture,
   steps: readonly PictureStep[],
   samples: readonly WaySample[],
+  window: TimelineRange,
 ): TimedKeyframe[] => {
   const { walkRoom, at } = picture;
-  const start = walkRoom === null ? null : poseOf(keyframes, walkRoom.start);
+  const start = poseOf(keyframes, window.start);
 
-  if (walkRoom === null || start === null || at <= walkRoom.start) {
+  if (walkRoom === null || start === null || !isInsideRoom(window, walkRoom)) {
     return [...keyframes];
   }
 
-  const from = walkRoom.start;
-  const drawn = ownSamplesOf(samples, from, at, start.position);
+  const windowed = windowSamplesOf(samples, window, start.position);
+  const moved = windowed.some((sample) => distanceOf(sample.point, start.position) > REST_METRES);
+  const drawn = stretchedToWindowOf(windowed, window);
   const last = drawn.at(-1);
-  const moved = drawn.some((sample) => distanceOf(sample.point, start.position) > REST_METRES);
 
   if (last === undefined || drawn.length < 2 || !moved) {
     return [...keyframes];
@@ -196,9 +229,13 @@ export const drawnTrackOf = (
     position: key.position,
     bend: key.bend,
     easing: walkEasingOf(moving, index),
-    facingDegrees: isNear(key.seconds, at)
+    facingDegrees: isNear(key.seconds, window.end)
       ? endFacing
-      : facingOnMove(start.facingDegrees, endFacing, (key.seconds - from) / (at - from)),
+      : facingOnMove(
+          start.facingDegrees,
+          endFacing,
+          (key.seconds - window.start) / (window.end - window.start),
+        ),
   }));
 
   const arrived = way.at(-1);
@@ -215,7 +252,7 @@ export const drawnTrackOf = (
           },
         ];
 
-  return rewalkedOf(placed, picture, from, [...way, ...held]);
+  return rewalkedOf(placed, picture, window.start, [...way, ...held]);
 };
 
 export const straightTrackOf = (

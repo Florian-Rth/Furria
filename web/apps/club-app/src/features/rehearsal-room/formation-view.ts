@@ -1,4 +1,4 @@
-import type { SpotPath, StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
+import type { SpotPath, StagePoint } from '@furria/studio/choreography-motion';
 import { poseAt, walksBetween } from '@furria/studio/choreography-motion';
 import type { CountMark, TimelineRange } from '@furria/studio/music-timeline';
 import type { StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
@@ -350,17 +350,23 @@ export const commonFacingOf = (
 
 export interface WayHandle {
   key: string;
+  spotId: number;
   index: number;
   x: number;
   y: number;
   active: boolean;
 }
 
-export const wayHandlesOf = (
-  keyframes: readonly TimedKeyframe[],
+export interface WayHandleRef {
+  spotId: number;
+  index: number;
+}
+
+const pathHandlesOf = (
+  { spotId, keyframes }: SpotPath,
   picture: StepPicture,
   stage: StudioStage,
-  activeIndex: number | null,
+  held: WayHandleRef | null,
 ): WayHandle[] => {
   const { walkRoom, at } = picture;
 
@@ -382,9 +388,29 @@ export const wayHandlesOf = (
     }
     const share = viewShareOf(point, stage);
 
-    return [{ key: String(index), index, x: share.x, y: share.y, active: index === activeIndex }];
+    return [
+      {
+        key: `${spotId}:${index}`,
+        spotId,
+        index,
+        x: share.x,
+        y: share.y,
+        active: held?.spotId === spotId && held.index === index,
+      },
+    ];
   });
 };
+
+export const wayHandlesOf = (
+  paths: readonly SpotPath[],
+  spotIds: readonly number[],
+  picture: StepPicture,
+  stage: StudioStage,
+  held: WayHandleRef | null,
+): WayHandle[] =>
+  paths
+    .filter((path) => spotIds.includes(path.spotId))
+    .flatMap((path) => pathHandlesOf(path, picture, stage, held));
 
 export const sharesOfPoints = (points: readonly StagePoint[], stage: StudioStage): ViewShare[] =>
   points.map((point) => viewShareOf(point, stage));

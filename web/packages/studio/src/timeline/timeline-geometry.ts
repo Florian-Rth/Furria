@@ -15,8 +15,8 @@ export interface TimelineWindow {
   end: number;
 }
 
-export interface TimelineSpan {
-  key: number;
+export interface TimelineSpan<Key extends number | string = number> {
+  key: Key;
   range: TimelineRange | null;
 }
 
@@ -77,7 +77,7 @@ export const rulerTicksOf = (length: number, pxPerSecond: number): RulerTick[] =
     .map((seconds) => ({ seconds, share: seconds / length, label: rulerLabelOf(seconds) }));
 };
 
-export const spanSharesOf = <T extends TimelineSpan>(
+export const spanSharesOf = <T extends TimelineSpan<number | string>>(
   spans: readonly T[],
   length: number,
 ): (T & ShareSpan)[] =>

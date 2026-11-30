@@ -19,7 +19,10 @@ step N+1.
 
 **A changed Aufstellung switches; it never walks by itself.** Placing a dancer without a walk
 writes a keyframe at the step start with the easing **`jump`**: the dancer holds the place before
-until that moment and is then there at once. Only *Hinlaufen* creates walks.
+until that moment and is then there at once. Only *Hinlaufen* and drawing a way create walks; a
+drawn way lies in the step's walk window (the default one when the step has none yet), starts from
+the place held at its start and arrives at its end — a stroke that stops early is stretched to it
+(amended 2026-11-30, phase 4).
 
 **A walk lies in the step before and arrives as the step starts.** Per dancer it is a pin where
 the walk starts (the place held from before), the drawn waypoints, the arrival and — when it

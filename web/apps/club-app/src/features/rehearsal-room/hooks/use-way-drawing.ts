@@ -1,7 +1,7 @@
 import type { StagePoint } from '@furria/studio/choreography-motion';
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import type { StageShare } from '@furria/studio/stage-zoom';
-import { pathKeyframesOf } from '@furria/studio/step-pictures';
+import { pathKeyframesOf, poseOf } from '@furria/studio/step-pictures';
 import type { WaySample } from '@furria/studio/step-ways';
 import { drawnTrackOf } from '@furria/studio/step-ways';
 import { freePointOf } from '@furria/studio/studio-edits';
@@ -14,6 +14,7 @@ import { useFormation } from '../formation-context';
 const DRAW_RATE = 0.5;
 const NEAR_METRES = 0.02;
 const NEAR_SECONDS = 0.1;
+const AT_WALK_START_SECONDS = 0.1;
 const NO_POINTS: readonly StagePoint[] = [];
 
 interface Drawing {
@@ -37,10 +38,9 @@ export interface WayDrawing {
 export const useWayDrawing = (): WayDrawing => {
   const { studio, playback } = useEditor();
   const { player, paths, stage } = playback;
-  const { pictures, wayStart, selection, firstNames, drawingSpotId, markDrawing, commit } =
+  const { pictures, walkWindow, selection, firstNames, drawingSpotId, markDrawing, commit } =
     useFormation();
   const { picture } = pictures.current;
-  const wayFrom = picture.walkRoom?.start ?? null;
   const drawing = useRef<Drawing | null>(null);
   const [points, setPoints] = useState<readonly StagePoint[]>(NO_POINTS);
 
@@ -48,8 +48,8 @@ export const useWayDrawing = (): WayDrawing => {
     player.pause();
     player.setRate(held.rate);
     player.setLoop(held.loop);
-    if (wayFrom !== null) {
-      player.seek(wayFrom);
+    if (walkWindow !== null) {
+      player.seek(walkWindow.start);
     }
     setPoints(NO_POINTS);
     markDrawing(null);
@@ -61,17 +61,21 @@ export const useWayDrawing = (): WayDrawing => {
     if (held === null) {
       return;
     }
+    if (walkWindow === null) {
+      restored(held);
+      return;
+    }
     const last = held.samples.at(-1);
     const samples =
       last === undefined
         ? held.samples
         : [
             ...held.samples,
-            { seconds: Math.min(player.position(), picture.at), point: last.point },
+            { seconds: Math.min(player.position(), walkWindow.end), point: last.point },
           ];
     restored(held);
     const keyframes = pathKeyframesOf(paths, held.spotId);
-    const track = drawnTrackOf(keyframes, picture, pictures.steps, samples);
+    const track = drawnTrackOf(keyframes, picture, pictures.steps, samples, walkWindow);
     if (!sameTrack(track, keyframes)) {
       const number = studio.spots.find((spot) => spot.spotId === held.spotId)?.number ?? 0;
       commit(
@@ -93,24 +97,29 @@ export const useWayDrawing = (): WayDrawing => {
     if (drawing.current !== null) {
       return drawing.current.spotId === spotId;
     }
-    const origin = wayStart.get(spotId);
-    if (origin === undefined || wayFrom === null || player.state().load !== 'ready') {
+    const startPose =
+      walkWindow === null ? null : poseOf(pathKeyframesOf(paths, spotId), walkWindow.start);
+    const state = player.state();
+    if (walkWindow === null || startPose === null || state.load !== 'ready') {
       return false;
     }
-    const state = player.state();
     player.pause();
+    if (Math.abs(player.position() - walkWindow.start) > AT_WALK_START_SECONDS) {
+      player.seek(walkWindow.start);
+      return false;
+    }
     player.setLoop(null);
     player.setRate(DRAW_RATE);
-    player.seek(wayFrom);
+    player.seek(walkWindow.start);
     drawing.current = {
       spotId,
-      origin,
+      origin: startPose.position,
       from: null,
-      samples: [{ seconds: wayFrom, point: origin }],
+      samples: [{ seconds: walkWindow.start, point: startPose.position }],
       rate: state.rate,
       loop: state.loop,
     };
-    setPoints([origin]);
+    setPoints([startPose.position]);
     selection.pick(spotId);
     markDrawing(spotId);
     player.play();
@@ -131,7 +140,10 @@ export const useWayDrawing = (): WayDrawing => {
   );
 
   useEffect(() => {
-    if (drawing.current !== null && (player.position() >= picture.at || !player.state().playing)) {
+    if (
+      drawing.current !== null &&
+      (walkWindow === null || player.position() >= walkWindow.end || !player.state().playing)
+    ) {
       finish();
     }
   });

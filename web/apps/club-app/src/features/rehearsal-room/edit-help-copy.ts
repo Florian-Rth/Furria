@@ -33,11 +33,11 @@ export const EDIT_HELP = {
   },
   walk: {
     title: 'Hinlaufen und Laufen',
-    text: '„Hinlaufen“ lässt alle, deren Platz sich ändert, auf geradem Weg in den Schritt laufen: in den letzten acht Zählzeiten davor, sodass sie da sind, wenn er beginnt. Danach heißt die Kachel „Laufen“. Dort zeigt die Bühne alle an der Linie; spiel es ab, um das Laufen zu sehen. Die Pfeile bei „Beginn“ und „Ende“ verschieben um je eine Zählzeit, wann alle loslaufen und wann sie ankommen. Oben steht, auf welche Zählzeiten gelaufen wird und wie weit der längste Weg ist. „Nicht laufen“ nimmt das Laufen zurück; dann wechseln alle wieder, wenn der Schritt beginnt.',
+    text: '„Hinlaufen“ lässt alle, deren Platz sich ändert, auf geradem Weg in den Schritt laufen: in den letzten acht Zählzeiten davor, sodass sie da sind, wenn er beginnt. Danach heißt die Kachel „Laufen“. Dort zeigt die Bühne alle an der Linie; spiel es ab, um das Laufen zu sehen. Die Pfeile bei „Beginn“ und „Ende“ verschieben um je eine Zählzeit, wann alle loslaufen und wann sie ankommen. Oben steht, auf welche Zählzeiten gelaufen wird und wie weit der längste Weg ist. Auf der Musikleiste liegt jedes Laufen als blaues Band am Ende des Schritts davor; tippe es an, um es zu öffnen. „Nicht laufen“ nimmt das Laufen zurück; dann wechseln alle wieder, wenn der Schritt beginnt.',
   },
   ways: {
     title: 'Wege',
-    text: '„Weg“ zeigt die Wege in den Schritt hinein; sie liegen im Schritt davor. Halte einen Platz und zeichne seinen Weg: Der Schritt davor spielt dabei langsam, und wo du loslässt, steht er, wenn der Schritt beginnt. Der Weg wird weich geglättet. Ziehe den Punkt auf einem Weg, um ihn zu biegen; „Weg gerade“ macht ihn wieder gerade. Die Leiste darunter wechselt zu den Wegen in die anderen Schritte und zum Schluss.',
+    text: '„Weg“ zeigt die Wege in den Schritt hinein; sie liegen im Schritt davor. Halte einen Platz und zeichne seinen Weg: Nur die Zeit des Laufens spielt dabei langsam, der Weg beginnt dort, wo der Platz vor dem Laufen steht, und kommt am Ende des Laufens an, auch wenn du früher loslässt. Steht die Musik woanders, springen alle zuerst an den Anfang ihres Wegs; halte den Platz dann noch einmal. Der Weg wird weich geglättet. Jeder gewählte Platz zeigt Punkte auf seinem Weg; ziehe einen, um den Weg zu biegen. „Weg gerade“ macht die Wege der gewählten Plätze oder aller wieder gerade. Die Leiste darunter wechselt zu den Wegen in die anderen Schritte und zum Schluss.',
   },
   facing: {
     title: 'Blick und Plätze',

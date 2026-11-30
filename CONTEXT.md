@@ -993,9 +993,11 @@ and end move in counts, so speed and timing follow the music. Moving an Aufstell
 where the walks arrive; drawn ways and bends stay. Re-cutting steps carries the dance: a moved
 step start takes its Aufstellung and the walk into it along (still the same counts), a removed
 step start folds into the next one, and *Tauschen* swaps where two steps start and the walks into
-them. An editor draws a way with the finger while the
-music before the step plays slowly; where the finger lets go is where the dancer stands when the
-step starts, and the way is always soft (no corners, soft start and stop). A dancer's **Blick**
+them. On the timeline every walk is a blue band at the end of the step it lies in. An editor
+draws a way with the finger while only the walk plays slowly: the way starts where the dancer
+stands when the walk begins and arrives as the walk ends, even when the finger stops early; where
+the finger ends is where the dancer stands when the step starts, and the way is always soft (no
+corners, soft start and stop). Every selected dancer's way can be bent by its handles. A dancer's **Blick**
 (facing) at the step start holds like the Aufstellung until a later step turns on its own. Phone
 and tablet offer the same tools; on a landscape tablet they sit inline in a panel beside the big
 stage instead of in sheets (ruled 2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time

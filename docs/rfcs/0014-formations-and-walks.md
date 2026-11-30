@@ -157,10 +157,22 @@ lists the steps that have a walk; the walk band on the strip follows in phase 4.
 
 ### Phase 4 — Walks on the timeline, ways with handles
 Goal: timing is visible and ways are shaped without a performance.
-- [ ] Walk band in the step lane (all editor densities + Üben read-only); tap opens walk tools
-- [ ] Bend handles for every selected dancer; *Weg gerade* for the selection
-- [ ] Drawing plays only the walk window, starts from the walk-start place, ends on the window end
-- [ ] Browser check on 390 × 844 and 420 × 740 (light/dark) and a landscape tablet
+Done 2026-11-30: every walk is a blue band in the step lane — on the tall timeline a tinted band
+behind the step it lies in with the walk glyph at its arrival (`KkTimeline.Walks`), on the compact
+strip a bar along the lane's foot that keeps the current step readable (`KkTimeline.WalkTicks`);
+the walk open in *Laufen* is outlined / fills the lane. Tapping a band opens that step's *Laufen*
+from Aufstellung, Weg, Laufen and the line; Üben shows the bands read-only. Weg shows bend handles
+on every selected dancer's way; *Weg gerade* already acted on the selection. Drawing plays only
+the walk window (the step's, else the default), starts from the place held at its start and
+stretches a stroke that stops early so the arrival lands on the window end; with the playhead
+elsewhere the first hold only brings everyone back to their walk starts, so the dot is always
+under the finger (ADR-0047 amended: drawing a way also creates a walk). Checked on act 1 of the
+dev copy at 420 × 740 (light/dark), 390 × 844 and a 1180 × 820 tablet, including band taps and a
+drawn way (dev data restored afterwards).
+- [x] Walk band in the step lane (all editor densities + Üben read-only); tap opens walk tools
+- [x] Bend handles for every selected dancer; *Weg gerade* for the selection
+- [x] Drawing plays only the walk window, starts from the walk-start place, ends on the window end
+- [x] Browser check on 390 × 844 and 420 × 740 (light/dark) and a landscape tablet
 
 ### Phase 5 — Members, docs, shots
 Goal: members read the new model; docs and suites are in step.

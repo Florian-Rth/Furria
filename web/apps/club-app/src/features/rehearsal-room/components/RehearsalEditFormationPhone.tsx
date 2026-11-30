@@ -2,6 +2,7 @@ import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
 import { FORMATION_PICTURE_LABEL, WALK_PICTURE_LABEL, WAY_PICTURE_LABEL } from '../edit-copy';
 import type { PicturePane } from '../hooks/use-rehearsal-editor';
+import { useStripWalks } from '../hooks/use-strip-walks';
 import { RehearsalEditFormationSheets } from './RehearsalEditFormationSheets';
 import { RehearsalEditFormationStage } from './RehearsalEditFormationStage';
 import { RehearsalEditFormationTools } from './RehearsalEditFormationTools';
@@ -51,6 +52,7 @@ export const RehearsalEditFormationPhone: FC<RehearsalEditFormationPhoneProps> =
   pane,
 }) => {
   const { label, PaneStage, PaneTools, PaneSheets } = PHONE_PANES[pane];
+  const walks = useStripWalks();
   const sheets = PaneSheets === null ? null : <PaneSheets />;
 
   return (
@@ -61,7 +63,7 @@ export const RehearsalEditFormationPhone: FC<RehearsalEditFormationPhoneProps> =
         </RehearsalEditStageLayers>
       </KkRehearsalEditor.Stage>
       <KkRehearsalEditor.PlayRow play={<RehearsalEditPlay />}>
-        <RehearsalEditStrip pickedStepId={stepId} density="strip" />
+        <RehearsalEditStrip pickedStepId={stepId} walks={walks} density="strip" />
       </KkRehearsalEditor.PlayRow>
       <PaneTools />
       {sheets}

@@ -2,8 +2,16 @@ import type { SpotPath, TimedKeyframe } from '../models/choreography-motion';
 import { SWITCH_EASING } from '../models/choreography-motion';
 import type { CountMark, TimelineRange } from '../models/music-timeline';
 import { KEY_TOLERANCE_SECONDS, samePlace } from '../models/studio-edits';
-import type { StepPicture } from './step-pictures';
-import { byTime, isNear, poseOf, rewalkedOf, SOFT_EASING, walkOf } from './step-pictures';
+import type { PictureStep, StepPicture } from './step-pictures';
+import {
+  byTime,
+  isNear,
+  poseOf,
+  rewalkedOf,
+  SOFT_EASING,
+  stepPicturesOf,
+  walkOf,
+} from './step-pictures';
 
 export const WALK_COUNTS = 8;
 export const COUNTLESS_COUNT_SECONDS = 0.5;
@@ -146,6 +154,21 @@ export const walkWindowOf = (
   picture: StepPicture,
 ): TimelineRange | null => windowOfWalks(walksOf(paths, picture));
 
+export interface StepWalk {
+  stepId: number | null;
+  window: TimelineRange;
+}
+
+export const stepWalksOf = (
+  paths: readonly SpotPath[],
+  steps: readonly PictureStep[],
+): StepWalk[] =>
+  stepPicturesOf(steps).flatMap((picture) => {
+    const window = walkWindowOf(paths, picture);
+
+    return window === null ? [] : [{ stepId: picture.stepId, window }];
+  });
+
 const changedOf = (
   paths: readonly SpotPath[],
   change: (path: SpotPath) => readonly TimedKeyframe[] | null,
@@ -158,7 +181,7 @@ const changedOf = (
     }),
   );
 
-const isInside = (window: TimelineRange, room: TimelineRange): boolean =>
+export const isInsideRoom = (window: TimelineRange, room: TimelineRange): boolean =>
   window.start >= room.start - KEY_TOLERANCE_SECONDS &&
   window.end <= room.end + KEY_TOLERANCE_SECONDS &&
   isWindow(window);
@@ -169,7 +192,7 @@ export const walkInto = (
   window: TimelineRange,
 ): SpotTracks => {
   const room = picture.walkRoom;
-  if (room === null || !isInside(window, room)) {
+  if (room === null || !isInsideRoom(window, room)) {
     return NO_TRACKS;
   }
 

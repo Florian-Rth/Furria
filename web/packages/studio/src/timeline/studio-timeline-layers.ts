@@ -6,6 +6,7 @@ import type { TimelineBlock } from './internal/ui/TimelineBlocks';
 import type { TimelinePart } from './internal/ui/TimelineParts';
 import type { TimelineRegion } from './internal/ui/TimelineRegions';
 import type { TimelineStep } from './internal/ui/TimelineSteps';
+import type { TimelineWalk } from './internal/ui/TimelineWalks';
 
 export const TIMELINE_LANE = {
   wave: 'wave',
@@ -35,6 +36,8 @@ export interface TimelineStepsLayer {
   steps: readonly TimelineStep[];
   activeKey: number | null;
   selectedKey?: number | null;
+  walks?: readonly TimelineWalk[];
+  selectedWalkKey?: string | null;
   note?: ReactNode;
 }
 
