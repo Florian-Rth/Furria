@@ -46,8 +46,6 @@ export interface StudioDocument {
   videos: Record<number, DocumentVideo>;
 }
 
-export type DocumentCollection = 'songs' | 'steps' | 'parts' | 'spots' | 'tracks' | 'videos';
-
 export const idsOf = <TItem>(collection: Readonly<Record<number, TItem>>): number[] =>
   Object.keys(collection).map(Number);
 

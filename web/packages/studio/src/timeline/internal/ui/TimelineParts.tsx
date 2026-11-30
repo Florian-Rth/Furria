@@ -26,7 +26,7 @@ interface TimelinePartsProps {
 export const TimelineParts: FC<TimelinePartsProps> = ({ parts, tone, lane, onSelect }) => {
   const { length, centre } = useTimeline();
   const bands = spanSharesOf(parts, length);
-  const pan = centre === null ? null : { x: centre.x, width: centre.contentWidth };
+  const pan = { x: centre.x, width: centre.contentWidth };
 
   return (
     <TimelineStrip>

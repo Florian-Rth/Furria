@@ -138,29 +138,48 @@ internal static class StudioSteps
 
     internal static async Task<int> AddSpotAsync(HttpClient client, int actId)
     {
-        var (response, result) = await client.POSTAsync<
-            PostActSpot,
-            PostActSpotRequest,
-            PostActSpotResponse
-        >(new() { ActId = actId });
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var spots = await SpotsOfAsync(client, actId);
+        var response = await HoldSpotsAsync(
+            client,
+            actId,
+            [.. spots.Select(spot => spot.Person?.PersonId), null]
+        );
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
-        return result.SpotId;
+        return (await SpotsOfAsync(client, actId))[^1].SpotId;
     }
 
-    internal static Task<HttpResponseMessage> AssignSpotAsync(
+    internal static async Task<HttpResponseMessage> AssignSpotAsync(
         HttpClient client,
         int actId,
         int spotId,
         int? personId
+    )
+    {
+        var spots = await SpotsOfAsync(client, actId);
+
+        return await HoldSpotsAsync(
+            client,
+            actId,
+            [.. spots.Select(spot => HolderAfterAssigning(spot, spotId, personId))]
+        );
+    }
+
+    private static int? HolderAfterAssigning(StudioSpotDto spot, int spotId, int? personId) =>
+        spot.SpotId == spotId ? personId : spot.Person?.PersonId;
+
+    private static async Task<IReadOnlyList<StudioSpotDto>> SpotsOfAsync(
+        HttpClient client,
+        int actId
+    ) => [.. (await StudioOfAsync(client, actId)).Studio!.Spots.OrderBy(spot => spot.Number)];
+
+    internal static Task<HttpResponseMessage> HoldSpotsAsync(
+        HttpClient client,
+        int actId,
+        IReadOnlyList<int?> holderIds
     ) =>
-        client.PUTAsync<PutActSpot, PutActSpotRequest>(
-            new()
-            {
-                ActId = actId,
-                SpotId = spotId,
-                PersonId = personId,
-            }
+        client.PUTAsync<PutActSpots, PutActSpotsRequest>(
+            new() { ActId = actId, HolderIds = holderIds }
         );
 
     internal static async Task<(HttpResponseMessage Response, int Version)> SaveChoreographyAsync(
@@ -421,15 +440,6 @@ internal static class StudioSteps
     ) =>
         (await StudioOfAsync(client, actId)).Studio!.Videos.Single(video =>
             video.VideoId == videoId
-        );
-
-    internal static Task<HttpResponseMessage> DeleteSpotAsync(
-        HttpClient client,
-        int actId,
-        int spotId
-    ) =>
-        client.DELETEAsync<DeleteActSpotById, DeleteActSpotByIdRequest>(
-            new() { ActId = actId, SpotId = spotId }
         );
 
     internal static ChoreographyTrackDataDto TrackAt(

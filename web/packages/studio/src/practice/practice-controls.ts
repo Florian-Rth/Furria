@@ -87,17 +87,3 @@ export const videoSourceOf = (
 });
 
 export const heroOf = (video: StudioVideo | null): HeroKind => (video === null ? 'stage' : 'video');
-
-const lengthOf = (step: StudioStep): number =>
-  Math.max(0, (step.endSeconds ?? 0) - (step.startSeconds ?? 0));
-
-export const fillOf = (step: StudioStep, seconds: number): number => {
-  const start = step.startSeconds ?? 0;
-  const length = lengthOf(step);
-
-  if (length <= 0) {
-    return seconds >= start ? 1 : 0;
-  }
-
-  return Math.min(1, Math.max(0, (seconds - start) / length));
-};

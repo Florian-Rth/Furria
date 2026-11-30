@@ -15,9 +15,6 @@ export const VideoAlignmentSchema = z.object({
 });
 export type VideoAlignment = z.infer<typeof VideoAlignmentSchema>;
 
-export const StudioMusicToolSchema = z.enum(['music', 'video']);
-export type StudioMusicTool = z.infer<typeof StudioMusicToolSchema>;
-
 const PlacementSchema = z.enum(['onTimeline', 'cutAway', 'musicMissing']);
 const VideoPlacementSchema = z.enum(['onTimeline', 'cutAway', 'musicMissing', 'unaligned']);
 

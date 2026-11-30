@@ -1213,6 +1213,14 @@ public sealed class ApiTestFixture : IAsyncLifetime
         );
     }
 
+    public async Task RemoveSpotDirectlyAsync(int spotId, CancellationToken ct = default)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync($"DELETE FROM spot WHERE id = {spotId}", ct);
+    }
+
     public async Task SeatAndEntrustDirectlyAsync(
         int actId,
         int spotId,

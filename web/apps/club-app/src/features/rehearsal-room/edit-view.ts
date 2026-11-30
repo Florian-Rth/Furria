@@ -22,7 +22,7 @@ import type {
 import { TIMELINE_LANE } from '@furria/studio/studio-timeline-layers';
 import type { CountCell } from '@furria/studio/studio-timing';
 import { videoCoversStep } from '@furria/studio/studio-videos';
-import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/Timeline';
+import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/timeline-types';
 import {
   alsoHoldsOf,
   beatTextOf,

@@ -9,9 +9,5 @@ interface TimelinePlayheadTagProps {
 export const TimelinePlayheadTag: FC<TimelinePlayheadTagProps> = ({ name }) => {
   const { length, centre } = useTimeline();
 
-  if (centre === null) {
-    return null;
-  }
-
   return <TimelinePlayheadTime centre={centre} length={length} name={name} />;
 };

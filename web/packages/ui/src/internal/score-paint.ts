@@ -56,9 +56,3 @@ export const shadeWash = (theme: Theme, tone: KkGroupTone | null, shade: number)
     dark: { backgroundColor: `color-mix(in srgb, ${dark} 14%, transparent)` },
   });
 };
-
-export const shadeInk = (theme: Theme, tone: KkGroupTone | null, shade: number): CSSObject => {
-  const [light, dark] = shadeColorsOf(tone, shade);
-
-  return applyScheme(theme, { light: { color: light }, dark: { color: dark } });
-};

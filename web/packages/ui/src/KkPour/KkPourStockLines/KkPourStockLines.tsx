@@ -5,13 +5,13 @@ import type { FC } from 'react';
 import { applyScheme } from '../../internal/scheme-paint';
 import type { KkSx } from '../../kk-sx';
 import { kkTokens } from '../../tokens';
-import { usePlotBox } from '../KkPourStockCurve/internal/logic/use-plot-box';
-import { KkPourStockTick } from '../KkPourStockCurve/internal/ui/KkPourStockTick';
 import { stockLinesPlotOf, stockLinesTicksOf } from '../pour-stock-lines';
 import type { KkPourStockTick as KkPourStockTickModel } from '../pour-stock-trend';
 import type { KkPourStockLine, KkPourStockLinesLabels } from '../stock-line';
+import { usePlotBox } from './internal/logic/use-plot-box';
 import { KkPourStockLinesKey } from './internal/ui/KkPourStockLinesKey';
 import { KkPourStockLinesSvg } from './internal/ui/KkPourStockLinesSvg';
+import { KkPourStockTick } from './internal/ui/KkPourStockTick';
 import { lineTonesPaint } from './internal/ui/line-tones';
 
 const FRAME = { maxForecastDays: 28, headroom: 1.15, maxGlideDays: 6, nowTickGap: 0.24 } as const;

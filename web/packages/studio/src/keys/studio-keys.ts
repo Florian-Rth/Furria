@@ -104,22 +104,3 @@ export const keyDecisionOf = (
 
   return repeat && !key.repeats ? 'swallow' : 'run';
 };
-
-export interface StudioKeyHelpGroup {
-  id: string;
-  commands: readonly StudioCommand[];
-  action: string;
-}
-
-export interface StudioKeyHelpEntry {
-  id: string;
-  keys: readonly string[];
-  action: string;
-}
-
-export const keyHelpOf = (groups: readonly StudioKeyHelpGroup[]): StudioKeyHelpEntry[] =>
-  groups.map((group) => ({
-    id: group.id,
-    keys: group.commands.flatMap((command) => STUDIO_KEYS[command].glyphs),
-    action: group.action,
-  }));

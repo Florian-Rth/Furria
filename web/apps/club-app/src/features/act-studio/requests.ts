@@ -15,7 +15,6 @@ import { NoContentSchema } from '@/lib/api/schemas';
 import type {
   AddedPart,
   AddedSong,
-  AddedSpot,
   AddedStep,
   AddedVideo,
   ChoreographyVersionPage,
@@ -25,7 +24,6 @@ import type {
 import {
   AddedPartSchema,
   AddedSongSchema,
-  AddedSpotSchema,
   AddedStepSchema,
   AddedVideoSchema,
   ChoreographyVersionPageSchema,
@@ -89,40 +87,6 @@ export const requestSongSplit = (
     method: 'POST',
     body: { atSeconds },
     schema: SplitSongSchema,
-    accessToken,
-  });
-
-const spotsPathOf = (actId: number): string => `/api/acts/${actId}/spots`;
-
-export const requestSpotAdd = (actId: number, accessToken: string): Promise<AddedSpot> =>
-  apiFetch(spotsPathOf(actId), {
-    method: 'POST',
-    body: {},
-    schema: AddedSpotSchema,
-    accessToken,
-  });
-
-export const requestSpotAssignment = (
-  actId: number,
-  spotId: number,
-  personId: number | null,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${spotsPathOf(actId)}/${spotId}`, {
-    method: 'PUT',
-    body: { personId },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestSpotRemoval = (
-  actId: number,
-  spotId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${spotsPathOf(actId)}/${spotId}`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
     accessToken,
   });
 

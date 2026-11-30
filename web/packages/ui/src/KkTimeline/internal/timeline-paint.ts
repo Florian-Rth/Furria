@@ -6,17 +6,11 @@ export type KkTimelineRowKind = 'ruler' | 'parts' | 'steps' | 'videos' | 'keys';
 
 export type KkTimelineRows = Readonly<Record<KkTimelineRowKind, boolean>>;
 
-export type KkTimelineScale = 'compact' | 'setup' | 'regular';
+export type KkTimelineScale = 'compact' | 'regular';
 
 export const TIMELINE_DENSITIES = {
   strip: { height: '3.25rem', scale: 'compact' },
   track: { height: '10rem', scale: 'regular' },
-  full: { height: '12.5rem', scale: 'regular' },
-  edit: { height: 'auto', scale: 'regular' },
-  setup: { height: 'auto', scale: 'setup' },
-  desk: { height: '17.5rem', scale: 'regular' },
-  film: { height: '11.25rem', scale: 'regular' },
-  overview: { height: '3.5rem', scale: 'compact' },
 } as const satisfies Record<string, { height: string; scale: KkTimelineScale }>;
 
 export type KkTimelineDensity = keyof typeof TIMELINE_DENSITIES;
@@ -40,13 +34,6 @@ const ROW_SIZES: Record<KkTimelineScale, Record<KkTimelineRowKind, string>> = {
     videos: '1.25rem',
     keys: '1rem',
   },
-  setup: {
-    ruler: '1rem',
-    parts: '1.125rem',
-    steps: '2rem',
-    videos: '1.5rem',
-    keys: '1.5rem',
-  },
   regular: {
     ruler: '1.375rem',
     parts: '1.5rem',
@@ -54,14 +41,6 @@ const ROW_SIZES: Record<KkTimelineScale, Record<KkTimelineRowKind, string>> = {
     videos: '2.5rem',
     keys: '2.25rem',
   },
-};
-
-export const NO_ROWS: KkTimelineRows = {
-  ruler: false,
-  parts: false,
-  steps: false,
-  videos: false,
-  keys: false,
 };
 
 const ROW_KINDS: readonly KkTimelineRowKind[] = ['ruler', 'parts', 'steps', 'videos', 'keys'];
@@ -85,11 +64,7 @@ const below = (...kinds: readonly KkTimelineRowKind[]): string =>
   `calc(${kinds.map((kind) => `var(${LANE_VARS[kind]})`).join(' + ')})`;
 
 export const COUNT_BAND_VAR = '--kk-timeline-count-band';
-export const COUNT_BANDS: Readonly<Record<KkTimelineScale, string>> = {
-  compact: '0.8125rem',
-  setup: '0.75rem',
-  regular: '0.8125rem',
-};
+export const COUNT_BAND = '0.8125rem';
 
 export const waveTop = below('ruler', 'parts');
 export const waveBottom = below('steps', 'videos', 'keys');

@@ -1,6 +1,4 @@
-import type { MotionValue } from 'motion/react';
-import { useMotionValue } from 'motion/react';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import type { MixPlayer } from './mix-player';
 
 interface FrameStore {
@@ -99,24 +97,4 @@ export const usePlaybackSelection = <T extends string | number | boolean | null>
 
 export const steerPlayback = (player: MixPlayer, seconds: number | null): void => {
   frameStoreOf(player).steer(seconds);
-};
-
-export const usePlaybackText = (
-  player: MixPlayer,
-  format: (seconds: number) => string,
-): MotionValue<string> => {
-  const store = frameStoreOf(player);
-  const text = useMotionValue(format(store.seconds()));
-
-  useEffect(() => {
-    const show = (): void => {
-      text.set(format(store.seconds()));
-    };
-    const unsubscribe = store.subscribe(show);
-    show();
-
-    return unsubscribe;
-  }, [store, text, format]);
-
-  return text;
 };

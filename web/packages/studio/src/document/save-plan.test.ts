@@ -70,8 +70,6 @@ const planned = (from: StudioDocument, ...changes: StudioChange[]): string[] =>
         return `${write.kind} ${write.stepId}→${write.atSeconds}`;
       case 'stepAdd':
         return `stepAdd ${write.stepId} ${write.startSeconds}–${write.endSeconds}`;
-      case 'spotAssign':
-        return `spotAssign ${write.spotId}=${write.personId}`;
       case 'tracks':
         return `tracks ${write.tracks.map((track) => track.spotId).join(',')}`;
       case 'songSettings':
@@ -281,16 +279,6 @@ describe('savePlanOf', () => {
           : null,
       ),
     ).toEqual(['partSettings 11', 'partAdd 12', 'partSettings 10']);
-  });
-
-  it('swaps two holders with one assignment each', () => {
-    expect(
-      planned(
-        saved,
-        { kind: 'spotAssign', spotId: 31, person: tom },
-        { kind: 'spotAssign', spotId: 32, person: lena },
-      ),
-    ).toEqual(['spotAssign 31=8', 'spotAssign 32=7']);
   });
 
   it('sends nothing for edits undone before saving', () => {

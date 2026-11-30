@@ -6,7 +6,7 @@ import { useTimeline } from '../logic/timeline-context';
 
 export const TimelineRuler: FC = () => {
   const { length, centre } = useTimeline();
-  const ticks = rulerTicksOf(length, centre?.pxPerSecond ?? 0);
+  const ticks = rulerTicksOf(length, centre.pxPerSecond);
 
   return (
     <TimelineStrip>

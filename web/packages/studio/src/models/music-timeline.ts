@@ -3,7 +3,6 @@ import type { MusicAnchor, Studio, StudioPart, StudioSong, StudioStep } from './
 const SECONDS_PER_MINUTE = 60;
 const COUNTS_PER_EIGHT = 8;
 export const EDGE_TOLERANCE_SECONDS = 1e-6;
-export const COUNT_EDGE_SECONDS = 1e-3;
 export const BEAT_ROUNDING_SECONDS = 0.01;
 
 export interface BeatSection {
@@ -46,11 +45,6 @@ export interface TimelineRange {
 export interface CountMark {
   seconds: number;
   count: number;
-}
-
-export interface CountAt {
-  count: number;
-  eight: number;
 }
 
 type SegmentCut = Omit<MusicSegment, 'timelineStart' | 'timelineEnd'>;
@@ -160,34 +154,8 @@ export const beatGridAt = (segment: MusicSegment, sourceSeconds: number): BeatGr
   return section === undefined ? null : gridOf(section);
 };
 
-const beatIndexAt = (segment: MusicSegment, sourceSeconds: number): number | null => {
-  const grid = beatGridAt(segment, sourceSeconds);
-
-  return grid === null
-    ? null
-    : Math.floor(
-        (sourceSeconds + BEAT_ROUNDING_SECONDS - grid.firstBeatSeconds) / grid.beatSeconds,
-      );
-};
-
 export const countOfBeat = (beatIndex: number): number =>
   (((beatIndex % COUNTS_PER_EIGHT) + COUNTS_PER_EIGHT) % COUNTS_PER_EIGHT) + 1;
-
-export const countAt = (segments: readonly MusicSegment[], seconds: number): CountAt | null => {
-  const segment = segmentAt(segments, seconds);
-
-  if (segment === null) {
-    return null;
-  }
-
-  const beatIndex = beatIndexAt(segment, segment.sourceStart + (seconds - segment.timelineStart));
-
-  if (beatIndex === null || beatIndex < 0) {
-    return null;
-  }
-
-  return { count: countOfBeat(beatIndex), eight: Math.floor(beatIndex / COUNTS_PER_EIGHT) };
-};
 
 const countMarksInSection = (segment: MusicSegment, section: BeatSection): CountMark[] => {
   const { firstBeatSeconds: firstBeat, beatSeconds: beat } = gridOf(section);
@@ -259,17 +227,4 @@ export const partRangeOf = (
     start: Math.min(...ranges.map((range) => range.start)),
     end: Math.max(...ranges.map((range) => range.end)),
   };
-};
-
-export const neighbourCountOf = (
-  marks: readonly CountMark[],
-  seconds: number,
-  direction: 1 | -1,
-): number | null => {
-  const next =
-    direction === 1
-      ? marks.find((mark) => mark.seconds > seconds + COUNT_EDGE_SECONDS)
-      : marks.findLast((mark) => mark.seconds < seconds - COUNT_EDGE_SECONDS);
-
-  return next?.seconds ?? null;
 };

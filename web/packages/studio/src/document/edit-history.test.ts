@@ -227,18 +227,4 @@ describe('rebased', () => {
       rebased(savedUpTo(mine, mine.pending.length), split, 'replayPending').droppedUndoSteps,
     ).toBe(dropped);
   });
-
-  it('keeps spots and songs someone else added in the replayed order', () => {
-    const mine = edited(
-      editStateOf(document({ spotOrder: [1], spots: { 1: { person: null } } })),
-      { kind: 'spotAdd', spotId: -1 },
-      0,
-    );
-    const theirs = document({
-      spotOrder: [1, 2],
-      spots: { 1: { person: null }, 2: { person: null } },
-    });
-
-    expect(rebased(mine, theirs, 'replayPending').state.document.spotOrder).toEqual([1, -1, 2]);
-  });
 });

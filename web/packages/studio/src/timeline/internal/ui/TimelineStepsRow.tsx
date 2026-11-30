@@ -8,8 +8,6 @@ import { TimelineHandles } from './TimelineHandles';
 import { TimelineSteps } from './TimelineSteps';
 import { TimelineTicks } from './TimelineTicks';
 
-const TICKED: ReadonlySet<TimelineDensity> = new Set<TimelineDensity>(['strip', 'overview']);
-
 interface TimelineStepsRowProps {
   steps: TimelineStepsLayer;
   density: TimelineDensity;
@@ -18,7 +16,7 @@ interface TimelineStepsRowProps {
 export const TimelineStepsRow: FC<TimelineStepsRowProps> = ({ steps, density }) => {
   const { activeKey, selectedKey = null, revealSeconds = null, borders, note, onSelect } = steps;
 
-  if (TICKED.has(density)) {
+  if (density === 'strip') {
     return (
       <TimelineTicks steps={steps.steps} activeKey={activeKey} revealSeconds={revealSeconds} />
     );

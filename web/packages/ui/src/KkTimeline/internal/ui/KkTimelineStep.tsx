@@ -32,8 +32,6 @@ const DROP = { y: '-140%', opacity: 0 } as const;
 const LANDED = { y: '0%', opacity: 1 } as const;
 const DROP_SECONDS = 0.42;
 const BLOCK_CONTAINER = 'kk-timeline-step';
-const SETUP_SCALE = '[data-kk-timeline-scale="setup"] &';
-
 const blockPaint = (theme: Theme): CSSObject => ({
   position: 'absolute',
   inset: stepBlockInset,
@@ -74,14 +72,6 @@ const blockPaint = (theme: Theme): CSSObject => ({
     boxShadow: `inset 0 ${kkTokens.line.page}px 0 ${(theme.vars ?? theme).palette.text.primary}`,
   },
   '& [data-kk-score-glyph][data-present="false"]': { color: 'text.secondary' },
-  [SETUP_SCALE]: {
-    inset: '2px 1px',
-    '& [data-kk-timeline-step-face]': {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 0.5,
-    },
-  },
   '@media (hover: hover)': { '&:hover': { backgroundColor: inkWash(theme, '12%') } },
   [`@container ${BLOCK_CONTAINER} (max-width: 4.5rem)`]: {
     '& [data-kk-timeline-step-name]': { display: 'none' },

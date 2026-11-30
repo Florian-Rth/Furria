@@ -1,6 +1,6 @@
 import type { Draft } from 'immer';
 import { nearBorder, STEP_BORDER_TOLERANCE_SECONDS } from '../models/step-borders';
-import type { Keyframe, StudioPerson } from '../models/studio-schemas';
+import type { Keyframe } from '../models/studio-schemas';
 import type { TimedStep } from './document-projection';
 import { timelineStepsOf } from './document-projection';
 import { sameValue } from './same-value';
@@ -28,7 +28,6 @@ export type StudioChange =
   | { kind: 'stepName'; stepId: number; name: string }
   | { kind: 'stepDelete'; stepId: number }
   | { kind: 'stepSwap'; stepId: number; otherStepId: number }
-  | { kind: 'partAdd'; partId: number; firstStepId: number; lastStepId: number; name: string }
   | {
       kind: 'partSettings';
       partId: number;
@@ -41,9 +40,6 @@ export type StudioChange =
   | { kind: 'partEnd'; stepId: number }
   | { kind: 'videoName'; videoId: number; name: string | null }
   | { kind: 'videoStart'; videoId: number; startSeconds: number }
-  | { kind: 'spotAdd'; spotId: number }
-  | { kind: 'spotRemove'; spotId: number }
-  | { kind: 'spotAssign'; spotId: number; person: StudioPerson | null }
   | { kind: 'tracks'; tracks: Readonly<Record<number, readonly Keyframe[]>> };
 
 type Edit<TKind extends StudioChange['kind']> = (
@@ -394,12 +390,6 @@ const partEnded: Edit<'partEnd'> = (draft, { stepId }) => {
   part.lastStepId = stepId;
 };
 
-const partAdded: Edit<'partAdd'> = (draft, { partId, firstStepId, lastStepId, name }) => {
-  if (itemOf(draft.parts, partId) === null && rangeFits(draft, partId, firstStepId, lastStepId)) {
-    draft.parts[partId] = { name, firstStepId, lastStepId };
-  }
-};
-
 const partSet: Edit<'partSettings'> = (draft, { partId, name, firstStepId, lastStepId }) => {
   const part = itemOf(draft.parts, partId);
   if (part === null) {
@@ -411,31 +401,6 @@ const partSet: Edit<'partSettings'> = (draft, { partId, name, firstStepId, lastS
     part.firstStepId = firstStepId;
     part.lastStepId = lastStepId;
   }
-};
-
-const spotAssigned: Edit<'spotAssign'> = (draft, { spotId, person }) => {
-  const spot = itemOf(draft.spots, spotId);
-  if (spot === null) {
-    return;
-  }
-
-  for (const otherId of idsOf(draft.spots)) {
-    const other = itemOf(draft.spots, otherId);
-    if (otherId !== spotId && person !== null && other?.person?.personId === person.personId) {
-      other.person = null;
-    }
-  }
-  spot.person = person;
-};
-
-const spotRemoved: Edit<'spotRemove'> = (draft, { spotId }) => {
-  if (itemOf(draft.spots, spotId) === null) {
-    return;
-  }
-
-  delete draft.spots[spotId];
-  delete draft.tracks[spotId];
-  draft.spotOrder = draft.spotOrder.filter((id) => id !== spotId);
 };
 
 const tracksSet: Edit<'tracks'> = (draft, { tracks }) => {
@@ -505,9 +470,6 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
     case 'stepSwap':
       stepsSwapped(draft, change);
       return;
-    case 'partAdd':
-      partAdded(draft, change);
-      return;
     case 'partSettings':
       partSet(draft, change);
       return;
@@ -536,19 +498,6 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
       }
       return;
     }
-    case 'spotAdd': {
-      if (itemOf(draft.spots, change.spotId) === null) {
-        draft.spots[change.spotId] = { person: null };
-        draft.spotOrder = [...draft.spotOrder, change.spotId];
-      }
-      return;
-    }
-    case 'spotRemove':
-      spotRemoved(draft, change);
-      return;
-    case 'spotAssign':
-      spotAssigned(draft, change);
-      return;
     case 'tracks':
       tracksSet(draft, change);
       return;

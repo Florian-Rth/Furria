@@ -3,10 +3,7 @@ import type { MusicSegment } from '@furria/studio/music-timeline';
 import {
   anchorAt,
   anchoredTrackOf,
-  baseVersionOf,
   distributedOf,
-  formationPlacedOf,
-  freePointOf,
   presetPointsOf,
 } from '@furria/studio/studio-formation';
 import type { Keyframe } from '@furria/studio/studio-schemas';
@@ -70,41 +67,6 @@ describe('distributedOf', () => {
   });
 });
 
-describe('freePointOf', () => {
-  it.each([
-    [[point(0, 1)], point(-1, 1)],
-    [[point(0, 1), point(-1, 1), point(1.2, 1)], point(-2, 1)],
-  ])('finds the free place nearest the front centre among %j', (occupied, expected) => {
-    expect(freePointOf(occupied, stage)).toEqual(expected);
-  });
-});
-
-describe('formationPlacedOf', () => {
-  const span = { start: 10, end: 20 };
-
-  it('moves the keyframe at the step border and its hold inside the step', () => {
-    const track = [key(0, 0, 0), key(10, 1, 1), key(18, 1, 1), key(20, 3, 3)];
-
-    expect(formationPlacedOf(1, track, span, point(2, 2))).toEqual([
-      key(0, 0, 0),
-      key(10, 2, 2),
-      key(18, 2, 2),
-      key(20, 3, 3),
-    ]);
-  });
-
-  it('adds a keyframe at the border and keeps a hold that started earlier', () => {
-    const track = [key(0, 1, 1), key(15, 1, 1), key(20, 3, 3)];
-
-    expect(formationPlacedOf(1, track, span, point(2, 2))).toEqual([
-      key(0, 1, 1),
-      key(10, 2, 2),
-      key(15, 2, 2),
-      key(20, 3, 3),
-    ]);
-  });
-});
-
 describe('anchorAt', () => {
   it.each([
     [30, { sourceMediaItemId: 12, seconds: 5 }],
@@ -148,13 +110,4 @@ describe('anchoredTrackOf', () => {
       expect(anchoredTrackOf([], [key(30, 0, 0)], mix, stage, stepEnds)).toEqual([expected]);
     },
   );
-});
-
-describe('baseVersionOf', () => {
-  it.each([
-    [3, 2, 3],
-    [2, 4, 4],
-  ])('expects version %s/%s as %s', (saved, cached, expected) => {
-    expect(baseVersionOf(saved, cached)).toBe(expected);
-  });
 });

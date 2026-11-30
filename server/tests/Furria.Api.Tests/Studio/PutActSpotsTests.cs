@@ -171,15 +171,6 @@ public sealed class PutActSpotsTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
-    private static Task<HttpResponseMessage> HoldSpotsAsync(
-        HttpClient client,
-        int actId,
-        IReadOnlyList<int?> holderIds
-    ) =>
-        client.PUTAsync<PutActSpots, PutActSpotsRequest>(
-            new() { ActId = actId, HolderIds = holderIds }
-        );
-
     private static async Task<IReadOnlyList<(int Number, int? HolderId)>> HoldersOfAsync(
         HttpClient client,
         int actId

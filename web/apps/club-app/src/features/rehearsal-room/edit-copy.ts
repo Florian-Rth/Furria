@@ -126,8 +126,6 @@ const stepCountTextOf = (count: number): string =>
 export const songMetaTextOf = (lengthSeconds: number, stepCount: number): string =>
   `${clockOf(lengthSeconds)} · ${stepCount === 0 ? WITHOUT_STEPS : stepCountTextOf(stepCount)}`;
 
-export const songLabelOf = (number: number, name: string): string => `Song ${number} · ${name}`;
-
 export const cropTitleOf = (name: string): string => `${CROP} · ${name}`;
 
 export const moveUpLabelOf = (name: string): string => `${name} nach oben`;

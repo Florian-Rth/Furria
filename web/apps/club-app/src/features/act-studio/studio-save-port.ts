@@ -13,9 +13,6 @@ import {
   requestPartSettings,
   requestSongOrder,
   requestSongSettings,
-  requestSpotAdd,
-  requestSpotAssignment,
-  requestSpotRemoval,
   requestStepAdd,
   requestStepEnd,
   requestStepName,
@@ -59,12 +56,6 @@ const performed = async (
       return sent(requestSongOrder(actId, write.songIds, accessToken));
     case 'songSettings':
       return sent(requestSongSettings(actId, write.songId, write.settings, accessToken));
-    case 'spotRemove':
-      return sent(requestSpotRemoval(actId, write.spotId, accessToken));
-    case 'spotAdd':
-      return { kind: 'created', ids: [(await requestSpotAdd(actId, accessToken)).spotId] };
-    case 'spotAssign':
-      return sent(requestSpotAssignment(actId, write.spotId, write.personId, accessToken));
     case 'partRemove':
       return sent(requestPartRemoval(actId, write.partId, accessToken));
     case 'stepRemove':

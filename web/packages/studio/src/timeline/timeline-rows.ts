@@ -1,6 +1,5 @@
 import type { SpotPath } from '@furria/studio/choreography-motion';
 import type { Studio } from '@furria/studio/studio-schemas';
-import type { TimelinePart, TimelineStep } from '@furria/studio/Timeline';
 import type { PartFacts, StepFacts } from '@furria/studio/timeline-facts';
 import { partFactsOf, stepFactsOf } from '@furria/studio/timeline-facts';
 import {
@@ -9,6 +8,7 @@ import {
   rangeTextOf,
   stepTitleOf,
 } from '@furria/studio/timeline-step-copy';
+import type { TimelinePart, TimelineStep } from '@furria/studio/timeline-types';
 
 export interface TimelineRows {
   parts: TimelinePart[];

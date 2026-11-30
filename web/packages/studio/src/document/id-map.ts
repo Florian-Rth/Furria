@@ -1,10 +1,10 @@
 import type { Studio } from '../models/studio-schemas';
 
-export type CreatedCollection = 'steps' | 'parts' | 'spots';
+export type CreatedCollection = 'steps' | 'parts';
 
 export type IdMap = Readonly<Record<CreatedCollection, ReadonlyMap<number, number>>>;
 
-export const NO_IDS: IdMap = { steps: new Map(), parts: new Map(), spots: new Map() };
+export const NO_IDS: IdMap = { steps: new Map(), parts: new Map() };
 
 export const isLocalId = (id: number): boolean => id < 0;
 
@@ -41,7 +41,6 @@ const renamedStudioOf = <TStudio extends Studio>(
   studio: TStudio,
   step: Rename,
   part: Rename,
-  spot: Rename,
 ): TStudio => ({
   ...studio,
   steps: studio.steps.map((known) => ({ ...known, stepId: step(known.stepId) })),
@@ -52,21 +51,10 @@ const renamedStudioOf = <TStudio extends Studio>(
     lastStepId: step(known.lastStepId),
     stepIds: known.stepIds.map(step),
   })),
-  spots: studio.spots.map((known) => ({ ...known, spotId: spot(known.spotId) })),
-  choreography:
-    studio.choreography === null
-      ? null
-      : {
-          ...studio.choreography,
-          tracks: studio.choreography.tracks.map((track) => ({
-            ...track,
-            spotId: spot(track.spotId),
-          })),
-        },
 });
 
 export const localStudioOf = <TStudio extends Studio>(studio: TStudio, ids: IdMap): TStudio =>
-  renamedStudioOf(studio, localOf(ids, 'steps'), localOf(ids, 'parts'), localOf(ids, 'spots'));
+  renamedStudioOf(studio, localOf(ids, 'steps'), localOf(ids, 'parts'));
 
 export const serverStudioOf = <TStudio extends Studio>(studio: TStudio, ids: IdMap): TStudio =>
-  renamedStudioOf(studio, serverOf(ids, 'steps'), serverOf(ids, 'parts'), serverOf(ids, 'spots'));
+  renamedStudioOf(studio, serverOf(ids, 'steps'), serverOf(ids, 'parts'));

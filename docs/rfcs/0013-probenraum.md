@@ -479,7 +479,8 @@ Decided while building (2026-11-29):
 
 ### Phase 18 — Move-outs and clean-up
 Split on 2026-11-30 into 18a/18b/18c (the four tasks together outgrew the ~120k cap: the sweep alone
-carries 56 orphaned modules plus the leftovers named in 15–17).
+carries 56 orphaned modules plus the leftovers named in 15–17); 18b split again the same day into
+18b (sweep) and 18c (editor refactors), docs/suites/shots became 18d.
 
 ### Phase 18a — The catalogue next to the running order
 Goal: the planners' catalogue leaves the Probenraum; existing acts can be edited there again.
@@ -495,13 +496,29 @@ Decided while building (2026-11-30):
 - From review: help wording, close by history, unknown-id redirect, one catalogue path constant (`ACTS_PATH`), typed navigation instead of a string `openPane`. Not taken: route ids in `acts-pane.ts` derived from the route files (the group matcher keeps them as literals too).
 
 ### Phase 18b — Sweep
-Goal: nothing of the old studio remains.
-- [ ] Unreferenced studio/ui/club-app modules (the 56-module orphan baseline of 16b, incl. `KkSetup*`, `KkStepNames`, `KkFacet*`) and unused exports; `scripts/studio-seed`
-- [ ] `Sessionsauftritt` out of member-facing copy; studio help texts checked against the new screens
-- [ ] One selector per editor mode in `RehearsalEditBody` and one shared stage frame for both stage components (left from 13b/15)
-- [ ] Studio document leftovers named in 15: document spot changes and `partAdd` (remove or wire)
+Goal: nothing of the old studio remains. (Split again on 2026-11-30 — the sweep, the spot endpoints
+it orphaned and the copy filled the session; the two editor refactors left from 13b/15 moved to
+phase 18c, docs/suites/shots became 18d.)
+- [x] Unreferenced studio/ui/club-app modules (the 56-module orphan baseline of 16b, incl. `KkSetup*`, `KkStepNames`, `KkFacet*`) and unused exports; `scripts/studio-seed`
+- [x] `Sessionsauftritt` out of member-facing copy; studio help texts checked against the new screens
+- [x] Studio document leftovers named in 15: document spot changes and `partAdd` (remove or wire)
 
-### Phase 18c — Docs, suites and shots
+Decided while building (2026-11-30):
+- Sweep by import graph (entries: route files, `main`, configs, tools; tests are not entries, so a module only its test reaches is dead with its test) plus a symbol pass (exported, used nowhere — in its file or elsewhere — or only by tests), repeated until nothing new falls out: 54 orphaned modules (the 16b baseline minus two 18a removed; website `PlaceholderPage` included), then ~150 dead exports of the old song/video desks, job editor, step setup and score (studio copy, `studio-music`/`-movement`/`-formation`/`-edits`/`-videos` helpers, `count-marks`, drag lift, key help, stock curve) with the tests of the test-only ones. Schema types beside used schemas stay (convention). `@furria/studio` and `@furria/ui` lost 58 `exports` entries nobody imports; `scripts/studio-seed` went (it wrote the dropped `act_step.description` and `act_part.main_video_id`).
+- Compound members nobody uses went with their parts: `Stage.Float/Key`, `KkStageInk.Bar`, `KkTimeline.LaneNote/LaneSetup/Bracket/Keyframes/Loop`, `KkVideo.Corner/Bar/Caption/Note/Mirror`. The timeline is centre-only now: the overview bracket (`use-overview-bracket`, `overview-bracket`), `KkTimelineCanvas`, the root's `window`/`centred` props and the densities full/edit/setup/desk/film/overview with the `setup` scale are gone (`strip` and `track` stay). `@furria/studio/Timeline` (only type re-exports left) became `@furria/studio/timeline-types`.
+- Document spot changes: removed, not wired — spots are written only through `PUT acts/{id}/spots` (Einstellungen, Wer steht hier) and the editor reloads after it. Gone: the changes `spotAdd/Remove/Assign` and `partAdd` (`partStart` replaced it; the `partAdd` *save write* for new parts stays), the spot save writes, the `spots` collection of the id map, the spot-order rebase and the club-app spot requests. Their last callers gone, `POST acts/{id}/spots`, `PUT …/spots/{spotId}` and `DELETE …/spots/{spotId}` were deleted with `ActSpotService.AddAsync/AssignAsync/RemoveAsync` and `ChoreographyDocument.WithoutSpot`; nothing deletes a spot now (`ChoreographyVersionKind.SpotRemoved` stays for stored history, and restoring still leaves out tracks of spots that are gone). Test helpers and the promo seed place and hand out spots through `PUT acts/{id}/spots`; the restore test removes a spot row directly (`RemoveSpotDirectlyAsync`). Also gone: 72 old studio screenshots committed by accident under `tools/screenshot/tmp-phase13` (RFC 0003 phase 14a).
+- From review: the timeline parts lost their `centre === null` branches (the timeline state is `length` + `centre` only; `waveformOf`/`waveBarsOf` went), `KkStageInk.Key` went with `Stage.Key`, the count band is one value and the unread `data-kk-timeline-scale` is gone. The test helpers share `HoldSpotsAsync`, and assigning a person who holds another spot is no longer moved silently (the 400 shows). Not taken here, moved to 18c: the unused centre-scrub API with the handle-drag path, and the optional `StudioTimeline` layers no caller sets — the module sweep cannot see them because their parts are still imported.
+- Copy: the Probenraum screens' fallback title, loading label, access message and landing link say *Probenraum* instead of *Sessionsauftritt*; *Sessionsauftritt* stays in the planners' catalogue, the event board and the management-group setting (planners' copy, CONTEXT.md). Help texts checked against the screens; the editor's help gained "Auf dem Tablet" (phase 17).
+
+### Phase 18c — Editor refactors
+Goal: the editor's structure is as simple as its screens. (Left from the reviews of 13b and 15;
+moved out of 18b on 2026-11-30.)
+- [ ] One selector per editor mode in `RehearsalEditBody` instead of the chained mode consts
+- [ ] One shared stage frame for both stage components
+- [ ] Centre scrub without its unused API and handle drag (from the 18b review): `fit`/`zoomBy`/`frame`/`centreOn`/`steer*`/`letGo`/zoom flags have no consumer and every timeline target is `movable: false`, so `moveHandle`, snapping (`snapSeconds`, `TimelineSnap`, `KkTimeline.Snap`) and the long-press branch go
+- [ ] `StudioTimeline` without the optional layers no caller sets (`keys`, `overlay`, `focus`, part/step `onSelect`, step borders, wave beats/trim/handles/note, video sound/note), cascading to `TimelineKeysRow`, `TimelineDiamonds`, `TimelineMarks`, `TimelineVideoSoundBand`, `TimelineHandles`, `KkTimelineFocus` and their `KkTimeline` parts
+
+### Phase 18d — Docs, suites and shots
 Goal: the RFC closes with docs in step and every suite green.
 - [ ] CONTEXT.md/ADR cross-check; plan `plan/club-app/probenraum.md` marked done
 - [ ] Full web + backend suites, `pnpm shot` of all Probenraum routes

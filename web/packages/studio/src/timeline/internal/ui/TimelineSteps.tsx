@@ -39,7 +39,7 @@ export const TimelineSteps: FC<TimelineStepsProps> = ({
   onSelect,
 }) => {
   const { length, centre } = useTimeline();
-  const pan = centre === null ? null : { x: centre.x, width: centre.contentWidth };
+  const pan = { x: centre.x, width: centre.contentWidth };
   const blocks = spanSharesOf(steps, length);
   const interactive = onSelect !== undefined;
   const select = onSelect ?? IGNORE;

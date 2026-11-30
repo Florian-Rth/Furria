@@ -1,6 +1,5 @@
 import type { TimelineRange } from '@furria/studio/music-timeline';
-import { partRangeOf } from '@furria/studio/music-timeline';
-import type { Studio, StudioPart, StudioStep, StudioVideo } from '@furria/studio/studio-schemas';
+import type { Studio, StudioVideo } from '@furria/studio/studio-schemas';
 import { isPlayableVideo } from '@furria/studio/video-sync';
 
 const START_GRAIN_SECONDS = 0.05;
@@ -16,30 +15,10 @@ export interface VideoNameInput {
   name: string | null;
 }
 
-export type VideoShelf = 'placed' | 'waiting' | 'unplaced' | 'failed';
-
-export const videoNumberOf = (videos: readonly StudioVideo[], videoId: number): number =>
-  videos.findIndex((video) => video.videoId === videoId) + 1;
-
 export const videoSpanOf = (video: StudioVideo): TimelineRange | null =>
   video.startSeconds === null || video.durationSeconds === null
     ? null
     : { start: video.startSeconds, end: video.startSeconds + video.durationSeconds };
-
-export const clampedVideoStartOf = (
-  start: number,
-  videoLength: number,
-  musicLength: number,
-): number => {
-  const rounded = Number(
-    (Math.round(start / START_GRAIN_SECONDS) * START_GRAIN_SECONDS).toFixed(2),
-  );
-
-  return Math.min(
-    musicLength - START_GRAIN_SECONDS,
-    Math.max(START_GRAIN_SECONDS - videoLength, rounded),
-  );
-};
 
 const FINE_GRAIN_SECONDS = 0.001;
 
@@ -54,17 +33,6 @@ export const boundedVideoStartOf = (
     musicLength - START_GRAIN_SECONDS,
     Math.max(START_GRAIN_SECONDS - videoLength, rounded),
   );
-};
-
-export const videoShelfOf = (video: StudioVideo): VideoShelf => {
-  if (video.state === 'failed') {
-    return 'failed';
-  }
-  if (video.state === 'processing') {
-    return 'waiting';
-  }
-
-  return video.placement === 'onTimeline' && video.startSeconds !== null ? 'placed' : 'unplaced';
 };
 
 export const needsAlignment = (video: StudioVideo): boolean =>
@@ -123,27 +91,3 @@ export const canPreferOf = (
     (step) =>
       videoCoversStep(video, step) && videoForStepOf(videos, step)?.videoId !== video.videoId,
   );
-
-export interface TakeGroup {
-  part: StudioPart | null;
-  range: TimelineRange | null;
-  takes: StudioVideo[];
-}
-
-export const takeGroupsOf = (
-  parts: readonly StudioPart[],
-  steps: readonly StudioStep[],
-  placed: readonly StudioVideo[],
-): TakeGroup[] => {
-  const partGroups = parts.map((part) => {
-    const range = partRangeOf(part, steps);
-    const takes = placed.filter((take) => range !== null && overlapsRange(take, range));
-
-    return { part, range, takes: latestFirst(takes) };
-  });
-  const loose = placed.filter((take) => !partGroups.some((group) => group.takes.includes(take)));
-
-  return loose.length === 0
-    ? partGroups
-    : [...partGroups, { part: null, range: null, takes: latestFirst(loose) }];
-};

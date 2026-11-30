@@ -136,23 +136,3 @@ export const snapSecondsOf = (
 
   return best === null ? { seconds, snapped: false } : { seconds: best, snapped: true };
 };
-
-export interface CentreView {
-  start: number;
-  end: number;
-}
-
-export const centreViewOf = (
-  offset: number,
-  pxPerSecond: number,
-  width: number,
-  length: number,
-): CentreView => {
-  if (pxPerSecond <= 0) {
-    return { start: 0, end: 0 };
-  }
-  const now = centreSecondsOf(offset, pxPerSecond, width / 2, length);
-  const half = width / 2 / pxPerSecond;
-
-  return { start: now - half, end: now + half };
-};

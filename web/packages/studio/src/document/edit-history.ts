@@ -206,11 +206,6 @@ const withReconciledOrders = (document: StudioDocument, fresh: StudioDocument): 
     fresh.songOrder,
     (songId) => itemOf(document.songs, songId) !== null,
   ),
-  spotOrder: reconciledOrderOf(
-    document.spotOrder,
-    fresh.spotOrder,
-    (spotId) => itemOf(document.spots, spotId) !== null,
-  ),
 });
 
 export type RebaseMode = 'replayPending' | 'dropPending';

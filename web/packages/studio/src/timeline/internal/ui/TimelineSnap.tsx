@@ -6,7 +6,7 @@ import { useTimeline } from '../logic/timeline-context';
 
 export const TimelineSnap: FC = () => {
   const { length, centre } = useTimeline();
-  const seconds = centre?.snapSeconds ?? null;
+  const seconds = centre.snapSeconds;
 
   if (seconds === null) {
     return null;

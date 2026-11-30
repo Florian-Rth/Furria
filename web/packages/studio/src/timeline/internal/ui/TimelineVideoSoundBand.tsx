@@ -13,7 +13,7 @@ interface TimelineVideoSoundBandProps {
 export const TimelineVideoSoundBand: FC<TimelineVideoSoundBandProps> = ({ sound }) => {
   const { length, centre } = useTimeline();
   const { band } = sound;
-  const active = centre?.activeKey === band.key;
+  const active = centre.activeKey === band.key;
 
   return (
     <>

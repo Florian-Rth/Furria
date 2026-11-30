@@ -79,7 +79,6 @@ export type Studio = NonNullable<z.infer<typeof StudioSchema>['studio']>;
 export const CreatedSongSchema = z.object({ songId: z.number().int() });
 export const CreatedStepSchema = z.object({ stepId: z.number().int() });
 export const CreatedPartSchema = z.object({ partId: z.number().int() });
-export const CreatedSpotSchema = z.object({ spotId: z.number().int(), number: z.number().int() });
 export const ChoreographyVersionSchema = z.object({ version: z.number().int() });
 
 export const RunningOrderSchema = z.object({

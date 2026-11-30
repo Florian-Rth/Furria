@@ -9,11 +9,7 @@ interface TimelineOpenStepProps {
 }
 
 export const TimelineOpenStep: FC<TimelineOpenStepProps> = ({ seconds }) => {
-  const { length, centre } = useTimeline();
-
-  if (centre === null) {
-    return null;
-  }
+  const { length } = useTimeline();
 
   return (
     <KkTimeline.Half side="before">

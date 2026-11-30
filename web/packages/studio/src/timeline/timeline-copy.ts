@@ -6,5 +6,3 @@ export const TIMELINE_ROW_LABELS = {
   videos: 'Videos',
   keys: 'Wegpunkte',
 } as const;
-
-export const TIMELINE_NONE = 'keine';

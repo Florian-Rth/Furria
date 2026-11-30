@@ -1,12 +1,5 @@
 import type { CutEdge, CutRoom, CutSpan } from '@furria/studio/studio-cuts';
-import {
-  cutRoomOf,
-  nudgedCutOf,
-  playheadInOf,
-  shiftedPositionOf,
-  splitPointOf,
-  trimmedCutOf,
-} from '@furria/studio/studio-cuts';
+import { cutRoomOf, nudgedCutOf, splitPointOf, trimmedCutOf } from '@furria/studio/studio-cuts';
 import { describe, expect, it } from 'vitest';
 
 const cut: CutSpan = { startSeconds: 14, endSeconds: 20 };
@@ -73,25 +66,5 @@ describe('splitPointOf', () => {
     [19.6, null],
   ])('splits at %s', (at, expected) => {
     expect(splitPointOf(cut, at)).toBe(expected);
-  });
-});
-
-describe('shiftedPositionOf', () => {
-  it.each([
-    ['holds a playhead inside the cut at its start', 6, 5, 2, 5],
-    ['pushes a playhead after added music on', 10, 5, -2, 12],
-  ])('%s', (_, position, at, removed, expected) => {
-    expect(shiftedPositionOf(position, at, removed)).toBe(expected);
-  });
-});
-
-describe('playheadInOf', () => {
-  it.each([
-    [18.1, null],
-    [9.9995, 1.9995],
-  ])('reads timeline second %s as source second %s', (seconds, expected) => {
-    const at = playheadInOf(10, 18, 2, seconds);
-
-    expect(at === null ? null : Math.round(at * 10_000) / 10_000).toBe(expected);
   });
 });

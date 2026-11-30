@@ -40,12 +40,7 @@ const saved: StudioDocument = {
   videos: { 5: { name: null, startSeconds: null, needsCheck: false } },
 };
 
-const known: IdMap = withLearnedId(
-  withLearnedId(withLearnedId(NO_IDS, 'steps', -1, 77), 'spots', -2, 88),
-  'spots',
-  31,
-  95,
-);
+const known: IdMap = withLearnedId(NO_IDS, 'steps', -1, 77);
 
 describe('serverWriteOf', () => {
   it.each<{ write: SaveWrite; sent: ServerWrite | null }>([
@@ -54,8 +49,8 @@ describe('serverWriteOf', () => {
       sent: { kind: 'stepName', stepId: 77, name: 'A' },
     },
     {
-      write: { kind: 'tracks', tracks: [{ spotId: -2, keyframes: [] }] },
-      sent: { kind: 'tracks', baseVersion: 4, tracks: [{ spotId: 88, keyframes: [] }] },
+      write: { kind: 'tracks', tracks: [{ spotId: 31, keyframes: [] }] },
+      sent: { kind: 'tracks', baseVersion: 4, tracks: [{ spotId: 31, keyframes: [] }] },
     },
     { write: { kind: 'stepStart', stepId: -9, atSeconds: 3 }, sent: null },
     {
@@ -151,11 +146,8 @@ describe('savedAfter', () => {
       { kind: 'stepEnd', stepId: 1, atSeconds: 16 },
       { kind: 'stepSplit', stepId: 1, newStepId: -1, atSeconds: 12 },
       { kind: 'stepName', stepId: -1, name: 'Sprung' },
-      { kind: 'partAdd', partId: -3, firstStepId: -1, lastStepId: -1, name: 'B' },
-      { kind: 'spotRemove', spotId: 31 },
-      { kind: 'spotAdd', spotId: -4 },
-      { kind: 'spotAssign', spotId: -4, person: lena },
-      { kind: 'tracks', tracks: { [-4]: [keyframe] } },
+      { kind: 'partStart', partId: -3, stepId: -1, name: 'B' },
+      { kind: 'tracks', tracks: { 32: [keyframe] } },
       { kind: 'videoStart', videoId: 5, startSeconds: 3 },
     ];
     for (const change of changes) {

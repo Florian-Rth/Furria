@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { BeatSection, MusicSegment } from './music-timeline';
 import {
-  countAt,
   countMarksOf,
   musicSegmentsOf,
-  neighbourCountOf,
   partRangeOf,
   segmentAt,
   timelineSecondsOf,
@@ -149,28 +147,6 @@ describe('segmentAt', () => {
   });
 });
 
-describe('countAt', () => {
-  it.each([
-    [0.6, { count: 5, eight: 2 }],
-    [20, { count: 5, eight: 0 }],
-  ])('counts %s seconds as %o', (seconds, expected) => {
-    expect(countAt(mix, seconds)).toEqual(expected);
-  });
-
-  it('counts a step stored a hair before its beat as that beat', () => {
-    const tempo = segment({ sourceStart: 0, sourceEnd: 60, beats: gridOf(0, 126) });
-
-    expect(countAt([tempo], 7.619)).toEqual({ count: 1, eight: 2 });
-  });
-
-  it.each([
-    ['without a beat grid', segment({ beats: [] })],
-    ['before the first beat', segment({ sourceStart: 0, sourceEnd: 20, beats: gridOf(2, 120) })],
-  ])('has no count %s', (_, unbeaten) => {
-    expect(countAt([unbeaten], 1)).toBeNull();
-  });
-});
-
 describe('countMarksOf', () => {
   it('marks every beat inside the cut on the timeline with its count', () => {
     const marks = countMarksOf([
@@ -212,23 +188,5 @@ describe('partRangeOf', () => {
     [[3], null],
   ])('spans steps %o as %o', (stepIds, expected) => {
     expect(partRangeOf(part(stepIds), steps)).toEqual(expected);
-  });
-});
-
-const NEIGHBOUR_MARKS = [
-  { seconds: 1, count: 7 },
-  { seconds: 1.5, count: 8 },
-  { seconds: 2, count: 1 },
-  { seconds: 2.5, count: 2 },
-  { seconds: 3, count: 3 },
-  { seconds: 3.5, count: 1 },
-];
-
-describe('neighbourCountOf', () => {
-  it.each([
-    [2.2, -1, 2],
-    [3.5, 1, null],
-  ] as const)('from %ss towards %i lands on %s', (seconds, direction, target) => {
-    expect(neighbourCountOf(NEIGHBOUR_MARKS, seconds, direction)).toBe(target);
   });
 });

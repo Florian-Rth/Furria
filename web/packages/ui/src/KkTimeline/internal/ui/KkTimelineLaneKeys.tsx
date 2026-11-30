@@ -34,9 +34,6 @@ const RULER_LINE = {
 
 const NO_ACTIONS: readonly KkTimelineLaneAction[] = [];
 
-const SETUP_SCALE = '[data-kk-timeline-scale="setup"] &';
-const SETUP_ICON = '1rem';
-
 export interface KkTimelineLaneAction {
   lane: KkTimelineLaneKind;
   label: string;
@@ -60,10 +57,7 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
 }) => {
   const keys = shownLanesOf(rows).map((kind) => {
     const Icon = LANE_ICONS[kind];
-    const icon =
-      Icon === null ? null : (
-        <Icon fontSize="small" sx={{ [SETUP_SCALE]: { width: SETUP_ICON, height: SETUP_ICON } }} />
-      );
+    const icon = Icon === null ? null : <Icon fontSize="small" />;
     const name =
       Icon === null ? null : (
         <Typography

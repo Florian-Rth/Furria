@@ -20,7 +20,7 @@ interface TimelineHandlesProps {
 
 export const TimelineHandles: FC<TimelineHandlesProps> = ({ handles, tone = 'cut' }) => {
   const { length, centre } = useTimeline();
-  const activeKey = centre?.activeKey ?? null;
+  const activeKey = centre.activeKey;
   const marks = handles.map((handle) => (
     <KkTimeline.Handle
       key={handle.key}

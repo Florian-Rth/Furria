@@ -16,9 +16,6 @@ export interface SavedTrack {
 export type SaveWrite =
   | { kind: 'songOrder'; songIds: readonly number[] }
   | { kind: 'songSettings'; songId: number; settings: DocumentSong }
-  | { kind: 'spotRemove'; spotId: number }
-  | { kind: 'spotAdd'; spotId: number }
-  | { kind: 'spotAssign'; spotId: number; personId: number | null }
   | { kind: 'partRemove'; partId: number }
   | { kind: 'stepRemove'; stepId: number }
   | { kind: 'stepStart'; stepId: number; atSeconds: number }
@@ -90,23 +87,6 @@ const musicWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrit
     : [{ kind: 'songOrder' as const, songIds: current.songOrder }]),
   ...songWritesOf(saved, current),
 ];
-
-const spotWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] => {
-  const added = current.spotOrder.filter((spotId) => itemOf(saved.spots, spotId) === null);
-
-  return [
-    ...removedIdsOf(saved.spots, current.spots).map(
-      (spotId): SaveWrite => ({ kind: 'spotRemove', spotId }),
-    ),
-    ...added.map((spotId): SaveWrite => ({ kind: 'spotAdd', spotId })),
-    ...current.spotOrder.flatMap((spotId): SaveWrite[] => {
-      const personId = itemOf(current.spots, spotId)?.person?.personId ?? null;
-      const savedPersonId = itemOf(saved.spots, spotId)?.person?.personId ?? null;
-
-      return personId === savedPersonId ? [] : [{ kind: 'spotAssign', spotId, personId }];
-    }),
-  ];
-};
 
 type LeapDirection = 'left' | 'right';
 
@@ -417,7 +397,6 @@ const trackWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrit
 
 export const savePlanOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] => [
   ...musicWritesOf(saved, current),
-  ...spotWritesOf(saved, current),
   ...removedIdsOf(saved.parts, current.parts).map(
     (partId): SaveWrite => ({ kind: 'partRemove', partId }),
   ),

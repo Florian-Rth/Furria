@@ -3,6 +3,10 @@ export const EDIT_HELP = {
     title: 'Alles an der Linie',
     text: 'Ziehe die Musik unter die Linie. Unten stehen die Werkzeuge für das, was gerade an der Linie liegt.',
   },
+  tablet: {
+    title: 'Auf dem Tablet',
+    text: 'Quer gehalten liegen Bühne, Musik und Abspielen links. Rechts stehen das Video und alle Werkzeuge; was am Handy unter „Mehr“ oder in einem eigenen Fenster liegt, steht dort direkt.',
+  },
   newSteps: {
     title: 'Neue Schritte',
     text: 'Stelle die Linie in Musik ohne Schritt und tippe „Schritt beginnt hier“. Die Musik läuft los; tippe „Schritt endet hier“ am Ende jedes Schritts, der nächste beginnt dort. Am nächsten vorhandenen Schritt hält die Musik an. Die Pfeile verschieben das zuletzt getippte Ende um einen Schlag, „Fertig“ legt die Schritte an.',

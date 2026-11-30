@@ -5,10 +5,6 @@ import { useTimeline } from '../logic/timeline-context';
 export const TimelineStrip: FC<PropsWithChildren> = ({ children }) => {
   const { centre } = useTimeline();
 
-  if (centre === null) {
-    return children;
-  }
-
   return (
     <KkTimeline.Strip
       x={centre.x}

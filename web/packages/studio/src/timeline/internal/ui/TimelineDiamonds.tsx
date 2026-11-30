@@ -20,7 +20,7 @@ interface TimelineDiamondsProps {
 
 export const TimelineDiamonds: FC<TimelineDiamondsProps> = ({ diamonds }) => {
   const { length, centre } = useTimeline();
-  const activeKey = centre?.activeKey ?? null;
+  const activeKey = centre.activeKey;
   const marks = diamonds.map((diamond) => (
     <KkTimeline.Diamond
       key={diamond.key}

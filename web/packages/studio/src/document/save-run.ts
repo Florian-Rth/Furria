@@ -5,7 +5,7 @@ import type { CreatedCollection, IdMap } from './id-map';
 import { serverIdOf, withLearnedId } from './id-map';
 import type { SaveWrite } from './save-plan';
 import type { SaveOutcome, ServerWrite } from './save-port';
-import { applyChange, dropStep } from './studio-changes';
+import { dropStep } from './studio-changes';
 import type { StudioDocument } from './studio-document';
 import { idsOf, itemOf, stepBetween } from './studio-document';
 
@@ -20,29 +20,12 @@ const resolvedOf = (
   return serverId === null ? null : build(serverId);
 };
 
-const resolvedTracksOf = (
-  write: Extract<SaveWrite, { kind: 'tracks' }>,
-  ids: IdMap,
-  baseVersion: number | null,
-): ServerWrite | null => {
-  const tracks = write.tracks.flatMap((track) => {
-    const spotId = serverIdOf(ids, 'spots', track.spotId);
-
-    return spotId === null ? [] : [{ spotId, keyframes: track.keyframes }];
-  });
-
-  return tracks.length === 0 ? null : { kind: 'tracks', baseVersion, tracks };
-};
-
 export const serverWriteOf = (
   write: SaveWrite,
   ids: IdMap,
   choreographyVersion: number | null,
 ): ServerWrite | null => {
   switch (write.kind) {
-    case 'spotRemove':
-    case 'spotAssign':
-      return resolvedOf(ids, 'spots', write.spotId, (spotId) => ({ ...write, spotId }));
     case 'partRemove':
       return resolvedOf(ids, 'parts', write.partId, (partId) => ({ ...write, partId }));
     case 'partSettings': {
@@ -68,7 +51,9 @@ export const serverWriteOf = (
     case 'stepName':
       return resolvedOf(ids, 'steps', write.stepId, (stepId) => ({ ...write, stepId }));
     case 'tracks':
-      return resolvedTracksOf(write, ids, choreographyVersion);
+      return write.tracks.length === 0
+        ? null
+        : { kind: 'tracks', baseVersion: choreographyVersion, tracks: write.tracks };
     default:
       return write;
   }
@@ -81,8 +66,6 @@ export const idsLearnedFrom = (write: SaveWrite, outcome: SaveOutcome, ids: IdMa
   }
 
   switch (write.kind) {
-    case 'spotAdd':
-      return withLearnedId(ids, 'spots', write.spotId, first);
     case 'partAdd':
       return withLearnedId(ids, 'parts', write.partId, first);
     case 'stepAdd':
@@ -145,21 +128,6 @@ const recorded = (draft: Draft<StudioDocument>, target: StudioDocument, write: S
       draft.songs[write.songId] = { ...write.settings };
       return;
     }
-    case 'spotRemove':
-      applyChange(draft, { kind: 'spotRemove', spotId: write.spotId });
-      return;
-    case 'spotAdd': {
-      draft.spots[write.spotId] = { person: null };
-      draft.spotOrder = target.spotOrder.filter((spotId) => itemOf(draft.spots, spotId) !== null);
-      return;
-    }
-    case 'spotAssign':
-      applyChange(draft, {
-        kind: 'spotAssign',
-        spotId: write.spotId,
-        person: itemOf(target.spots, write.spotId)?.person ?? null,
-      });
-      return;
     case 'partRemove': {
       delete draft.parts[write.partId];
       return;

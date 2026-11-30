@@ -1,10 +1,5 @@
 import type { StudioVideo } from '@furria/studio/studio-schemas';
-import {
-  boundedVideoStartOf,
-  canPreferOf,
-  clampedVideoStartOf,
-  videoForStepOf,
-} from '@furria/studio/studio-videos';
+import { boundedVideoStartOf, canPreferOf, videoForStepOf } from '@furria/studio/studio-videos';
 import { describe, expect, it } from 'vitest';
 
 const video = (patch: Partial<StudioVideo>): StudioVideo => ({
@@ -20,15 +15,6 @@ const video = (patch: Partial<StudioVideo>): StudioVideo => ({
   needsCheck: false,
   urls: { video: '/v', compact: '/c', poster: '/p', peaks: '/k' },
   ...patch,
-});
-
-describe('clampedVideoStartOf', () => {
-  it.each([
-    [-40, -29.95],
-    [130, 119.95],
-  ])('rounds and keeps %s touching the music', (start, result) => {
-    expect(clampedVideoStartOf(start, 30, 120)).toBeCloseTo(result);
-  });
 });
 
 describe('videoForStepOf', () => {

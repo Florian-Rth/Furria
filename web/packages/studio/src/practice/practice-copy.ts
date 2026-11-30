@@ -1,7 +1,6 @@
 import type { StageSummary } from '@furria/studio/practice-stage';
 import type { OwnCue } from '@furria/studio/practice-way';
 
-export const PRACTICE_LABEL = 'Üben';
 export const PRACTICE_NO_STEPS = 'Noch keine Schritte';
 export const PRACTICE_GAP = 'Noch ohne Schritt';
 export const PRACTICE_LOAD_FAILED = 'Die Musik lädt gerade nicht. Versuch es gleich noch einmal.';
@@ -11,8 +10,6 @@ export const PRACTICE_PLAY = 'Abspielen';
 export const PRACTICE_PAUSE = 'Anhalten';
 export const PRACTICE_BACK = 'Zum Anfang des Schritts';
 export const PRACTICE_FORWARD = 'Nächster Schritt';
-export const PRACTICE_FULLSCREEN = 'Vollbild';
-export const PRACTICE_FULLSCREEN_EXIT = 'Vollbild beenden';
 export const PRACTICE_NOW = 'jetzt';
 export const rateTextOf = (percent: number): string => `${percent} %`;
 

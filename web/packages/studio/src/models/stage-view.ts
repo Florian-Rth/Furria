@@ -39,8 +39,3 @@ export const viewRotationOf = (
     ? facingDegrees
     : (facingDegrees + HALF_TURN_DEGREES) % FULL_TURN_DEGREES;
 };
-
-export const artworkSourceOf = (stage: StudioStage): string | null =>
-  stage.artworkSvg === null
-    ? null
-    : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stage.artworkSvg)}`;

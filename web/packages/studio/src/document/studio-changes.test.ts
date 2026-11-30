@@ -5,10 +5,6 @@ import type { StudioChange } from './studio-changes';
 import { applyChange, mergeKeyOf } from './studio-changes';
 import type { DocumentPart, DocumentSong, DocumentStep, StudioDocument } from './studio-document';
 
-const lena = { personId: 7, firstName: 'Lena', lastName: 'Berg', portrait: null };
-
-const keyframe = { sourceMediaItemId: 1, seconds: 4, position: { rightMetres: 1, backMetres: 2 } };
-
 const document = (patch: Partial<StudioDocument>): StudioDocument => ({
   songOrder: [],
   songs: {},
@@ -342,24 +338,8 @@ describe('stepDelete in a part', () => {
   });
 });
 
-describe('partAdd and partSettings', () => {
+describe('partSettings', () => {
   const withPart = { ...threeSteps, parts: { 10: part('A', 2, 2) } };
-
-  it.each([
-    { firstStepId: 3, lastStepId: 3, added: true },
-    { firstStepId: 1, lastStepId: 2, added: false },
-    { firstStepId: 3, lastStepId: 1, added: false },
-  ])('opens a part on $firstStepId–$lastStepId: $added', ({ firstStepId, lastStepId, added }) => {
-    const result = changed(withPart, {
-      kind: 'partAdd',
-      partId: -1,
-      firstStepId,
-      lastStepId,
-      name: 'B',
-    });
-
-    expect(result.parts[-1] !== undefined).toBe(added);
-  });
 
   it.each([
     { firstStepId: 1, lastStepId: 2, range: [1, 2] },
@@ -587,29 +567,6 @@ describe('parts at the line', () => {
     },
   ])('partEnd $name', ({ parts, stepId, ranges }) => {
     expect(rangesOf(changed({ ...fiveSteps, parts }, { kind: 'partEnd', stepId }))).toEqual(ranges);
-  });
-});
-
-describe('spots', () => {
-  const twoSpots = document({
-    spotOrder: [1, 2],
-    spots: { 1: { person: lena }, 2: { person: null } },
-    tracks: { 1: [{ ...keyframe, bend: null, easing: 'linear', facingDegrees: null }] },
-  });
-
-  it('moves a person off the spot they held', () => {
-    const result = changed(twoSpots, { kind: 'spotAssign', spotId: 2, person: lena });
-
-    expect([result.spots[1]?.person?.personId, result.spots[2]?.person?.personId]).toEqual([
-      undefined,
-      7,
-    ]);
-  });
-
-  it('removes the spot with its track and its place in the order', () => {
-    const result = changed(twoSpots, { kind: 'spotRemove', spotId: 1 });
-
-    expect([result.spotOrder, Object.keys(result.tracks)]).toEqual([[2], []]);
   });
 });
 

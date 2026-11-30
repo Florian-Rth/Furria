@@ -2,19 +2,11 @@ import type { SpotPath, StagePoint, TimedKeyframe } from '@furria/studio/choreog
 import { poseAt } from '@furria/studio/choreography-motion';
 import type { MusicAnchor, MusicCut, MusicSegment } from '@furria/studio/music-timeline';
 import { timelineSecondsOf } from '@furria/studio/music-timeline';
-import type { TimeSpan } from '@furria/studio/studio-edits';
-import {
-  GRID_METRES,
-  KEY_TOLERANCE_SECONDS,
-  samePlace,
-  snappedToGrid,
-} from '@furria/studio/studio-edits';
+import { GRID_METRES, KEY_TOLERANCE_SECONDS, snappedToGrid } from '@furria/studio/studio-edits';
 import type { Keyframe, StudioStage } from '@furria/studio/studio-schemas';
 
 const SPACING_METRES = 1.5;
 const MARGIN_METRES = 1;
-const FREE_DISTANCE_METRES = 0.75;
-const FRONT_ROW_METRES = 1;
 const FULL_TURN_DEGREES = 360;
 
 export type FormationPreset = 'line' | 'block' | 'circle';
@@ -149,99 +141,6 @@ export const mirroredOf = (point: StagePoint): StagePoint => ({
   backMetres: point.backMetres,
 });
 
-export const freePointOf = (occupied: readonly StagePoint[], stage: StageSize): StagePoint => {
-  const half = stage.widthMetres / 2;
-  const rows = Math.floor(stage.depthMetres - FRONT_ROW_METRES) + 1;
-  const across = Math.floor(half);
-
-  for (let row = 0; row < rows; row += 1) {
-    for (let step = 0; step <= 2 * across; step += 1) {
-      const right = step % 2 === 0 ? step / 2 : -(step + 1) / 2;
-      const candidate = { rightMetres: right + 0, backMetres: FRONT_ROW_METRES + row };
-      const free = occupied.every(
-        (point) =>
-          Math.hypot(
-            point.rightMetres - candidate.rightMetres,
-            point.backMetres - candidate.backMetres,
-          ) >= FREE_DISTANCE_METRES,
-      );
-      if (free && Math.abs(candidate.rightMetres) <= half) {
-        return candidate;
-      }
-    }
-  }
-
-  return { rightMetres: 0, backMetres: stage.depthMetres / 2 };
-};
-
-const isAt = (keyframe: TimedKeyframe, seconds: number): boolean =>
-  Math.abs(keyframe.seconds - seconds) <= KEY_TOLERANCE_SECONDS;
-
-const heldFrom = (
-  keyframes: readonly TimedKeyframe[],
-  first: number,
-  span: TimeSpan,
-  place: StagePoint,
-): number => {
-  const holds = (next: TimedKeyframe | undefined): boolean =>
-    next !== undefined &&
-    next.seconds < span.end - KEY_TOLERANCE_SECONDS &&
-    samePlace(next.position, place);
-  let last = first;
-  while (holds(keyframes[last + 1])) {
-    last += 1;
-  }
-
-  return last;
-};
-
-export const formationPlacedOf = (
-  spotId: number,
-  keyframes: readonly TimedKeyframe[],
-  span: TimeSpan,
-  position: StagePoint,
-): TimedKeyframe[] => {
-  const existing = keyframes.findIndex((keyframe) => isAt(keyframe, span.start));
-  const pose = poseAt({ spotId, keyframes }, span.start);
-  const inserted: TimedKeyframe = {
-    seconds: span.start,
-    position,
-    bend: null,
-    easing: 'linear',
-    facingDegrees: pose?.facingDegrees ?? null,
-  };
-  const track =
-    existing >= 0
-      ? [...keyframes]
-      : [...keyframes, inserted].sort((left, right) => left.seconds - right.seconds);
-  const first = existing >= 0 ? existing : track.indexOf(inserted);
-  const held = existing >= 0 ? keyframes[existing]?.position : pose?.position;
-  const last = held === undefined ? first : heldFrom(track, first, span, held);
-
-  return track.map((keyframe, index) =>
-    index >= first && index <= last ? { ...keyframe, position } : keyframe,
-  );
-};
-
-export interface SpotGrab {
-  selected: readonly number[];
-  spotId: number;
-  playing: boolean;
-}
-
-export const grabbedSpotsOf = ({ selected, spotId, playing }: SpotGrab): readonly number[] => {
-  if (playing && selected.length > 0) {
-    return selected;
-  }
-
-  return selected.includes(spotId) ? selected : [spotId];
-};
-
-export const shownSelectionOf = (
-  selected: readonly number[],
-  standing: ReadonlyMap<number, StagePoint>,
-): readonly number[] => selected.filter((spotId) => standing.has(spotId));
-
 export const formationAt = (
   paths: readonly SpotPath[],
   seconds: number,
@@ -325,10 +224,4 @@ export const anchoredTrackOf = (
   });
 
   return [...onTimeline, ...offTimeline];
-};
-
-export const baseVersionOf = (saved: number | null, cached: number | null): number | null => {
-  const known = Math.max(saved ?? 0, cached ?? 0);
-
-  return known > 0 ? known : null;
 };

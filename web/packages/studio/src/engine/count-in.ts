@@ -6,7 +6,6 @@ import {
   segmentAt,
 } from '../models/music-timeline';
 
-export const COUNT_IN_BEATS = 4;
 const ON_BEAT_SECONDS = BEAT_ROUNDING_SECONDS;
 
 export interface CountInClick {

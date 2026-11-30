@@ -5,6 +5,7 @@ import { EDIT_HELP } from '../edit-help-copy';
 
 const HINTS = [
   EDIT_HELP.line,
+  EDIT_HELP.tablet,
   EDIT_HELP.newSteps,
   EDIT_HELP.steps,
   EDIT_HELP.swap,

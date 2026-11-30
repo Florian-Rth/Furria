@@ -28,7 +28,7 @@ interface RehearsalEditStripProps {
   pickedStepId?: number | null;
   loose?: EditorStripLoose | null;
   videos?: EditorStripVideos | null;
-  density?: Extract<TimelineDensity, 'track' | 'strip'>;
+  density?: TimelineDensity;
 }
 
 export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({

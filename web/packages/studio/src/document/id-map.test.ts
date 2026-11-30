@@ -41,18 +41,13 @@ const local: Studio = {
       adrift: false,
     },
   ],
-  spots: [{ spotId: -3, number: 1, person: null }],
+  spots: [{ spotId: 31, number: 1, person: null }],
   videos: [],
-  choreography: { version: 4, tracks: [{ spotId: -3, keyframes: [] }] },
+  choreography: { version: 4, tracks: [{ spotId: 31, keyframes: [] }] },
   stage: null,
 };
 
-const ids = withLearnedId(
-  withLearnedId(withLearnedId(NO_IDS, 'steps', -1, 77), 'parts', -2, 88),
-  'spots',
-  -3,
-  99,
-);
+const ids = withLearnedId(withLearnedId(NO_IDS, 'steps', -1, 77), 'parts', -2, 88);
 
 describe('serverStudioOf', () => {
   it('names every learned item by its server id', () => {
@@ -61,8 +56,6 @@ describe('serverStudioOf', () => {
     expect({
       steps: server.steps.map((step) => step.stepId),
       parts: server.parts.map((part) => [part.partId, ...part.stepIds]),
-      spots: server.spots.map((spot) => spot.spotId),
-      tracks: server.choreography?.tracks.map((track) => track.spotId),
-    }).toEqual({ steps: [11, 77], parts: [[88, 11, 77]], spots: [99], tracks: [99] });
+    }).toEqual({ steps: [11, 77], parts: [[88, 11, 77]] });
   });
 });

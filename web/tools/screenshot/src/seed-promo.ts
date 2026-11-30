@@ -35,7 +35,6 @@ import {
   CreatedPartSchema,
   CreatedSessionRecordSchema,
   CreatedSongSchema,
-  CreatedSpotSchema,
   CreatedStepSchema,
   EventsSchema,
   HallSchema,
@@ -1778,19 +1777,10 @@ const ensureSpotsAndChoreography = async (
   mediaItemId: number,
   barSeconds: number,
 ): Promise<void> => {
-  let studio = await studioOf(trainer, actId);
-  for (let missing = studio.spots.length; missing < MARSCH_SPOT_HOLDERS.length; missing += 1) {
-    await postJson(`acts/${actId}/spots`, trainer, {}, CreatedSpotSchema);
-  }
-  studio = await studioOf(trainer, actId);
+  const holderIds = MARSCH_SPOT_HOLDERS.map((holder) => lookUp(ctx.personIds, holder, 'person'));
+  await send('PUT', `acts/${actId}/spots`, trainer, { holderIds });
+  const studio = await studioOf(trainer, actId);
   const spots = [...studio.spots].sort((first, second) => first.number - second.number);
-  for (const [index, spot] of spots.entries()) {
-    const holder = MARSCH_SPOT_HOLDERS[index];
-    const personId = holder === undefined ? null : lookUp(ctx.personIds, holder, 'person');
-    if (spot.person?.personId !== personId) {
-      await send('PUT', `acts/${actId}/spots/${spot.spotId}`, trainer, { personId });
-    }
-  }
   const steps = placedStepsOf(studio);
   const formations = steps.map((_, index) => formationOf(index, spots.length));
   const keyframe = (seconds: number, position: Position): Keyframe => ({

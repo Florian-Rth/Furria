@@ -4,7 +4,6 @@ export const LATER_CUT_NUDGES: readonly number[] = [0.01, 0.1];
 
 const CUT_GRAIN = 1000;
 const CUT_TOLERANCE_SECONDS = 1e-6;
-const PLAYHEAD_TOLERANCE_SECONDS = 0.5 / CUT_GRAIN;
 
 export type CutEdge = 'start' | 'end';
 
@@ -85,20 +84,6 @@ export const splitPointOf = (cut: CutSpan, at: number): number | null => {
     ? seconds
     : null;
 };
-
-export const shiftedPositionOf = (position: number, at: number, removed: number): number =>
-  position < at ? position : Math.max(at, position - removed);
-
-export const playheadInOf = (
-  timelineStart: number,
-  timelineEnd: number,
-  sourceStart: number,
-  seconds: number,
-): number | null =>
-  seconds < timelineStart - PLAYHEAD_TOLERANCE_SECONDS ||
-  seconds > timelineEnd + PLAYHEAD_TOLERANCE_SECONDS
-    ? null
-    : sourceStart + seconds - timelineStart;
 
 export const cutReachOf = (cut: CutSpan | null, at: number | null, room: CutRoom): CutReach =>
   cut === null || at === null

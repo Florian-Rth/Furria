@@ -38,16 +38,6 @@ export const rubberFollow = (raw: number, bounds: PanBounds, dimension: number):
   return resting + rubberBand(raw - resting, dimension);
 };
 
-export const rubberScale = (raw: number, bounds: PanBounds): number => {
-  if (raw <= 0 || bounds.min <= 0) {
-    return clampToBounds(raw, bounds);
-  }
-  const resting = clampToBounds(raw, bounds);
-  const overshoot = Math.log(raw / resting);
-
-  return resting * Math.exp(rubberBand(overshoot, 1));
-};
-
 export const momentumTargetOf = (from: number, momentum: InertiaOptions): number =>
   from + (momentum.power ?? 0) * (momentum.velocity ?? 0);
 

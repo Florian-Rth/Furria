@@ -1,9 +1,9 @@
 import type { TimelinePlayheadTag } from '@furria/studio/studio-timeline-layers';
-import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/Timeline';
 import type { TimelineLooseChip } from '@furria/studio/TimelineLoose';
 import { currentStepNameOf } from '@furria/studio/timeline-geometry';
 import type { TimelineRows } from '@furria/studio/timeline-rows';
 import { timelineRowsOf } from '@furria/studio/timeline-rows';
+import type { TimelineBlock, TimelineRegion, TimelineStep } from '@furria/studio/timeline-types';
 import type { CentreScrub } from '@furria/studio/use-centre-scrub';
 import { useCentreScrub } from '@furria/studio/use-centre-scrub';
 import { useState } from 'react';
