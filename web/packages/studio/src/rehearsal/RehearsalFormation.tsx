@@ -1,5 +1,6 @@
 import type { FormationDot, FormationPoint } from '@furria/studio/rehearsal-formation';
 import { formationDotKindOf } from '@furria/studio/rehearsal-formation';
+import type { StageFit } from '@furria/studio/Stage';
 import { Stage } from '@furria/studio/Stage';
 import type { StudioStage } from '@furria/studio/studio-schemas';
 import type { KkStageInkDensity } from '@furria/ui/KkStageInk';
@@ -13,6 +14,7 @@ interface RehearsalFormationProps {
   density: KkStageInkDensity;
   glide?: boolean;
   frontLabel?: string;
+  fit?: StageFit;
 }
 
 export const RehearsalFormation: FC<RehearsalFormationProps> = ({
@@ -23,8 +25,8 @@ export const RehearsalFormation: FC<RehearsalFormationProps> = ({
   density,
   glide = false,
   frontLabel,
+  fit,
 }) => {
-  const centred = density === 'full';
   const ownWay = way === null ? null : <Stage.Path points={way} kind="way" />;
   const marks = dots.map((dot) => {
     const kind = formationDotKindOf(dot);
@@ -46,10 +48,10 @@ export const RehearsalFormation: FC<RehearsalFormationProps> = ({
     <Stage
       label={label}
       stage={stage}
-      viewpoint="audience"
+      viewpoint="dancers"
       density={density}
       frontLabel={frontLabel}
-      centre={centred}
+      fit={fit}
     >
       {ownWay}
       {marks}

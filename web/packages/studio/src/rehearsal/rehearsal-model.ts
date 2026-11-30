@@ -28,7 +28,8 @@ export interface RehearsalVideo {
   name: string | null;
   source: string;
   poster: string;
-  offsetSeconds: number;
+  fromSeconds: number;
+  toSeconds: number;
 }
 
 export interface RehearsalStep {
@@ -124,15 +125,20 @@ const ownWayOf = (
 const videoOf = (studio: Studio, range: TimelineRange): RehearsalVideo | null => {
   const video = videoForStepOf(studio.videos, range);
 
-  return video === null
-    ? null
-    : {
-        videoId: video.videoId,
-        name: video.name,
-        source: video.urls.compact,
-        poster: video.urls.poster,
-        offsetSeconds: Math.max(0, range.start - (video.startSeconds ?? 0)),
-      };
+  if (video === null) {
+    return null;
+  }
+
+  const start = video.startSeconds ?? 0;
+
+  return {
+    videoId: video.videoId,
+    name: video.name,
+    source: video.urls.compact,
+    poster: video.urls.poster,
+    fromSeconds: Math.max(0, range.start - start),
+    toSeconds: range.end - start,
+  };
 };
 
 const formationOf = (scene: FormationScene, seconds: number): FormationDot[] =>

@@ -7,6 +7,7 @@ import type { MyAct, MyActEvening, MyActTraining } from '@/features/acts/schemas
 import type { CatalogueAct } from '@/features/running-order/schemas';
 import {
   ADD_MUSIC_LABEL,
+  APPEARANCE_EYEBROW,
   answerLabelOf,
   clockTimeOf,
   landingMetaOf,
@@ -139,9 +140,9 @@ const trainingTileOf = (training: MyActTraining): LandingTileView => ({
 
 const eveningTileOf = (evening: MyActEvening): LandingTileView => ({
   key: 'evening',
-  eyebrow: evening.title,
+  eyebrow: APPEARANCE_EYEBROW,
   value: weekdayDateOf(evening.startsAt),
-  foot: null,
+  foot: evening.title,
   chip:
     evening.position === null
       ? null
@@ -184,12 +185,7 @@ export const landingViewOf = (input: LandingInput): LandingView => {
   return {
     title:
       act.closed && act.sessionYear !== null ? seasonTitleOf(act.name, act.sessionYear) : act.name,
-    meta: landingMetaOf(
-      act.cast.length,
-      model?.steps.length ?? 0,
-      model?.danceEnd ?? null,
-      model?.practisable === true,
-    ),
+    meta: landingMetaOf(act.cast.length, model?.danceEnd ?? null, model?.practisable === true),
     spot: place === null ? null : spotTextOf(place),
     stage:
       model === null

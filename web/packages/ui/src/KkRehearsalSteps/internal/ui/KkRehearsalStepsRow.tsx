@@ -4,12 +4,12 @@ import Stack from '@mui/material/Stack';
 import type { CSSObject, Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC, ReactNode } from 'react';
+import { goldInkOf } from '../../../internal/gold-ink';
 import type { RehearsalRouteLink } from '../../../internal/rehearsal-link';
 import { rehearsalEdgeBar, rehearsalReach } from '../../../internal/rehearsal-paint';
-import { thumbFrame } from '../steps-paint';
+import { numberColumn, thumbFrame } from '../steps-paint';
 
 const ROW_HEIGHT = 7.75;
-const NUMBER_WIDTH = 3.5;
 
 export type StepsRowState = 'rest' | 'latest';
 
@@ -37,7 +37,7 @@ export const KkRehearsalStepsRow: FC<KkRehearsalStepsRowProps> = ({
   const latest = state === 'latest';
   const markText =
     mark === null ? null : (
-      <Box component="span" sx={{ color: 'warning.dark', fontWeight: 800 }}>
+      <Box component="span" sx={(theme) => ({ ...goldInkOf(theme), fontWeight: 800 })}>
         {` · ${mark}`}
       </Box>
     );
@@ -67,19 +67,10 @@ export const KkRehearsalStepsRow: FC<KkRehearsalStepsRowProps> = ({
           }),
         ]}
       >
-        <Box sx={thumbFrame}>{figure}</Box>
-        <Typography
-          variant="h4"
-          component="span"
-          sx={(theme) => ({
-            width: theme.spacing(NUMBER_WIDTH),
-            flexShrink: 0,
-            textAlign: 'right',
-            fontVariantNumeric: 'tabular-nums',
-          })}
-        >
+        <Typography variant="h4" component="span" sx={numberColumn}>
           {number}
         </Typography>
+        <Box sx={thumbFrame}>{figure}</Box>
         <Stack component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
           <Typography variant="subtitle2" component="span" noWrap sx={{ fontWeight: 800 }}>
             {title}

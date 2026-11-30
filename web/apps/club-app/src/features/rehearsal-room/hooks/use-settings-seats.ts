@@ -1,5 +1,7 @@
 import type { HolderSeat } from '@furria/studio/studio-spots';
 import { spotHoldersOf, swappedHoldersOf } from '@furria/studio/studio-spots';
+import type { KkRehearsalSettingsSeatTone as SeatTone } from '@furria/ui/KkRehearsalSettings';
+import { useKkSheetCommands } from '@furria/ui/sheet-store';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useCoEditorMutations } from '@/features/acts/api';
@@ -7,38 +9,19 @@ import type { ActStudioResponse } from '@/features/acts/schemas';
 import type { SpotHolding } from '../api';
 import {
   EDITS_META,
-  editsAriaOf,
   LEAD_META,
+  SEAT_SHEET_ID,
   SPREAD_AGAIN,
   SPREAD_FIRST,
-  SWAP_CANCEL,
-  SWAP_CANCEL_ARIA,
-  SWAP_LABEL,
+  seatOpenAriaOf,
   seatsTitleOf,
-  swapAriaOf,
+  seatTitleOf,
   swappedMessageOf,
   swapTargetAriaOf,
-  swapTargetOf,
   unseatedTitleOf,
 } from '../settings-copy';
 import type { SeatEditing, SeatView } from '../settings-view';
 import { sameSeat, seatsViewOf } from '../settings-view';
-
-export type SeatTone = 'held' | 'open';
-
-export interface SeatEdit {
-  on: boolean;
-  label: string;
-  disabled: boolean;
-  toggle: () => void;
-}
-
-export interface SeatSwap {
-  label: string;
-  ariaLabel: string;
-  disabled: boolean;
-  swap: () => void;
-}
 
 export interface SettingsSeatRow {
   key: string;
@@ -46,9 +29,31 @@ export interface SettingsSeatRow {
   name: string;
   meta: string | null;
   tone: SeatTone;
-  picked: boolean;
+  openLabel: string;
+  open: (() => void) | null;
+}
+
+export interface SeatEdit {
+  on: boolean;
+  note: string | null;
+  disabled: boolean;
+  toggle: () => void;
+}
+
+export interface SeatTarget {
+  key: string;
+  number: number | null;
+  name: string;
+  tone: SeatTone;
+  ariaLabel: string;
+  disabled: boolean;
+  swap: () => void;
+}
+
+export interface SeatSheet {
+  title: string;
   edit: SeatEdit | null;
-  swap: SeatSwap | null;
+  targets: SeatTarget[];
 }
 
 export interface SeatsSpread {
@@ -62,6 +67,7 @@ export interface SettingsSeats {
   unseatedTitle: string;
   seated: SettingsSeatRow[];
   unseated: SettingsSeatRow[];
+  sheet: SeatSheet | null;
   spread: SeatsSpread | null;
 }
 
@@ -71,12 +77,15 @@ const META: Record<SeatEditing, string | null> = {
   none: null,
 };
 
+const toneOf = (row: SeatView): SeatTone => (row.person === null ? 'open' : 'held');
+
 export const useSettingsSeats = (
   data: ActStudioResponse | undefined,
   holding: UseMutationResult<void, Error, SpotHolding>,
   openSpread: () => void,
 ): SettingsSeats | null => {
   const coEditors = useCoEditorMutations();
+  const sheets = useKkSheetCommands();
   const [picked, setPicked] = useState<HolderSeat | null>(null);
   const studio = data?.studio ?? null;
   const view =
@@ -105,54 +114,34 @@ export const useSettingsSeats = (
   const busy = holding.isPending;
   const editsBusy = coEditors.grant.isPending || coEditors.revoke.isPending;
 
-  const pickSwapOf = (row: SeatView): SeatSwap => ({
-    label: SWAP_LABEL,
-    ariaLabel: swapAriaOf(row.name),
-    disabled: busy,
-    swap: () => {
-      setPicked(row.seat);
-    },
-  });
+  const swapsOf = (row: SeatView): boolean =>
+    canSwap && rows.length > 1 && !(row.seat.kind === 'none' && holders.length === 0);
 
-  const targetSwapOf = (row: SeatView, from: SeatView): SeatSwap => {
+  const grantsOf = (row: SeatView): boolean => canGrant && row.person !== null;
+
+  const targetOf = (row: SeatView, from: SeatView): SeatTarget => {
     const swapped = swappedHoldersOf(holders, from.seat, row.seat);
 
     return {
-      label: swapTargetOf(from.shortName),
+      key: row.key,
+      number: row.number,
+      name: row.name,
+      tone: toneOf(row),
       ariaLabel: swapTargetAriaOf(row.name, from.shortName),
       disabled: swapped === null || busy,
       swap: () => {
-        if (swapped !== null) {
-          setPicked(null);
-          holding.mutate({
-            actId,
-            holderIds: swapped,
-            message: swappedMessageOf(from.shortName, row.shortName),
-            undoHolderIds: holders,
-          });
+        if (swapped === null) {
+          return;
         }
+        sheets.close();
+        holding.mutate({
+          actId,
+          holderIds: swapped,
+          message: swappedMessageOf(from.shortName, row.shortName),
+          undoHolderIds: holders,
+        });
       },
     };
-  };
-
-  const cancelSwap: SeatSwap = {
-    label: SWAP_CANCEL,
-    ariaLabel: SWAP_CANCEL_ARIA,
-    disabled: false,
-    swap: () => {
-      setPicked(null);
-    },
-  };
-
-  const swapOf = (row: SeatView): SeatSwap | null => {
-    if (!canSwap || (row.seat.kind === 'none' && holders.length === 0)) {
-      return null;
-    }
-    if (pickedRow === null) {
-      return pickSwapOf(row);
-    }
-
-    return sameSeat(row.seat, pickedRow.seat) ? cancelSwap : targetSwapOf(row, pickedRow);
   };
 
   const editOf = (row: SeatView): SeatEdit | null => {
@@ -164,7 +153,7 @@ export const useSettingsSeats = (
 
     return {
       on: person.editing !== 'none',
-      label: editsAriaOf(person.name),
+      note: person.editing === 'lead' ? LEAD_META : null,
       disabled: person.editing === 'lead' || editsBusy,
       toggle: () => {
         const input = { actId, personId: person.personId, name: person.name };
@@ -178,15 +167,28 @@ export const useSettingsSeats = (
     };
   };
 
+  const sheetOf = (row: SeatView): SeatSheet => ({
+    title: seatTitleOf(row.number, row.name),
+    edit: editOf(row),
+    targets: swapsOf(row)
+      ? rows.filter((other) => !sameSeat(other.seat, row.seat)).map((other) => targetOf(other, row))
+      : [],
+  });
+
   const rowOf = (row: SeatView): SettingsSeatRow => ({
     key: row.key,
     number: row.number,
     name: row.name,
     meta: row.person === null ? null : META[row.person.editing],
-    tone: row.person === null ? 'open' : 'held',
-    picked: pickedRow !== null && sameSeat(row.seat, pickedRow.seat),
-    edit: editOf(row),
-    swap: swapOf(row),
+    tone: toneOf(row),
+    openLabel: seatOpenAriaOf(row.number, row.name),
+    open:
+      swapsOf(row) || grantsOf(row)
+        ? () => {
+            setPicked(row.seat);
+            sheets.open(SEAT_SHEET_ID);
+          }
+        : null,
   });
 
   return {
@@ -194,6 +196,7 @@ export const useSettingsSeats = (
     unseatedTitle: unseatedTitleOf(view.unseated.length),
     seated: view.seated.map(rowOf),
     unseated: view.unseated.map(rowOf),
+    sheet: pickedRow === null ? null : sheetOf(pickedRow),
     spread: canSwap
       ? {
           label: holders.length === 0 ? SPREAD_FIRST : SPREAD_AGAIN,

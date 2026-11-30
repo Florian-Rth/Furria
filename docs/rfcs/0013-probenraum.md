@@ -480,7 +480,10 @@ Decided while building (2026-11-29):
 ### Phase 18 — Move-outs and clean-up
 Split on 2026-11-30 into 18a/18b/18c (the four tasks together outgrew the ~120k cap: the sweep alone
 carries 56 orphaned modules plus the leftovers named in 15–17); 18b split again the same day into
-18b (sweep) and 18c (editor refactors), docs/suites/shots became 18d.
+18b (sweep) and 18c (editor refactors), docs/suites/shots became 18d. 18d became a critical page
+review on 2026-11-30 (Florian: "UI UX must be perfect and as simple as possible"); its findings
+outgrew one session, so it split into 18d (stage pictures and member pages), 18e (editor) and 18f
+(docs, suites, shots).
 
 ### Phase 18a — The catalogue next to the running order
 Goal: the planners' catalogue leaves the Probenraum; existing acts can be edited there again.
@@ -526,7 +529,40 @@ Decided while building (2026-11-30):
 - Browser-checked on dev dance 3 at 390×664 (light) and 1180×820 (dark): line, scrub, song tap (song tools), held press, Aufstellung, Weg, Üben strip; no console errors, no writes besides sign-in.
 - From review: exhaustive switch, `seek` required, span-only targets, no lanes on part/step chips, required `pan`/`span`/`lane`/`current`, the redirect component, the shared names hook, the double label, `taps` as one pair, `steps` required on the timeline, unused `sx`. Not taken: splitting the picture mode into formation and way (the shared `FormationContext` keeps the selection when switching), grouping the editor-only wave fields, merging `KkTimeline.Wave` and `Played`, and giving each mode its own strip extras as slots instead of `RehearsalEditStrip`'s optional props (one strip, six callers — a design change, not a cleanup).
 
-### Phase 18d — Docs, suites and shots
+### Phase 18d — Review: stage pictures and member pages
+Goal: every page a member sees is as simple as possible and free of layout faults. (Critical review
+on a cloned dev database with a seeded dance — formations, names, a part and a trainer video —
+shot at 420×740 and 390×664, light and dark.)
+- [x] Small stages: the stage in a 112 px inset (Üben, step sheet, editor mini) fills it — margins scale with the field, no front label, no cue, flat plane — instead of a 60 px plane under an oversized "Publikum"
+- [x] One own colour: your dot, your way, its counts and target are gold everywhere (they were red on the landing, in Üben and in the step thumbnails; red stays for errors); the facing notch is ink
+- [x] One "jetzt": Üben's cue sits once, on the picture (the second one on the stage goes)
+- [x] One orientation: landing, Schritte and the step sheet show the dancers' view like Üben and the editor
+- [x] Step sheet: padded like every sheet, the stage contained in its picture (it overlapped the head and the "Du läufst" line), the trainer video a muted, mirrored loop of just that step without browser controls (Florian, 2026-11-30)
+- [x] Hub rows: the season only when it differs from the group's session (the eyebrow wrapped)
+- [x] Landing: tiles read *Training* / *Auftritt* with the evening's name below (the evening name wrapped as an eyebrow); the meta line drops the step count the Schritte row repeats; the loop shows pips only
+- [x] Schritte: number first, then the picture, then the name (the number floated between); gaps read "noch ohne Schritt" like Üben
+- [x] Einstellungen › Plätze: one tap target per row; a sheet holds "Tauschen mit …" and the "Darf bearbeiten" switch (Florian, 2026-11-30 — the unlabelled pencil read as "edit this row")
+
+Decided while building (2026-11-30):
+- Review stack: the dev database cloned to `furria_review` with its own media copy, branch API and vite (:5140/:3031) and a media worker, so the review could write freely; dance 3 got shapes for every step, five names, a part and a trainer video made from its song.
+- Small stages are a container rule, not a prop: `stage-framing` keeps `min(1.25rem, 6cqw)` / `min(1rem, 6cqh)` room, and in a field ≤ 12rem (`SMALL_FIELD`) the front label is hidden, the plane is flat with a small radius, discs are 0.5rem and the target ring 1rem. Üben's other dancers (`muted`) are a grey disc instead of paper on paper.
+- Own = gold in the stage ink: `own` disc, way and ghost lines, counts and target ring use `warning`; the facing notch is ink; the unused `moving` paint went. Üben's one cue is the picture's `KkRehearsalPractice.Cue` (solid gold); `Stage.Cue`/`KkStageInk.Cue`, the scene's cue side and `cueSideOf` were deleted.
+- Dancers' view everywhere: `formationAt` (rehearsal model) maps to the dancers' view and `RehearsalFormation` draws it so; the dashed centre line left the member pictures (the editor keeps it).
+- Step sheet: `KkVideo.Clip` plays `[offset, offset + step length]` muted and mirrored (`use-clip-loop`: seeks back at the end, stays on the first frame with reduced motion); the stage is `fit="contain"` in both places; the sheet root carries the sheet padding.
+- Landing: *Auftritt* eyebrow with the evening's name as the foot (ellipsised at 390 px); meta "5 Tänzer · 0:53"; pips without the *Aufstellung* label (position text only beyond eight).
+- Einstellungen: rows are `KkRehearsalSettings.SeatButton` (chevron) when the viewer may swap or grant, plain rows otherwise; the seat sheet (`?sheet=rehearsal-settings-seat`) holds the *Darf bearbeiten* switch (locked on with *Gruppenleitung* for leads) and *Tauschen mit* rows (swap icon) — a swap closes the sheet and keeps the undo notice. `KkRehearsalSettings.Edit`/`SeatMark` went; `Swap` stays for *Wer steht hier*.
+- From review: the clip window comes from the model (`RehearsalVideo.fromSeconds`/`toSeconds` — a video starting inside the step looped past its end), the loop checks the end every frame instead of on `timeupdate`, a swap no longer empties the sheet while it slides out, a row opens a sheet only when there is something to swap or grant, one `seatRow` paint for both seat parts, the lead note comes from the hook, gold text via `goldInkOf`, the facing notch hidden in small fields. Not taken: a shared disabled-opacity token, one video element for `Picture` and `Clip`, an elevated `KkChip` instead of the cue part.
+- Found for 18e: *Reihe quer*/*Reihe tief* stack dancers who share a column or row (seen on dance 3), the timeline song meta over the wave, the compact strip with part and video lanes, a video shown off the line, "Gespeichert" on the stage, rail labels over their pictures.
+
+### Phase 18e — Review: the editor
+Goal: the editor is as simple as its member pages and free of layout faults.
+- [ ] Timeline: song name and meta never cover the wave or clip with four lanes; the compact strip (Aufstellung, Weg) keeps a readable wave with part and video lanes
+- [ ] Picture: a video shows only while it covers the line; "Gespeichert" no longer sits on the stage
+- [ ] Aufstellung: rail labels below their pictures; the stage keeps one place across modes; a new dance shows its dancers before the first shape
+- [ ] Formen: *Reihe quer* / *Reihe tief* never stack dancers on one point
+- [ ] Tablet pass (1180×820) and the remaining editor findings
+
+### Phase 18f — Docs, suites and shots
 Goal: the RFC closes with docs in step and every suite green.
 - [ ] CONTEXT.md/ADR cross-check; plan `plan/club-app/probenraum.md` marked done
 - [ ] Full web + backend suites, `pnpm shot` of all Probenraum routes

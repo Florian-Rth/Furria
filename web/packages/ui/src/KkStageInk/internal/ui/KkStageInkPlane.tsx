@@ -6,6 +6,7 @@ import { stretchedSvgSourceOf } from '../../../internal/stretched-svg-source';
 import { KkPhoto } from '../../../KkPhoto';
 import { kkTokens } from '../../../tokens';
 import type { KkStageInkDensity, KkStageInkFrontEdge } from '../../stage-ink-density';
+import { SMALL_FIELD } from '../../stage-ink-density';
 
 const VEIL = '16%';
 
@@ -16,6 +17,7 @@ const surfaces: Record<KkStageInkDensity, (theme: Theme) => CSSObject> = {
     borderRadius: `${kkTokens.radius.base}px`,
     backgroundColor: palette(theme).background.paper,
     boxShadow: kkTokens.shadow.raised,
+    [SMALL_FIELD]: { borderRadius: `${kkTokens.radius.base / 4}px`, boxShadow: 'none' },
   }),
   card: (theme) => ({
     borderRadius: `${kkTokens.radius.base / 2}px`,

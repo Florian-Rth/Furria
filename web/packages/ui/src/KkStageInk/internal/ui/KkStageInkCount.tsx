@@ -25,9 +25,9 @@ export const KkStageInkCount: FC<KkStageInkCountProps> = ({ count }) => (
       fontWeight: 800,
       lineHeight: 1,
       fontVariantNumeric: 'tabular-nums',
-      color: palette(theme).primary.main,
+      color: palette(theme).text.primary,
       backgroundColor: palette(theme).background.paper,
-      boxShadow: `inset 0 0 0 ${kkTokens.line.hair}px ${palette(theme).primary.main}`,
+      boxShadow: `inset 0 0 0 ${kkTokens.line.hair}px ${palette(theme).warning.main}`,
       [SMALL_FIELD]: { display: 'none' },
     })}
   >

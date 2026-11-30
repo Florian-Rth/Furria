@@ -1,7 +1,6 @@
 import type { SpotPath } from '@furria/studio/choreography-motion';
 import type { MixPlayer } from '@furria/studio/mix-player';
 import type { CountMark, TimelineRange } from '@furria/studio/music-timeline';
-import { cueTextOf } from '@furria/studio/practice-copy';
 import type { StageScene } from '@furria/studio/practice-stage';
 import { Stage } from '@furria/studio/Stage';
 import type { StudioStep } from '@furria/studio/studio-schemas';
@@ -40,16 +39,6 @@ export const PracticeStageScene: FC<PracticeStageSceneProps> = ({
       glide={gliding}
     />
   ));
-  const cue =
-    frame.cue === null || frame.own === null ? null : (
-      <Stage.Cue
-        x={frame.own.x}
-        y={frame.own.y}
-        text={cueTextOf(frame.cue)}
-        tone={frame.cue.tone}
-        side={frame.cueSide}
-      />
-    );
   const way = frame.way === null ? null : <Stage.Path points={frame.way.points} kind="way" />;
   const wayMarks = frame.way === null ? [] : frame.way.marks;
   const counts = wayMarks.map((mark) => (
@@ -70,7 +59,6 @@ export const PracticeStageScene: FC<PracticeStageSceneProps> = ({
       <Stage.Path points={frame.ghost} kind="ghost" />
       {ghostTarget}
       {dots}
-      {cue}
     </>
   );
 };

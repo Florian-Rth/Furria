@@ -9,6 +9,7 @@ import { SETTINGS_TITLE } from '../settings-copy';
 import { RehearsalSettingsBody } from './RehearsalSettingsBody';
 import { RehearsalSettingsHelp } from './RehearsalSettingsHelp';
 import { RehearsalSettingsNameSheet } from './RehearsalSettingsNameSheet';
+import { RehearsalSettingsSeatSheet } from './RehearsalSettingsSeatSheet';
 import { RehearsalSettingsSpreadSheet } from './RehearsalSettingsSpreadSheet';
 
 interface RehearsalSettingsPageProps {
@@ -19,6 +20,7 @@ interface RehearsalSettingsPageProps {
 export const RehearsalSettingsPage: FC<RehearsalSettingsPageProps> = ({ actId, search }) => {
   const settings = useRehearsalSettings(actId, search);
   const help = toScreenHelp(<RehearsalSettingsHelp />);
+  const seatSheet = settings.seats?.sheet ?? null;
   const screen =
     settings.landingPath === null ? (
       <KkScreen kind="detail" title={SETTINGS_TITLE} origin={settings.origin} help={help}>
@@ -30,6 +32,7 @@ export const RehearsalSettingsPage: FC<RehearsalSettingsPageProps> = ({ actId, s
         />
         <RehearsalSettingsNameSheet flow={settings.nameFlow} />
         <RehearsalSettingsSpreadSheet spread={settings.spread} />
+        <RehearsalSettingsSeatSheet sheet={seatSheet} />
       </KkScreen>
     ) : (
       <Navigate to={settings.landingPath} search={settings.originSearch} replace />

@@ -1,5 +1,4 @@
 import { KkStageInkCount } from './internal/ui/KkStageInkCount';
-import { KkStageInkCue } from './internal/ui/KkStageInkCue';
 import { KkStageInkDisc } from './internal/ui/KkStageInkDisc';
 import { KkStageInkEcho } from './internal/ui/KkStageInkEcho';
 import { KkStageInkFront } from './internal/ui/KkStageInkFront';
@@ -10,7 +9,6 @@ import { KkStageInkName } from './internal/ui/KkStageInkName';
 import { KkStageInkPlane } from './internal/ui/KkStageInkPlane';
 import { KkStageInkRing } from './internal/ui/KkStageInkRing';
 
-export type { KkStageInkCueSide, KkStageInkCueTone } from './internal/ui/KkStageInkCue';
 export type { KkStageInkLineKind, KkStageInkPoint } from './internal/ui/KkStageInkLine';
 export type {
   KkStageInkDensity,
@@ -21,7 +19,6 @@ export type {
 
 export const KkStageInk = Object.assign(KkStageInkPlane, {
   Count: KkStageInkCount,
-  Cue: KkStageInkCue,
   Disc: KkStageInkDisc,
   Echo: KkStageInkEcho,
   Front: KkStageInkFront,

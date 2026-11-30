@@ -2,13 +2,12 @@ import type { SpotPath } from '@furria/studio/choreography-motion';
 import type { MixPlayer } from '@furria/studio/mix-player';
 import type { CountMark, TimelineRange } from '@furria/studio/music-timeline';
 import { stepRangeOf } from '@furria/studio/music-timeline';
-import type { CueSide, StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
-import { cueSideOf, stageDotsAt, viewRouteOf } from '@furria/studio/practice-stage';
+import type { StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
+import { stageDotsAt, viewRouteOf } from '@furria/studio/practice-stage';
 import type { StepWay } from '@furria/studio/practice-step-way';
 import { stepWayOf } from '@furria/studio/practice-step-way';
 import { shownStepOf } from '@furria/studio/practice-stepping';
-import type { OwnCue } from '@furria/studio/practice-way';
-import { cueOf, ownWayAt } from '@furria/studio/practice-way';
+import { ownWayAt } from '@furria/studio/practice-way';
 import type { StudioStep } from '@furria/studio/studio-schemas';
 import { usePlaybackSeconds } from '@furria/studio/use-playback-seconds';
 
@@ -18,9 +17,6 @@ export interface PracticeSceneFrame {
   dots: StageDot[];
   ghost: ViewShare[];
   way: StepWay | null;
-  cue: OwnCue | null;
-  own: StageDot | null;
-  cueSide: CueSide;
 }
 
 export const usePracticeScene = (
@@ -37,7 +33,6 @@ export const usePracticeScene = (
   const route = way === null || way.phase === 'still' ? null : way.route;
 
   const ghost = route === null ? NO_ROUTE : viewRouteOf(route, scene.stage);
-  const own = dots.find((dot) => dot.kind === 'own') ?? null;
   const step = shownStepOf(steps, seconds);
   const stepRange = step === null ? null : stepRangeOf(step);
 
@@ -48,8 +43,5 @@ export const usePracticeScene = (
       ownPath === null || stepRange === null
         ? null
         : stepWayOf(ownPath, marks, stepRange, seconds, scene.stage),
-    cue: way === null ? null : cueOf(way),
-    own,
-    cueSide: own === null ? 'above' : cueSideOf(own, ghost),
   };
 };

@@ -7,37 +7,28 @@ interface RehearsalSettingsSeatProps {
 }
 
 export const RehearsalSettingsSeat: FC<RehearsalSettingsSeatProps> = ({ row }) => {
-  const mark = row.picked ? <KkRehearsalSettings.SeatMark /> : null;
-  const edit =
-    row.edit === null ? null : (
-      <KkRehearsalSettings.Edit
-        on={row.edit.on}
-        label={row.edit.label}
-        disabled={row.edit.disabled}
-        onToggle={row.edit.toggle}
-      />
+  if (row.open === null) {
+    return (
+      <KkRehearsalSettings.Seat>
+        <KkRehearsalSettings.SeatLabel
+          number={row.number}
+          name={row.name}
+          meta={row.meta}
+          tone={row.tone}
+        />
+      </KkRehearsalSettings.Seat>
     );
-  const swap =
-    row.swap === null ? null : (
-      <KkRehearsalSettings.Swap
-        label={row.swap.label}
-        ariaLabel={row.swap.ariaLabel}
-        disabled={row.swap.disabled}
-        onSwap={row.swap.swap}
-      />
-    );
+  }
 
   return (
-    <KkRehearsalSettings.Seat>
-      {mark}
-      <KkRehearsalSettings.SeatLabel
-        number={row.number}
-        name={row.name}
-        meta={row.meta}
-        tone={row.tone}
-      />
-      {edit}
-      {swap}
-    </KkRehearsalSettings.Seat>
+    <KkRehearsalSettings.SeatButton
+      number={row.number}
+      name={row.name}
+      meta={row.meta}
+      tone={row.tone}
+      icon="chevron"
+      ariaLabel={row.openLabel}
+      onSelect={row.open}
+    />
   );
 };

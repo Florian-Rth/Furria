@@ -25,6 +25,7 @@ export const PRACTICE_LABEL = 'Üben';
 export const NO_MUSIC_HINT = 'Musik fehlt';
 export const ADD_MUSIC_LABEL = 'Musik hinzufügen';
 export const TRAINING_EYEBROW = 'Training';
+export const APPEARANCE_EYEBROW = 'Auftritt';
 export const STEPS_TITLE = 'Schritte';
 export const STEPS_LABEL = 'Schritte nach Teilen';
 export const LOOP_LABEL = 'Aufstellung';
@@ -74,13 +75,12 @@ const countedOf = (count: number, one: string, many: string): string =>
 
 export const landingMetaOf = (
   dancers: number,
-  steps: number,
   danceEnd: number | null,
   hasMusic: boolean,
 ): string =>
   [
     `${dancers} Tänzer`,
-    hasMusic ? countedOf(steps, 'Schritt', 'Schritte') : 'keine Musik',
+    hasMusic ? null : 'keine Musik',
     hasMusic && danceEnd !== null ? clockOf(danceEnd) : null,
   ]
     .filter((piece) => piece !== null)
@@ -115,7 +115,7 @@ export const eightsTextOf = (counts: StepEights | null): string => {
 };
 
 export const gapTextOf = (range: TimelineRange): string =>
-  `${rangeTextOf(range)} · noch ohne Schritte`;
+  `${rangeTextOf(range)} · noch ohne Schritt`;
 
 export const stepContextOf = (
   partName: string | null,

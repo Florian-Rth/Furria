@@ -1,6 +1,7 @@
 import type { Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
+import { goldInkOf } from '../../../internal/gold-ink';
 import { kkTokens } from '../../../tokens';
 import { SMALL_FIELD } from '../../stage-ink-density';
 
@@ -25,7 +26,7 @@ export const KkStageInkName: FC<KkStageInkNameProps> = ({ name, absent }) => (
       fontWeight: 800,
       borderRadius: `${kkTokens.radius.pill}px`,
       backgroundColor: `color-mix(in srgb, ${palette(theme).background.default} 70%, transparent)`,
-      color: absent ? palette(theme).warning.main : palette(theme).text.primary,
+      ...(absent ? goldInkOf(theme) : { color: palette(theme).text.primary }),
       textDecoration: absent ? 'line-through' : 'none',
       [SMALL_FIELD]: { display: 'none' },
     })}

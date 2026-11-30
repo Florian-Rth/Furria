@@ -44,8 +44,10 @@ export const SPOTS_LATER_LABEL = 'Später';
 export const SPOTS_NO_MEMBERS = 'Die Gruppe hat noch keine Mitglieder.';
 export const SHEET_CLOSE = 'Schließen';
 
-export const toRoomEyebrow = (sessionYear: number): string =>
-  `${ROOMS_LABEL}${FACT_SEPARATOR}${sessionShortLabelOf(sessionYear)}`;
+export const toRoomEyebrow = (sessionYear: number, relevantSessionYear: number): string =>
+  sessionYear === relevantSessionYear
+    ? ROOMS_LABEL
+    : `${ROOMS_LABEL}${FACT_SEPARATOR}${sessionShortLabelOf(sessionYear)}`;
 
 export const toPastEyebrow = (dance: GroupDance): string =>
   dance.archived

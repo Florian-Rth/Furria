@@ -38,7 +38,7 @@ export const formationAt = (
       return [];
     }
 
-    const point = viewPointOf(pose.position, stage, 'audience');
+    const point = viewPointOf(pose.position, stage, 'dancers');
 
     return [
       {

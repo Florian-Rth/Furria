@@ -15,9 +15,10 @@ export const UNSEATED_LABEL = 'Ohne Platz';
 export const OPEN_SPOT = 'frei';
 export const LEAD_META = 'Gruppenleitung';
 export const EDITS_META = 'darf bearbeiten';
-export const SWAP_LABEL = 'tauschen';
-export const SWAP_CANCEL = 'Abbrechen';
-export const SWAP_CANCEL_ARIA = 'Tauschen abbrechen';
+export const SEAT_SHEET_ID = 'rehearsal-settings-seat';
+export const SWAP_WITH = 'Tauschen mit';
+export const MAY_EDIT = 'Darf bearbeiten';
+export const SEAT_CLOSE = 'Schließen';
 export const UNDO_LABEL = 'Rückgängig';
 export const UNDONE_MESSAGE = 'Rückgängig gemacht.';
 
@@ -28,17 +29,17 @@ export const seatsTitleOf = (count: number): string => `${SEATS_LABEL}${COUNT_SE
 export const unseatedTitleOf = (count: number): string =>
   `${UNSEATED_LABEL}${COUNT_SEPARATOR}${count}`;
 
-export const swapTargetOf = (pickedName: string): string => `mit ${pickedName}`;
-
-export const swapAriaOf = (name: string): string => `${name} tauschen`;
+export const seatTitleOf = (number: number | null, name: string): string =>
+  number === null ? name : `Platz ${number} · ${name}`;
 
 export const swapTargetAriaOf = (name: string, pickedName: string): string =>
-  `${name} mit ${pickedName} tauschen`;
+  `${pickedName} mit ${name} tauschen`;
+
+export const seatOpenAriaOf = (number: number | null, name: string): string =>
+  `${seatTitleOf(number, name)} – tauschen und Rechte`;
 
 export const swappedMessageOf = (first: string, second: string): string =>
   `Getauscht: ${first} ↔ ${second}`;
-
-export const editsAriaOf = (name: string): string => `${name} darf bearbeiten`;
 
 export const spreadActionOf = (count: number): string =>
   count === 1 ? '1 Platz verteilen' : `${count} Plätze verteilen`;

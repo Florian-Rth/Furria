@@ -3,7 +3,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
 import { kkTokens } from '../../../tokens';
-import { thumbFrame } from '../steps-paint';
+import { numberColumn, thumbFrame } from '../steps-paint';
 
 const ROW_HEIGHT = 6;
 
@@ -23,6 +23,7 @@ export const KkRehearsalStepsGap: FC<KkRehearsalStepsGapProps> = ({ text }) => (
       pr: 1.5,
     })}
   >
+    <Box aria-hidden sx={numberColumn} />
     <Box
       aria-hidden
       sx={[

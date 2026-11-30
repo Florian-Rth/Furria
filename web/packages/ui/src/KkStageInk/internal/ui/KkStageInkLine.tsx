@@ -41,7 +41,7 @@ export const KkStageInkLine: FC<KkStageInkLineProps> = ({ points, kind }) => {
         overflow: 'visible',
         pointerEvents: 'none',
         fill: 'none',
-        stroke: palette(theme).primary.main,
+        stroke: palette(theme).warning.main,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
         transition: 'opacity 280ms ease-out',

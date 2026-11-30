@@ -70,26 +70,6 @@ export const stageDotsAt = (scene: StageScene, seconds: number): StageDot[] =>
     })
     .sort((left, right) => kindOrder[left.kind] - kindOrder[right.kind]);
 
-export type CueSide = 'above' | 'below';
-
-const NEAR_FRONT_SHARE = 0.2;
-const LEVEL_TOLERANCE = 0.01;
-
-export const cueSideOf = (own: ViewShare, route: readonly ViewShare[]): CueSide => {
-  const target = route.at(-1);
-  const rise = target === undefined ? 0 : own.y - target.y;
-
-  if (rise > LEVEL_TOLERANCE) {
-    return 'below';
-  }
-
-  if (rise < -LEVEL_TOLERANCE) {
-    return 'above';
-  }
-
-  return own.y < NEAR_FRONT_SHARE ? 'below' : 'above';
-};
-
 export interface StageSummary {
   own: number | null;
   open: number[];

@@ -1,6 +1,5 @@
 import { StageRoot } from './internal/layout/StageRoot';
 import { StageCount } from './internal/ui/StageCount';
-import { StageCue } from './internal/ui/StageCue';
 import { StageDot } from './internal/ui/StageDot';
 import { StageEcho } from './internal/ui/StageEcho';
 import { StageGrid } from './internal/ui/StageGrid';
@@ -15,7 +14,6 @@ export type { StageWork } from './stage-work';
 
 export const Stage = Object.assign(StageRoot, {
   Count: StageCount,
-  Cue: StageCue,
   Dot: StageDot,
   Echo: StageEcho,
   Grid: StageGrid,

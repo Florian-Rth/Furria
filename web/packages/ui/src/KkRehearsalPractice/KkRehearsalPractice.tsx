@@ -8,6 +8,7 @@ import { KkRehearsalPracticePicture } from './internal/layout/KkRehearsalPractic
 import { KkRehearsalPracticeRoot } from './internal/layout/KkRehearsalPracticeRoot';
 import { KkRehearsalPracticeStrip } from './internal/layout/KkRehearsalPracticeStrip';
 import { KkRehearsalPracticeCounts } from './internal/ui/KkRehearsalPracticeCounts';
+import { KkRehearsalPracticeCue } from './internal/ui/KkRehearsalPracticeCue';
 import { KkRehearsalPracticeGap } from './internal/ui/KkRehearsalPracticeGap';
 import { KkRehearsalPracticeKey } from './internal/ui/KkRehearsalPracticeKey';
 import { KkRehearsalPracticeMenuRow } from './internal/ui/KkRehearsalPracticeMenuRow';
@@ -25,6 +26,7 @@ export const KkRehearsalPractice = Object.assign(KkRehearsalPracticeRoot, {
   Layer: KkRehearsalLayer,
   Swap: KkRehearsalSwap,
   Corner: KkRehearsalPracticeCorner,
+  Cue: KkRehearsalPracticeCue,
   Line: KkRehearsalPracticeLine,
   Place: KkRehearsalPracticePlace,
   Gap: KkRehearsalPracticeGap,

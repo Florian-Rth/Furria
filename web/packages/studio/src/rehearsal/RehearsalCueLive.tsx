@@ -5,7 +5,7 @@ import { cueTextOf } from '@furria/studio/practice-copy';
 import { cueCountOf, cueOfCount } from '@furria/studio/practice-cue';
 import { cueOf, ownWayAt } from '@furria/studio/practice-way';
 import { usePlaybackSelection } from '@furria/studio/use-playback-seconds';
-import { KkChip } from '@furria/ui/KkChip';
+import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
 
 interface RehearsalCueLiveProps {
@@ -27,9 +27,5 @@ export const RehearsalCueLive: FC<RehearsalCueLiveProps> = ({ player, ownPath, m
 
   const text = cueTextOf(cue);
 
-  return (
-    <KkChip tone="gold" size="small">
-      {text}
-    </KkChip>
-  );
+  return <KkRehearsalPractice.Cue text={text} />;
 };

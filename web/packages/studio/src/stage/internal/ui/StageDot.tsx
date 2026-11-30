@@ -32,7 +32,6 @@ interface StageDotProps {
   kind: KkStageInkDiscKind;
   density?: KkStageInkDensity;
   muted?: boolean;
-  moving?: boolean;
   turn?: number | null;
   name?: string | null;
   nameSide?: StageNameSide;
@@ -51,7 +50,6 @@ export const StageDot: FC<StageDotProps> = ({
   kind,
   density = 'full',
   muted = false,
-  moving = false,
   turn = null,
   name = null,
   nameSide = 'none',
@@ -113,7 +111,6 @@ export const StageDot: FC<StageDotProps> = ({
           density={density}
           number={number}
           muted={muted}
-          moving={moving}
           turn={turn}
           selected={selected}
           lifted={lifted}

@@ -18,7 +18,6 @@ import {
   NEW_DANCE_LABEL,
   RETRY_LABEL,
   ROOMS_LABEL,
-  toRoomEyebrow,
 } from '../hub-dances-copy';
 import type { GroupHub } from '../schemas';
 import { HubDanceInfoSheet } from './HubDanceInfoSheet';
@@ -61,14 +60,19 @@ export const HubDancesPanel: FC<HubDancesPanelProps> = ({ hub, canCreate }) => {
   }
 
   const hasCurrent = dances.current.length > 0;
-  const emptyEyebrow = toRoomEyebrow(dances.relevantSessionYear);
   const generalInfo = { label: INFO_LABEL, onClick: showGeneralInfo };
   const rooms = dances.current.map((dance) => (
-    <HubDanceRoom key={dance.actId} dance={dance} groupId={hub.groupId} onInfo={info.show} />
+    <HubDanceRoom
+      key={dance.actId}
+      dance={dance}
+      groupId={hub.groupId}
+      relevantSessionYear={dances.relevantSessionYear}
+      onInfo={info.show}
+    />
   ));
   const emptyRoom = hasCurrent ? null : (
     <KkRehearsalRooms.EmptyRoom
-      eyebrow={emptyEyebrow}
+      eyebrow={ROOMS_LABEL}
       badge={BETA_BADGE}
       name={EMPTY_ROOM_NAME}
       info={generalInfo}

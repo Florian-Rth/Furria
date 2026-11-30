@@ -8,16 +8,11 @@ const MOST_PIPS = 8;
 const DIM_PIP = 0.2;
 
 interface KkRehearsalLandingPipsProps {
-  label: string;
   count: number;
   index: number;
 }
 
-export const KkRehearsalLandingPips: FC<KkRehearsalLandingPipsProps> = ({
-  label,
-  count,
-  index,
-}) => {
+export const KkRehearsalLandingPips: FC<KkRehearsalLandingPipsProps> = ({ count, index }) => {
   const shown = count <= MOST_PIPS;
   const pips = shown
     ? Array.from({ length: count }, (_, pip) => (
@@ -35,7 +30,11 @@ export const KkRehearsalLandingPips: FC<KkRehearsalLandingPipsProps> = ({
         />
       ))
     : null;
-  const text = shown ? label : `${label} ${index + 1}/${count}`;
+  const position = shown ? null : (
+    <KkEyebrow tone="muted">
+      {index + 1}/{count}
+    </KkEyebrow>
+  );
 
   return (
     <Stack
@@ -51,9 +50,7 @@ export const KkRehearsalLandingPips: FC<KkRehearsalLandingPipsProps> = ({
       })}
     >
       {pips}
-      <KkEyebrow tone="muted" sx={{ ml: 0.5 }}>
-        {text}
-      </KkEyebrow>
+      {position}
     </Stack>
   );
 };

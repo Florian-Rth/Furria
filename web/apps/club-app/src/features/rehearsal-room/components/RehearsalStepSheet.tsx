@@ -51,7 +51,6 @@ export const RehearsalStepSheet: FC<RehearsalStepSheetProps> = ({
 }) => {
   const { step } = sheet;
   const places = stepPlacesOf(step.video !== null, picture);
-  const stageDensity = places.stage === 'main' ? 'full' : 'thumb';
   const swapLabel = places.stage === 'inset' ? SHOW_STAGE : SHOW_VIDEO;
   const openPrevious = switcherOf(sheet.previousId, onSwitch);
   const openNext = switcherOf(sheet.nextId, onSwitch);
@@ -103,7 +102,8 @@ export const RehearsalStepSheet: FC<RehearsalStepSheetProps> = ({
               stage={stage}
               dots={step.dots}
               way={step.ownWay}
-              density={stageDensity}
+              density="full"
+              fit="contain"
               frontLabel={AUDIENCE}
             />
           </KkRehearsalStep.Layer>
