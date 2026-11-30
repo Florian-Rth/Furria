@@ -92,6 +92,11 @@ export const PART_ENDS_HERE = 'Teil endet hier';
 export const PART_NAME = 'Name des Teils';
 export const PART_DISSOLVE = 'Teil auflösen';
 export const PART_NAME_TITLE = 'Teil benennen';
+export const SONG_NAME_TITLE = 'Song benennen';
+export const VIDEO_NAME_TITLE = 'Video benennen';
+export const SONG_RENAMED = 'Song umbenannt';
+export const VIDEO_RENAMED = 'Video umbenannt';
+export const RENAME = 'Name';
 export const PART_CREATE = 'Anlegen';
 export const STEP_DELETE = 'Löschen';
 export const BORDER_FITS = 'Passt';
@@ -524,3 +529,6 @@ export const UNDO_ACTION_ICON: Record<UndoAction, KkIconName> = {
   undo: 'undo',
   check: 'visibility',
 };
+
+export const undoLabelOf = (text: string, fact: string | null, action: UndoAction): string =>
+  [text, fact, UNDO_ACTION_TEXT[action]].filter((piece) => piece !== null).join(' · ');

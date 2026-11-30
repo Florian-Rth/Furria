@@ -125,6 +125,26 @@ public sealed class ActSongService
         return Result.Success();
     }
 
+    public async Task<Result> RenameAsync(
+        int accountId,
+        ActSongNameCommand command,
+        CancellationToken ct
+    )
+    {
+        var editable = await _gate.EditableStudioAsync(accountId, command.ActId, ct);
+        if (!editable.IsSuccess)
+            return editable;
+
+        var renamed = await _dbContext
+            .ActSongs.Where(song => song.Id == command.SongId && song.ActId == command.ActId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(song => song.Name, NameOf(command.Name)),
+                ct
+            );
+
+        return renamed == 0 ? Result.NotFound(UnknownSongMessage) : Result.Success();
+    }
+
     public async Task<Result<int>> SplitAsync(
         int accountId,
         SplitActSongCommand command,
@@ -270,6 +290,7 @@ public sealed class ActSongService
             EndSeconds = song.EndSeconds,
             FirstBeatSeconds = song.FirstBeatSeconds,
             TempoBpm = song.TempoBpm,
+            Name = song.Name,
         };
 
     [Pure]
@@ -279,4 +300,8 @@ public sealed class ActSongService
         : MusicFile.IsPastTheEnd(cut.FirstBeatSeconds, durationSeconds)
             ? Result.Validation(FirstBeatPastEndMessage)
         : null;
+
+    [Pure]
+    private static string? NameOf(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? null : name.Trim();
 }

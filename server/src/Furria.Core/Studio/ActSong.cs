@@ -7,6 +7,8 @@ public sealed class ActSong
 {
     public const int MostPerAct = 100;
 
+    public const int NameLength = 80;
+
     public int Id { get; set; }
 
     public int ActId { get; set; }
@@ -22,6 +24,8 @@ public sealed class ActSong
     public double? FirstBeatSeconds { get; set; }
 
     public double? TempoBpm { get; set; }
+
+    public string? Name { get; set; }
 
     public Act? Act { get; set; }
 

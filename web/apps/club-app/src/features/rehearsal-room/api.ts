@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useStudioWriteFailure } from '@/features/act-studio/hooks/use-studio-write-failure';
 import {
   requestSongAdd,
+  requestSongName,
   requestSongOrder,
   requestSongRemoval,
   requestSongSettings,
@@ -128,8 +129,14 @@ export interface SongAdding {
   beforeSongId: number | null;
 }
 
+export interface SongNameWrite {
+  songId: number;
+  name: string | null;
+}
+
 export interface SongWrites {
   cut: UseMutationResult<void, Error, SongCutWrite>;
+  rename: UseMutationResult<void, Error, SongNameWrite>;
   split: UseMutationResult<SplitSong, Error, SongSplitInput>;
   unsplit: UseMutationResult<void, Error, SongUnsplit>;
   order: UseMutationResult<void, Error, readonly number[]>;
@@ -247,6 +254,13 @@ export const useSongWrites = (actId: number): SongWrites => {
     notice,
     key,
   });
+  const rename = useApiMutation({
+    request: ({ songId, name }: SongNameWrite, accessToken) =>
+      throughStudioEditor(actId, () => requestSongName(actId, songId, name, accessToken)),
+    changes: SONG_CHANGES,
+    notice,
+    key,
+  });
   const split = useApiMutation({
     request: (input: SongSplitInput, accessToken) =>
       throughStudioEditor(actId, () => requestSongSplit(actId, input, accessToken)),
@@ -321,7 +335,7 @@ export const useSongWrites = (actId: number): SongWrites => {
     key,
   });
 
-  return { cut, split, unsplit, order, add, remove, bringBack, replace, unreplace };
+  return { cut, rename, split, unsplit, order, add, remove, bringBack, replace, unreplace };
 };
 
 export const useSpotWrites = (actId: number): UseMutationResult<void, Error, SpotHolders> => {

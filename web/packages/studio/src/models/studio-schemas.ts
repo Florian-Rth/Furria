@@ -99,6 +99,7 @@ type StudioSongSchema = z.ZodObject<{
   state: typeof MediaItemStateSchema;
   durationSeconds: z.ZodNullable<z.ZodNumber>;
   fileName: z.ZodString;
+  name: z.ZodNullable<z.ZodString>;
   urls: AudioUrlsSchema;
 }>;
 
@@ -170,6 +171,7 @@ export const createStudioSchemas = ({
     state: MediaItemStateSchema,
     durationSeconds: z.number().nullable(),
     fileName: z.string(),
+    name: z.string().nullable(),
     urls: AudioUrlsSchema,
   });
   const StudioPersonSchema = z.object({

@@ -28,6 +28,7 @@ const song = (
   state: 'ready' as const,
   durationSeconds: 90,
   fileName: 'song.mp3',
+  name: null,
   urls,
 });
 

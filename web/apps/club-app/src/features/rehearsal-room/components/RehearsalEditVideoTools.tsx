@@ -3,13 +3,16 @@ import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
 import {
   EDITOR_TOOLS_LABEL,
+  RENAME,
   VIDEO_CHECK,
   VIDEO_DELETE,
   VIDEO_PREFER,
   VIDEO_UNSELECT,
   VIDEO_UNSURE,
 } from '../edit-copy';
+import { useNaming } from '../hooks/use-naming';
 import { useVideoTools } from '../hooks/use-video-tools';
+import { RehearsalEditNaming } from './RehearsalEditNaming';
 
 interface RehearsalEditVideoToolsProps {
   video: StudioVideo;
@@ -21,6 +24,10 @@ export const RehearsalEditVideoTools: FC<RehearsalEditVideoToolsProps> = ({
   onUnselect,
 }) => {
   const tools = useVideoTools(video, onUnselect);
+  const naming = useNaming();
+  const rename = (): void => {
+    naming.start({ kind: 'video', videoId: video.videoId, name: video.name });
+  };
   const unsure = tools.unsure ? <KkRehearsalEditor.Fact text={VIDEO_UNSURE} tone="gold" /> : null;
 
   return (
@@ -45,6 +52,7 @@ export const RehearsalEditVideoTools: FC<RehearsalEditVideoToolsProps> = ({
           disabled={tools.preferLocked}
           onPress={tools.prefer}
         />
+        <KkRehearsalEditor.Tile icon="text" text={RENAME} disabled={tools.busy} onPress={rename} />
         <KkRehearsalEditor.Tile
           icon="delete"
           text={VIDEO_DELETE}
@@ -52,6 +60,7 @@ export const RehearsalEditVideoTools: FC<RehearsalEditVideoToolsProps> = ({
           onPress={tools.remove}
         />
       </KkRehearsalEditor.Row>
+      <RehearsalEditNaming flow={naming} />
     </KkRehearsalEditor.Tools>
   );
 };

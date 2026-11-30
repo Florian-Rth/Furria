@@ -18,6 +18,7 @@ const song = (songId: number, position: number, startSeconds: number, endSeconds
   state: 'ready' as const,
   durationSeconds: 90,
   fileName: 'song.mp3',
+  name: null,
   urls,
 });
 

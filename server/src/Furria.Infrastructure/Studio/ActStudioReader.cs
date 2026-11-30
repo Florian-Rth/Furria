@@ -75,6 +75,7 @@ public sealed class ActStudioReader
                 song.MediaItem!.State,
                 song.MediaItem.DurationSeconds,
                 song.MediaItem.OriginalFileName,
+                song.Name,
                 AnalysedFirstBeat = song.MediaItem.Audio == null
                     ? null
                     : song.MediaItem.Audio.FirstBeatSeconds,
@@ -98,6 +99,7 @@ public sealed class ActStudioReader
                 State = row.State,
                 DurationSeconds = row.DurationSeconds,
                 FileName = row.OriginalFileName,
+                Name = row.Name,
                 Urls = AudioUrlsOf(row.MediaItemId, owner),
             }),
         ];

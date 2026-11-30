@@ -413,7 +413,8 @@ public sealed class ActSongReplacementService
                             song.StartSeconds,
                             song.EndSeconds,
                             song.FirstBeatSeconds,
-                            song.TempoBpm
+                            song.TempoBpm,
+                            song.Name
                         ),
                         song.ActId,
                         song.MediaItem!.StorageKey,
@@ -590,6 +591,7 @@ public sealed class ActSongReplacementService
             EndSeconds = cut.EndSeconds,
             FirstBeatSeconds = replacement.NewFirstBeatSeconds(first.Snapshot.FirstBeatSeconds),
             TempoBpm = replacement.NewTempoBpm(first.Snapshot.TempoBpm),
+            Name = first.Snapshot.Name,
         };
     }
 
@@ -605,6 +607,7 @@ public sealed class ActSongReplacementService
             EndSeconds = snapshot.EndSeconds,
             FirstBeatSeconds = snapshot.FirstBeatSeconds,
             TempoBpm = snapshot.TempoBpm,
+            Name = snapshot.Name,
         };
 
     [Pure]

@@ -11,7 +11,7 @@ import { STEP_BORDER_TOLERANCE_SECONDS } from '@furria/studio/step-borders';
 import { unnamedStepNameOf } from '@furria/studio/step-names';
 import type { LooseStep, ReturnSlot, StepReturn } from '@furria/studio/step-return';
 import { looseStepsOf, stepReturnOf } from '@furria/studio/step-return';
-import { songNameOf, uploadMetaOf } from '@furria/studio/studio-copy';
+import { songTitleOf, uploadMetaOf } from '@furria/studio/studio-copy';
 import type {
   Studio,
   StudioPart,
@@ -71,7 +71,7 @@ export const chainSongsOf = (studio: Studio): ChainSong[] =>
             song,
             segment,
             number: index + 1,
-            name: songNameOf(song.fileName),
+            name: songTitleOf(song),
             meta: songMetaTextOf(
               segment.timelineEnd - segment.timelineStart,
               songStepCountOf(studio, segment),

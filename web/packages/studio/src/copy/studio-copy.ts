@@ -12,6 +12,13 @@ export const STUDIO_VIDEO_ACCEPT = 'video/*';
 
 export const songNameOf = (fileName: string): string => fileName.replace(/\.[a-z0-9]+$/i, '');
 
+export interface NamedSong {
+  name: string | null;
+  fileName: string;
+}
+
+export const songTitleOf = (song: NamedSong): string => song.name ?? songNameOf(song.fileName);
+
 export const STUDIO_CUT_START = 'Anfang';
 export const STUDIO_CUT_END = 'Ende';
 

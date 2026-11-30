@@ -236,6 +236,19 @@ export const requestVideoName = (
     accessToken,
   });
 
+export const requestSongName = (
+  actId: number,
+  songId: number,
+  name: string | null,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`${songsPathOf(actId)}/${songId}/name`, {
+    method: 'PUT',
+    body: { name },
+    schema: NoContentSchema,
+    accessToken,
+  });
+
 export const requestVideoStart = (
   actId: number,
   { videoId, startSeconds }: VideoStartInput,

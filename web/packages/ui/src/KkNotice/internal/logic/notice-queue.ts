@@ -10,6 +10,7 @@ export interface KkNoticeQueue {
 }
 
 const lifetimes: Record<KkNoticeTone, number> = { success: 5000, info: 5000, error: 8000 };
+const ANSWER_LIFETIME_MS = 8000;
 
 export const EMPTY_NOTICE_QUEUE: KkNoticeQueue = { entries: [], isOpen: false };
 
@@ -22,11 +23,13 @@ export const awaitsAnswer = (notice: KkNoticeRequest): boolean =>
 export const noticeLifetimeMs = (queue: KkNoticeQueue): number | null => {
   const entry = currentNotice(queue);
 
-  if (entry === null || !queue.isOpen || awaitsAnswer(entry)) {
+  if (entry === null || !queue.isOpen || entry.detail !== undefined) {
     return null;
   }
 
-  return lifetimes[entry.tone];
+  return awaitsAnswer(entry)
+    ? Math.max(ANSWER_LIFETIME_MS, lifetimes[entry.tone])
+    : lifetimes[entry.tone];
 };
 
 const waitsAlready = (queue: KkNoticeQueue, entry: KkNoticeEntry): boolean =>

@@ -1,5 +1,5 @@
 import type { HistoryRecord } from '@furria/studio/edit-history';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CHANGE_TEXT } from '@/features/act-studio/undo-copy';
 
 export type UndoAction = 'undo' | 'check';
@@ -30,6 +30,8 @@ export interface EditorUndo {
   clear: () => void;
   undo: () => void;
 }
+
+const SHOWN_MS = 6000;
 
 const latestDoneOf = (history: readonly HistoryRecord[]): HistoryRecord | null =>
   history.find((record) => !record.undone) ?? null;
@@ -70,6 +72,20 @@ export const useEditorUndo = (
     }
     setName(null);
   }
+
+  useEffect(() => {
+    if (current === null || busy) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setCurrent(null);
+    }, SHOWN_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [current, busy]);
 
   return {
     shown:

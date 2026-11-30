@@ -13,6 +13,7 @@ const songOf = (songId: number, position: number, firstBeat: number | null = 0.5
   state: 'ready',
   durationSeconds: 90,
   fileName: `song-${songId}.mp3`,
+  name: null,
   urls: { normalised: '/n', preview: '/p', peaks: '/k' },
 });
 

@@ -106,6 +106,7 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             State = song.State,
             DurationSeconds = song.DurationSeconds,
             FileName = song.FileName,
+            Name = song.Name,
             Urls = ToDto(song.Urls),
         };
 
@@ -319,6 +320,8 @@ public sealed record StudioSongDto
     public required double? DurationSeconds { get; init; }
 
     public required string FileName { get; init; }
+
+    public required string? Name { get; init; }
 
     public required StudioAudioUrlsDto Urls { get; init; }
 }

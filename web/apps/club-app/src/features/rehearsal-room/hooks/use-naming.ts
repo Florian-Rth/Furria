@@ -10,24 +10,48 @@ import {
   PART_NAME_TITLE,
   PART_RENAMED,
   partFactOf,
+  SONG_NAME_TITLE,
+  SONG_RENAMED,
   STEP_NAME_TITLE,
   stepRenamedOf,
+  VIDEO_NAME_TITLE,
+  VIDEO_RENAMED,
 } from '../edit-copy';
 import { NAME_MAX_LENGTH } from '../edit-view';
-import type { EditorEdits } from './use-editor-screen';
+import type { EditorScreen } from './use-editor-screen';
 
 export type NamingTarget =
   | { kind: 'step'; stepId: number; number: number; name: string }
   | { kind: 'part'; partId: number; name: string; firstStepId: number; lastStepId: number }
-  | { kind: 'newPart'; stepId: number; number: number };
+  | { kind: 'newPart'; stepId: number; number: number }
+  | { kind: 'song'; songId: number; name: string | null; title: string }
+  | { kind: 'video'; videoId: number; name: string | null };
 
 interface NamingRule {
   title: string;
   saveLabel: string;
   mayBeEmpty: boolean;
   current: string;
-  save: (name: string, edits: EditorEdits) => void;
+  save: (name: string, editor: EditorScreen) => void;
 }
+
+const nameOrNull = (name: string): string | null => (name === '' ? null : name);
+
+const songRuleOf = (songId: number, name: string | null, title: string): NamingRule => ({
+  title: SONG_NAME_TITLE,
+  saveLabel: NAME_SAVE,
+  mayBeEmpty: true,
+  current: title,
+  save: (next, { writes, undo }) => {
+    void writes.rename.mutateAsync({ songId, name: nameOrNull(next) }).then(() => {
+      undo.offer({
+        text: SONG_RENAMED,
+        fact: next === '' ? null : next,
+        run: () => writes.rename.mutateAsync({ songId, name }),
+      });
+    });
+  },
+});
 
 const ruleOf = (target: NamingTarget): NamingRule => {
   switch (target.kind) {
@@ -37,7 +61,7 @@ const ruleOf = (target: NamingTarget): NamingRule => {
         saveLabel: NAME_SAVE,
         mayBeEmpty: true,
         current: target.name,
-        save: (name, edits) => {
+        save: (name, { edits }) => {
           edits.change(
             { kind: 'stepName', stepId: target.stepId, name },
             stepRenamedOf(target.number),
@@ -50,7 +74,7 @@ const ruleOf = (target: NamingTarget): NamingRule => {
         saveLabel: NAME_SAVE,
         mayBeEmpty: false,
         current: target.name,
-        save: (name, edits) => {
+        save: (name, { edits }) => {
           edits.change(
             {
               kind: 'partSettings',
@@ -70,11 +94,27 @@ const ruleOf = (target: NamingTarget): NamingRule => {
         saveLabel: PART_CREATE,
         mayBeEmpty: false,
         current: '',
-        save: (name, edits) => {
+        save: (name, { edits }) => {
           edits.change(
             { kind: 'partStart', partId: edits.newLocalId(), stepId: target.stepId, name },
             newPartOf(target.number),
             partFactOf(name),
+          );
+        },
+      };
+    case 'song':
+      return songRuleOf(target.songId, target.name, target.title);
+    case 'video':
+      return {
+        title: VIDEO_NAME_TITLE,
+        saveLabel: NAME_SAVE,
+        mayBeEmpty: true,
+        current: target.name ?? '',
+        save: (name, { edits }) => {
+          edits.change(
+            { kind: 'videoName', videoId: target.videoId, name: nameOrNull(name) },
+            VIDEO_RENAMED,
+            name === '' ? undefined : name,
           );
         },
       };
@@ -100,7 +140,7 @@ const canSaveOf = (rule: NamingRule | null, trimmed: string): boolean =>
   trimmed !== rule.current;
 
 export const useNaming = (): Naming => {
-  const { edits } = useEditor();
+  const editor = useEditor();
   const sheets = useKkSheet();
   const [target, setTarget] = useState<NamingTarget | null>(null);
   const [draft, setDraft] = useState('');
@@ -124,7 +164,7 @@ export const useNaming = (): Naming => {
       if (rule === null || !canSave) {
         return;
       }
-      rule.save(trimmed, edits);
+      rule.save(trimmed, editor);
       sheets.close();
     },
     cancel: sheets.close,

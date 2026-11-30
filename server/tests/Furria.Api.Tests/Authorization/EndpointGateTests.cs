@@ -48,6 +48,7 @@ public sealed class EndpointGateTests : IClassFixture<ApiTestFixture>
         "/api/acts/{actId}/songs/order",
         "/api/acts/{actId}/songs/{songId}",
         "/api/acts/{actId}/songs/{songId}/split",
+        "/api/acts/{actId}/songs/{songId}/name",
         "/api/acts/{actId}/songs/{songId}/replacement",
         "/api/acts/{actId}/spots",
         "/api/acts/{actId}/choreography",

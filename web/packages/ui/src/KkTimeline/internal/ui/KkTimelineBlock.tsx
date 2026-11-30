@@ -8,12 +8,16 @@ import { kkTokens } from '../../../tokens';
 import { CUT_LABEL, watchWholeLabel } from '../watch-whole-label';
 
 const INSET = '0.1875rem';
+const STACKED_INSET = '0.0625rem';
+const MOST_LABELLED_ROWS = 2;
 
 const palette = (theme: Theme) => (theme.vars ?? theme).palette;
 
 interface KkTimelineBlockProps {
   start: number;
   end: number;
+  row: number;
+  rows: number;
   title: string;
   selected: boolean;
   label: string;
@@ -23,12 +27,21 @@ interface KkTimelineBlockProps {
 export const KkTimelineBlock: FC<KkTimelineBlockProps> = ({
   start,
   end,
+  row,
+  rows,
   title,
   selected,
   label,
   onPress,
 }) => {
-  const place = { left: percentOf(start), width: percentOf(Math.max(0, end - start)) };
+  const inset = rows === 1 ? INSET : STACKED_INSET;
+  const place = {
+    left: percentOf(start),
+    width: percentOf(Math.max(0, end - start)),
+    top: `calc(${percentOf(row / rows)} + ${inset})`,
+    height: `calc(${percentOf(1 / rows)} - 2 * ${inset})`,
+  };
+  const labelDisplay = rows <= MOST_LABELLED_ROWS ? undefined : 'none';
 
   return (
     <ButtonBase
@@ -40,8 +53,6 @@ export const KkTimelineBlock: FC<KkTimelineBlockProps> = ({
       style={place}
       sx={(theme) => ({
         position: 'absolute',
-        top: INSET,
-        bottom: INSET,
         minWidth: 0,
         justifyContent: 'flex-start',
         gap: 0.75,
@@ -73,6 +84,7 @@ export const KkTimelineBlock: FC<KkTimelineBlockProps> = ({
           typography: 'caption',
           fontWeight: 800,
           lineHeight: 1.1,
+          display: labelDisplay,
           '@container (max-width: 4.5rem)': { display: 'none' },
         }}
       >

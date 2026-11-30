@@ -1,4 +1,4 @@
-import { songNameOf } from '@furria/studio/studio-copy';
+import { songTitleOf } from '@furria/studio/studio-copy';
 import type { StudioVideo } from '@furria/studio/studio-schemas';
 import { isCheckableVideo } from '../edit-view';
 import type { RehearsalLink } from '../rehearsal-links';
@@ -30,6 +30,6 @@ export const useCropRoute = ({ full, crop }: EditorScreen, routes: EditorRoutes)
     waiting:
       cropSong === null || crop !== null
         ? null
-        : { name: songNameOf(cropSong.fileName), onLeave: routes.close },
+        : { name: songTitleOf(cropSong), onLeave: routes.close },
   };
 };

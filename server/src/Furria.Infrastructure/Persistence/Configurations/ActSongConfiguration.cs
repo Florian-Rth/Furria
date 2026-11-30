@@ -24,6 +24,7 @@ public sealed class ActSongConfiguration : IEntityTypeConfiguration<ActSong>
             }
         );
         builder.HasKey(song => song.Id);
+        builder.Property(song => song.Name).HasMaxLength(ActSong.NameLength);
 
         builder
             .HasOne(song => song.Act)

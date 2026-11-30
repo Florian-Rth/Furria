@@ -24,5 +24,7 @@ public sealed record StudioSongDetails
 
     public required string FileName { get; init; }
 
+    public required string? Name { get; init; }
+
     public required StudioAudioUrls Urls { get; init; }
 }

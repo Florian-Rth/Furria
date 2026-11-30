@@ -7,5 +7,6 @@ public sealed record SongSnapshot(
     double StartSeconds,
     double? EndSeconds,
     double? FirstBeatSeconds,
-    double? TempoBpm
+    double? TempoBpm,
+    string? Name = null
 );

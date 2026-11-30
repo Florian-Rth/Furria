@@ -4,6 +4,7 @@ import type { MixPlayer } from './mix-player';
 interface FrameStore {
   subscribe: (listener: () => void) => () => void;
   seconds: () => number;
+  shown: () => number;
   steer: (seconds: number | null) => void;
 }
 
@@ -57,6 +58,7 @@ const createFrameStore = (player: MixPlayer): FrameStore => {
       };
     },
     seconds: () => seconds,
+    shown: shownSeconds,
     steer: (wanted) => {
       if (wanted === steered) {
         return;
@@ -98,3 +100,5 @@ export const usePlaybackSelection = <T extends string | number | boolean | null>
 export const steerPlayback = (player: MixPlayer, seconds: number | null): void => {
   frameStoreOf(player).steer(seconds);
 };
+
+export const shownSecondsOf = (player: MixPlayer): number => frameStoreOf(player).shown();

@@ -5,7 +5,7 @@ import {
   cutClockOf,
   cutNudgeLabelOf,
   cutNudgeTextOf,
-  songNameOf,
+  songTitleOf,
 } from '@furria/studio/studio-copy';
 import type { CutEdge, CutRoom, CutSpan } from '@furria/studio/studio-cuts';
 import {
@@ -87,7 +87,7 @@ export const useSongCrop = (
   const room = songRoomOf(full.songs, song);
   const losing = stepsLosingMusicOf(crop.steps, draft);
   const number = full.songs.filter((other) => other.position < song.position).length + 1;
-  const name = songNameOf(song.fileName);
+  const name = songTitleOf(song);
 
   const trimHere = (trimmed: CutEdge): void => {
     const next = trimmedCutOf(draft, trimmed, player.position(), room);
