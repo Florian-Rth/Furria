@@ -19,11 +19,7 @@ const surfaces: Record<KkStageInkDensity, (theme: Theme) => CSSObject> = {
     boxShadow: kkTokens.shadow.raised,
     [SMALL_FIELD]: { borderRadius: `${kkTokens.radius.base / 4}px`, boxShadow: 'none' },
   }),
-  card: (theme) => ({
-    borderRadius: `${kkTokens.radius.base / 2}px`,
-    backgroundColor: inkWash(theme, '4%'),
-    border: `${kkTokens.line.hair}px solid ${palette(theme).divider}`,
-  }),
+  card: () => ({}),
   thumb: (theme) => ({
     borderRadius: `${kkTokens.radius.base / 4}px`,
     backgroundColor: inkWash(theme, '7%'),

@@ -15,6 +15,7 @@ interface RehearsalFormationProps {
   glide?: boolean;
   frontLabel?: string;
   fit?: StageFit;
+  centre?: boolean;
 }
 
 export const RehearsalFormation: FC<RehearsalFormationProps> = ({
@@ -26,6 +27,7 @@ export const RehearsalFormation: FC<RehearsalFormationProps> = ({
   glide = false,
   frontLabel,
   fit,
+  centre,
 }) => {
   const ownWay = way === null ? null : <Stage.Path points={way} kind="way" />;
   const marks = dots.map((dot) => {
@@ -52,6 +54,7 @@ export const RehearsalFormation: FC<RehearsalFormationProps> = ({
       density={density}
       frontLabel={frontLabel}
       fit={fit}
+      centre={centre}
     >
       {ownWay}
       {marks}

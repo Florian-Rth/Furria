@@ -9,6 +9,14 @@ interface RehearsalLandingTileProps {
 }
 
 export const RehearsalLandingTile: FC<RehearsalLandingTileProps> = ({ tile }) => {
+  if (tile.kind === 'none') {
+    return (
+      <KkRehearsalLanding.Cell>
+        <KkRehearsalLanding.TileBlank eyebrow={tile.eyebrow} value={tile.value} foot={tile.foot} />
+      </KkRehearsalLanding.Cell>
+    );
+  }
+
   const link = linkPropsOf(tile.link);
   const chip =
     tile.chip === null ? null : (

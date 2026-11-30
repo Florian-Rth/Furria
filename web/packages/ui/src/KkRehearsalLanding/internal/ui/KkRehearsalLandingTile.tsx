@@ -3,8 +3,9 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { FC, PropsWithChildren } from 'react';
 import type { RehearsalRouteLink } from '../../../internal/rehearsal-link';
-import { rehearsalCard, rehearsalReach } from '../../../internal/rehearsal-paint';
+import { rehearsalReach } from '../../../internal/rehearsal-paint';
 import { KkEyebrow } from '../../../KkEyebrow';
+import { tileFrame } from '../tile-frame';
 
 interface KkRehearsalLandingTileProps extends PropsWithChildren {
   eyebrow: string;
@@ -28,22 +29,7 @@ export const KkRehearsalLandingTile: FC<KkRehearsalLandingTileProps> = ({
     );
 
   return (
-    <ButtonBase
-      {...link}
-      sx={[
-        rehearsalReach,
-        rehearsalCard,
-        {
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'stretch',
-          px: 1.75,
-          py: 1.5,
-        },
-      ]}
-    >
+    <ButtonBase {...link} sx={[rehearsalReach, tileFrame]}>
       <KkEyebrow tone="muted">{eyebrow}</KkEyebrow>
       <Typography variant="h3" component="span" noWrap sx={{ mt: 0.5 }}>
         {value}

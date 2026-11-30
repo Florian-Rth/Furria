@@ -40,14 +40,7 @@ export const KkRehearsalLandingPips: FC<KkRehearsalLandingPipsProps> = ({ count,
     <Stack
       direction="row"
       aria-hidden
-      sx={(theme) => ({
-        position: 'absolute',
-        left: theme.spacing(2),
-        bottom: theme.spacing(1.5),
-        alignItems: 'center',
-        gap: 0.75,
-        pointerEvents: 'none',
-      })}
+      sx={{ alignItems: 'center', gap: 0.75, pointerEvents: 'none' }}
     >
       {pips}
       {position}

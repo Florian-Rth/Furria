@@ -1,6 +1,7 @@
 import type { FormationDot } from '@furria/studio/rehearsal-formation';
 import { isSamePlace } from '@furria/studio/rehearsal-formation';
 import type { RehearsalModel } from '@furria/studio/rehearsal-model';
+import { stageOrDefault } from '@furria/studio/stage-view';
 import type { StudioStage } from '@furria/studio/studio-schemas';
 import type { KkChipTone } from '@furria/ui/KkChip';
 import type { MyAct, MyActEvening, MyActTraining } from '@/features/acts/schemas';
@@ -10,12 +11,19 @@ import {
   APPEARANCE_EYEBROW,
   answerLabelOf,
   clockTimeOf,
-  landingMetaOf,
+  GROUP_ONLY_HINT,
   NO_MUSIC_HINT,
+  NO_PLACE,
+  NO_STEPS_FACT,
+  NO_TRAINING_DATE,
+  NOT_IN_RUNNING_ORDER,
+  OPEN_DATE,
   OWED_ANSWER,
+  PAST_DATE,
   PRACTICE_LABEL,
   resumeTextOf,
   runningNumberOf,
+  SEASON_ENDED,
   seasonTitleOf,
   spotTextOf,
   stepsFactOf,
@@ -32,14 +40,17 @@ export interface LandingChipView {
   tone: KkChipTone;
 }
 
-export interface LandingTileView {
-  key: string;
-  eyebrow: string;
-  value: string;
-  foot: string | null;
-  chip: LandingChipView | null;
-  link: RehearsalLink;
-}
+export type LandingTileView =
+  | {
+      kind: 'date';
+      key: string;
+      eyebrow: string;
+      value: string;
+      foot: string | null;
+      chip: LandingChipView | null;
+      link: RehearsalLink;
+    }
+  | { kind: 'none'; key: string; eyebrow: string; value: string; foot: string };
 
 export type LandingGoView =
   | {
@@ -60,22 +71,19 @@ export interface LandingStageView {
   stage: StudioStage;
   frames: readonly LandingFrame[];
   ownPlace: number | null;
-  practisable: boolean;
+  place: LandingChipView;
 }
 
-export interface LandingStepsView {
-  fact: string;
-  link: RehearsalLink;
-}
+export type LandingStepsView =
+  | { kind: 'link'; fact: string; link: RehearsalLink }
+  | { kind: 'none'; fact: string };
 
 export interface LandingView {
   title: string;
-  meta: string;
-  spot: string | null;
-  stage: LandingStageView | null;
-  go: LandingGoView | null;
+  stage: LandingStageView;
+  go: LandingGoView;
   tiles: readonly LandingTileView[];
-  steps: LandingStepsView | null;
+  steps: LandingStepsView;
 }
 
 export interface LandingLinks {
@@ -101,7 +109,11 @@ const sameFormation = (left: readonly FormationDot[], right: readonly FormationD
     return other !== undefined && isSamePlace(dot, other);
   });
 
-const framesOf = (model: RehearsalModel): LandingFrame[] => {
+const framesOf = (model: RehearsalModel | null): LandingFrame[] => {
+  if (model === null) {
+    return [];
+  }
+
   const first = model.steps[0];
   const all: LandingFrame[] = [
     { dots: model.opening, stepId: first?.stepId ?? null },
@@ -115,6 +127,22 @@ const framesOf = (model: RehearsalModel): LandingFrame[] => {
   );
 };
 
+const placeOf = (ownPlace: number | null): LandingChipView =>
+  ownPlace === null
+    ? { label: NO_PLACE, tone: 'neutral' }
+    : { label: spotTextOf(ownPlace), tone: 'gold' };
+
+const stageOf = (model: RehearsalModel | null): LandingStageView => {
+  const ownPlace = model?.ownPlace ?? null;
+
+  return {
+    stage: model?.stage ?? stageOrDefault(null),
+    frames: framesOf(model),
+    ownPlace,
+    place: placeOf(ownPlace),
+  };
+};
+
 const answerChipOf = (training: MyActTraining): LandingChipView => {
   const answer = training.viewerAnswer;
 
@@ -126,6 +154,7 @@ const answerChipOf = (training: MyActTraining): LandingChipView => {
 };
 
 const trainingTileOf = (training: MyActTraining): LandingTileView => ({
+  kind: 'date',
   key: 'training',
   eyebrow: TRAINING_EYEBROW,
   value: weekdayDateOf(training.startsAt),
@@ -139,6 +168,7 @@ const trainingTileOf = (training: MyActTraining): LandingTileView => ({
 });
 
 const eveningTileOf = (evening: MyActEvening): LandingTileView => ({
+  kind: 'date',
   key: 'evening',
   eyebrow: APPEARANCE_EYEBROW,
   value: weekdayDateOf(evening.startsAt),
@@ -150,7 +180,34 @@ const eveningTileOf = (evening: MyActEvening): LandingTileView => ({
   link: { to: EVENT_PATH, params: { eventId: String(evening.eventId) }, search: {} },
 });
 
-const goOf = (input: LandingInput, model: RehearsalModel): LandingGoView => {
+interface NoDate {
+  key: string;
+  eyebrow: string;
+  foot: string;
+}
+
+const NO_TRAINING: NoDate = { key: 'training', eyebrow: TRAINING_EYEBROW, foot: NO_TRAINING_DATE };
+const NO_EVENING: NoDate = {
+  key: 'evening',
+  eyebrow: APPEARANCE_EYEBROW,
+  foot: NOT_IN_RUNNING_ORDER,
+};
+
+const noDateTileOf = (noDate: NoDate, closed: boolean): LandingTileView => ({
+  kind: 'none',
+  key: noDate.key,
+  eyebrow: noDate.eyebrow,
+  value: closed ? PAST_DATE : OPEN_DATE,
+  foot: closed ? SEASON_ENDED : noDate.foot,
+});
+
+const goOf = (input: LandingInput): LandingGoView => {
+  const { model } = input;
+
+  if (model === null) {
+    return { kind: 'off', label: PRACTICE_LABEL, hint: GROUP_ONLY_HINT };
+  }
+
   if (model.practisable) {
     const remembered = model.steps.find((step) => step.stepId === input.rememberedStepId);
 
@@ -168,39 +225,30 @@ const goOf = (input: LandingInput, model: RehearsalModel): LandingGoView => {
     : { kind: 'off', label: PRACTICE_LABEL, hint: NO_MUSIC_HINT };
 };
 
-const tilesOf = (myAct: MyAct | null, open: boolean): LandingTileView[] => {
-  const training = open ? (myAct?.nextTraining ?? null) : null;
+const tilesOf = (myAct: MyAct | null, closed: boolean): LandingTileView[] => {
+  const training = closed ? null : (myAct?.nextTraining ?? null);
   const evening = myAct?.nextEvening ?? null;
 
   return [
-    training === null ? null : trainingTileOf(training),
-    evening === null ? null : eveningTileOf(evening),
-  ].filter((tile) => tile !== null);
+    training === null ? noDateTileOf(NO_TRAINING, closed) : trainingTileOf(training),
+    evening === null ? noDateTileOf(NO_EVENING, closed) : eveningTileOf(evening),
+  ];
 };
+
+const stepsOf = (model: RehearsalModel | null, link: RehearsalLink): LandingStepsView =>
+  model === null || model.steps.length === 0
+    ? { kind: 'none', fact: NO_STEPS_FACT }
+    : { kind: 'link', fact: stepsFactOf(model.steps.length, model.videoCount), link };
 
 export const landingViewOf = (input: LandingInput): LandingView => {
   const { act, model } = input;
-  const place = model?.ownPlace ?? null;
 
   return {
     title:
       act.closed && act.sessionYear !== null ? seasonTitleOf(act.name, act.sessionYear) : act.name,
-    meta: landingMetaOf(act.cast.length, model?.danceEnd ?? null, model?.practisable === true),
-    spot: place === null ? null : spotTextOf(place),
-    stage:
-      model === null
-        ? null
-        : {
-            stage: model.stage,
-            frames: framesOf(model),
-            ownPlace: model.ownPlace,
-            practisable: model.practisable,
-          },
-    go: model === null ? null : goOf(input, model),
-    tiles: tilesOf(input.myAct, !act.closed),
-    steps:
-      model === null
-        ? null
-        : { fact: stepsFactOf(model.steps.length, model.videoCount), link: input.links.steps },
+    stage: stageOf(model),
+    go: goOf(input),
+    tiles: tilesOf(input.myAct, act.closed),
+    steps: stepsOf(model, input.links.steps),
   };
 };

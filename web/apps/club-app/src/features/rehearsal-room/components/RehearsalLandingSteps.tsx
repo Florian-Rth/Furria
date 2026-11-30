@@ -9,6 +9,10 @@ interface RehearsalLandingStepsProps {
 }
 
 export const RehearsalLandingSteps: FC<RehearsalLandingStepsProps> = ({ steps }) => {
+  if (steps.kind === 'none') {
+    return <KkRehearsalLanding.StepsBlank title={STEPS_TITLE} fact={steps.fact} />;
+  }
+
   const link = linkPropsOf(steps.link);
 
   return <KkRehearsalLanding.StepsLink title={STEPS_TITLE} fact={steps.fact} link={link} />;

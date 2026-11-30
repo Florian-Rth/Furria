@@ -1,8 +1,10 @@
 import Stack from '@mui/material/Stack';
 import type { FC, PropsWithChildren } from 'react';
+import { trackEdgeOf } from '../../../KkShell/internal/track-edge';
 import type { KkSx } from '../../../kk-sx';
 
-const LANDING_WIDTH = '36rem';
+const SCREEN_HEIGHT = `calc(100dvh - ${trackEdgeOf('top')} - ${trackEdgeOf('bottom')})`;
+const SPLIT = { xs: 'column', desktop: 'row' } as const;
 
 interface KkRehearsalLandingRootProps extends PropsWithChildren {
   label: string;
@@ -18,8 +20,9 @@ export const KkRehearsalLandingRoot: FC<KkRehearsalLandingRootProps> = ({
     component="section"
     aria-label={label}
     data-kk-rehearsal-landing
+    direction={SPLIT}
     sx={[
-      { gap: 1.5, width: '100%', minWidth: 0, maxWidth: LANDING_WIDTH, marginInline: 'auto' },
+      { gap: 1.5, width: '100%', minWidth: 0, minHeight: SCREEN_HEIGHT },
       ...(Array.isArray(sx) ? sx : [sx]),
     ]}
   >

@@ -1,4 +1,3 @@
-import { KkChip } from '@furria/ui/KkChip';
 import { KkRehearsalLanding } from '@furria/ui/KkRehearsalLanding';
 import type { FC } from 'react';
 import type { LandingView } from '../landing-view';
@@ -14,34 +13,16 @@ interface RehearsalLandingBodyProps {
 }
 
 export const RehearsalLandingBody: FC<RehearsalLandingBodyProps> = ({ view, practiseFrom }) => {
-  const spot =
-    view.spot === null ? null : (
-      <KkChip tone="gold" size="small">
-        {view.spot}
-      </KkChip>
-    );
-  const stage =
-    view.stage === null ? null : (
-      <RehearsalLandingStage view={view.stage} practiseFrom={practiseFrom} />
-    );
-  const go = view.go === null ? null : <RehearsalLandingGo go={view.go} />;
-  const tiles =
-    view.tiles.length === 0 ? null : (
-      <KkRehearsalLanding.Tiles>
-        {view.tiles.map((tile) => (
-          <RehearsalLandingTile key={tile.key} tile={tile} />
-        ))}
-      </KkRehearsalLanding.Tiles>
-    );
-  const steps = view.steps === null ? null : <RehearsalLandingSteps steps={view.steps} />;
+  const tiles = view.tiles.map((tile) => <RehearsalLandingTile key={tile.key} tile={tile} />);
 
   return (
     <KkRehearsalLanding label={LANDING_LABEL}>
-      <KkRehearsalLanding.Meta text={view.meta}>{spot}</KkRehearsalLanding.Meta>
-      {stage}
-      {go}
-      {tiles}
-      {steps}
+      <RehearsalLandingStage view={view.stage} practiseFrom={practiseFrom} />
+      <KkRehearsalLanding.Side>
+        <RehearsalLandingGo go={view.go} />
+        <KkRehearsalLanding.Tiles>{tiles}</KkRehearsalLanding.Tiles>
+        <RehearsalLandingSteps steps={view.steps} />
+      </KkRehearsalLanding.Side>
     </KkRehearsalLanding>
   );
 };

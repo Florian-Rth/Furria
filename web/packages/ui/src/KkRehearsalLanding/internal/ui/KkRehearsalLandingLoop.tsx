@@ -21,12 +21,7 @@ export const KkRehearsalLandingLoop: FC<KkRehearsalLandingLoopProps> = ({
       size="small"
       pressed={playing}
       onClick={onToggle}
-      sx={(theme) => ({
-        position: 'absolute',
-        top: theme.spacing(0.75),
-        right: theme.spacing(0.75),
-        color: 'text.disabled',
-      })}
+      sx={{ color: 'text.secondary' }}
     />
   );
 };

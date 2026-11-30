@@ -1,6 +1,6 @@
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import type { StepEights } from '@furria/studio/rehearsal-model';
-import { clockOf, rangeTextOf } from '@furria/studio/timeline-step-copy';
+import { rangeTextOf } from '@furria/studio/timeline-step-copy';
 import type { AttendanceAnswer } from '@/features/attendance/schemas';
 import { sessionYearsLabelOf } from '@/lib/club';
 
@@ -22,7 +22,15 @@ const CLOCK = new Intl.DateTimeFormat('de-DE', {
 export const LANDING_LABEL = 'Probenraum';
 export const EDIT_LABEL = 'Bearbeiten';
 export const PRACTICE_LABEL = 'Üben';
-export const NO_MUSIC_HINT = 'Musik fehlt';
+export const NO_MUSIC_HINT = 'Noch keine Musik';
+export const GROUP_ONLY_HINT = 'Nur für die Gruppe';
+export const NO_PLACE = 'Noch kein Platz';
+export const OPEN_DATE = 'Noch offen';
+export const PAST_DATE = 'Vorbei';
+export const NO_TRAINING_DATE = 'Kein Termin';
+export const NOT_IN_RUNNING_ORDER = 'Nicht im Ablauf';
+export const SEASON_ENDED = 'Session beendet';
+export const NO_STEPS_FACT = 'Noch keine';
 export const ADD_MUSIC_LABEL = 'Musik hinzufügen';
 export const TRAINING_EYEBROW = 'Training';
 export const APPEARANCE_EYEBROW = 'Auftritt';
@@ -30,6 +38,7 @@ export const STEPS_TITLE = 'Schritte';
 export const STEPS_LABEL = 'Schritte nach Teilen';
 export const LOOP_LABEL = 'Aufstellung';
 export const LOOP_TOGGLE = 'Aufstellungen abspielen';
+export const NO_FORMATION = 'Noch keine Aufstellung';
 export const LOOSE_PART = 'Ohne Teil';
 export const LATEST_TAG = 'Zuletzt';
 export const OWN_MOVES = 'du läufst';
@@ -73,25 +82,10 @@ export const seasonTitleOf = (name: string, sessionYear: number): string =>
 const countedOf = (count: number, one: string, many: string): string =>
   `${count} ${count === 1 ? one : many}`;
 
-export const landingMetaOf = (
-  dancers: number,
-  danceEnd: number | null,
-  hasMusic: boolean,
-): string =>
-  [
-    `${dancers} Tänzer`,
-    hasMusic ? null : 'keine Musik',
-    hasMusic && danceEnd !== null ? clockOf(danceEnd) : null,
-  ]
+export const stepsFactOf = (steps: number, videos: number): string =>
+  [String(steps), videos === 0 ? null : countedOf(videos, 'Video', 'Videos')]
     .filter((piece) => piece !== null)
     .join(' · ');
-
-export const stepsFactOf = (steps: number, videos: number): string =>
-  steps === 0
-    ? 'noch keine'
-    : [String(steps), videos === 0 ? null : countedOf(videos, 'Video', 'Videos')]
-        .filter((piece) => piece !== null)
-        .join(' · ');
 
 export const stageLabelOf = (
   frame: number,
