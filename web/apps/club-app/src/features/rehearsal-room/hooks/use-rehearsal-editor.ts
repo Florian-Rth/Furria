@@ -23,6 +23,7 @@ import {
   editSwapLinkOf,
   editTapsLinkOf,
   editVideosLinkOf,
+  editWalkLinkOf,
   editWayLinkOf,
   settingsLinkOf,
 } from '../rehearsal-links';
@@ -37,14 +38,17 @@ const TAPS_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/new';
 const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
 const END_ROUTE_ID = '/_app/acts_/$actId_/edit/end';
 const END_WAY_ROUTE_ID = '/_app/acts_/$actId_/edit/end_/way';
+const END_WALK_ROUTE_ID = '/_app/acts_/$actId_/edit/end_/walk';
 const FORMATION_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/formation';
 const WAY_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/way';
+const WALK_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/walk';
 const VIDEOS_ROUTE_ID = '/_app/acts_/$actId_/edit/videos';
 const CHECK_ROUTE_ID = '/_app/acts_/$actId_/edit/videos_/$videoId/check';
 const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
   VIDEOS_ROUTE_ID,
   CHECK_ROUTE_ID,
   WAY_ROUTE_ID,
+  WALK_ROUTE_ID,
   HISTORY_ROUTE_ID,
   SONGS_ROUTE_ID,
   CROP_ROUTE_ID,
@@ -52,6 +56,7 @@ const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
   SWAP_ROUTE_ID,
   END_ROUTE_ID,
   END_WAY_ROUTE_ID,
+  END_WALK_ROUTE_ID,
   FORMATION_ROUTE_ID,
 ]);
 
@@ -73,9 +78,11 @@ export interface EditorMenu {
   addVideo: () => void;
 }
 
+export type PicturePane = 'formation' | 'way' | 'walk';
+
 export interface PictureRoute {
   stepId: number | null;
-  way: boolean;
+  pane: PicturePane;
 }
 
 export interface EditorRoutes {
@@ -98,6 +105,9 @@ export interface EditorRoutes {
   openPicture: (stepId: number | null) => void;
   showPicture: (stepId: number | null) => void;
   openWay: (stepId: number | null) => void;
+  showWay: (stepId: number | null) => void;
+  openWalk: (stepId: number | null) => void;
+  showWalk: (stepId: number | null) => void;
   close: () => void;
 }
 
@@ -117,24 +127,39 @@ export interface RehearsalEditor {
 interface PictureMatches {
   end: boolean;
   endWay: boolean;
+  endWalk: boolean;
   formationStepId: number | null;
   wayStepId: number | null;
+  walkStepId: number | null;
 }
+
+const endPaneOf = (endWay: boolean, endWalk: boolean): PicturePane => {
+  if (endWay) {
+    return 'way';
+  }
+
+  return endWalk ? 'walk' : 'formation';
+};
 
 const pictureRouteOf = ({
   end,
   endWay,
+  endWalk,
   formationStepId,
   wayStepId,
+  walkStepId,
 }: PictureMatches): PictureRoute | null => {
-  if (end || endWay) {
-    return { stepId: null, way: endWay };
+  if (end || endWay || endWalk) {
+    return { stepId: null, pane: endPaneOf(endWay, endWalk) };
   }
   if (wayStepId !== null) {
-    return { stepId: wayStepId, way: true };
+    return { stepId: wayStepId, pane: 'way' };
+  }
+  if (walkStepId !== null) {
+    return { stepId: walkStepId, pane: 'walk' };
   }
 
-  return formationStepId === null ? null : { stepId: formationStepId, way: false };
+  return formationStepId === null ? null : { stepId: formationStepId, pane: 'formation' };
 };
 
 export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): RehearsalEditor => {
@@ -152,10 +177,13 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const swapMatch = useMatch({ from: SWAP_ROUTE_ID, shouldThrow: false });
   const endMatch = useMatch({ from: END_ROUTE_ID, shouldThrow: false });
   const endWayMatch = useMatch({ from: END_WAY_ROUTE_ID, shouldThrow: false });
+  const endWalkMatch = useMatch({ from: END_WALK_ROUTE_ID, shouldThrow: false });
   const formationMatch = useMatch({ from: FORMATION_ROUTE_ID, shouldThrow: false });
   const formationStepId = stepIdOfParam(formationMatch?.params.stepId);
   const wayMatch = useMatch({ from: WAY_ROUTE_ID, shouldThrow: false });
   const wayStepId = stepIdOfParam(wayMatch?.params.stepId);
+  const walkMatch = useMatch({ from: WALK_ROUTE_ID, shouldThrow: false });
+  const walkStepId = stepIdOfParam(walkMatch?.params.stepId);
   const videosMatch = useMatch({ from: VIDEOS_ROUTE_ID, shouldThrow: false });
   const checkMatch = useMatch({ from: CHECK_ROUTE_ID, shouldThrow: false });
   const data = load.query.data;
@@ -223,8 +251,10 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       picture: pictureRouteOf({
         end: endMatch !== undefined,
         endWay: endWayMatch !== undefined,
+        endWalk: endWalkMatch !== undefined,
         formationStepId,
         wayStepId,
+        walkStepId,
       }),
       editor: actId === null ? null : editorLinkOf(actId, origin),
       openSongs: () => {
@@ -252,9 +282,22 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       openWay: (stepId) => {
         open((id) => editWayLinkOf(id, stepId, origin));
       },
+      openWalk: (stepId) => {
+        open((id) => editWalkLinkOf(id, stepId, origin));
+      },
       showPicture: (stepId) => {
         if (actId !== null) {
           go(editPictureLinkOf(actId, stepId, origin), true);
+        }
+      },
+      showWay: (stepId) => {
+        if (actId !== null) {
+          go(editWayLinkOf(actId, stepId, origin), true);
+        }
+      },
+      showWalk: (stepId) => {
+        if (actId !== null) {
+          go(editWalkLinkOf(actId, stepId, origin), true);
         }
       },
       close: () => {

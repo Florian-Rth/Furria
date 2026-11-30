@@ -8,10 +8,13 @@ import { kkTokens } from '../../../tokens';
 
 export type KkRehearsalEditorEmphasis = 'plain' | 'main';
 
+export type KkRehearsalEditorTileWidth = 'share' | 'content';
+
 interface KkRehearsalEditorTileProps {
   icon: KkIconName;
   text: string;
   emphasis?: KkRehearsalEditorEmphasis;
+  width?: KkRehearsalEditorTileWidth;
   disabled?: boolean;
   onPress: () => void;
 }
@@ -20,6 +23,7 @@ export const KkRehearsalEditorTile: FC<KkRehearsalEditorTileProps> = ({
   icon,
   text,
   emphasis = 'plain',
+  width = 'share',
   disabled = false,
   onPress,
 }) => (
@@ -27,12 +31,14 @@ export const KkRehearsalEditorTile: FC<KkRehearsalEditorTileProps> = ({
     disabled={disabled}
     onClick={onPress}
     data-emphasis={emphasis}
+    data-width={width}
     sx={(theme) => {
       const palette = (theme.vars ?? theme).palette;
 
       return {
         flex: 1,
         minWidth: 0,
+        '&[data-width="content"]': { flex: '1 1 auto' },
         flexDirection: 'column',
         gap: 0.5,
         px: 0.5,

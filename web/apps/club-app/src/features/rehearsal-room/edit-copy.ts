@@ -1,11 +1,13 @@
 import type { SaveStatus } from '@furria/studio/autosave';
 import type { FormationShape } from '@furria/studio/formation-shapes';
+import type { WalkEdge } from '@furria/studio/step-walks';
 import type { StepBorderSide } from '@furria/studio/studio-changes';
 import { cutClockOf } from '@furria/studio/studio-copy';
 import type { CutEdge } from '@furria/studio/studio-cuts';
 import { clockOf } from '@furria/studio/timeline-step-copy';
 import type { KkIconName } from '@furria/ui/KkIcon';
 import type { VideoPlaceState } from './edit-view';
+import type { WalkSpan } from './formation-view';
 import type { UndoAction } from './hooks/use-editor-undo';
 
 export const beatTextOf = (eight: number, count: number): string => `Achter ${eight} · ${count}`;
@@ -325,14 +327,17 @@ export const deleteLabelOf = (name: string): string => `${name} löschen`;
 export const FORMATION = 'Aufstellung';
 export const FORMATION_CLOSE = 'Aufstellung schließen';
 export const FORMATION_PICTURE_LABEL =
-  'Aufstellung auf der Bühne: Platz antippen wählt ihn, halten wählt mehrere, ziehen verschiebt';
+  'Aufstellung auf der Bühne: Platz antippen wählt ihn, ziehen verschiebt';
 export const FORMATION_TOOLS_LABEL = 'Werkzeuge für die Aufstellung';
 export const FORMATION_RAIL_LABEL = 'Aufstellungen des Tanzes';
 export const DANCE_END = 'Schluss';
 export const SHAPES = 'Formen';
 export const COPY_FROM = 'Übernehmen';
 export const COPY_FROM_TITLE = 'Übernehmen von';
-export const SELECT_ALL = 'Alle wählen';
+export const SELECT_ALL = 'Alle';
+export const SELECT_ADDING = 'Auswählen';
+export const SELECTION_LABEL = 'Auswahl';
+export const NOTHING_PICKED = 'Nichts gewählt';
 export const SELECTION_CLEAR = 'Auswahl aufheben';
 export const FREE_SPOT = 'frei';
 export const NO_SPOTS = 'Noch keine Plätze';
@@ -402,7 +407,7 @@ export const copiedFromOf = (number: number | null): string =>
   number === null ? 'Vom Schluss übernommen' : `Von Schritt ${number} übernommen`;
 
 export const WAY = 'Weg';
-export const WAY_CLOSE = 'Zurück zur Aufstellung';
+export const BACK_TO_FORMATION = 'Zurück zur Aufstellung';
 export const WAY_PICTURE_LABEL =
   'Wege auf der Bühne: Platz halten und zeichnen, Punkt ziehen biegt den Weg, antippen wählt';
 export const WAY_TOOLS_LABEL = 'Werkzeuge für die Wege';
@@ -422,6 +427,82 @@ export const drawnTextOf = (number: number, firstName: string | null): string =>
 
 export const straightenedTextOf = (count: number): string =>
   count === 1 ? 'Weg gerade' : `${count} Wege gerade`;
+
+export const WALK_IN = 'Hinlaufen';
+export const WALK = 'Laufen';
+export const NOT_WALKING = 'Nicht laufen';
+export const WALK_PICTURE_LABEL = 'Laufen auf der Bühne: alle an der Linie, antippen wählt';
+export const WALK_TOOLS_LABEL = 'Werkzeuge für das Laufen';
+export const WALK_RAIL_LABEL = 'Schritte, in die gelaufen wird';
+export const WALK_REMOVED = 'Laufen entfernt';
+export const NO_WALK = 'läuft nicht';
+
+const WALK_EDGE_TEXT: Record<WalkEdge, string> = { start: 'Beginn', end: 'Ende' };
+
+export const walkEdgeTextOf = (edge: WalkEdge): string => WALK_EDGE_TEXT[edge];
+
+export const walkEdgeLabelOf = (edge: WalkEdge): string =>
+  `${WALK_EDGE_TEXT[edge]} des Laufens verschieben`;
+
+export const walkEarlierLabelOf = (edge: WalkEdge): string => `${WALK_EDGE_TEXT[edge]} früher`;
+
+export const walkLaterLabelOf = (edge: WalkEdge): string => `${WALK_EDGE_TEXT[edge]} später`;
+
+export const walkMovedTextOf = (edge: WalkEdge, counts: number): string =>
+  counts < 0 ? walkEarlierLabelOf(edge) : walkLaterLabelOf(edge);
+
+export const walkedInTextOf = (count: number): string =>
+  count === 1 ? 'Läuft hin' : `${count} laufen hin`;
+
+export const walkTitleOf = (number: number | null, stepTitle: string): string =>
+  number === null ? 'Laufen zum Schluss' : `Laufen zu ${stepTitle}`;
+
+const WALK_SECONDS = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const WALK_METRES = new Intl.NumberFormat('de-DE', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+const countsTextOf = (count: number): string =>
+  count === 1 ? '1 Zählzeit' : `${count} Zählzeiten`;
+
+const secondsTextOf = (seconds: number): string => `${WALK_SECONDS.format(seconds)} s`;
+
+const walkTargetOf = (number: number | null): string =>
+  number === null ? 'dem Schluss' : `Schritt ${number}`;
+
+const walkLengthTextOf = (span: WalkSpan): string => {
+  switch (span.kind) {
+    case 'eight':
+      return countsTextOf(span.last - span.first + 1);
+    case 'counts':
+      return countsTextOf(span.length);
+    case 'seconds':
+      return secondsTextOf(span.length);
+  }
+};
+
+export const walkingFactOf = (span: WalkSpan): string => `läuft ${walkLengthTextOf(span)} davor`;
+
+const walkSpanTextOf = (span: WalkSpan, target: string): string => {
+  switch (span.kind) {
+    case 'eight':
+      return span.first === span.last
+        ? `Zählzeit ${span.first} vor ${target}`
+        : `Zählzeit ${span.first}–${span.last} vor ${target}`;
+    case 'counts':
+      return span.early === 0
+        ? `${countsTextOf(span.length)} vor ${target}`
+        : `${countsTextOf(span.length)} bis ${span.early} vor ${target}`;
+    case 'seconds':
+      return span.early === 0
+        ? `${secondsTextOf(span.length)} vor ${target}`
+        : `${secondsTextOf(span.length)} bis ${secondsTextOf(span.early)} vor ${target}`;
+  }
+};
+
+export const walkWindowFactOf = (span: WalkSpan, number: number | null, metres: number): string =>
+  `${walkSpanTextOf(span, walkTargetOf(number))} · ${WALK_METRES.format(metres)} m`;
 
 export const FORMATION_MORE = 'Mehr zur Aufstellung';
 export const FACING = 'Blick';

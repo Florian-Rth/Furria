@@ -35,8 +35,10 @@ import ContentCutOutlinedIcon from '@mui/icons-material/ContentCutOutlined';
 import CropOutlinedIcon from '@mui/icons-material/CropOutlined';
 import CropSquareOutlinedIcon from '@mui/icons-material/CropSquareOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import DirectionsWalkOutlinedIcon from '@mui/icons-material/DirectionsWalkOutlined';
 import Diversity3Icon from '@mui/icons-material/Diversity3';
 import Diversity3OutlinedIcon from '@mui/icons-material/Diversity3Outlined';
+import DoNotStepOutlinedIcon from '@mui/icons-material/DoNotStepOutlined';
 import DoorFrontOutlinedIcon from '@mui/icons-material/DoorFrontOutlined';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
@@ -305,6 +307,8 @@ export type KkIconName =
   | 'selectAll'
   | 'way'
   | 'straightWay'
+  | 'walk'
+  | 'noWalk'
   | 'facing'
   | 'video'
   | 'videoAdd'
@@ -474,6 +478,8 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   selectAll: SelectAllOutlinedIcon,
   way: GestureOutlinedIcon,
   straightWay: TrendingFlatOutlinedIcon,
+  walk: DirectionsWalkOutlinedIcon,
+  noWalk: DoNotStepOutlinedIcon,
   facing: ExploreOutlinedIcon,
   video: VideocamOutlinedIcon,
   videoAdd: VideoCallOutlinedIcon,

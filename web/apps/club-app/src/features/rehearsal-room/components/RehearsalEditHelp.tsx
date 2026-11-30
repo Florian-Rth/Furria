@@ -12,6 +12,7 @@ const HINTS = [
   EDIT_HELP.parts,
   EDIT_HELP.formation,
   EDIT_HELP.shapes,
+  EDIT_HELP.walk,
   EDIT_HELP.ways,
   EDIT_HELP.facing,
   EDIT_HELP.check,

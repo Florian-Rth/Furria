@@ -14,8 +14,10 @@ export const EDIT_TAPS_PATH = '/acts/$actId/edit/steps/new';
 export const EDIT_SWAP_PATH = '/acts/$actId/edit/steps/$stepId/swap';
 export const EDIT_END_PATH = '/acts/$actId/edit/end';
 export const EDIT_END_WAY_PATH = '/acts/$actId/edit/end/way';
+export const EDIT_END_WALK_PATH = '/acts/$actId/edit/end/walk';
 export const EDIT_FORMATION_PATH = '/acts/$actId/edit/steps/$stepId/formation';
 export const EDIT_WAY_PATH = '/acts/$actId/edit/steps/$stepId/way';
+export const EDIT_WALK_PATH = '/acts/$actId/edit/steps/$stepId/walk';
 export const EDIT_VIDEOS_PATH = '/acts/$actId/edit/videos';
 export const EDIT_CHECK_PATH = '/acts/$actId/edit/videos/$videoId/check';
 
@@ -142,6 +144,20 @@ export const editWayLinkOf = (
     ? { ...linkOf(EDIT_END_WAY_PATH, actId, search), resetScroll: false }
     : {
         to: EDIT_WAY_PATH,
+        params: { actId: String(actId), stepId: String(stepId) },
+        search,
+        resetScroll: false,
+      };
+
+export const editWalkLinkOf = (
+  actId: number,
+  stepId: number | null,
+  search: ActOriginSearch,
+): RehearsalLink =>
+  stepId === null
+    ? { ...linkOf(EDIT_END_WALK_PATH, actId, search), resetScroll: false }
+    : {
+        to: EDIT_WALK_PATH,
         params: { actId: String(actId), stepId: String(stepId) },
         search,
         resetScroll: false,

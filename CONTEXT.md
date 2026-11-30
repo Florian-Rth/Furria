@@ -1001,7 +1001,8 @@ and tablet offer the same tools; on a landscape tablet they sit inline in a pane
 stage instead of in sheets (ruled 2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time
 edit page and the step setup).
 _UI copy_: *Bearbeiten*; Aufstellung, *Beginn*, *Schluss*, *Schritt beginnt hier*, *Schritt endet
-hier*, *Hinlaufen*, *Laufen*, *Nicht laufen*, Weg, *Weg gerade*, Blick, *Wer steht hier*
+hier*, *Auswählen*, *Alle*, *Hinlaufen*, *Laufen*, *Nicht laufen*, *Zählzeit*, Weg, *Weg gerade*,
+Blick, *Wer steht hier*
 _Avoid_: Anfang (for a picture, retired 2026-11-30); automatic moves (a changed Aufstellung never
 walks by itself); step setup, wizard, checklist (all retired 2026-11-28); card editor, desk
 editor, inspector; Zeitpunkt or Wegpunkt (for a keyframe)

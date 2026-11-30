@@ -1,5 +1,6 @@
 import type { SpotPath, StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
 import { poseAt, walksBetween } from '@furria/studio/choreography-motion';
+import type { CountMark, TimelineRange } from '@furria/studio/music-timeline';
 import type { StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
 import { stageDotsAt, viewShareOf } from '@furria/studio/practice-stage';
 import type { StageNameSize, StageNameSpot } from '@furria/studio/stage-names';
@@ -12,6 +13,7 @@ import {
   stepPicturesOf,
   walkOf,
 } from '@furria/studio/step-pictures';
+import { countsAtOf } from '@furria/studio/step-walks';
 import type { StudioDot } from '@furria/studio/studio-dots';
 import { KEY_TOLERANCE_SECONDS } from '@furria/studio/studio-edits';
 import { presetPointsOf } from '@furria/studio/studio-formation';
@@ -19,6 +21,7 @@ import { bendHandleOf } from '@furria/studio/studio-movement';
 import type { StudioSpot, StudioStage, StudioStep } from '@furria/studio/studio-schemas';
 import { stepTitleOf } from '@furria/studio/timeline-step-copy';
 import type { KkRehearsalEditorStillState } from '@furria/ui/KkRehearsalEditor';
+import type { KkStageInkLineKind } from '@furria/ui/KkStageInk';
 import { DANCE_END, FREE_SPOT, pickedTextOf, stillLabelOf, stillTextOf } from './edit-copy';
 import { lineStepsOf } from './edit-view';
 
@@ -211,6 +214,16 @@ export const formationWaysOf = (
     return isStill(points) ? [] : [{ key: String(path.spotId), points }];
   });
 
+export interface WayLine extends FormationWay {
+  kind: KkStageInkLineKind;
+}
+
+export const pickedWaysOf = (
+  ways: readonly FormationWay[],
+  selected: readonly number[],
+): WayLine[] =>
+  ways.map((way) => ({ ...way, kind: selected.includes(Number(way.key)) ? 'picked' : 'rest' }));
+
 export const formationEchoesOf = (ways: readonly FormationWay[]): FormationEcho[] =>
   ways.flatMap((way) => {
     const start = way.points[0];
@@ -399,3 +412,60 @@ export const pickedOf = (
     ? null
     : { text: named ? names.join(', ') : pickedTextOf(selected.length), clear };
 };
+
+const EIGHT = 8;
+const TENTHS = 10;
+
+export type WalkSpan =
+  | { kind: 'eight'; first: number; last: number }
+  | { kind: 'counts'; length: number; early: number }
+  | { kind: 'seconds'; length: number; early: number };
+
+const tenthsOf = (seconds: number): number => Math.round(seconds * TENTHS) / TENTHS;
+
+export const walkSpanOf = (
+  window: TimelineRange,
+  at: number,
+  marks: readonly CountMark[],
+): WalkSpan => {
+  if (marks.length === 0) {
+    return {
+      kind: 'seconds',
+      length: tenthsOf(window.end - window.start),
+      early: tenthsOf(at - window.end),
+    };
+  }
+
+  const stepCounts = countsAtOf(at, marks);
+  const before = Math.round(stepCounts - countsAtOf(window.start, marks));
+  const early = Math.round(stepCounts - countsAtOf(window.end, marks));
+
+  return before <= EIGHT
+    ? { kind: 'eight', first: EIGHT + 1 - before, last: EIGHT - early }
+    : { kind: 'counts', length: before - early, early };
+};
+
+const metresBetween = (from: StagePoint, to: StagePoint): number =>
+  Math.hypot(to.rightMetres - from.rightMetres, to.backMetres - from.backMetres);
+
+const walkedMetresOf = (path: SpotPath, picture: StepPicture): number => {
+  const walk = walkOf(path.keyframes, picture);
+  if (walk === null) {
+    return 0;
+  }
+
+  const points = wayTimesOf(path, walk.start, walk.end).flatMap((seconds) => {
+    const pose = poseAt(path, seconds);
+
+    return pose === null ? [] : [pose.position];
+  });
+
+  return points.reduce((metres, point, index) => {
+    const before = points[index - 1];
+
+    return before === undefined ? metres : metres + metresBetween(before, point);
+  }, 0);
+};
+
+export const longestWalkMetresOf = (paths: readonly SpotPath[], picture: StepPicture): number =>
+  Math.max(0, ...paths.map((path) => walkedMetresOf(path, picture)));

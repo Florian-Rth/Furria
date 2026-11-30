@@ -6,11 +6,10 @@ import type { StudioDot } from '@furria/studio/studio-dots';
 import { studioDotsAt } from '@furria/studio/studio-dots';
 import { usePlaybackSeconds } from '@furria/studio/use-playback-seconds';
 import { useStageGestures } from '@furria/studio/use-stage-gestures';
-import type { KkStageInkLineKind } from '@furria/ui/KkStageInk';
 import { useEditor } from '../edit-context';
 import { useFormation } from '../formation-context';
-import type { FormationWay, WayHandle } from '../formation-view';
-import { formationWaysOf, sharesOfPoints, wayHandlesOf } from '../formation-view';
+import type { WayHandle, WayLine } from '../formation-view';
+import { formationWaysOf, pickedWaysOf, sharesOfPoints, wayHandlesOf } from '../formation-view';
 import type { EditStageCanvas } from './use-edit-stage-names';
 import { useEditStageNames } from './use-edit-stage-names';
 import { useWayBend } from './use-way-bend';
@@ -19,13 +18,9 @@ import { useWayDrawing } from './use-way-drawing';
 const DOT = 'dot:';
 const BEND = 'bend:';
 
-export interface WayStageLine extends FormationWay {
-  kind: KkStageInkLineKind;
-}
-
 export interface WayStage extends EditStageCanvas {
   dots: readonly StudioDot[];
-  ways: readonly WayStageLine[];
+  ways: readonly WayLine[];
   handles: readonly WayHandle[];
 }
 
@@ -59,7 +54,7 @@ export const useWayStage = (): WayStage => {
   const stageNames = useEditStageNames(dots);
   const singlePath = shown.find((path) => path.spotId === selection.single) ?? null;
   const undrawn = shown.filter((path) => path.spotId !== drawingSpotId);
-  const drawn: WayStageLine[] =
+  const drawn: WayLine[] =
     drawingSpotId === null
       ? []
       : [
@@ -70,11 +65,9 @@ export const useWayStage = (): WayStage => {
           },
         ];
   const ways = [
-    ...formationWaysOf(undrawn, picture, pictures.steps, null, stage).map(
-      (way): WayStageLine => ({
-        ...way,
-        kind: selection.selected.includes(Number(way.key)) ? 'picked' : 'rest',
-      }),
+    ...pickedWaysOf(
+      formationWaysOf(undrawn, picture, pictures.steps, null, stage),
+      selection.selected,
     ),
     ...drawn,
   ];

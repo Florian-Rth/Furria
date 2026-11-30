@@ -1,4 +1,5 @@
 import { KkRehearsalEditorCaption } from './internal/layout/KkRehearsalEditorCaption';
+import { KkRehearsalEditorChips } from './internal/layout/KkRehearsalEditorChips';
 import { KkRehearsalEditorCrop } from './internal/layout/KkRehearsalEditorCrop';
 import { KkRehearsalEditorList } from './internal/layout/KkRehearsalEditorList';
 import { KkRehearsalEditorMain } from './internal/layout/KkRehearsalEditorMain';
@@ -7,6 +8,7 @@ import { KkRehearsalEditorNudges } from './internal/layout/KkRehearsalEditorNudg
 import { KkRehearsalEditorOverlay } from './internal/layout/KkRehearsalEditorOverlay';
 import { KkRehearsalEditorPanel } from './internal/layout/KkRehearsalEditorPanel';
 import { KkRehearsalEditorPicture } from './internal/layout/KkRehearsalEditorPicture';
+import { KkRehearsalEditorPlayRow } from './internal/layout/KkRehearsalEditorPlayRow';
 import { KkRehearsalEditorRail } from './internal/layout/KkRehearsalEditorRail';
 import { KkRehearsalEditorReadout } from './internal/layout/KkRehearsalEditorReadout';
 import { KkRehearsalEditorRoot } from './internal/layout/KkRehearsalEditorRoot';
@@ -14,7 +16,9 @@ import { KkRehearsalEditorRow } from './internal/layout/KkRehearsalEditorRow';
 import { KkRehearsalEditorRows } from './internal/layout/KkRehearsalEditorRows';
 import { KkRehearsalEditorSection } from './internal/layout/KkRehearsalEditorSection';
 import { KkRehearsalEditorSheet } from './internal/layout/KkRehearsalEditorSheet';
+import { KkRehearsalEditorStage } from './internal/layout/KkRehearsalEditorStage';
 import { KkRehearsalEditorTools } from './internal/layout/KkRehearsalEditorTools';
+import { KkRehearsalEditorChip } from './internal/ui/KkRehearsalEditorChip';
 import { KkRehearsalEditorClock } from './internal/ui/KkRehearsalEditorClock';
 import { KkRehearsalEditorClose } from './internal/ui/KkRehearsalEditorClose';
 import { KkRehearsalEditorEdge } from './internal/ui/KkRehearsalEditorEdge';
@@ -47,7 +51,10 @@ export type { KkRehearsalEditorLooseKey } from './internal/ui/KkRehearsalEditorL
 export type { KkRehearsalEditorMove } from './internal/ui/KkRehearsalEditorMoveKey';
 export type { KkRehearsalEditorSaveState } from './internal/ui/KkRehearsalEditorSaved';
 export type { KkRehearsalEditorStillState } from './internal/ui/KkRehearsalEditorStill';
-export type { KkRehearsalEditorEmphasis } from './internal/ui/KkRehearsalEditorTile';
+export type {
+  KkRehearsalEditorEmphasis,
+  KkRehearsalEditorTileWidth,
+} from './internal/ui/KkRehearsalEditorTile';
 export type { KkRehearsalEditorVersionMark } from './internal/ui/KkRehearsalEditorVersion';
 export type { KkRehearsalEditorVideoKey } from './internal/ui/KkRehearsalEditorVideo';
 
@@ -61,6 +68,8 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Heading: KkRehearsalEditorHeading,
   Time: KkRehearsalEditorTime,
   Picture: KkRehearsalEditorPicture,
+  Stage: KkRehearsalEditorStage,
+  PlayRow: KkRehearsalEditorPlayRow,
   Overlay: KkRehearsalEditorOverlay,
   Undo: KkRehearsalEditorUndo,
   Saved: KkRehearsalEditorSaved,
@@ -72,6 +81,8 @@ export const KkRehearsalEditor = Object.assign(KkRehearsalEditorRoot, {
   Fact: KkRehearsalEditorFact,
   Row: KkRehearsalEditorRow,
   Tile: KkRehearsalEditorTile,
+  Chips: KkRehearsalEditorChips,
+  Chip: KkRehearsalEditorChip,
   Go: KkRehearsalEditorGo,
   More: KkRehearsalEditorMore,
   Shift: KkRehearsalEditorShift,

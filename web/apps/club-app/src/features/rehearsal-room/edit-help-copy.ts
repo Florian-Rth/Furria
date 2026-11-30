@@ -25,11 +25,15 @@ export const EDIT_HELP = {
   },
   formation: {
     title: 'Aufstellung',
-    text: '„Aufstellung“ zeigt, wo alle stehen, wenn der Schritt beginnt, und die Wege dorthin. Tippe einen Platz an, halte weitere, um mehrere zu wählen, und ziehe sie an ihren Platz. Wer keinen Weg hat, wechselt dorthin, wenn der Schritt beginnt; wer einen Weg hat, behält ihn und kommt am neuen Platz an. Die Leiste darunter wechselt zu den anderen Schritten und zum „Schluss“ – wo alle am Ende des Tanzes stehen. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',
+    text: '„Aufstellung“ zeigt, wo alle stehen, wenn der Schritt beginnt. Tippe einen Platz an, um ihn zu wählen, und ziehe ihn an seinen Platz; gewählte Plätze ziehen zusammen. Mit „Auswählen“ nimmt jedes Antippen einen Platz dazu oder wieder heraus, „Alle“ wählt alle. Ein geänderter Platz wechselt, wenn der Schritt beginnt – niemand läuft von selbst. Die kleinen Bilder darunter wechseln zu den anderen Schritten und zum „Schluss“, wo alle am Ende des Tanzes stehen. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',
   },
   shapes: {
     title: 'Formen und Übernehmen',
     text: '„Formen“ stellt die gewählten Plätze oder alle in eine Linie, einen Kreis, einen Block oder eine Reihe; jeder nimmt dabei den kürzesten Weg, sodass sich keine Wege kreuzen. „Spiegeln“ tauscht links und rechts. „Übernehmen“ setzt die Aufstellung eines anderen Schritts ein.',
+  },
+  walk: {
+    title: 'Hinlaufen und Laufen',
+    text: '„Hinlaufen“ lässt alle, deren Platz sich ändert, auf geradem Weg in den Schritt laufen: in den letzten acht Zählzeiten davor, sodass sie da sind, wenn er beginnt. Danach heißt die Kachel „Laufen“. Dort zeigt die Bühne alle an der Linie; spiel es ab, um das Laufen zu sehen. Die Pfeile bei „Beginn“ und „Ende“ verschieben um je eine Zählzeit, wann alle loslaufen und wann sie ankommen. Oben steht, auf welche Zählzeiten gelaufen wird und wie weit der längste Weg ist. „Nicht laufen“ nimmt das Laufen zurück; dann wechseln alle wieder, wenn der Schritt beginnt.',
   },
   ways: {
     title: 'Wege',

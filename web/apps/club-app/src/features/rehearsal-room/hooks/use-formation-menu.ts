@@ -10,7 +10,6 @@ export interface FormationMenuRow {
 export interface FormationMenu {
   open: boolean;
   close: () => void;
-  selectAll: (() => void) | null;
   facing: FormationMenuRow | null;
   holder: FormationMenuRow | null;
 }
@@ -30,13 +29,6 @@ export const useFormationMenu = (): FormationMenu => {
   return {
     open: sheet === 'menu',
     close: closeSheet,
-    selectAll:
-      placedIds.length === 0 || selection.allSelected
-        ? null
-        : () => {
-            closeSheet();
-            selection.selectAll();
-          },
     facing:
       placedIds.length === 0
         ? null

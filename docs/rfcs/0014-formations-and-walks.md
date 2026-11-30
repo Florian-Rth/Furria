@@ -140,11 +140,20 @@ again (undo does) — windows stay derived (ADR-0047 amended).
 
 ### Phase 3 — Aufstellung mode on the phone + Hinlaufen
 Goal: an editor sets formations and walks on a phone without hunting.
-- [ ] Stage-first layout (small play button, no dock, unpadded stage card); tablet panel unchanged
-- [ ] Selection: tap, *Auswählen* toggle, *Alle*; long-press free of selection
-- [ ] Tools *Formen · Übernehmen · Hinlaufen/Laufen · Weg · ⋯*; *Hinlaufen* creates the default walk
-- [ ] Walk tools: *Beginn ‹ ›*, *Ende ‹ ›*, *Nicht laufen*, caption fact; stage follows the playhead
-- [ ] Help texts for Aufstellung and Laufen
+Done 2026-11-30: on the phone the stage has no card and reaches the screen edges, a small play
+button sits beside the strip; the tablet keeps dock and panel with the same tools inline. The
+walk tools are their own pane (`edit/steps/$stepId/walk`, `edit/end/walk`); *Hinlaufen* walks
+everyone whose place changes and who does not walk yet (into the step's walk window when one
+exists, else the default), then opens *Laufen* at the walk start. Aufstellung, Weg and Laufen
+share one tool block — caption, rail, selection row (*Auswählen* · *Alle* · the selection), one
+tile row — so the stage keeps its size between panes; ⋯ holds Blick and *Wer steht hier*.
+Laufen's caption reads e.g. "Zählzeit 4–7 vor Schritt 5 · 2,5 m" (the longest way); its rail
+lists the steps that have a walk; the walk band on the strip follows in phase 4.
+- [x] Stage-first layout (small play button, no dock, unpadded stage card); tablet panel unchanged
+- [x] Selection: tap, *Auswählen* toggle, *Alle*; long-press free of selection
+- [x] Tools *Formen · Übernehmen · Hinlaufen/Laufen · Weg · ⋯*; *Hinlaufen* creates the default walk
+- [x] Walk tools: *Beginn ‹ ›*, *Ende ‹ ›*, *Nicht laufen*, caption fact; stage follows the playhead
+- [x] Help texts for Aufstellung and Laufen
 
 ### Phase 4 — Walks on the timeline, ways with handles
 Goal: timing is visible and ways are shaped without a performance.

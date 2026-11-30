@@ -26,7 +26,7 @@ export const RehearsalEditMode: FC<RehearsalEditModeProps> = ({ mode, line }) =>
       return (
         <RehearsalEditFormation
           stepId={mode.picture.stepId}
-          way={mode.picture.way}
+          pane={mode.picture.pane}
           onLeave={close}
         />
       );

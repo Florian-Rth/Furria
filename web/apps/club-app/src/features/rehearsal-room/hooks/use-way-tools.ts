@@ -6,8 +6,8 @@ import type { KkRehearsalEditorTone } from '@furria/ui/KkRehearsalEditor';
 import { useEditor } from '../edit-context';
 import { drawingFactOf, straightenedTextOf, WAY_HINT, waysIntoOf } from '../edit-copy';
 import { useFormation } from '../formation-context';
-import type { FormationPicked, RailStill } from '../formation-view';
-import { pickedOf, railStillOf } from '../formation-view';
+import type { RailStill } from '../formation-view';
+import { railStillOf } from '../formation-view';
 
 export interface WayFact {
   text: string;
@@ -19,7 +19,6 @@ export interface WayTools {
   number: number | null;
   fact: WayFact;
   stills: readonly RailStill[];
-  picked: FormationPicked | null;
   straightLocked: boolean;
   straighten: () => void;
   leave: () => void;
@@ -27,17 +26,8 @@ export interface WayTools {
 
 export const useWayTools = (): WayTools => {
   const { studio, playback } = useEditor();
-  const {
-    pictures,
-    stills,
-    placedScopeIds,
-    selection,
-    firstNames,
-    drawingSpotId,
-    commit,
-    showWay,
-    leave,
-  } = useFormation();
+  const { pictures, stills, placedScopeIds, firstNames, drawingSpotId, commit, showWay, leave } =
+    useFormation();
   const { current } = pictures;
   const { picture } = current;
   const straightened = new Map<number, readonly TimedKeyframe[]>(
@@ -79,7 +69,6 @@ export const useWayTools = (): WayTools => {
             },
           ];
     }),
-    picked: drawingSpot === null ? pickedOf(selection.selected, firstNames, selection.clear) : null,
     straightLocked: straightened.size === 0 || drawingSpot !== null,
     straighten: () => {
       commit(straightened, straightenedTextOf(straightened.size));

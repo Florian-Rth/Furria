@@ -28,6 +28,7 @@ import { useEditStageNames } from './use-edit-stage-names';
 
 const DOT = 'dot:';
 const NO_LIFT: ReadonlySet<number> = new Set();
+const IGNORE_HOLD = (): void => undefined;
 
 interface HeldDrag {
   start: StageShare;
@@ -94,12 +95,7 @@ export const useFormationStage = (): FormationStage => {
     onTap: (id) => {
       selection.tap(spotOf(id));
     },
-    onHold: (id) => {
-      const spotId = spotOf(id);
-      if (spotId !== null) {
-        selection.hold(spotId);
-      }
-    },
+    onHold: IGNORE_HOLD,
     onDragStart: (id, share) => {
       const spotId = spotOf(id);
       if (spotId === null) {
