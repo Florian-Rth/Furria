@@ -1,6 +1,7 @@
 import type { SaveStatus } from '@furria/studio/autosave';
 import type { HistoryRecord } from '@furria/studio/edit-history';
 import { musicSegmentsOf } from '@furria/studio/music-timeline';
+import { lineVideoOf } from '@furria/studio/practice-controls';
 import { playerKeyActionsOf } from '@furria/studio/practice-key-actions';
 import type { SongCrop } from '@furria/studio/song-crop';
 import { songCropOf } from '@furria/studio/song-crop';
@@ -78,7 +79,9 @@ export const useEditorScreen = (
   const peaksByItem = useAudioPeaks(musicSegmentsOf(studio));
   const playback = useStudioPlayback(studio, viewerId, peaksByItem);
   const practice = usePractice(playback);
-  const video = usePracticeVideo(studio, playback);
+  const video = usePracticeVideo(studio, playback, (seconds) =>
+    lineVideoOf(studio.videos, playback.steps, seconds),
+  );
   useStartAtStep(playback, startStepId);
   useCarriedLine(playback);
   useStudioKeys(playerKeyActionsOf(practice), true);

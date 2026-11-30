@@ -20,6 +20,7 @@ import { KkShellThread } from './KkShellThread';
 const { barHeight } = kkTokens.shell;
 
 import { BAR_PADDING_X, FOLDED_SHIFT } from '../folded-bar';
+import type { KkShellHost } from '../logic/use-shell-host';
 
 const FOLDED_PAINT = {
   px: 0,
@@ -41,6 +42,7 @@ interface KkShellBarProps {
   search?: KkScreenSearch;
   helpLabel?: string;
   thread?: KkScreenThread;
+  statusRef: KkShellHost['hold'];
 }
 
 export const KkShellBar: FC<KkShellBarProps> = ({
@@ -53,6 +55,7 @@ export const KkShellBar: FC<KkShellBarProps> = ({
   search,
   helpLabel,
   thread,
+  statusRef,
 }) => {
   const { path, profile } = useKkShell();
   const scene = useBarScene({ path, kind, lead, title, origin: origin ?? null });
@@ -62,6 +65,7 @@ export const KkShellBar: FC<KkShellBarProps> = ({
   const shownProfile = searching || kind === 'fullscreen' ? null : profile;
   const shownActions = folded ? undefined : actions;
   const shownHelpLabel = folded ? undefined : helpLabel;
+  const shownStatusRef = folded ? undefined : statusRef;
   const profileLink = shownProfile === null ? null : <KkShellBarProfile profile={shownProfile} />;
 
   const row =
@@ -73,6 +77,7 @@ export const KkShellBar: FC<KkShellBarProps> = ({
         actions={shownActions}
         search={search}
         helpLabel={shownHelpLabel}
+        statusRef={shownStatusRef}
         scene={scene}
         divided={shownProfile !== null}
       />

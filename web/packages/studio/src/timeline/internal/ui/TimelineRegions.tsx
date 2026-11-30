@@ -19,7 +19,8 @@ interface TimelineRegionsProps {
 }
 
 export const TimelineRegions: FC<TimelineRegionsProps> = ({ regions }) => {
-  const { length } = useTimeline();
+  const { length, centre } = useTimeline();
+  const pan = { x: centre.x, width: centre.contentWidth };
   const bands = regions.map((region) => (
     <KkTimeline.Region
       key={region.key}
@@ -29,6 +30,7 @@ export const TimelineRegions: FC<TimelineRegionsProps> = ({ regions }) => {
       name={region.name}
       meta={region.meta}
       selected={region.selected}
+      pan={pan}
     />
   ));
 

@@ -556,11 +556,22 @@ Decided while building (2026-11-30):
 
 ### Phase 18e — Review: the editor
 Goal: the editor is as simple as its member pages and free of layout faults.
-- [ ] Timeline: song name and meta never cover the wave or clip with four lanes; the compact strip (Aufstellung, Weg) keeps a readable wave with part and video lanes
-- [ ] Picture: a video shows only while it covers the line; "Gespeichert" no longer sits on the stage
-- [ ] Aufstellung: rail labels below their pictures; the stage keeps one place across modes; a new dance shows its dancers before the first shape
-- [ ] Formen: *Reihe quer* / *Reihe tief* never stack dancers on one point
-- [ ] Tablet pass (1180×820) and the remaining editor findings
+- [x] Timeline: song name and meta never cover the wave or clip with four lanes; the compact strip (Aufstellung, Weg) keeps a readable wave with part and video lanes
+- [x] Picture: a video shows only while it covers the line; "Gespeichert" no longer sits on the stage
+- [x] Aufstellung: rail labels below their pictures; the stage keeps one place across modes; a new dance shows its dancers before the first shape
+- [x] Formen: *Reihe quer* / *Reihe tief* never stack dancers on one point
+- [x] Tablet pass (1180×820) and the remaining editor findings
+
+Decided while building (2026-11-30):
+- Timeline: the songs get their own band above the wave (`--kk-timeline-song-band`, set on the root when a song region is drawn) instead of covering it; the label is one line — number, name, length · steps — and sticks to the left edge like a part name. The root grows with its lanes (`max(density height, lanes + song band + least wave)`, least wave 2rem on the track, 1.5rem on the strip); the regular video lane is 2rem. The unused count band went. Phone track with all four lanes: 172 px with a 32 px wave (was 160 px with 30 px under the label). The compact strip draws no song labels; with part and video lanes it is 72 px with a 24 px wave (was 52 px, 4 px wave).
+- Picture: the editor picks its video with `lineVideoOf` — the newest video covering the line, the step's preferred one first; Üben keeps `practiceVideoOf` (which now falls back from `lineVideoOf` to the step's video and the part's still). `usePracticeVideo` takes the rule as a `videoAt` selector. The line view frames the whole stage like the Aufstellung (`PracticeStageLayer` takes a `frame`; Üben gets its follow frame from `useFollowFrame`).
+- "Gespeichert": a header slot for full-screen screens — `KkScreenStatus` portals into a host in the bar (next to help and ⋯), the live region sits on the portalled content; the editor's save state moved there (the RFC's header design). The undo bar and upload chip stay on the picture.
+- Aufstellung and Weg keep one stage place: Weg shows the same picture rail (stills of the steps with a way; a tap opens that step's ways, `showWay`, which `openWay` now uses too) and drops the "Schritt spielt langsam" note that grew the tools mid-drawing (the help says it). Rail pictures size to the stage thumb (they were 36 px and overflowed onto their labels); the current still's inset ring had no `px` and never drew.
+- A new dance shows its dancers: spots with no place in a picture wait dimmed in a row at the front (`waitingFormationOf`) and are dragged onto the stage; *Formen* still places everyone.
+- Rows: `distributedOf` keeps at least 1.5 m between neighbours (closer only when the stage is too narrow), widened around the row's middle and kept inside the stage margin — dancers who shared a column or row (dance 3, steps 4 and 5) are spread instead of stacked.
+- Narrow stage rule 17rem → 13rem: the phone Aufstellung at 390×664 (216 px plane) lost its spot numbers.
+- Browser-checked on the review stack (dance 3; an unplaced spot and dance 4's spots added and removed again) at 420×740 light, 390×664 dark and 1180×820: line with and without a video at the line, sticky song label, Aufstellung, Weg with the rail, *Reihe quer* on stacked dancers, waiting spot, Üben unchanged; no console errors.
+- From review: the status host mounts with the bar's trailing group even without other actions, the live region on the content, `useShellHost` for the host, the name observed for sticky room, `clip` for the label, the shared video rule, the follow frame as a hook, `openWay` through `showWay` (still locked without placed spots), a narrow-stage test row. Not taken: a pan context for the three sticky timeline parts (a timeline refactor, not a fix), `usePracticeVideo` taking only player and videos, a standalone save-state primitive outside `KkRehearsalEditor`, keeping the status in a folded bar (nothing folds the bar today).
 
 ### Phase 18f — Docs, suites and shots
 Goal: the RFC closes with docs in step and every suite green.

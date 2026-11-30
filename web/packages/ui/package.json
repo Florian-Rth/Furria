@@ -257,6 +257,7 @@
     "./KkRoster": "./src/KkRoster/KkRoster.tsx",
     "./KkRule": "./src/KkRule.tsx",
     "./KkScreen": "./src/KkShell/KkScreen.tsx",
+    "./KkScreenStatus": "./src/KkShell/KkScreenStatus.tsx",
     "./KkScreenHeader": "./src/KkScreenHeader/KkScreenHeader.tsx",
     "./KkScreenHeaderSkeleton": "./src/KkScreenHeader/KkScreenHeaderSkeleton.tsx",
     "./KkJesterCap": "./src/KkJesterCap.tsx",

@@ -45,12 +45,13 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   const { playback, tone } = useEditor();
   const strip = useEditorStrip(songs, draft, loose, videos);
   const parts = strip.rows.parts.length === 0 ? null : { parts: strip.rows.parts, tone };
+  const ruler = density === 'track';
   const wave = {
     segments: playback.segments,
     peaks: playback.peaksByItem,
     counts: playback.countMarks,
     cuts: true,
-    regions: strip.regions,
+    regions: ruler ? strip.regions : undefined,
     cutAway,
   };
   const open = strip.open === null ? null : <TimelineOpenStep seconds={strip.open} />;
@@ -72,7 +73,6 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   };
   const videoLane =
     strip.videos.length === 0 && videoList === null ? null : { blocks: strip.videos };
-  const ruler = density === 'track';
   const tag = ruler ? strip.tag : null;
 
   return (

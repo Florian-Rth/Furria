@@ -7,6 +7,7 @@ import { shownStepOf } from './practice-stepping';
 
 export type LoopKind = 'off' | 'step' | 'part';
 export type HeroKind = 'video' | 'stage';
+
 const sameRange = (left: TimelineRange | null, right: TimelineRange | null): boolean =>
   left !== null && right !== null && left.start === right.start && left.end === right.end;
 
@@ -58,6 +59,23 @@ const overlaps = (video: StudioVideo, range: TimelineRange): boolean =>
 const coversMoment = (video: StudioVideo, seconds: number): boolean =>
   videoSecondsAt(video, seconds) !== null;
 
+const topmostOf = (videos: readonly StudioVideo[], step: StudioStep | null): StudioVideo | null => {
+  const range = step === null ? null : stepRangeOf(step);
+
+  return range === null ? null : videoForStepOf(videos, range);
+};
+
+export const lineVideoOf = (
+  videos: readonly StudioVideo[],
+  steps: readonly StudioStep[],
+  seconds: number,
+): StudioVideo | null => {
+  const topmost = topmostOf(videos, shownStepOf(steps, seconds));
+  const playing = latestFirst(videos.filter((video) => coversMoment(video, seconds)));
+
+  return topmost !== null && playing.includes(topmost) ? topmost : (playing[0] ?? null);
+};
+
 export const practiceVideoOf = (
   videos: readonly StudioVideo[],
   parts: readonly StudioPart[],
@@ -65,17 +83,10 @@ export const practiceVideoOf = (
   seconds: number,
 ): StudioVideo | null => {
   const step = shownStepOf(steps, seconds);
-  const stepRange = step === null ? null : stepRangeOf(step);
-  const topmost = stepRange === null ? null : videoForStepOf(videos, stepRange);
-  const playing = latestFirst(videos.filter((video) => coversMoment(video, seconds)));
-  if (topmost !== null && playing.includes(topmost)) {
-    return topmost;
-  }
-
   const range = step === null ? null : partRangeOfStep(step, parts, steps);
   const still = range === null ? [] : latestFirst(videos.filter((video) => overlaps(video, range)));
 
-  return playing[0] ?? topmost ?? still[0] ?? null;
+  return lineVideoOf(videos, steps, seconds) ?? topmostOf(videos, step) ?? still[0] ?? null;
 };
 
 export const videoSourceOf = (

@@ -9,6 +9,7 @@ import type { PictureMoves, PictureStep, StepPicture } from '@furria/studio/step
 import { pictureFormationOf, stepPicturesOf } from '@furria/studio/step-pictures';
 import type { StudioDot } from '@furria/studio/studio-dots';
 import { KEY_TOLERANCE_SECONDS, samePlace } from '@furria/studio/studio-edits';
+import { presetPointsOf } from '@furria/studio/studio-formation';
 import { bendHandleOf } from '@furria/studio/studio-movement';
 import type { StudioSpot, StudioStage, StudioStep } from '@furria/studio/studio-schemas';
 import { stepTitleOf } from '@furria/studio/timeline-step-copy';
@@ -17,6 +18,7 @@ import { FREE_SPOT, OPENING, pickedTextOf, stillLabelOf, stillTextOf } from './e
 import { lineStepsOf } from './edit-view';
 
 const SEGMENT_SAMPLES = 8;
+const WAITING_BACK_METRES = 0.5;
 const SAME_SHARE = 0.002;
 
 export interface EditorPicture {
@@ -95,6 +97,25 @@ export const withMovesOf = (
   formation: ReadonlyMap<number, StagePoint>,
   moves: PictureMoves | null,
 ): Map<number, StagePoint> => new Map([...formation, ...(moves ?? [])]);
+
+export const waitingFormationOf = (
+  spotIds: readonly number[],
+  formation: ReadonlyMap<number, StagePoint>,
+  stage: StudioStage,
+): ReadonlyMap<number, StagePoint> => {
+  const unplaced = spotIds.filter((spotId) => !formation.has(spotId));
+  const points = presetPointsOf('line', unplaced.length, stage);
+
+  return new Map(
+    unplaced.flatMap((spotId, index) => {
+      const point = points[index];
+
+      return point === undefined
+        ? []
+        : [[spotId, { ...point, backMetres: WAITING_BACK_METRES }] as const];
+    }),
+  );
+};
 
 export const pictureSceneOf = (
   spots: readonly StudioSpot[],

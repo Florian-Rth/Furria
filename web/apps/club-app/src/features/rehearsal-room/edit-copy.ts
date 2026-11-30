@@ -402,11 +402,13 @@ export const WAY_PICTURE_LABEL =
   'Wege auf der Bühne: Platz halten und zeichnen, Punkt ziehen biegt den Weg, antippen wählt';
 export const WAY_TOOLS_LABEL = 'Werkzeuge für die Wege';
 export const WAY_HINT = 'Platz halten und zeichnen';
-export const WAY_PLAYING = 'Schritt spielt langsam';
+export const WAY_RAIL_LABEL = 'Wege des Tanzes';
 export const STRAIGHT_WAY = 'Weg gerade';
 export const WAY_BENT = 'Weg gebogen';
 
 export const wayTitleOf = (stepTitle: string): string => `${stepTitle} · Wege`;
+
+export const wayStillLabelOf = (stepTitle: string): string => `Wege von ${stepTitle}`;
 
 export const drawingFactOf = (number: number, firstName: string | null): string =>
   `${number} ${firstName ?? FREE_SPOT} · zeichnet`;

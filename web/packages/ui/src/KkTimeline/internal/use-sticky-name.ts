@@ -33,6 +33,7 @@ export const useStickyName = (pan: KkTimelinePan, from: number): StickyName => {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(chip);
+    observer.observe(name);
 
     return () => {
       observer.disconnect();

@@ -25,7 +25,7 @@ export const EDIT_HELP = {
   },
   formation: {
     title: 'Aufstellung',
-    text: '„Aufstellung“ zeigt, wo alle am Ende des Schritts stehen, und die Wege dorthin. Tippe einen Platz an, halte weitere, um mehrere zu wählen, und ziehe sie an ihren Platz. Die Leiste darunter wechselt zu „Anfang“ – wo alle vor dem ersten Schritt stehen – und zu den anderen Schritten. Ein Schritt ohne eigene Aufstellung behält die davor.',
+    text: '„Aufstellung“ zeigt, wo alle am Ende des Schritts stehen, und die Wege dorthin. Tippe einen Platz an, halte weitere, um mehrere zu wählen, und ziehe sie an ihren Platz. Die Leiste darunter wechselt zu „Anfang“ – wo alle vor dem ersten Schritt stehen – und zu den anderen Schritten. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',
   },
   shapes: {
     title: 'Formen und Übernehmen',
@@ -33,7 +33,7 @@ export const EDIT_HELP = {
   },
   ways: {
     title: 'Wege',
-    text: '„Weg“ zeigt alle am Anfang des Schritts. Halte einen Platz und zeichne seinen Weg: Der Schritt spielt dabei langsam, und wo du loslässt, steht er am Ende. Der Weg wird weich geglättet. Ziehe den Punkt auf einem Weg, um ihn zu biegen; „Weg gerade“ macht ihn wieder gerade.',
+    text: '„Weg“ zeigt alle am Anfang des Schritts. Halte einen Platz und zeichne seinen Weg: Der Schritt spielt dabei langsam, und wo du loslässt, steht er am Ende. Der Weg wird weich geglättet. Ziehe den Punkt auf einem Weg, um ihn zu biegen; „Weg gerade“ macht ihn wieder gerade. Die Leiste darunter wechselt zu den Wegen der anderen Schritte.',
   },
   facing: {
     title: 'Blick und Plätze',
@@ -81,7 +81,7 @@ export const EDIT_HELP = {
   },
   saved: {
     title: 'Speichern',
-    text: 'Alles wird von selbst gespeichert. Steht dort „Nicht gespeichert“, tippe darauf, um es noch einmal zu versuchen.',
+    text: 'Alles wird von selbst gespeichert; oben neben dem Fragezeichen steht „Gespeichert“. Steht dort „Nicht gespeichert“, tippe darauf, um es noch einmal zu versuchen.',
   },
   more: {
     title: 'Verlauf und Einstellungen',

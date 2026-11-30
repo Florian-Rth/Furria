@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./PracticeStageLayer": "./src/practice/PracticeStageLayer.tsx",
+    "./use-follow-frame": "./src/practice/use-follow-frame.ts",
     "./PracticeStageScene": "./src/practice/PracticeStageScene.tsx",
     "./Stage": "./src/stage/Stage.tsx",
     "./StudioStageReadout": "./src/editor/StudioStageReadout.tsx",

@@ -5,10 +5,10 @@ import { raisedSurface } from '../../../internal/raised-surface';
 import { kkTokens } from '../../../tokens';
 import { LANE_KEY_WIDTH } from '../lane-sizes';
 import type { KkTimelineDensity, KkTimelineRows } from '../timeline-paint';
-import { COUNT_BAND, COUNT_BAND_VAR, rowVarsOf, TIMELINE_DENSITIES } from '../timeline-paint';
+import { rowVarsOf, SONG_BAND, SONG_BAND_VAR, timelineHeightOf } from '../timeline-paint';
 import { KkTimelineCentre } from '../ui/KkTimelineCentre';
 
-const COUNTED = '&:has([data-kk-timeline-count-text])';
+const WITH_SONGS = '&:has([data-kk-timeline-region])';
 
 export type KkTimelineHandlers = Pick<
   HTMLAttributes<HTMLDivElement>,
@@ -38,7 +38,6 @@ export const KkTimelineRoot: FC<KkTimelineRootProps> = ({
   overlay,
   children,
 }) => {
-  const { height } = TIMELINE_DENSITIES[density];
   const rowVars = rowVarsOf(density, rows);
   const hair = `${kkTokens.line.hair}px`;
   const workLeft =
@@ -60,9 +59,9 @@ export const KkTimelineRoot: FC<KkTimelineRootProps> = ({
       aria-label={label}
       sx={{
         ...rowVars,
-        [COUNTED]: { [COUNT_BAND_VAR]: COUNT_BAND },
+        [WITH_SONGS]: { [SONG_BAND_VAR]: SONG_BAND },
         position: 'relative',
-        height,
+        height: timelineHeightOf(density),
         minWidth: 0,
       }}
     >

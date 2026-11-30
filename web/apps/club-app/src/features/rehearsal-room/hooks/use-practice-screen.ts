@@ -1,4 +1,5 @@
 import { musicSegmentsOf } from '@furria/studio/music-timeline';
+import { practiceVideoOf } from '@furria/studio/practice-controls';
 import { playerKeyActionsOf } from '@furria/studio/practice-key-actions';
 import { useDanceEnd } from '@furria/studio/use-dance-end';
 import type { Practice } from '@furria/studio/use-practice';
@@ -35,7 +36,9 @@ export const usePracticeScreen = ({
   const playback = useStudioPlayback(studio, viewerId, peaksByItem);
   const played = usePractice(playback);
   const practice = { ...played, toggle: useDanceEnd(playback, played.toggle) };
-  const video = usePracticeVideo(studio, playback);
+  const video = usePracticeVideo(studio, playback, (seconds) =>
+    practiceVideoOf(studio.videos, playback.parts, playback.steps, seconds),
+  );
   const fullscreen = useKkFullscreen();
   const savePosition = usePracticePosition(actId, viewerId);
   usePracticeResume(playback, practice.step?.stepId ?? null, resumeStepId, savePosition);

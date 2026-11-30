@@ -20,6 +20,7 @@ import { RehearsalEditHistorySheet } from './RehearsalEditHistorySheet';
 import { RehearsalEditLine } from './RehearsalEditLine';
 import { RehearsalEditLooseSheet } from './RehearsalEditLooseSheet';
 import { RehearsalEditMode } from './RehearsalEditMode';
+import { RehearsalEditSaveStatus } from './RehearsalEditSaveStatus';
 import { RehearsalEditSongsSheet } from './RehearsalEditSongsSheet';
 import { RehearsalEditVideosSheet } from './RehearsalEditVideosSheet';
 
@@ -62,6 +63,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
 
   return (
     <EditorContext value={screen}>
+      <RehearsalEditSaveStatus />
       <KkRehearsalEditor label={EDITOR_SCREEN_LABEL} layout={layout}>
         <RehearsalEditMode mode={mode} line={line} />
       </KkRehearsalEditor>

@@ -1,4 +1,5 @@
 import { PracticeStageLayer } from '@furria/studio/PracticeStageLayer';
+import { useFollowFrame } from '@furria/studio/use-follow-frame';
 import type { Practice } from '@furria/studio/use-practice';
 import type { PracticeVideo } from '@furria/studio/use-practice-video';
 import type { StudioPlayback } from '@furria/studio/use-studio-playback';
@@ -30,6 +31,7 @@ export const RehearsalPracticePicture: FC<RehearsalPracticePictureProps> = ({
   fullscreen,
 }) => {
   const picture = usePracticePicture(video.hero);
+  const frame = useFollowFrame(playback);
   const swap = picture.plan.swappable ? (
     <KkRehearsalPractice.Swap label={picture.swapLabel} onSwap={picture.swap} />
   ) : null;
@@ -48,7 +50,7 @@ export const RehearsalPracticePicture: FC<RehearsalPracticePictureProps> = ({
         </KkVideo>
       </KkRehearsalPractice.Layer>
       <KkRehearsalPractice.Layer place={picture.plan.stage}>
-        <PracticeStageLayer studio={studio} playback={playback} />
+        <PracticeStageLayer studio={studio} playback={playback} frame={frame} />
       </KkRehearsalPractice.Layer>
       {swap}
       <KkRehearsalPractice.Corner>

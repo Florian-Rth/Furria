@@ -58,12 +58,44 @@ describe('presetPointsOf', () => {
 });
 
 describe('distributedOf', () => {
-  it('spaces the spots evenly between the outer ones, keeping their order', () => {
-    expect(distributedOf([point(4, 1), point(-4, 2), point(3, 3)], 'across', stage)).toEqual([
-      point(4, 1),
-      point(-4, 2),
-      point(0, 3),
-    ]);
+  it.each([
+    {
+      case: 'spaces the spots evenly between the outer ones, keeping their order',
+      points: [point(4, 1), point(-4, 2), point(3, 3)],
+      axis: 'across' as const,
+      room: stage,
+      expected: [point(4, 1), point(-4, 2), point(0, 3)],
+    },
+    {
+      case: 'spreads spots that share a column around it instead of stacking them',
+      points: [point(1, 1), point(1, 3), point(1, 2)],
+      axis: 'across' as const,
+      room: stage,
+      expected: [point(-0.5, 1), point(1, 3), point(2.5, 2)],
+    },
+    {
+      case: 'keeps a spread row off the stage edge',
+      points: [point(4.5, 1), point(4.5, 2)],
+      axis: 'across' as const,
+      room: stage,
+      expected: [point(2.5, 1), point(4, 2)],
+    },
+    {
+      case: 'spreads a row in depth that stood too close behind the front',
+      points: [point(0, 2), point(1, 2), point(2, 2)],
+      axis: 'deep' as const,
+      room: stage,
+      expected: [point(0, 1), point(1, 2.5), point(2, 4)],
+    },
+    {
+      case: 'closes the spacing up rather than stack when the stage is too narrow',
+      points: [point(0, 1), point(0, 2), point(0, 3), point(0, 4), point(0, 5)],
+      axis: 'across' as const,
+      room: { widthMetres: 4, depthMetres: 8 },
+      expected: [point(-1, 1), point(-0.5, 2), point(0, 3), point(0.5, 4), point(1, 5)],
+    },
+  ])('$case', ({ points, axis, room, expected }) => {
+    expect(distributedOf(points, axis, room)).toEqual(expected);
   });
 });
 

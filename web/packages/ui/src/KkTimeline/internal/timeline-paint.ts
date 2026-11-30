@@ -9,9 +9,9 @@ export type KkTimelineRows = Readonly<Record<KkTimelineRowKind, boolean>>;
 export type KkTimelineScale = 'compact' | 'regular';
 
 export const TIMELINE_DENSITIES = {
-  strip: { height: '3.25rem', scale: 'compact' },
-  track: { height: '10rem', scale: 'regular' },
-} as const satisfies Record<string, { height: string; scale: KkTimelineScale }>;
+  strip: { height: '3.25rem', wave: '1.5rem', scale: 'compact' },
+  track: { height: '10rem', wave: '2rem', scale: 'regular' },
+} as const satisfies Record<string, { height: string; wave: string; scale: KkTimelineScale }>;
 
 export type KkTimelineDensity = keyof typeof TIMELINE_DENSITIES;
 
@@ -36,7 +36,7 @@ const ROW_SIZES: Record<KkTimelineScale, Record<KkTimelineRowKind, string>> = {
     ruler: '1.375rem',
     parts: '1.5rem',
     steps: '2.75rem',
-    videos: '2.5rem',
+    videos: '2rem',
   },
 };
 
@@ -60,8 +60,16 @@ export const EMPTY_ROW_VARS: Record<string, string> = Object.fromEntries(
 const below = (...kinds: readonly KkTimelineRowKind[]): string =>
   `calc(${kinds.map((kind) => `var(${LANE_VARS[kind]})`).join(' + ')})`;
 
-export const COUNT_BAND_VAR = '--kk-timeline-count-band';
-export const COUNT_BAND = '0.8125rem';
+export const SONG_BAND_VAR = '--kk-timeline-song-band';
+export const SONG_BAND = '1.125rem';
+const songBand = `var(${SONG_BAND_VAR}, 0rem)`;
+
+export const timelineHeightOf = (density: KkTimelineDensity): string => {
+  const { height, wave } = TIMELINE_DENSITIES[density];
+  const lanes = ROW_KINDS.map((kind) => `var(${LANE_VARS[kind]})`).join(' + ');
+
+  return `max(${height}, calc(${lanes} + ${songBand} + ${wave}))`;
+};
 
 export const waveTop = below('ruler', 'parts');
 export const waveBottom = below('steps', 'videos');
@@ -93,8 +101,8 @@ export const shownLanesOf = (rows: KkTimelineRows): KkTimelineLaneKind[] =>
   LANE_KINDS.filter((kind) => kind === 'wave' || rows[kind]);
 
 export const WAVE_EDGES = {
-  top: waveTop,
-  bottom: `calc(${waveBottom} + var(${COUNT_BAND_VAR}, 0rem))`,
+  top: `calc(${waveTop} + ${songBand})`,
+  bottom: waveBottom,
 } as const;
 
 export const WAVE_HEIGHT = 100;

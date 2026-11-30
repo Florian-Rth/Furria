@@ -1,4 +1,5 @@
 import { PracticeStageLayer } from '@furria/studio/PracticeStageLayer';
+import { WHOLE_STAGE_FRAME } from '@furria/studio/stage-framing';
 import type { KkRehearsalPracticeLayerPlace } from '@furria/ui/KkRehearsalPractice';
 import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
@@ -13,7 +14,7 @@ export const RehearsalEditStageLayer: FC<RehearsalEditStageLayerProps> = ({ plac
 
   return (
     <KkRehearsalPractice.Layer place={place}>
-      <PracticeStageLayer studio={studio} playback={playback} />
+      <PracticeStageLayer studio={studio} playback={playback} frame={WHOLE_STAGE_FRAME} />
     </KkRehearsalPractice.Layer>
   );
 };

@@ -19,6 +19,7 @@ export const RehearsalEditFormationStage: FC = () => {
       turn={dot.turn}
       selected={dot.selected}
       lifted={dot.lifted}
+      dimmed={dot.dimmed}
     />
   ));
 

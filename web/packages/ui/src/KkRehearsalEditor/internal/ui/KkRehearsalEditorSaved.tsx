@@ -32,7 +32,6 @@ export const KkRehearsalEditorSaved: FC<KkRehearsalEditorSavedProps> = ({
         height: '1.75rem',
         paddingInline: theme.spacing(1),
         borderColor: 'transparent',
-        backgroundColor: `color-mix(in srgb, ${(theme.vars ?? theme).palette.background.paper} 86%, transparent)`,
         color: (theme.vars ?? theme).palette.text.secondary,
         '&.Mui-disabled': { opacity: 1 },
         '&[data-state="failed"]': {

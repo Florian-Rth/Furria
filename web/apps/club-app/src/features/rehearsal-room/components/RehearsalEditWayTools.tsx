@@ -1,8 +1,15 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import { KkSelectionChip } from '@furria/ui/KkSelectionChip';
 import type { FC } from 'react';
-import { SELECTION_CLEAR, STRAIGHT_WAY, WAY_CLOSE, WAY_TOOLS_LABEL } from '../edit-copy';
+import {
+  SELECTION_CLEAR,
+  STRAIGHT_WAY,
+  WAY_CLOSE,
+  WAY_RAIL_LABEL,
+  WAY_TOOLS_LABEL,
+} from '../edit-copy';
 import { useWayTools } from '../hooks/use-way-tools';
+import { RehearsalEditStills } from './RehearsalEditStills';
 
 export const RehearsalEditWayTools: FC = () => {
   const tools = useWayTools();
@@ -16,8 +23,6 @@ export const RehearsalEditWayTools: FC = () => {
         onClear={tools.picked.clear}
       />
     );
-  const note =
-    tools.note === null ? null : <KkRehearsalEditor.Note text={tools.note} tone="blue" />;
 
   return (
     <KkRehearsalEditor.Tools label={WAY_TOOLS_LABEL}>
@@ -26,7 +31,9 @@ export const RehearsalEditWayTools: FC = () => {
         <KkRehearsalEditor.Title text={tools.title} number={tools.number} />
         {side}
       </KkRehearsalEditor.Caption>
-      {note}
+      <KkRehearsalEditor.Rail label={WAY_RAIL_LABEL}>
+        <RehearsalEditStills stills={tools.stills} />
+      </KkRehearsalEditor.Rail>
       <KkRehearsalEditor.Row>
         <KkRehearsalEditor.Tile
           icon="straightWay"

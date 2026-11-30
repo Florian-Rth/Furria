@@ -109,20 +109,47 @@ export const alignedOf = (
   return points.map((point) => onStageOf(withAlong(point, across, shared), stage));
 };
 
+interface AxisSpan {
+  low: number;
+  high: number;
+}
+
+const roomOf = (axis: ArrangeAxis, stage: StageSize): AxisSpan =>
+  axis === 'across'
+    ? { low: MARGIN_METRES - stage.widthMetres / 2, high: stage.widthMetres / 2 - MARGIN_METRES }
+    : { low: MARGIN_METRES, high: stage.depthMetres - MARGIN_METRES };
+
+const spacedSpanOf = (span: AxisSpan, count: number, room: AxisSpan): AxisSpan => {
+  const wanted = Math.min(room.high - room.low, (count - 1) * SPACING_METRES);
+  if (span.high - span.low >= wanted) {
+    return span;
+  }
+
+  const low = Math.min(
+    room.high - wanted,
+    Math.max(room.low, (span.low + span.high) / 2 - wanted / 2),
+  );
+
+  return { low, high: low + wanted };
+};
+
 export const distributedOf = (
   points: readonly StagePoint[],
   axis: ArrangeAxis,
   stage: StageSize,
 ): StagePoint[] => {
-  if (points.length < 3) {
+  if (points.length < 2) {
     return [...points];
   }
 
   const order = points
     .map((point, index) => ({ index, value: along(point, axis) }))
     .sort((left, right) => left.value - right.value || left.index - right.index);
-  const low = order[0]?.value ?? 0;
-  const high = order.at(-1)?.value ?? 0;
+  const { low, high } = spacedSpanOf(
+    { low: order[0]?.value ?? 0, high: order.at(-1)?.value ?? 0 },
+    points.length,
+    roomOf(axis, stage),
+  );
   const result = [...points];
 
   order.forEach(({ index }, rank) => {

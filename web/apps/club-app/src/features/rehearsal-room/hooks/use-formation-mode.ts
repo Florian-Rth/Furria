@@ -46,6 +46,7 @@ export interface FormationMode {
   place: (moves: PictureMoves, text: string) => void;
   commit: (tracks: SpotTracks, text: string) => void;
   show: (stepId: number | null) => void;
+  showWay: (stepId: number) => void;
   openWay: (() => void) | null;
   leave: () => void;
 }
@@ -78,6 +79,15 @@ export const useFormationMode = (
   const wayStepId = picture.stepId;
   const wayFrom = picture.wayStart;
   const placedScopeIds = selection.selected.length > 0 ? selection.selected : placedIds;
+  const showWay = (next: number): void => {
+    const from = pictures.all.find((entry) => entry.picture.stepId === next)?.picture.wayStart;
+    if (from === undefined || from === null || placedIds.length === 0) {
+      return;
+    }
+    player.pause();
+    player.seek(from);
+    routes.openWay(next);
+  };
 
   return {
     pictures,
@@ -127,13 +137,12 @@ export const useFormationMode = (
       player.seek(target.picture.wayStart ?? target.picture.at);
       routes.showPicture(next);
     },
+    showWay,
     openWay:
       wayStepId === null || wayFrom === null || placedIds.length === 0
         ? null
         : () => {
-            player.pause();
-            player.seek(wayFrom);
-            routes.openWay(wayStepId);
+            showWay(wayStepId);
           },
     leave: onLeave,
   };

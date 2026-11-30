@@ -50,7 +50,7 @@ export const KkRehearsalEditorStill: FC<KkRehearsalEditorStillProps> = ({
         '&[data-state="current"]': {
           ...blueInkOf(theme),
           borderColor: 'currentColor',
-          boxShadow: `inset 0 0 0 ${kkTokens.line.hair} currentColor`,
+          boxShadow: `inset 0 0 0 ${kkTokens.line.hair}px currentColor`,
         },
         '&[data-state="suggested"]': { borderColor: (theme.vars ?? theme).palette.text.primary },
       })}
@@ -59,7 +59,8 @@ export const KkRehearsalEditorStill: FC<KkRehearsalEditorStillProps> = ({
         sx={(theme) => ({
           display: 'grid',
           placeItems: 'center',
-          height: theme.spacing(4.5),
+          minHeight: theme.spacing(4.5),
+          py: 0.25,
           borderRadius: `${kkTokens.radius.base / 2}px`,
           backgroundColor: (theme.vars ?? theme).palette.background.default,
         })}

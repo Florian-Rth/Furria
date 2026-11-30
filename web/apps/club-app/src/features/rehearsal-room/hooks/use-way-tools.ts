@@ -4,10 +4,16 @@ import { isStraightWayOf, straightTrackOf } from '@furria/studio/step-ways';
 import { sameTrack } from '@furria/studio/studio-movement';
 import type { KkRehearsalEditorTone } from '@furria/ui/KkRehearsalEditor';
 import { useEditor } from '../edit-context';
-import { drawingFactOf, straightenedTextOf, WAY_HINT, WAY_PLAYING, wayTitleOf } from '../edit-copy';
+import {
+  drawingFactOf,
+  straightenedTextOf,
+  WAY_HINT,
+  wayStillLabelOf,
+  wayTitleOf,
+} from '../edit-copy';
 import { useFormation } from '../formation-context';
-import type { FormationPicked } from '../formation-view';
-import { pickedOf } from '../formation-view';
+import type { FormationPicked, RailStill } from '../formation-view';
+import { pickedOf, railStillOf } from '../formation-view';
 
 export interface WayFact {
   text: string;
@@ -18,7 +24,7 @@ export interface WayTools {
   title: string;
   number: number | null;
   fact: WayFact;
-  note: string | null;
+  stills: readonly RailStill[];
   picked: FormationPicked | null;
   straightLocked: boolean;
   straighten: () => void;
@@ -27,8 +33,17 @@ export interface WayTools {
 
 export const useWayTools = (): WayTools => {
   const { studio, playback } = useEditor();
-  const { pictures, placedScopeIds, selection, firstNames, drawingSpotId, commit, leave } =
-    useFormation();
+  const {
+    pictures,
+    stills,
+    placedScopeIds,
+    selection,
+    firstNames,
+    drawingSpotId,
+    commit,
+    showWay,
+    leave,
+  } = useFormation();
   const { current } = pictures;
   const { picture } = current;
   const straightened = new Map<number, readonly TimedKeyframe[]>(
@@ -56,7 +71,20 @@ export const useWayTools = (): WayTools => {
             text: drawingFactOf(drawingSpot.number, firstNames.get(drawingSpot.spotId) ?? null),
             tone: 'blue',
           },
-    note: drawingSpot === null ? null : WAY_PLAYING,
+    stills: stills.flatMap((still) => {
+      const { stepId, wayStart } = still.entry.picture;
+
+      return stepId === null || wayStart === null
+        ? []
+        : [
+            {
+              ...railStillOf(still, still.current ? 'current' : 'plain', () => {
+                showWay(stepId);
+              }),
+              label: wayStillLabelOf(still.entry.title),
+            },
+          ];
+    }),
     picked: drawingSpot === null ? pickedOf(selection.selected, firstNames, selection.clear) : null,
     straightLocked: straightened.size === 0 || drawingSpot !== null,
     straighten: () => {

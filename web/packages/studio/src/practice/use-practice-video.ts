@@ -1,6 +1,6 @@
 import type { HeroKind } from '@furria/studio/practice-controls';
-import { heroOf, practiceVideoOf, videoSourceOf } from '@furria/studio/practice-controls';
-import type { Studio } from '@furria/studio/studio-schemas';
+import { heroOf, videoSourceOf } from '@furria/studio/practice-controls';
+import type { Studio, StudioVideo } from '@furria/studio/studio-schemas';
 import { usePlaybackSelection } from '@furria/studio/use-playback-seconds';
 import { useSlavedVideo } from '@furria/studio/use-slaved-video';
 import type { StudioPlayback } from '@furria/studio/use-studio-playback';
@@ -18,15 +18,18 @@ export interface PracticeVideo {
   toggleMirror: () => void;
 }
 
-export const usePracticeVideo = (studio: Studio, playback: StudioPlayback): PracticeVideo => {
-  const { player, parts, steps } = playback;
+export type VideoAt = (seconds: number) => StudioVideo | null;
+
+export const usePracticeVideo = (
+  studio: Studio,
+  playback: StudioPlayback,
+  videoAt: VideoAt,
+): PracticeVideo => {
+  const { player } = playback;
   const ref = useRef<HTMLVideoElement>(null);
   const compact = useIsMobile();
   const [mirrored, setMirrored] = useState(true);
-  const videoId = usePlaybackSelection(
-    player,
-    (seconds) => practiceVideoOf(studio.videos, parts, steps, seconds)?.videoId ?? null,
-  );
+  const videoId = usePlaybackSelection(player, (seconds) => videoAt(seconds)?.videoId ?? null);
   const video = studio.videos.find((candidate) => candidate.videoId === videoId) ?? null;
   const [shownId, setShownId] = useState(videoId);
 

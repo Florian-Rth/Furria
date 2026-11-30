@@ -20,6 +20,7 @@ import {
   formationEchoesOf,
   formationWaysOf,
   pictureSceneOf,
+  waitingFormationOf,
   withMovesOf,
 } from '../formation-view';
 import type { EditStageCanvas } from './use-edit-stage-names';
@@ -51,17 +52,26 @@ const spotOf = (id: string | null): number | null =>
 export const useFormationStage = (): FormationStage => {
   const { studio, playback } = useEditor();
   const { stage, player, paths, ownSpotId } = playback;
-  const { pictures, formation, wayStart, selection, place } = useFormation();
+  const { pictures, formation, wayStart, spotIds, selection, place } = useFormation();
   const { picture } = pictures.current;
   const held = useRef<HeldDrag | null>(null);
   const [draft, setDraft] = useState<PictureMoves | null>(null);
   const [lifted, setLifted] = useState<ReadonlySet<number>>(NO_LIFT);
   const [snap, setSnap] = useState<StageShare | null>(null);
   const shown = withMovesOf(formation, draft);
-  const scene = pictureSceneOf(studio.spots, ownSpotId, stage, shown, facingsAt(paths, picture.at));
+  const waiting = waitingFormationOf(spotIds, shown, stage);
+  const reachable = new Map([...waiting, ...formation]);
+  const scene = pictureSceneOf(
+    studio.spots,
+    ownSpotId,
+    stage,
+    new Map([...waiting, ...shown]),
+    facingsAt(paths, picture.at),
+  );
   const ways = formationWaysOf(paths, picture, wayStart, draft, stage);
   const dots = studioDotsAt(scene, 0, selection.selected, false).map((dot) => ({
     ...dot,
+    dimmed: waiting.has(dot.spotId),
     lifted: lifted.has(dot.spotId),
   }));
   const { names, measureRef } = useEditStageNames(dots);
@@ -100,7 +110,7 @@ export const useFormationStage = (): FormationStage => {
       held.current = {
         start: share,
         primary: spotId,
-        origins: pointsOfSpots(formation, grabbed),
+        origins: pointsOfSpots(reachable, grabbed),
         moves: null,
       };
       setLifted(new Set(grabbed));

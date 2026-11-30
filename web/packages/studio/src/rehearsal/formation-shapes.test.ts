@@ -85,8 +85,8 @@ describe('shapedFormationOf', () => {
       shape: 'rowDeep' as const,
       expected: [
         [1, 0.75, 1],
-        [2, 0.75, 3],
-        [3, 0.75, 2],
+        [2, 0.75, 4],
+        [3, 0.75, 2.5],
       ],
     },
   ])(
