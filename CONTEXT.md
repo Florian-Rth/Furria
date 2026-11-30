@@ -892,7 +892,8 @@ dance of the relevant session, *Frühere Sessionen* below) and from the Start ti
 marked Beta. Only dance acts have one; an ended session's Probenraum is read-only, practice still
 works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Tänze aller Gruppen
 bearbeiten* (`acts.edit_dances`) opens, creates and edits every group's Probenraum from its group
-hub (ruled 2026-11-29).
+hub (ruled 2026-11-29). *Üben* picks up where each member stopped, on every device (*ab Schritt n*;
+built 2026-11-29).
 _UI copy_: Probenraum, Üben, Schritte, Bearbeiten, Einstellungen, Frühere Sessionen
 _Avoid_: Sessionsauftritt or *Stück* in member-facing copy; studio, hall mode, *Gruppentraining*
 (retired 2026-11-27)
@@ -935,8 +936,7 @@ without music — flagged, never deleted by the app; an editor brings them back 
 the music that held them is re-cropped or added again) or deletes them (*Löschen*, undoable)
 (ruled 2026-11-28, Probenraum rework; editor tools 2026-11-29;
 [ADR-0046](docs/adr/0046-a-dance-s-music-is-a-chain-of-songs-replaced-in-place.md)).
-_UI copy_: Musik, Song; *Song hinzufügen*, *Zuschneiden*, *Teilen*, *Ersetzen*, *Verschieben*,
-*Entfernen*
+_UI copy_: Musik, Song; *Song hinzufügen*, *Zuschneiden*, *Teilen*, *Ersetzen*, *Entfernen*
 _Avoid_: working mix, final file, *Endfassung*, *Probehören* (all retired 2026-11-28); playlist,
 track list, render
 
@@ -971,7 +971,8 @@ the video's own sound along the music, nudge, *Passt*); a video whose music was 
 is placed by hand the same way. Deleting a video can be undone until the next video is deleted
 (2026-11-29). Every video of the act — placed or not (music not found, its music cut away or its
 song removed) — stays reachable in the editor's video list; a chosen video fills the editor's
-picture (2026-11-29).
+picture (2026-11-29). Otherwise the editor shows a video only while it covers the now line
+(2026-11-30).
 _UI copy_: Video; *Bevorzugen* (puts it on top for its steps); *Stelle unsicher*; *Prüfen*;
 *Alle Videos*
 _Avoid_: clip (for the whole video), main video
@@ -1000,7 +1001,8 @@ act's group — at most one spot per person, and a member may hold none (a train
 injured). The
 **choreography** is where every spot stands and moves: keyframes per spot on the music, in metres
 from the centre of the stage front, so a later change of the stage size never distorts it. Every
-write keeps a **version** (who, when, how: saved, restored, spot removed, music replaced); the
+write keeps a **version** (who, when, how: saved, restored, music replaced; versions from before
+2026-11-30 may also record a removed spot — nothing removes a single spot any more); the
 history lists them page by page, newest first, and restoring one writes a new version — never a
 rewind. Every version of the last 14 days stays; of each older day only the last one and every
 music replacement stay (thinned on the next write, RFC 0002 phase 20). A save names the
@@ -1008,7 +1010,8 @@ version it builds on and carries only the spots it changed; it is merged per spo
 (a keyframe is known by its place on the music) and refused only where someone else changed the
 same keyframe since — the refusal names those spots and keyframes. Replacing music moves the
 keyframes on it, so nothing can be merged onto or restored from a version before it. A dance has
-one choreography and one set of spot holders for every evening (ruled 2026-11-28).
+one choreography and one set of spot holders for every evening (ruled 2026-11-28). A spot with no
+place yet waits at the front of the stage until an editor places it (2026-11-30).
 _UI copy_: Platz, Aufstellung, Bewegung, Fassung
 _Avoid_: position (for the spot), dancer slot, formation (for the whole document)
 

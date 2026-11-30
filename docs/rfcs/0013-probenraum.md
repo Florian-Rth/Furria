@@ -1,7 +1,7 @@
 ---
 rfc: 0013
 title: The Probenraum — the dance studio reworked for how groups really build a dance
-status: in-progress
+status: done — device checks owed
 github_issue: 109
 branch: feat/rfc-109-probenraum
 created: 2026-11-28
@@ -575,8 +575,14 @@ Decided while building (2026-11-30):
 
 ### Phase 18f — Docs, suites and shots
 Goal: the RFC closes with docs in step and every suite green.
-- [ ] CONTEXT.md/ADR cross-check; plan `plan/club-app/probenraum.md` marked done
-- [ ] Full web + backend suites, `pnpm shot` of all Probenraum routes
+- [x] CONTEXT.md/ADR cross-check; plan `plan/club-app/probenraum.md` marked done
+- [x] Full web + backend suites, `pnpm shot` of all Probenraum routes
+
+Decided while building (2026-11-30):
+- Docs: ADR-0045 and ADR-0046 match what was built. CONTEXT.md corrected where the build moved on — *Spot* no longer lists "spot removed" as a way a version is written (nothing removes a single spot since 18b; old versions may still record one) and gains the waiting row for spots without a place; *Music* drops *Verschieben* (the song list orders with up/down); *Probenraum* gains practice resume per member (*ab Schritt n*, phase 11); *Trainer video* gains the video-at-the-line rule (18e). The page plan is marked done and points here.
+- Suites, all green: backend (tests image, built once, every class) — build 0 warnings, CSharpier clean, analyzer tests 25/25, API tests 1930 with 0 failed (35 explicit tests not run); web — Biome clean on every tracked file, typecheck of all six packages, tests club-app 473, studio 337, website 40, website-pictures 4 (api-client and ui have none), `vite build` of club-app and website.
+- Shots: `pnpm shot` waits for network idle, which the live stream never reaches, so the review script shot all 19 Probenraum routes (group hub row, landing, Üben, Schritte, step sheet, Einstellungen, the editor with songs, crop, videos, check, Anfang, Aufstellung, Weg, Tauschen, neue Schritte, Verlauf, and the planners' catalogue with an act) at 420×740 and 390×664 light and dark and at 1180×820. Testcontainers' network changes break a host-network browser, so shots and the backend suite must not run at the same time.
+- Found by the shots and fixed: on a landscape tablet the landing's stage loop filled the width and pushed *Üben* off the screen — the landing is now a centred column of at most 36rem; the step sheet's picture grew taller than the screen — it is now at most half the screen high, centred.
 
 ## Risks & alternatives
 - **Size.** 18 phases touch ~45k lines; each phase deletes what it replaced so the old and the new

@@ -1,6 +1,8 @@
 # Probenraum — rough page plan
 
-Status: agreed 2026-11-27, grilled 2026-11-28 → RFC 0013 (docs/rfcs/0013-probenraum.md), ADR-0045, ADR-0046.
+Status: done 2026-11-30 — built as RFC 0013 phases 1–18f (docs/rfcs/0013-probenraum.md, issue #109);
+agreed 2026-11-27, grilled 2026-11-28, ADR-0045, ADR-0046. The RFC's "Decided while building" notes
+record where the build refined this plan.
 Design canvas: https://claude.ai/artifact/ALcwaPM5nyNTC4zM64AciQ
 
 ## Goal
