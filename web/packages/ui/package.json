@@ -72,7 +72,6 @@
     "./KkCaptionField": "./src/KkCaptionField.tsx",
     "./KkCard": "./src/KkCard/KkCard.tsx",
     "./KkCastFaces": "./src/KkCastFaces.tsx",
-    "./KkCastGrid": "./src/KkCastGrid.tsx",
     "./KkCheckboxRow": "./src/KkCheckboxRow.tsx",
     "./KkCheckLine": "./src/KkCheckLine/KkCheckLine.tsx",
     "./KkChip": "./src/KkChip.tsx",

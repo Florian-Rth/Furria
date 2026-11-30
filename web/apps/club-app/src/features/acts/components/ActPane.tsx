@@ -2,7 +2,6 @@ import { KkStepPane } from '@furria/ui/KkStepPane';
 import type { FC } from 'react';
 import type { CatalogueAct } from '@/features/running-order/schemas';
 import { useActEditor } from '../hooks/use-act-editor';
-import { ActCastSection } from './ActCastSection';
 import { ActGroupChoice } from './ActGroupChoice';
 import { ActPaneFoot } from './ActPaneFoot';
 import { ActPaneHead } from './ActPaneHead';
@@ -28,7 +27,6 @@ export const ActPane: FC<ActPaneProps> = ({
 }) => {
   const editor = useActEditor({ act, acts, fixedGroupId, onCreated });
   const groupSection = editor.canChooseGroup ? <ActGroupChoice editor={editor} /> : null;
-  const castSection = editor.grouped ? <ActCastSection editor={editor} /> : null;
   const closeAction = framed ? onClose : undefined;
 
   return (
@@ -36,7 +34,6 @@ export const ActPane: FC<ActPaneProps> = ({
       <ActPaneHead editor={editor} onClose={closeAction} />
       <KkStepPane.Body>
         {groupSection}
-        {castSection}
         <ActWishesSection editor={editor} />
         <ActSharedSection shared={editor.shared} />
       </KkStepPane.Body>

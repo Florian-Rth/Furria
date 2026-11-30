@@ -53,6 +53,7 @@ export const ActsRow: FC<ActsRowProps> = ({ act, hub }) => {
       chips={chips}
       trailing={gauge}
       spotlight={spotlight}
+      selected={hub.selectedActId === act.actId}
       openLabel={OPEN_LABEL}
       onOpen={open}
     />

@@ -1,24 +1,27 @@
 import type { KkChoiceChip } from '@furria/ui/KkChoiceChips';
 import { useIsWideScreen } from '@furria/ui/use-is-wide-screen';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useChildMatches, useNavigate, useRouter } from '@tanstack/react-router';
 import { useActsQuery, useRunningOrdersQuery } from '@/features/running-order/api';
 import { usePlansRunningOrder } from '@/features/running-order/hooks/use-plans-running-order';
 import type { ActsResponse, CatalogueAct } from '@/features/running-order/schemas';
 import { appRouteApi } from '@/features/session/app-route';
+import { ACTS_PATH } from '@/features/session/app-sections';
 import { relevantSessionYear } from '@/lib/club';
 import { useCloseOnEscape } from '@/lib/use-close-on-escape';
 import { useNow } from '@/lib/use-now';
+import { useSpotBehind } from '@/lib/use-spot-behind';
 import type { ActSection } from '../acts-catalogue';
 import { filterCountsOf, matchesQuery, visibleSectionsOf } from '../acts-catalogue';
 import { toClosedSessionNote, toSessionLabel } from '../acts-copy';
-import { ACT_PAGE_PATH, actPageSearchOf, PLANNER_PATH } from '../acts-origin';
+import { ACT_PANE_PATH, NEW_ACT_PANE_PATH, PLANNER_PATH } from '../acts-origin';
 import type { ActOverlap, PersonLoad } from '../acts-overlap';
 import { carriersAmongOf, overlapsOf, personInActsOf, personLoadsOf } from '../acts-overlap';
+import type { OpenActsPane } from '../acts-pane';
+import { actsPaneOf, openActsPaneOf } from '../acts-pane';
 import { upcomingRunsOf } from '../acts-runs';
 import { isSessionClosed, sessionSearchOf } from '../acts-session';
 import type { ActsFilter, ActsSearch } from '../schemas';
-import { NEW_ACT } from '../schemas';
 
 const NO_ACTS: readonly CatalogueAct[] = [];
 const CLOCK_MS = 60_000;
@@ -31,6 +34,9 @@ export interface ActsHub {
   showsSessionChoice: boolean;
   closedSessionNote: string | null;
   isSideOpen: boolean;
+  pane: OpenActsPane | null;
+  paneGone: boolean;
+  selectedActId: number | null;
   acts: readonly CatalogueAct[];
   filter: ActsFilter;
   counts: Record<ActsFilter, number>;
@@ -40,7 +46,6 @@ export interface ActsHub {
   people: number;
   carriers: PersonLoad[];
   spotlight: PersonLoad | null;
-  isCreating: boolean;
   isWide: boolean;
   chooseFilter: (filter: ActsFilter) => void;
   chooseSession: (value: string) => void;
@@ -59,12 +64,16 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
   const runningOrders = useRunningOrdersQuery(mayRead && plans);
   const { q } = appRouteApi.useSearch();
   const navigate = useNavigate();
+  const router = useRouter();
+  const behind = useSpotBehind();
+  const childMatch = useChildMatches()[0];
   const isWide = useIsWideScreen();
   const now = useNow(CLOCK_MS);
   const acts = query.data?.acts ?? NO_ACTS;
+  const requestedPane = actsPaneOf(childMatch);
+  const pane = openActsPaneOf(requestedPane, acts);
   const searched = acts.filter((act) => matchesQuery(act, q ?? null));
   const filter = search.filter ?? 'all';
-  const isCreating = search.act === NEW_ACT;
   const spotlightId = search.person ?? null;
   const sessionYear = query.data?.sessionYear ?? null;
   const relevantYear = relevantSessionYear(now);
@@ -82,19 +91,21 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
     });
   };
   const close = (): void => {
-    go({ act: undefined }, true);
-  };
+    if (behind?.pathname === ACTS_PATH) {
+      router.history.back();
+      return;
+    }
 
-  const openAct = (actId: number, replace: boolean): void => {
     void navigate({
-      to: ACT_PAGE_PATH,
-      params: { actId: String(actId) },
-      search: actPageSearchOf(search),
-      replace,
+      from: ACTS_PATH,
+      to: ACTS_PATH,
+      search: (previous) => previous,
+      replace: true,
+      resetScroll: false,
     });
   };
 
-  useCloseOnEscape(isWide && isCreating, close);
+  useCloseOnEscape(isWide && pane !== null, close);
 
   return {
     query,
@@ -106,7 +117,14 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
       sessionYear !== null && isSessionClosed(sessionYear, relevantYear)
         ? toClosedSessionNote(sessionYear)
         : null,
-    isSideOpen: isWide && isCreating,
+    isSideOpen: isWide && pane !== null,
+    pane,
+    paneGone:
+      requestedPane?.kind === 'act' &&
+      pane === null &&
+      query.data !== undefined &&
+      !query.isPlaceholderData,
+    selectedActId: pane?.kind === 'act' ? pane.act.actId : null,
     acts,
     filter,
     counts: filterCountsOf(searched),
@@ -116,24 +134,54 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
     people: personLoadsOf(searched).length,
     carriers: carriersAmongOf(acts, searched),
     spotlight: personInActsOf(spotlightId, acts),
-    isCreating,
     isWide,
     chooseFilter: (next) => {
       go({ filter: next === 'all' ? undefined : next }, true);
     },
     chooseSession: (value) => {
-      go({ session: sessionSearchOf(Number(value), relevantYear), act: undefined }, true);
+      void navigate({
+        from: ACTS_PATH,
+        to: ACTS_PATH,
+        search: (previous) => ({
+          ...previous,
+          session: sessionSearchOf(Number(value), relevantYear),
+        }),
+        replace: true,
+        resetScroll: false,
+      });
     },
     open: (actId) => {
-      openAct(actId, false);
+      void navigate({
+        from: ACTS_PATH,
+        to: ACT_PANE_PATH,
+        params: { actId: String(actId) },
+        search: (previous) => previous,
+        resetScroll: false,
+      });
     },
     openNew: () => {
-      go({ act: NEW_ACT }, false);
+      void navigate({
+        from: ACTS_PATH,
+        to: NEW_ACT_PANE_PATH,
+        search: (previous) => previous,
+        resetScroll: false,
+      });
     },
     close,
-    created: (actId) => {
+    created: (actId, createdYear) => {
       if (search.from === undefined) {
-        openAct(actId, true);
+        void navigate({
+          from: ACTS_PATH,
+          to: ACT_PANE_PATH,
+          params: { actId: String(actId) },
+          search: (previous) => ({
+            ...previous,
+            session:
+              createdYear === null ? previous.session : sessionSearchOf(createdYear, relevantYear),
+          }),
+          replace: true,
+          resetScroll: false,
+        });
         return;
       }
 

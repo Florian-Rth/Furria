@@ -9,7 +9,7 @@ const ActsRoute: FC = () => {
   return <ActsPage search={search} />;
 };
 
-export const Route = createFileRoute('/_app/acts')({
+export const Route = createFileRoute('/_app/events_/acts')({
   validateSearch: ActsSearchSchema,
   component: ActsRoute,
 });

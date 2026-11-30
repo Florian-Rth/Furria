@@ -20,10 +20,7 @@ export const ACTS_FILTERS = [
 export const ActsFilterSchema = z.enum(ACTS_FILTERS);
 export type ActsFilter = z.infer<typeof ActsFilterSchema>;
 
-export const NEW_ACT = 'new';
-
 export const ActsSearchSchema = z.object({
-  act: z.literal(NEW_ACT).optional().catch(undefined),
   filter: ActsFilterSchema.optional().catch(undefined),
   person: z.coerce.number().int().positive().optional().catch(undefined),
   session: z.coerce.number().int().positive().optional().catch(undefined),
@@ -31,17 +28,13 @@ export const ActsSearchSchema = z.object({
 });
 export type ActsSearch = z.infer<typeof ActsSearchSchema>;
 
-export const ACT_PAGE_ORIGINS = ['catalogue', 'group', 'start'] as const;
+export const ACT_PAGE_ORIGINS = ['group', 'start'] as const;
 export const ActPageOriginSchema = z.enum(ACT_PAGE_ORIGINS);
 export type ActPageOrigin = z.infer<typeof ActPageOriginSchema>;
 
 export const ActScreenSearchSchema = z.object({
   from: ActPageOriginSchema.optional().catch(undefined),
   group: z.coerce.number().int().positive().optional().catch(undefined),
-  event: z.coerce.number().int().positive().optional().catch(undefined),
-  filter: ActsFilterSchema.optional().catch(undefined),
-  person: z.coerce.number().int().positive().optional().catch(undefined),
-  session: z.coerce.number().int().positive().optional().catch(undefined),
 });
 export type ActScreenSearch = z.infer<typeof ActScreenSearchSchema>;
 

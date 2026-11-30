@@ -7,20 +7,15 @@ import {
   START_ORIGIN,
 } from '@/features/session/app-sections';
 import type { BackStackSpot } from '@/lib/back-stack';
-import { ACTS_TITLE } from './acts-copy';
-import type { ActPageOrigin, ActScreenSearch, ActsSearch } from './schemas';
+import type { ActScreenSearch } from './schemas';
 
 export const PLANNER_PATH = '/events/$eventId/running-order';
 export const GROUP_HUB_PATH = '/groups/$groupId';
-export const ACTS_CATALOGUE_PATH = '/acts';
+export const NEW_ACT_PANE_PATH = '/events/acts/new';
+export const ACT_PANE_PATH = '/events/acts/$actId';
 export const ACT_PAGE_PATH = '/acts/$actId';
 
-export type ActsListState = Omit<ActsSearch, 'act'>;
-
-export type ActPageReturn =
-  | { kind: 'catalogue'; list: Record<string, string> }
-  | { kind: 'group'; groupId: number }
-  | { kind: 'start' };
+export type ActPageReturn = { kind: 'group'; groupId: number } | { kind: 'start' };
 
 export const actPagePathOf = (actId: number): string =>
   ACT_PAGE_PATH.replace('$actId', String(actId));
@@ -30,7 +25,7 @@ export interface ActPageLink {
   search: Record<string, string | number>;
 }
 
-const ORIGIN_KEYS = ['from', 'group', 'event', 'filter', 'person', 'session'] as const;
+const ORIGIN_KEYS = ['from', 'group'] as const;
 
 export type ActOriginSearch = Record<string, string | number>;
 
@@ -56,39 +51,10 @@ const groupOriginOf = (groupId: number, name: string): KkScreenOrigin => ({
   params: { groupId: String(groupId) },
 });
 
-export const actPageSearchOf = (
-  list: ActsListState,
-): ActScreenSearch & { from: ActPageOrigin } => ({
-  from: 'catalogue',
-  event: list.from,
-  filter: list.filter,
-  person: list.person,
-  session: list.session,
-});
-
-const listSearchOf = (search: ActScreenSearch): Record<string, string> => {
-  const kept = {
-    from: search.event,
-    filter: search.filter,
-    person: search.person,
-    session: search.session,
-  };
-
-  return Object.fromEntries(
-    Object.entries(kept).flatMap(([key, value]) =>
-      value === undefined ? [] : [[key, String(value)]],
-    ),
-  );
-};
-
 export const actPageReturnOf = (
   search: ActScreenSearch,
   act: CatalogueAct | null,
 ): ActPageReturn => {
-  if (search.from === 'catalogue') {
-    return { kind: 'catalogue', list: listSearchOf(search) };
-  }
-
   const groupId = search.group ?? act?.group?.groupId ?? null;
 
   if (search.from === 'start' || groupId === null) {
@@ -102,9 +68,6 @@ export const actPageOriginOf = (
   target: ActPageReturn,
   act: CatalogueAct | null,
 ): KkScreenOrigin => {
-  if (target.kind === 'catalogue') {
-    return { label: ACTS_TITLE, to: ACTS_CATALOGUE_PATH, search: target.list };
-  }
   if (target.kind === 'group') {
     const name = act?.group?.groupId === target.groupId ? act.group.name : GROUPS_TITLE;
 

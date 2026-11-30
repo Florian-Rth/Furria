@@ -478,9 +478,31 @@ Decided while building (2026-11-29):
 - Still open from earlier reviews (13b, 15): one selector per editor mode instead of the chained mode consts in `RehearsalEditBody`, and one shared stage frame for both stage components — moved to phase 18's sweep.
 
 ### Phase 18 — Move-outs and clean-up
-Goal: nothing of the old studio remains; the catalogue lives with the running order.
-- [ ] `/acts` catalogue + wishes move next to the running order (planners), without cast
-- [ ] Sweep: unreferenced studio/ui code, `Sessionsauftritt` in member-facing copy, studio help texts, `scripts/studio-seed`; one selector per editor mode in `RehearsalEditBody` and one shared stage frame (left from 13b/15)
+Split on 2026-11-30 into 18a/18b/18c (the four tasks together outgrew the ~120k cap: the sweep alone
+carries 56 orphaned modules plus the leftovers named in 15–17).
+
+### Phase 18a — The catalogue next to the running order
+Goal: the planners' catalogue leaves the Probenraum; existing acts can be edited there again.
+- [x] `/acts` catalogue + wishes move next to the running order (planners), without cast
+
+Decided while building (2026-11-30):
+- Route: `/events/acts` (static segment beside `/events/$eventId/running-order`); the pane is a child route — `/events/acts/new` and, again, `/events/acts/$actId` for an existing act (name, Art, Session, Gruppe, Wünsche, Gemeinsame Leute, Archivieren), which phase 10b had dropped with the details pages. Child routes declare `({})`; the layout reads `useChildMatches()` (`actsPaneOf`/`openActsPaneOf`, as in the group matcher). Wide (≥ lg): side pane beside the list, row marked selected, Escape closes; narrower: bottom drawer titled with the act's name. Closing steps back when the list is the entry behind (else it replaces), so Back never lands on the list twice; an id not in the loaded session's list redirects to the list. Creating opens the new act's pane in its session (or, with `from`, returns to the planner's Wählen as before).
+- Entry points: Veranstaltungen action *Sessionsauftritte*, the planner's *Auftritte verwalten* / *Neuer Auftritt* (both now carry `from`, so back leads to that Ablauf), Mehr › *Sessionsauftritte* (running-order-only planners have no Veranstaltungen screen). The old `/acts` URL is gone (not found).
+- Without cast: the pane's read-only Besetzung grid and `KkCastGrid` are removed. The catalogue keeps the people facts (faces + "n dabei", overlap gauge, *Mehrfach dabei*, person search) — they come from the group members and feed the running-order conflict checks.
+- Probenraum screens no longer return to the catalogue: `ActScreenSearch` keeps only `from` (`group` | `start`) and `group`.
+- Help sheet for the catalogue (*Alle Sessionsauftritte*, *Wer mehrfach dabei ist* with Zeigen, *Ein Sessionsauftritt*, *Neuer Sessionsauftritt* — planners' term per CONTEXT.md); the catalogue was the last club-app screen without help.
+- Browser-checked at 420×740 (light), 390×664 (dark), 1180×820 (drawer) and 1440×900 (side pane, dark): list, existing act pane, new pane, deep link to a speech, unknown id, close/Escape and Back, help sheet; no console errors, writes blocked (none attempted).
+- From review: help wording, close by history, unknown-id redirect, one catalogue path constant (`ACTS_PATH`), typed navigation instead of a string `openPane`. Not taken: route ids in `acts-pane.ts` derived from the route files (the group matcher keeps them as literals too).
+
+### Phase 18b — Sweep
+Goal: nothing of the old studio remains.
+- [ ] Unreferenced studio/ui/club-app modules (the 56-module orphan baseline of 16b, incl. `KkSetup*`, `KkStepNames`, `KkFacet*`) and unused exports; `scripts/studio-seed`
+- [ ] `Sessionsauftritt` out of member-facing copy; studio help texts checked against the new screens
+- [ ] One selector per editor mode in `RehearsalEditBody` and one shared stage frame for both stage components (left from 13b/15)
+- [ ] Studio document leftovers named in 15: document spot changes and `partAdd` (remove or wire)
+
+### Phase 18c — Docs, suites and shots
+Goal: the RFC closes with docs in step and every suite green.
 - [ ] CONTEXT.md/ADR cross-check; plan `plan/club-app/probenraum.md` marked done
 - [ ] Full web + backend suites, `pnpm shot` of all Probenraum routes
 

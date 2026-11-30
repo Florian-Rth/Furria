@@ -43,8 +43,6 @@ export const toClosedSessionNote = (sessionYear: number): string =>
 export const GROUP_TITLE = 'Gruppe';
 export const GROUP_FIELD_LABEL = 'Gruppe';
 export const NO_GROUP_OPTION = 'Keine Gruppe';
-export const CAST_TITLE = 'Besetzung';
-export const CAST_LABEL = 'Wer steht drin';
 export const WISHES_TITLE = 'Wünsche';
 export const NEW_WISH_LABEL = 'Wunsch hinzufügen';
 export const WISH_STRENGTH_LABEL = 'Wie fest?';
@@ -56,7 +54,6 @@ export const CREATE_LABEL = 'Anlegen';
 export const ARCHIVE_LABEL = 'Archivieren';
 export const RESTORE_LABEL = 'Wiederherstellen';
 export const ARCHIVED_NOTE = 'Archiviert.';
-export const MEMBERS_LOADING = 'Mitglieder werden geladen';
 
 const FILTER_LABELS: Record<ActsFilter, string> = {
   all: 'Alle',
@@ -122,11 +119,6 @@ export const toSpotlightLine = (name: string, acts: number): string =>
 
 export const toSharedActMeta = (shared: number): string =>
   `${shared} ${shared === 1 ? 'Person' : 'Leute'} gemeinsam`;
-
-export const toCastCountLine = (count: number): string =>
-  count === 0 ? 'Niemand in der Gruppe' : `${count} dabei`;
-
-export const IN_CAST_LABEL = 'dabei';
 
 const NAME_ISSUES: Record<NameIssue, string> = {
   missing: 'Der Sessionsauftritt braucht einen Namen.',

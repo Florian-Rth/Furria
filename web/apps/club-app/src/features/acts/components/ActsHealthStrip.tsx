@@ -9,6 +9,7 @@ import {
   toCarriersRingLabel,
   toSinglesLegend,
 } from '../acts-copy';
+import { ACTS_HELP_SPOTS } from '../acts-help-copy';
 import type { ActsHub } from '../hooks/use-acts-hub';
 import { ACTS_FILTERS } from '../schemas';
 import { ActsFilterChip } from './ActsFilterChip';
@@ -40,7 +41,7 @@ export const ActsHealthStrip: FC<ActsHealthStripProps> = ({ hub }) => {
   ));
 
   return (
-    <KkHealthStrip label={HEALTH_LABEL}>
+    <KkHealthStrip label={HEALTH_LABEL} landing={ACTS_HELP_SPOTS.health}>
       <KkHealthStrip.Summary
         title={SHARED_TITLE}
         ringLabel={toCarriersRingLabel(carriers, hub.people)}

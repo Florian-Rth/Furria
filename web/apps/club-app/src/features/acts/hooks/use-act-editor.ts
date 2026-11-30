@@ -56,14 +56,11 @@ export interface ActEditor {
   state: EditorState;
   showsNameIssue: boolean;
   headerAct: ActRef;
-  grouped: boolean;
   canChooseGroup: boolean;
   groupChoices: KkChoiceChip[];
   kindChoices: KkChoiceChip[];
   showsSession: boolean;
   sessionChoices: KkChoiceChip[];
-  membersLoading: boolean;
-  members: readonly PortraitPersonRef[] | null;
   shared: SharedAct[];
   wishStrength: Strength | null;
   isSaving: boolean;
@@ -137,7 +134,6 @@ export const useActEditor = ({
   const mutations = useActMutations();
   const plans = usePlansRunningOrder();
   const runningOrders = useRunningOrdersQuery(plans);
-  const grouped = draft.groupId !== null;
   const hubData = hub.data?.groupId === draft.groupId ? hub.data : undefined;
   const members = membersOf(act, draft.groupId, hubData?.members);
   const listedGroups = knownGroupsOf(
@@ -192,14 +188,11 @@ export const useActEditor = ({
       kind: draft.kind,
       group: groupOf(draft.groupId, act, hubGroup, listedGroups),
     },
-    grouped,
     canChooseGroup,
     groupChoices,
     kindChoices: kindChoicesOf(closed),
     showsSession: !isTimelessKind(draft.kind),
     sessionChoices,
-    membersLoading: members === null && hub.isPending,
-    members,
     shared: sharedActsOf(act?.actId ?? null, members ?? NO_MEMBERS, acts),
     wishStrength,
     isSaving: mutations.create.isPending || mutations.update.isPending,
