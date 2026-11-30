@@ -107,6 +107,9 @@ editor is made for exactly this — mobile first, around the shared centred-"now
   gap as one quiet row ("0:45–1:05 · noch ohne Schritte"). The dance ends at its last step.
 - **Aufstellung = where everyone stands when the step ends**, plus one *Anfang* picture before step 1. A step
   without its own holds the previous one; nothing moves in a gap. Stored keyframes do not change.
+  *Superseded 2026-11-30 by RFC 0014 / ADR-0047:* the Aufstellung is where the step **starts**, plus
+  *Schluss* where the dance ends; changes switch until *Hinlaufen* times a walk in counts. Schritte and the
+  landing loop show start Aufstellungen; each step carries the member's own walk into the next step.
 - **Music:** *Ersetzen* on a song finds the song in the new file and offers to replace neighbouring songs the
   file also holds (they merge into one song); immediate, undo bar, "Passt zu keinem Song" → "Als neuen Song
   anfügen". Plain one-tap add (several files at once), remove, reorder (song list behind the music lane's

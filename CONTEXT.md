@@ -893,8 +893,12 @@ marked Beta. Only dance acts have one; an ended session's Probenraum is read-onl
 works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Tänze aller Gruppen
 bearbeiten* (`acts.edit_dances`) opens, creates and edits every group's Probenraum from its group
 hub (ruled 2026-11-29). *Üben* picks up where each member stopped, on every device (*ab Schritt n*;
-built 2026-11-29).
-_UI copy_: Probenraum, Üben, Schritte, Bearbeiten, Einstellungen, Frühere Sessionen
+built 2026-11-29). *Schritte* show every step in the Aufstellung it starts in, with the member's
+own way out of it — the walk into the next step and on which counts it lies (*du läufst*), or
+*du wechselst* when the next Aufstellung switches without a walk; the landing plays the start
+Aufstellungen one after another and ends on *Schluss* (2026-11-30, RFC 0014).
+_UI copy_: Probenraum, Üben, Schritte, Bearbeiten, Einstellungen, Frühere Sessionen, *du läufst*,
+*du wechselst*
 _Avoid_: Sessionsauftritt or *Stück* in member-facing copy; studio, hall mode, *Gruppentraining*
 (retired 2026-11-27)
 

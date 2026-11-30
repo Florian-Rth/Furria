@@ -7,8 +7,9 @@ import type { CutEdge } from '@furria/studio/studio-cuts';
 import { clockOf } from '@furria/studio/timeline-step-copy';
 import type { KkIconName } from '@furria/ui/KkIcon';
 import type { VideoPlaceState } from './edit-view';
-import type { WalkSpan } from './formation-view';
 import type { UndoAction } from './hooks/use-editor-undo';
+import { countsTextOf, secondsTextOf } from './walk-copy';
+import type { WalkSpan } from './walk-span';
 
 export const beatTextOf = (eight: number, count: number): string => `Achter ${eight} · ${count}`;
 
@@ -457,16 +458,10 @@ export const walkedInTextOf = (count: number): string =>
 export const walkTitleOf = (number: number | null, stepTitle: string): string =>
   number === null ? 'Laufen zum Schluss' : `Laufen zu ${stepTitle}`;
 
-const WALK_SECONDS = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const WALK_METRES = new Intl.NumberFormat('de-DE', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
-
-const countsTextOf = (count: number): string =>
-  count === 1 ? '1 Zählzeit' : `${count} Zählzeiten`;
-
-const secondsTextOf = (seconds: number): string => `${WALK_SECONDS.format(seconds)} s`;
 
 const walkTargetOf = (number: number | null): string =>
   number === null ? 'dem Schluss' : `Schritt ${number}`;

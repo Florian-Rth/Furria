@@ -67,4 +67,7 @@ think, and every placed dancer would still move automatically.
 Clients older than this change would not know `jump`; the app and the API ship together as one
 PWA. Step pictures sit at step starts, so a picture keyframe on a song border belongs to the song
 the step starts in; only *Schluss* belongs to the song the dance ends in. Re-cutting steps must
-move picture keyframes and walks with the borders (RFC 0014 phase 2).
+move picture keyframes and walks with the borders (RFC 0014 phase 2). Members read the same model:
+*Schritte* show each step's start Aufstellung and the member's own walk out of it (the walk into
+the next step, with its counts) or a switch; the landing loop plays the start pictures and
+*Schluss*; *Üben* follows the playhead, so switches stay instant and walks timed (phase 5).

@@ -1,8 +1,11 @@
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import type { StepEights } from '@furria/studio/rehearsal-model';
+import { WALK_COUNTS } from '@furria/studio/step-walks';
 import { rangeTextOf } from '@furria/studio/timeline-step-copy';
 import type { AttendanceAnswer } from '@/features/attendance/schemas';
 import { sessionYearsLabelOf } from '@/lib/club';
+import { countsTextOf, secondsTextOf } from './walk-copy';
+import type { WalkSpan } from './walk-span';
 
 const TIME_ZONE = 'Europe/Berlin';
 
@@ -42,6 +45,7 @@ export const NO_FORMATION = 'Noch keine Aufstellung';
 export const LOOSE_PART = 'Ohne Teil';
 export const LATEST_TAG = 'Zuletzt';
 export const OWN_MOVES = 'du läufst';
+export const OWN_SWITCHES = 'du wechselst';
 export const NO_STEPS = 'Noch keine Schritte';
 export const MAKE_STEPS = 'Schritte anlegen';
 export const PRACTISE_FROM_HERE = 'Ab hier üben';
@@ -52,7 +56,6 @@ export const SHOW_VIDEO = 'Video groß zeigen';
 export const AUDIENCE = 'Publikum';
 export const CLOSE_LABEL = 'Schließen';
 export const STEP_SHEET_LABEL = 'Schritt';
-export const YOU_MOVE = 'Du läufst in diesem Schritt';
 export const YOU_STAY = 'Du bleibst auf deinem Platz';
 
 const ANSWER_LABELS: Record<AttendanceAnswer, string> = {
@@ -102,7 +105,7 @@ export const eightsTextOf = (counts: StepEights | null): string => {
     return '';
   }
   if (counts.eights === 0) {
-    return counts.rest === 1 ? '1 Zählzeit' : `${counts.rest} Zählzeiten`;
+    return countsTextOf(counts.rest);
   }
 
   return counts.rest === 0 ? `${counts.eights}×8` : `${counts.eights}×8+${counts.rest}`;
@@ -119,3 +122,41 @@ export const stepContextOf = (
   [partName, eightsTextOf(counts), rangeTextOf(range)]
     .filter((piece) => piece !== null && piece !== '')
     .join(' · ');
+
+const lastCountsTextOf = (count: number): string =>
+  count === 1 ? 'in der letzten Zählzeit' : `in den letzten ${count} Zählzeiten`;
+
+const intoTextOf = (number: number | null): string =>
+  number === null ? 'zum Schluss' : `zu Schritt ${number}`;
+
+const beforeTextOf = (number: number | null): string =>
+  number === null ? 'vor dem Schluss' : `vor Schritt ${number}`;
+
+const walkTimeTextOf = (span: WalkSpan, number: number | null): string => {
+  switch (span.kind) {
+    case 'eight':
+      if (span.last === WALK_COUNTS) {
+        return `${lastCountsTextOf(span.last - span.first + 1)} ${intoTextOf(number)}`;
+      }
+
+      return span.first === span.last
+        ? `auf Zählzeit ${span.first} ${beforeTextOf(number)}`
+        : `auf Zählzeit ${span.first}–${span.last} ${beforeTextOf(number)}`;
+    case 'counts':
+      return span.early === 0
+        ? `${lastCountsTextOf(span.length)} ${intoTextOf(number)}`
+        : `${countsTextOf(span.length)}, bis ${countsTextOf(span.early)} ${beforeTextOf(number)}`;
+    case 'seconds':
+      return span.early === 0
+        ? `in den letzten ${secondsTextOf(span.length)} ${intoTextOf(number)}`
+        : `${secondsTextOf(span.length)}, bis ${secondsTextOf(span.early)} ${beforeTextOf(number)}`;
+  }
+};
+
+export const youWalkTextOf = (span: WalkSpan, number: number | null): string =>
+  `Du läufst ${walkTimeTextOf(span, number)}`;
+
+export const youSwitchTextOf = (number: number | null): string =>
+  number === null
+    ? 'Zum Schluss wechselst du den Platz'
+    : `Zu Schritt ${number} wechselst du den Platz`;

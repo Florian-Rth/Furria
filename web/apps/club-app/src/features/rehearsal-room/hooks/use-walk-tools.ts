@@ -21,7 +21,8 @@ import {
 } from '../edit-copy';
 import { useFormation } from '../formation-context';
 import type { RailStill } from '../formation-view';
-import { longestWalkMetresOf, railStillOf, walkSpanOf } from '../formation-view';
+import { longestWalkMetresOf, railStillOf } from '../formation-view';
+import { walkSpanOf } from '../walk-span';
 import type { TileAction } from './use-formation-tools';
 
 const EARLIER = -1;

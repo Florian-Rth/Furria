@@ -320,3 +320,24 @@ export const walkRemoved = (paths: readonly SpotPath[], picture: StepPicture): S
 
     return switched === keyframes ? null : switched;
   });
+
+export type SpotExit =
+  | { kind: 'walks'; window: TimelineRange }
+  | { kind: 'switches' }
+  | { kind: 'stays' };
+
+const STAYS: SpotExit = { kind: 'stays' };
+const SWITCHES: SpotExit = { kind: 'switches' };
+
+export const spotExitOf = (keyframes: readonly TimedKeyframe[], next: StepPicture): SpotExit => {
+  const walk = walkOf(keyframes, next);
+  if (walk !== null) {
+    return { kind: 'walks', window: walk };
+  }
+
+  const room = next.walkRoom;
+  const from = room === null ? null : poseOf(keyframes, room.start);
+  const to = poseOf(keyframes, next.at);
+
+  return from === null || to === null || samePlace(from.position, to.position) ? STAYS : SWITCHES;
+};

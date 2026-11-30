@@ -5,7 +5,7 @@ export const LANDING_HELP = {
   },
   stage: {
     title: 'Aufstellungen',
-    text: 'Die Bühne zeigt nacheinander, wo alle am Ende der Schritte stehen. Dein Platz ist gelb. Tippe auf die Bühne, um ab dieser Stelle zu üben.',
+    text: 'Die Bühne zeigt nacheinander, wo alle stehen, wenn die Schritte beginnen, und zuletzt den Schluss. Dein Platz ist gelb. Tippe auf die Bühne, um ab dieser Stelle zu üben.',
   },
   dates: {
     title: 'Training und Auftritt',

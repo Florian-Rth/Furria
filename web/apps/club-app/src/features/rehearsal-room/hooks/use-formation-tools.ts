@@ -9,7 +9,8 @@ import {
 } from '../edit-copy';
 import { useFormation } from '../formation-context';
 import type { RailStill } from '../formation-view';
-import { railStillOf, walkSpanOf } from '../formation-view';
+import { railStillOf } from '../formation-view';
+import { walkSpanOf } from '../walk-span';
 
 export interface TileAction {
   locked: boolean;

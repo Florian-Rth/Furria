@@ -114,10 +114,9 @@ const framesOf = (model: RehearsalModel | null): LandingFrame[] => {
     return [];
   }
 
-  const first = model.steps[0];
   const all: LandingFrame[] = [
-    { dots: model.opening, stepId: first?.stepId ?? null },
     ...model.steps.map((step) => ({ dots: step.dots, stepId: step.stepId })),
+    { dots: model.end, stepId: null },
   ];
 
   return all.filter(

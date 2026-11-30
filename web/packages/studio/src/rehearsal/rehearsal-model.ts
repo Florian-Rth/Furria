@@ -8,9 +8,12 @@ import {
   stepRangeOf,
 } from '@furria/studio/music-timeline';
 import type { FormationDot, FormationPoint } from '@furria/studio/rehearsal-formation';
-import { formationAt, isSamePlace } from '@furria/studio/rehearsal-formation';
+import { formationAt, formationWayOf } from '@furria/studio/rehearsal-formation';
 import { stageOrDefault } from '@furria/studio/stage-view';
 import { stepNumberOf } from '@furria/studio/step-names';
+import type { StepPicture } from '@furria/studio/step-pictures';
+import { stepPicturesOf } from '@furria/studio/step-pictures';
+import { spotExitOf } from '@furria/studio/step-walks';
 import type { Studio, StudioStage, StudioStep } from '@furria/studio/studio-schemas';
 import { countCellsOf } from '@furria/studio/studio-timing';
 import { videoForStepOf } from '@furria/studio/studio-videos';
@@ -32,6 +35,16 @@ export interface RehearsalVideo {
   toSeconds: number;
 }
 
+export type RehearsalExit =
+  | { kind: 'walks'; way: readonly FormationPoint[]; window: TimelineRange }
+  | { kind: 'switches'; way: readonly FormationPoint[] }
+  | { kind: 'stays' };
+
+export interface RehearsalNext {
+  at: number;
+  number: number | null;
+}
+
 export interface RehearsalStep {
   stepId: number;
   number: number;
@@ -41,7 +54,8 @@ export interface RehearsalStep {
   partName: string | null;
   eights: StepEights | null;
   dots: readonly FormationDot[];
-  ownWay: readonly FormationPoint[] | null;
+  next: RehearsalNext;
+  ownExit: RehearsalExit | null;
   video: RehearsalVideo | null;
 }
 
@@ -53,9 +67,10 @@ export type RehearsalEntry =
 export interface RehearsalModel {
   stage: StudioStage;
   ownPlace: number | null;
-  opening: readonly FormationDot[];
   steps: readonly RehearsalStep[];
   entries: readonly RehearsalEntry[];
+  end: readonly FormationDot[];
+  countMarks: readonly CountMark[];
   danceEnd: number | null;
   videoCount: number;
   practisable: boolean;
@@ -72,6 +87,13 @@ interface FormationScene {
   stage: StudioStage;
   ownSpotId: number | null;
 }
+
+interface ScenePicture {
+  picture: StepPicture;
+  dots: readonly FormationDot[];
+}
+
+const STAYS: RehearsalExit = { kind: 'stays' };
 
 export const stepEightsOf = (
   marks: readonly CountMark[],
@@ -103,23 +125,45 @@ const timedStepsOf = (steps: readonly StudioStep[]): TimedStep[] =>
 const ownDotOf = (dots: readonly FormationDot[]): FormationDot | null =>
   dots.find((dot) => dot.own) ?? null;
 
-const ownWayOf = (
-  before: readonly FormationDot[],
-  after: readonly FormationDot[],
-): FormationPoint[] | null => {
-  const from = ownDotOf(before);
-  const to = ownDotOf(after);
+const switchWayOf = (from: readonly FormationDot[], to: readonly FormationDot[]): RehearsalExit => {
+  const before = ownDotOf(from);
+  const after = ownDotOf(to);
 
-  if (from === null || to === null) {
+  return before === null || after === null
+    ? STAYS
+    : {
+        kind: 'switches',
+        way: [
+          { x: before.x, y: before.y },
+          { x: after.x, y: after.y },
+        ],
+      };
+};
+
+const ownExitOf = (
+  scene: FormationScene,
+  current: ScenePicture,
+  next: ScenePicture,
+): RehearsalExit | null => {
+  const path = scene.paths.find((candidate) => candidate.spotId === scene.ownSpotId);
+  if (path === undefined || ownDotOf(current.dots) === null) {
     return null;
   }
 
-  return isSamePlace(from, to)
-    ? null
-    : [
-        { x: from.x, y: from.y },
-        { x: to.x, y: to.y },
-      ];
+  const exit = spotExitOf(path.keyframes, next.picture);
+
+  switch (exit.kind) {
+    case 'walks':
+      return {
+        kind: 'walks',
+        way: formationWayOf(path, exit.window, scene.stage),
+        window: exit.window,
+      };
+    case 'switches':
+      return switchWayOf(current.dots, next.dots);
+    case 'stays':
+      return STAYS;
+  }
 };
 
 const videoOf = (studio: Studio, range: TimelineRange): RehearsalVideo | null => {
@@ -144,33 +188,48 @@ const videoOf = (studio: Studio, range: TimelineRange): RehearsalVideo | null =>
 const formationOf = (scene: FormationScene, seconds: number): FormationDot[] =>
   formationAt(scene.paths, scene.studio.spots, scene.stage, seconds, scene.ownSpotId);
 
+const scenePicturesOf = (scene: FormationScene, timed: readonly TimedStep[]): ScenePicture[] =>
+  stepPicturesOf(timed.map(({ step, range }) => ({ stepId: step.stepId, range }))).map(
+    (picture) => ({ picture, dots: formationOf(scene, picture.at) }),
+  );
+
+const nextOf = (studio: Studio, picture: StepPicture): RehearsalNext => ({
+  at: picture.at,
+  number: picture.stepId === null ? null : stepNumberOf(studio.steps, picture.stepId),
+});
+
 const rehearsalStepsOf = (
   scene: FormationScene,
   timed: readonly TimedStep[],
+  pictures: readonly ScenePicture[],
   marks: readonly CountMark[],
-  opening: readonly FormationDot[],
 ): RehearsalStep[] => {
   const { studio } = scene;
-  let before = opening;
 
-  return timed.map(({ step, range }) => {
+  return timed.flatMap(({ step, range }, index) => {
+    const current = pictures[index];
+    const next = pictures[index + 1];
+    if (current === undefined || next === undefined) {
+      return [];
+    }
+
     const part = studio.parts.find((candidate) => candidate.stepIds.includes(step.stepId));
-    const dots = formationOf(scene, range.end);
-    const ownWay = ownWayOf(before, dots);
-    before = dots.length === 0 ? before : dots;
 
-    return {
-      stepId: step.stepId,
-      number: stepNumberOf(studio.steps, step.stepId),
-      name: step.name,
-      range,
-      partId: part?.partId ?? null,
-      partName: part?.name ?? null,
-      eights: stepEightsOf(marks, range),
-      dots,
-      ownWay,
-      video: videoOf(studio, range),
-    };
+    return [
+      {
+        stepId: step.stepId,
+        number: stepNumberOf(studio.steps, step.stepId),
+        name: step.name,
+        range,
+        partId: part?.partId ?? null,
+        partName: part?.name ?? null,
+        eights: stepEightsOf(marks, range),
+        dots: current.dots,
+        next: nextOf(studio, next.picture),
+        ownExit: ownExitOf(scene, current, next),
+        video: videoOf(studio, range),
+      },
+    ];
   });
 };
 
@@ -201,16 +260,17 @@ export const rehearsalModelOf = (studio: Studio, viewerId: number | null): Rehea
     ownSpotId: ownSpot?.spotId ?? null,
   };
   const timed = timedStepsOf(studio.steps);
-  const first = timed[0];
-  const opening = first === undefined ? [] : formationOf(scene, first.range.start);
-  const steps = rehearsalStepsOf(scene, timed, countMarksOf(segments), opening);
+  const pictures = scenePicturesOf(scene, timed);
+  const countMarks = countMarksOf(segments);
+  const steps = rehearsalStepsOf(scene, timed, pictures, countMarks);
 
   return {
     stage,
     ownPlace: ownSpot?.number ?? null,
-    opening,
     steps,
     entries: entriesOf(steps),
+    end: pictures.at(-1)?.dots ?? [],
+    countMarks,
     danceEnd: steps.at(-1)?.range.end ?? null,
     videoCount: studio.videos.filter((video) => video.startSeconds !== null).length,
     practisable: canPractise(studio),

@@ -1,4 +1,6 @@
-import type { RehearsalModel, RehearsalStep } from '@furria/studio/rehearsal-model';
+import type { CountMark } from '@furria/studio/music-timeline';
+import type { FormationWay } from '@furria/studio/rehearsal-formation';
+import type { RehearsalExit, RehearsalModel, RehearsalStep } from '@furria/studio/rehearsal-model';
 import { stepTitleOf } from '@furria/studio/timeline-step-copy';
 import type { KkRehearsalStepPlace, KkRehearsalStepYouState } from '@furria/ui/KkRehearsalStep';
 import {
@@ -6,11 +8,14 @@ import {
   gapTextOf,
   LOOSE_PART,
   OWN_MOVES,
+  OWN_SWITCHES,
   stepContextOf,
-  YOU_MOVE,
   YOU_STAY,
+  youSwitchTextOf,
+  youWalkTextOf,
 } from './rehearsal-copy';
 import type { RehearsalLink } from './rehearsal-links';
+import { walkSpanOf } from './walk-span';
 
 export interface StepRowView {
   kind: 'step';
@@ -19,6 +24,7 @@ export interface StepRowView {
   title: string;
   meta: string;
   mark: string | null;
+  way: FormationWay | null;
   link: RehearsalLink;
 }
 
@@ -39,6 +45,7 @@ export interface StepSheetView {
   step: RehearsalStep;
   title: string;
   context: string;
+  way: FormationWay | null;
   previousId: number | null;
   nextId: number | null;
   you: StepYouView | null;
@@ -56,17 +63,54 @@ const OPENING_KEY = 'opening';
 const partTitleOf = (name: string | null): string =>
   name === null || name.trim() === '' ? LOOSE_PART : name;
 
-const stepRowOf = (
-  step: RehearsalStep,
-  ownPlace: number | null,
-  link: RehearsalLink,
-): StepRowView => ({
+const exitWayOf = (exit: RehearsalExit | null): FormationWay | null => {
+  if (exit === null) {
+    return null;
+  }
+
+  switch (exit.kind) {
+    case 'walks':
+      return { points: exit.way, kind: 'way' };
+    case 'switches':
+      return { points: exit.way, kind: 'ghost' };
+    case 'stays':
+      return null;
+  }
+};
+
+const EXIT_MARKS: Record<RehearsalExit['kind'], string | null> = {
+  walks: OWN_MOVES,
+  switches: OWN_SWITCHES,
+  stays: null,
+};
+
+const youOf = (step: RehearsalStep, marks: readonly CountMark[]): StepYouView | null => {
+  const exit = step.ownExit;
+  if (exit === null) {
+    return null;
+  }
+
+  switch (exit.kind) {
+    case 'walks':
+      return {
+        text: youWalkTextOf(walkSpanOf(exit.window, step.next.at, marks), step.next.number),
+        state: 'moves',
+      };
+    case 'switches':
+      return { text: youSwitchTextOf(step.next.number), state: 'moves' };
+    case 'stays':
+      return { text: YOU_STAY, state: 'stays' };
+  }
+};
+
+const stepRowOf = (step: RehearsalStep, link: RehearsalLink): StepRowView => ({
   kind: 'step',
   key: `step-${step.stepId}`,
   step,
   title: stepTitleOf(step.number, step.name),
   meta: eightsTextOf(step.eights),
-  mark: ownPlace !== null && step.ownWay !== null ? OWN_MOVES : null,
+  mark: step.ownExit === null ? null : EXIT_MARKS[step.ownExit.kind],
+  way: exitWayOf(step.ownExit),
   link,
 });
 
@@ -92,7 +136,7 @@ export const stepsSectionsOf = (
         text: gapTextOf(entry.range),
       });
     } else {
-      current.items.push(stepRowOf(entry.step, model.ownPlace, linkOf(entry.step.stepId)));
+      current.items.push(stepRowOf(entry.step, linkOf(entry.step.stepId)));
     }
   }
   sections.push(current);
@@ -108,18 +152,14 @@ export const stepSheetOf = (model: RehearsalModel, stepId: number | null): StepS
     return null;
   }
 
-  const moves = step.ownWay !== null;
-
   return {
     step,
     title: stepTitleOf(step.number, step.name),
     context: stepContextOf(step.partName, step.eights, step.range),
+    way: exitWayOf(step.ownExit),
     previousId: model.steps[index - 1]?.stepId ?? null,
     nextId: model.steps[index + 1]?.stepId ?? null,
-    you:
-      model.ownPlace === null
-        ? null
-        : { text: moves ? YOU_MOVE : YOU_STAY, state: moves ? 'moves' : 'stays' },
+    you: youOf(step, model.countMarks),
   };
 };
 

@@ -1,8 +1,8 @@
 import type { SpotPath, StagePoint } from '@furria/studio/choreography-motion';
 import { poseAt, walksBetween } from '@furria/studio/choreography-motion';
-import type { CountMark, TimelineRange } from '@furria/studio/music-timeline';
 import type { StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
 import { stageDotsAt, viewShareOf } from '@furria/studio/practice-stage';
+import { wayTimesOf } from '@furria/studio/rehearsal-formation';
 import type { StageNameSize, StageNameSpot } from '@furria/studio/stage-names';
 import { stageNamesOf } from '@furria/studio/stage-names';
 import { stepNumberOf } from '@furria/studio/step-names';
@@ -13,7 +13,6 @@ import {
   stepPicturesOf,
   walkOf,
 } from '@furria/studio/step-pictures';
-import { countsAtOf } from '@furria/studio/step-walks';
 import type { StudioDot } from '@furria/studio/studio-dots';
 import { KEY_TOLERANCE_SECONDS } from '@furria/studio/studio-edits';
 import { presetPointsOf } from '@furria/studio/studio-formation';
@@ -25,7 +24,6 @@ import type { KkStageInkLineKind } from '@furria/ui/KkStageInk';
 import { DANCE_END, FREE_SPOT, pickedTextOf, stillLabelOf, stillTextOf } from './edit-copy';
 import { lineStepsOf } from './edit-view';
 
-const SEGMENT_SAMPLES = 8;
 const WAITING_BACK_METRES = 0.5;
 const SAME_SHARE = 0.002;
 
@@ -157,24 +155,6 @@ const isStill = (points: readonly ViewShare[]): boolean => {
       first === undefined ||
       (Math.abs(point.x - first.x) < SAME_SHARE && Math.abs(point.y - first.y) < SAME_SHARE),
   );
-};
-
-const wayTimesOf = (path: SpotPath, from: number, to: number): number[] => {
-  const inner = path.keyframes
-    .map((keyframe) => keyframe.seconds)
-    .filter((seconds) => seconds > from && seconds < to);
-  const borders = [from, ...inner, to];
-
-  return borders.flatMap((start, index) => {
-    const end = borders[index + 1];
-
-    return end === undefined
-      ? [start]
-      : Array.from(
-          { length: SEGMENT_SAMPLES },
-          (_, sample) => start + ((end - start) * sample) / SEGMENT_SAMPLES,
-        );
-  });
 };
 
 const sampledWayOf = (path: SpotPath, from: number, to: number, stage: StudioStage): ViewShare[] =>
@@ -437,38 +417,6 @@ export const pickedOf = (
   return selected.length === 0
     ? null
     : { text: named ? names.join(', ') : pickedTextOf(selected.length), clear };
-};
-
-const EIGHT = 8;
-const TENTHS = 10;
-
-export type WalkSpan =
-  | { kind: 'eight'; first: number; last: number }
-  | { kind: 'counts'; length: number; early: number }
-  | { kind: 'seconds'; length: number; early: number };
-
-const tenthsOf = (seconds: number): number => Math.round(seconds * TENTHS) / TENTHS;
-
-export const walkSpanOf = (
-  window: TimelineRange,
-  at: number,
-  marks: readonly CountMark[],
-): WalkSpan => {
-  if (marks.length === 0) {
-    return {
-      kind: 'seconds',
-      length: tenthsOf(window.end - window.start),
-      early: tenthsOf(at - window.end),
-    };
-  }
-
-  const stepCounts = countsAtOf(at, marks);
-  const before = Math.round(stepCounts - countsAtOf(window.start, marks));
-  const early = Math.round(stepCounts - countsAtOf(window.end, marks));
-
-  return before <= EIGHT
-    ? { kind: 'eight', first: EIGHT + 1 - before, last: EIGHT - early }
-    : { kind: 'counts', length: before - early, early };
 };
 
 const metresBetween = (from: StagePoint, to: StagePoint): number =>

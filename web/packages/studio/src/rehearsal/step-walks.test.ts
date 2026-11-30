@@ -6,6 +6,7 @@ import { pictureFormationOf, stepPicturesOf } from './step-pictures';
 import {
   countsMovedOf,
   defaultWalkWindowOf,
+  spotExitOf,
   stepWalksOf,
   walkInto,
   walkRemoved,
@@ -301,5 +302,43 @@ describe('walkRemoved', () => {
         [8, 2, 'jump'],
       ],
     ]);
+  });
+});
+
+describe('spotExitOf', () => {
+  it.each([
+    {
+      case: 'a walk in the last counts before the next step',
+      keyframes: [key(0, 0, 0), key(6, 0, 0), key(8, 2, 0, 'easeInOut')],
+      expected: { kind: 'walks', window: { start: 6, end: 8 } },
+    },
+    {
+      case: 'a walk that arrives before the next step and holds',
+      keyframes: [key(0, 0, 0), key(5, 0, 0), key(7, 2, 0, 'easeInOut'), key(8, 2, 0)],
+      expected: { kind: 'walks', window: { start: 5, end: 7 } },
+    },
+    {
+      case: 'a walk over the whole step',
+      keyframes: [key(4, 0, 0), key(8, 2, 0, 'easeInOut')],
+      expected: { kind: 'walks', window: { start: 4, end: 8 } },
+    },
+    {
+      case: 'a switch where the next step starts',
+      keyframes: [key(0, 0, 0), key(8, 2, 0, 'jump')],
+      expected: { kind: 'switches' },
+    },
+    {
+      case: 'the same place in both steps',
+      keyframes: [key(0, 1, 1), key(8, 1, 1, 'jump')],
+      expected: { kind: 'stays' },
+    },
+    {
+      case: 'a walk before the step that ends where the next step starts',
+      keyframes: [key(0, 0, 0), key(4, 2, 0, 'easeInOut'), key(12, 2, 0)],
+      expected: { kind: 'stays' },
+    },
+    { case: 'no place at all', keyframes: [], expected: { kind: 'stays' } },
+  ])('reads $case', ({ keyframes, expected }) => {
+    expect(spotExitOf(keyframes, third)).toEqual(expected);
   });
 });

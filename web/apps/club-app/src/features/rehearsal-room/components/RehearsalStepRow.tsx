@@ -14,7 +14,7 @@ interface RehearsalStepRowProps {
 
 export const RehearsalStepRow: FC<RehearsalStepRowProps> = ({ row, stage, latest }) => {
   const figure = (
-    <RehearsalFormation stage={stage} dots={row.step.dots} way={row.step.ownWay} density="thumb" />
+    <RehearsalFormation stage={stage} dots={row.step.dots} way={row.way} density="thumb" />
   );
   const state = latest ? 'latest' : 'rest';
   const link = linkPropsOf(row.link);

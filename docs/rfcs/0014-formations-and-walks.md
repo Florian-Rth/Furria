@@ -1,7 +1,7 @@
 ---
 rfc: 0014
 title: Formations where a step starts, walks the editor times in counts
-status: in-progress
+status: done — device checks owed
 github_issue: 110
 branch: feat/rfc-110-formations-and-walks (on top of feat/rfc-109-probenraum)
 created: 2026-11-30
@@ -176,9 +176,21 @@ drawn way (dev data restored afterwards).
 
 ### Phase 5 — Members, docs, shots
 Goal: members read the new model; docs and suites are in step.
-- [ ] Rehearsal model: step = start Aufstellung + own walk out; *Schritte* thumbs and step sheet copy
-- [ ] Landing loop frames from start pictures; Üben stage unchanged
-- [ ] CONTEXT.md/ADR cross-check, plan, full suites, every Probenraum route shot
+Done 2026-11-30: a member's step is its start Aufstellung plus their own way out of it
+(`RehearsalStep.ownExit`, classified by `spotExitOf` in studio rehearsal/step-walks.ts). A walk
+into the next step shows its way (bends included) on the thumbnail and in the step sheet, which
+reads e.g. "Du läufst in den letzten 8 Zählzeiten zu Schritt 4", "… auf Zählzeit 3–6 vor
+Schritt 4", or seconds without a beat grid; when the next Aufstellung only switches the row reads
+*du wechselst* with a broad line to the new place; otherwise *Du bleibst auf deinem Platz*. A
+viewer without a place gets no line. The landing loop plays the start pictures and ends on
+*Schluss*, which offers no "Üben ab hier"; Üben is unchanged. Editor and members share the way
+sampler (`wayTimesOf`) and the count span (`walk-span.ts`), which no longer prints "Zählzeit 9–8"
+for a walk under one count. Every Probenraum route was shot on act 1 of the dev copy at 420 × 740
+(light/dark), 390 × 664 and a 1180 × 820 tablet as the dev admin; the own-walk line and sentence
+need a spot holder's login (device check owed).
+- [x] Rehearsal model: step = start Aufstellung + own walk out; *Schritte* thumbs and step sheet copy
+- [x] Landing loop frames from start pictures; Üben stage unchanged
+- [x] CONTEXT.md/ADR cross-check, plan, full suites, every Probenraum route shot
 
 ## Risks & alternatives
 - **Stored walk windows** (a `walks` list in the choreography document) were considered; derived
