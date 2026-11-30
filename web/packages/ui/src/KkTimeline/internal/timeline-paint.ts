@@ -2,7 +2,7 @@ import { percentOf } from '../../internal/score-paint';
 
 export const stepBlockInset = '3px 1px 3px 1px';
 
-export type KkTimelineRowKind = 'ruler' | 'parts' | 'steps' | 'videos' | 'keys';
+export type KkTimelineRowKind = 'ruler' | 'parts' | 'steps' | 'videos';
 
 export type KkTimelineRows = Readonly<Record<KkTimelineRowKind, boolean>>;
 
@@ -23,7 +23,6 @@ export const LANE_VARS = {
   parts: '--kk-timeline-parts',
   steps: '--kk-timeline-steps',
   videos: '--kk-timeline-videos',
-  keys: '--kk-timeline-keys',
 } as const satisfies Record<KkTimelineRowKind, string>;
 
 const ROW_SIZES: Record<KkTimelineScale, Record<KkTimelineRowKind, string>> = {
@@ -32,18 +31,16 @@ const ROW_SIZES: Record<KkTimelineScale, Record<KkTimelineRowKind, string>> = {
     parts: '1.125rem',
     steps: '0.625rem',
     videos: '1.25rem',
-    keys: '1rem',
   },
   regular: {
     ruler: '1.375rem',
     parts: '1.5rem',
     steps: '2.75rem',
     videos: '2.5rem',
-    keys: '2.25rem',
   },
 };
 
-const ROW_KINDS: readonly KkTimelineRowKind[] = ['ruler', 'parts', 'steps', 'videos', 'keys'];
+const ROW_KINDS: readonly KkTimelineRowKind[] = ['ruler', 'parts', 'steps', 'videos'];
 
 export const rowVarsOf = (
   density: KkTimelineDensity,
@@ -67,11 +64,10 @@ export const COUNT_BAND_VAR = '--kk-timeline-count-band';
 export const COUNT_BAND = '0.8125rem';
 
 export const waveTop = below('ruler', 'parts');
-export const waveBottom = below('steps', 'videos', 'keys');
+export const waveBottom = below('steps', 'videos');
 export const stepsTop = `calc(100% - ${waveBottom})`;
-export const stepsBottom = below('videos', 'keys');
+export const stepsBottom = below('videos');
 export const videosTop = `calc(100% - ${stepsBottom})`;
-export const keysTop = `calc(100% - var(${LANE_VARS.keys}))`;
 
 export type KkTimelineLaneKind = KkTimelineRowKind | 'wave';
 
@@ -83,7 +79,6 @@ export const LANE_KINDS: readonly KkTimelineLaneKind[] = [
   'wave',
   'steps',
   'videos',
-  'keys',
 ];
 
 export const LANE_PLACES: Readonly<Record<KkTimelineLaneKind, { top: string; height: string }>> = {
@@ -92,25 +87,15 @@ export const LANE_PLACES: Readonly<Record<KkTimelineLaneKind, { top: string; hei
   wave: { top: waveTop, height: `calc(100% - ${waveTop} - ${waveBottom})` },
   steps: { top: stepsTop, height: `var(${LANE_VARS.steps})` },
   videos: { top: videosTop, height: `var(${LANE_VARS.videos})` },
-  keys: { top: keysTop, height: `var(${LANE_VARS.keys})` },
 };
 
 export const shownLanesOf = (rows: KkTimelineRows): KkTimelineLaneKind[] =>
   LANE_KINDS.filter((kind) => kind === 'wave' || rows[kind]);
 
-export type KkTimelineWaveLane = 'wave' | 'videos';
-
-const LANE_INSET = '0.1875rem';
-
-export const WAVE_LANE_EDGES: Readonly<
-  Record<KkTimelineWaveLane, { top: string; bottom: string }>
-> = {
-  wave: { top: waveTop, bottom: `calc(${waveBottom} + var(${COUNT_BAND_VAR}, 0rem))` },
-  videos: {
-    top: `calc(${videosTop} + ${LANE_INSET})`,
-    bottom: `calc(var(${LANE_VARS.keys}) + ${LANE_INSET})`,
-  },
-};
+export const WAVE_EDGES = {
+  top: waveTop,
+  bottom: `calc(${waveBottom} + var(${COUNT_BAND_VAR}, 0rem))`,
+} as const;
 
 export const WAVE_HEIGHT = 100;
 const WAVE_MID = WAVE_HEIGHT / 2;
@@ -132,27 +117,7 @@ export interface KkTimelineSpan {
   to: number;
 }
 
-const WHOLE_SPAN: KkTimelineSpan = { from: 0, to: 1 };
-
-export const spanPlaceOf = (
-  span: KkTimelineSpan = WHOLE_SPAN,
-): { left: string; width: string } => ({
+export const spanPlaceOf = (span: KkTimelineSpan): { left: string; width: string } => ({
   left: percentOf(span.from),
   width: percentOf(span.to - span.from),
 });
-
-const clampShare = (share: number): number => Math.min(1, Math.max(0, share));
-
-export const withinClipOf = (
-  span: KkTimelineSpan = WHOLE_SPAN,
-  within: KkTimelineSpan | null = null,
-): string | undefined => {
-  const width = span.to - span.from;
-  if (within === null || width <= 0) {
-    return undefined;
-  }
-  const left = clampShare((within.from - span.from) / width);
-  const right = clampShare((span.to - within.to) / width);
-
-  return `inset(0 ${percentOf(right)} 0 ${percentOf(left)})`;
-};

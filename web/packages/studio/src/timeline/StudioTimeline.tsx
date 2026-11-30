@@ -4,19 +4,15 @@ import type {
   KkTimelineRows,
 } from '@furria/ui/KkTimeline';
 import { KkTimeline } from '@furria/ui/KkTimeline';
-import type { KkSx } from '@furria/ui/kk-sx';
-import type { FC, ReactNode } from 'react';
+import type { FC } from 'react';
 import { TimelineRoot } from './internal/layout/TimelineRoot';
-import { TimelineKeysRow } from './internal/ui/TimelineKeysRow';
 import { TimelineParts } from './internal/ui/TimelineParts';
 import { TimelinePlayheadTag } from './internal/ui/TimelinePlayheadTag';
 import { TimelineRuler } from './internal/ui/TimelineRuler';
-import { TimelineSnap } from './internal/ui/TimelineSnap';
 import { TimelineStepsRow } from './internal/ui/TimelineStepsRow';
 import { TimelineVideosRow } from './internal/ui/TimelineVideosRow';
 import { TimelineWaveRow } from './internal/ui/TimelineWaveRow';
 import type {
-  TimelineKeysLayer,
   TimelineLaneList,
   TimelinePartsLayer,
   TimelinePlayheadTag as TimelinePlayheadTagLayer,
@@ -24,7 +20,6 @@ import type {
   TimelineVideosLayer,
   TimelineWaveLayer,
 } from './studio-timeline-layers';
-import { TIMELINE_LANE } from './studio-timeline-layers';
 import { TIMELINE_ROW_LABELS } from './timeline-copy';
 import type { TimelineDensity } from './timeline-geometry';
 import { laneKeysShownOf } from './timeline-geometry';
@@ -43,16 +38,12 @@ interface StudioTimelineProps {
   centre: CentreScrub;
   wave: TimelineWaveLayer;
   ruler?: boolean;
-  parts?: TimelinePartsLayer | null;
-  steps?: TimelineStepsLayer | null;
+  parts: TimelinePartsLayer | null;
+  steps: TimelineStepsLayer;
   videos?: TimelineVideosLayer | null;
-  keys?: TimelineKeysLayer | null;
   songList?: TimelineLaneList | null;
   videoList?: TimelineLaneList | null;
-  overlay?: ReactNode;
-  focus?: KkTimelineLaneKind | null;
   playheadTag?: TimelinePlayheadTagLayer | null;
-  sx?: KkSx;
 }
 
 export const StudioTimeline: FC<StudioTimelineProps> = ({
@@ -62,54 +53,28 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
   centre,
   wave,
   ruler = false,
-  parts = null,
-  steps = null,
+  parts,
+  steps,
   videos = null,
-  keys = null,
   songList = null,
   videoList = null,
-  overlay = null,
-  focus = null,
   playheadTag = null,
-  sx,
 }) => {
   const rows: KkTimelineRows = {
     ruler,
     parts: parts !== null,
-    steps: steps !== null,
+    steps: true,
     videos: videos !== null,
-    keys: keys !== null,
   };
-  const partBands =
-    parts === null ? null : (
-      <TimelineParts
-        parts={parts.parts}
-        tone={parts.tone}
-        lane={TIMELINE_LANE.parts}
-        onSelect={parts.onSelect}
-      />
-    );
+  const partBands = parts === null ? null : <TimelineParts parts={parts.parts} tone={parts.tone} />;
   const times = ruler ? <TimelineRuler /> : null;
-  const stepRow = steps === null ? null : <TimelineStepsRow steps={steps} density={density} />;
   const videoRow = videos === null ? null : <TimelineVideosRow videos={videos} />;
-  const keyRow = keys === null ? null : <TimelineKeysRow keys={keys} />;
   const tag = playheadTag === null ? null : <TimelinePlayheadTag name={playheadTag.name} />;
-  const overlays = (
-    <>
-      {tag}
-      {overlay}
-    </>
-  );
   const laneActions = [laneActionOf('wave', songList), laneActionOf('videos', videoList)].filter(
     (action) => action !== null,
   );
   const laneKeys = laneKeysShownOf(density) ? (
-    <KkTimeline.LaneKeys
-      rows={rows}
-      labels={TIMELINE_ROW_LABELS}
-      focus={focus}
-      actions={laneActions}
-    />
+    <KkTimeline.LaneKeys rows={rows} labels={TIMELINE_ROW_LABELS} actions={laneActions} />
   ) : null;
 
   return (
@@ -119,18 +84,14 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
       rows={rows}
       length={length}
       centre={centre}
-      overlay={overlays}
+      overlay={tag}
       keys={laneKeys}
-      focus={focus}
-      sx={sx}
     >
       {partBands}
       {times}
       <TimelineWaveRow wave={wave} />
-      {stepRow}
+      <TimelineStepsRow steps={steps} density={density} />
       {videoRow}
-      {keyRow}
-      <TimelineSnap />
     </TimelineRoot>
   );
 };

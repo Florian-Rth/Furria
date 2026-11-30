@@ -1,6 +1,6 @@
 import type { SpotPath } from '@furria/studio/choreography-motion';
-import type { OffTimelinePlacement, TimelineRange } from '@furria/studio/music-timeline';
-import { offTimelinePlacementOf, stepRangeOf } from '@furria/studio/music-timeline';
+import type { TimelineRange } from '@furria/studio/music-timeline';
+import { stepRangeOf } from '@furria/studio/music-timeline';
 import { stepNumberOf } from '@furria/studio/step-names';
 import type { Studio, StudioPart, StudioStep } from '@furria/studio/studio-schemas';
 import { videoForStepOf } from '@furria/studio/studio-videos';
@@ -14,7 +14,6 @@ export interface StepFacts {
   range: TimelineRange | null;
   movement: boolean;
   video: boolean;
-  flag: OffTimelinePlacement | null;
 }
 
 export interface PartFacts {
@@ -98,6 +97,5 @@ export const stepFactsOf = (studio: Studio, paths: readonly SpotPath[]): StepFac
       range,
       movement: range !== null && movesWithin(paths, range),
       video: range !== null && videoForStepOf(studio.videos, range) !== null,
-      flag: offTimelinePlacementOf(step),
     };
   });

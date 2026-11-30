@@ -1,6 +1,5 @@
-import type { KkTimelineLaneKind, KkTimelineRows } from '@furria/ui/KkTimeline';
+import type { KkTimelineRows } from '@furria/ui/KkTimeline';
 import { KkTimeline } from '@furria/ui/KkTimeline';
-import type { KkSx } from '@furria/ui/kk-sx';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 import type { TimelineDensity } from '../../timeline-geometry';
 import type { CentreScrub } from '../../use-centre-scrub';
@@ -12,11 +11,9 @@ interface TimelineRootProps extends PropsWithChildren {
   density: TimelineDensity;
   rows: KkTimelineRows;
   length: number;
-  keys?: ReactNode;
-  overlay?: ReactNode;
-  focus?: KkTimelineLaneKind | null;
+  keys: ReactNode;
+  overlay: ReactNode;
   centre: CentreScrub;
-  sx?: KkSx;
 }
 
 export const TimelineRoot: FC<TimelineRootProps> = ({
@@ -25,10 +22,8 @@ export const TimelineRoot: FC<TimelineRootProps> = ({
   rows,
   length,
   centre,
-  keys = null,
-  overlay = null,
-  focus = null,
-  sx,
+  keys,
+  overlay,
   children,
 }) => {
   const state: TimelineState = { length, centre };
@@ -43,8 +38,6 @@ export const TimelineRoot: FC<TimelineRootProps> = ({
         work={work}
         keys={keys}
         overlay={overlay}
-        focus={focus}
-        sx={sx}
       >
         {children}
       </KkTimeline>

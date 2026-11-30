@@ -107,9 +107,6 @@ export const songTargetsOf = (songs: readonly ChainSong[]): CentreTarget[] =>
     seconds: chainSong.segment.timelineStart,
     until: chainSong.segment.timelineEnd,
     lane: TIMELINE_LANE.wave,
-    movable: false,
-    tappable: true,
-    snaps: false,
   }));
 
 export const songIdOfTarget = (key: string): number | null => {
@@ -198,11 +195,8 @@ export const videoBlocksOf = (
       return {
         key: String(video.videoId),
         range: { start: video.startSeconds, end: video.startSeconds + video.durationSeconds },
-        lead: null,
         title,
-        meta: null,
         selected: video.videoId === selectedVideoId,
-        current: false,
         label: title,
         onPress: () => {
           pick(video.videoId);
@@ -224,9 +218,6 @@ export const videoTargetsOf = (
       seconds: video.startSeconds,
       until: video.startSeconds + video.durationSeconds,
       lane: TIMELINE_LANE.videos,
-      movable: false,
-      tappable: true,
-      snaps: false,
     }));
 
 export const videoIdOfTarget = (key: string): number | null => {
@@ -349,7 +340,6 @@ export const draftRowsOf = (
         key: span.key,
         number: span.number,
         name: unnamedStepNameOf(span.number),
-        label: unnamedStepNameOf(span.number),
         range: span.range,
         movement: false,
         video: false,
@@ -478,9 +468,6 @@ export const looseTargetsOf = (
       seconds: range.start,
       until: range.end,
       lane: TIMELINE_LANE.steps,
-      movable: false,
-      tappable: true,
-      snaps: false,
     };
   });
 

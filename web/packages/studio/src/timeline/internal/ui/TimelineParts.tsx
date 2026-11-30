@@ -9,28 +9,24 @@ import { useTimeline } from '../logic/timeline-context';
 export interface TimelinePart {
   key: number;
   label: string;
-  hint?: string;
   range: TimelineRange | null;
   shade: number;
-  current?: boolean;
-  selected?: boolean;
+  current: boolean;
 }
 
 interface TimelinePartsProps {
   parts: readonly TimelinePart[];
   tone: KkGroupTone | null;
-  lane?: string;
-  onSelect?: (key: number) => void;
 }
 
-export const TimelineParts: FC<TimelinePartsProps> = ({ parts, tone, lane, onSelect }) => {
+export const TimelineParts: FC<TimelinePartsProps> = ({ parts, tone }) => {
   const { length, centre } = useTimeline();
   const bands = spanSharesOf(parts, length);
   const pan = { x: centre.x, width: centre.contentWidth };
 
   return (
     <TimelineStrip>
-      <KkTimeline.Parts tone={tone} parts={bands} lane={lane} pan={pan} onSelect={onSelect} />
+      <KkTimeline.Parts tone={tone} parts={bands} pan={pan} />
     </TimelineStrip>
   );
 };

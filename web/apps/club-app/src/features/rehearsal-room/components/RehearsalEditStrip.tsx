@@ -20,9 +20,9 @@ import type { TapDraft } from '../hooks/use-step-taps';
 const NO_CUT_AWAY: readonly TimelineRange[] = [];
 
 interface RehearsalEditStripProps {
-  songs: EditorStripSongs | null;
+  songs?: EditorStripSongs | null;
   cutAway?: readonly TimelineRange[];
-  songList: TimelineLaneList | null;
+  songList?: TimelineLaneList | null;
   videoList?: TimelineLaneList | null;
   draft?: TapDraft | null;
   pickedStepId?: number | null;
@@ -32,9 +32,9 @@ interface RehearsalEditStripProps {
 }
 
 export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
-  songs,
+  songs = null,
   cutAway = NO_CUT_AWAY,
-  songList,
+  songList = null,
   videoList = null,
   draft = null,
   pickedStepId = null,

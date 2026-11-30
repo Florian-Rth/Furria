@@ -9,33 +9,23 @@ import { KkTimelinePartBand } from './KkTimelinePartBand';
 interface KkTimelinePartsProps {
   tone: KkGroupTone | null;
   parts: readonly KkTimelinePart[];
-  lane?: string;
-  pan?: KkTimelinePan | null;
-  onSelect?: (key: number) => void;
+  pan: KkTimelinePan;
 }
 
-export const KkTimelineParts: FC<KkTimelinePartsProps> = ({
-  tone,
-  parts,
-  lane,
-  pan = null,
-  onSelect,
-}) => {
+export const KkTimelineParts: FC<KkTimelinePartsProps> = ({ tone, parts, pan }) => {
   const bands = parts.map((part) => (
     <KkTimelinePartBand
       key={part.key}
       part={part}
       tone={tone}
       place={{ left: percentOf(part.from), width: percentOf(part.to - part.from) }}
-      lane={lane}
       pan={pan}
-      onSelect={onSelect}
     />
   ));
 
   return (
     <Box
-      aria-hidden={onSelect === undefined ? true : undefined}
+      aria-hidden
       data-kk-timeline-parts
       sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >

@@ -2,13 +2,11 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { FC, HTMLAttributes, PropsWithChildren, ReactNode } from 'react';
 import { raisedSurface } from '../../../internal/raised-surface';
-import type { KkSx } from '../../../kk-sx';
 import { kkTokens } from '../../../tokens';
 import { LANE_KEY_WIDTH } from '../lane-sizes';
-import type { KkTimelineDensity, KkTimelineLaneKind, KkTimelineRows } from '../timeline-paint';
+import type { KkTimelineDensity, KkTimelineRows } from '../timeline-paint';
 import { COUNT_BAND, COUNT_BAND_VAR, rowVarsOf, TIMELINE_DENSITIES } from '../timeline-paint';
 import { KkTimelineCentre } from '../ui/KkTimelineCentre';
-import { KkTimelineFocus } from '../ui/KkTimelineFocus';
 
 const COUNTED = '&:has([data-kk-timeline-count-text])';
 
@@ -27,10 +25,8 @@ interface KkTimelineRootProps extends PropsWithChildren {
   density: KkTimelineDensity;
   rows: KkTimelineRows;
   work: KkTimelineWork;
-  keys?: ReactNode;
-  overlay?: ReactNode;
-  focus?: KkTimelineLaneKind | null;
-  sx?: KkSx;
+  keys: ReactNode;
+  overlay: ReactNode;
 }
 
 export const KkTimelineRoot: FC<KkTimelineRootProps> = ({
@@ -38,15 +34,12 @@ export const KkTimelineRoot: FC<KkTimelineRootProps> = ({
   density,
   rows,
   work,
-  keys = null,
-  overlay = null,
-  focus = null,
-  sx,
+  keys,
+  overlay,
   children,
 }) => {
   const { height } = TIMELINE_DENSITIES[density];
   const rowVars = rowVarsOf(density, rows);
-  const focusBand = focus === null ? null : <KkTimelineFocus lane={focus} />;
   const hair = `${kkTokens.line.hair}px`;
   const workLeft =
     keys === null
@@ -65,16 +58,13 @@ export const KkTimelineRoot: FC<KkTimelineRootProps> = ({
     <Box
       role="group"
       aria-label={label}
-      sx={[
-        {
-          ...rowVars,
-          [COUNTED]: { [COUNT_BAND_VAR]: COUNT_BAND },
-          position: 'relative',
-          height,
-          minWidth: 0,
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
+      sx={{
+        ...rowVars,
+        [COUNTED]: { [COUNT_BAND_VAR]: COUNT_BAND },
+        position: 'relative',
+        height,
+        minWidth: 0,
+      }}
     >
       <Stack
         direction="row"
@@ -104,7 +94,6 @@ export const KkTimelineRoot: FC<KkTimelineRootProps> = ({
           cursor: 'grab',
         }}
       >
-        {focusBand}
         <Box
           data-kk-timeline-view
           sx={{

@@ -32,7 +32,7 @@ export const RehearsalEditCrop: FC<RehearsalEditCropProps> = ({ crop, onLeave })
     <RehearsalEditFrame
       picture={shown}
       mini={<RehearsalEditMini picture={picture} />}
-      strip={<RehearsalEditStrip songs={null} cutAway={tools.cutAway} songList={null} />}
+      strip={<RehearsalEditStrip cutAway={tools.cutAway} />}
       tools={<RehearsalEditCropTools tools={tools} values={values} onCancel={onLeave} />}
     />
   );

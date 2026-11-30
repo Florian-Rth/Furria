@@ -3,8 +3,7 @@ import { useTransform } from 'motion/react';
 import { stickyOffsetOf } from './sticky-name';
 
 export const useStickyOffset = (
-  panX: MotionValue<number> | null,
+  panX: MotionValue<number>,
   bandLeft: number,
   room: MotionValue<number>,
-): MotionValue<number> =>
-  useTransform(() => (panX === null ? 0 : stickyOffsetOf(panX.get(), bandLeft, room.get())));
+): MotionValue<number> => useTransform(() => stickyOffsetOf(panX.get(), bandLeft, room.get()));

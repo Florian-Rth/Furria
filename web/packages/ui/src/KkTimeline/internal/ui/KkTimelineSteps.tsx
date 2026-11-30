@@ -8,30 +8,18 @@ import type { KkTimelinePan } from '../use-sticky-name';
 import type { KkTimelineStepBlock } from './KkTimelineStep';
 import { KkTimelineStep } from './KkTimelineStep';
 
-const DROP_LEAD_SECONDS = 0.15;
-
 interface KkTimelineStepsProps {
-  label: string;
   blocks: readonly KkTimelineStepBlock[];
   activeKey: number | null;
   selectedKey: number | null;
-  interactive: boolean;
-  revealSeconds: number | null;
-  lane?: string;
-  pan?: KkTimelinePan | null;
-  onSelect: (key: number) => void;
+  pan: KkTimelinePan;
 }
 
 export const KkTimelineSteps: FC<KkTimelineStepsProps> = ({
-  label,
   blocks,
   activeKey,
   selectedKey,
-  interactive,
-  revealSeconds,
-  lane,
-  pan = null,
-  onSelect,
+  pan,
 }) => {
   const selected = blocks.find((block) => block.key === selectedKey) ?? null;
   const band =
@@ -54,30 +42,19 @@ export const KkTimelineSteps: FC<KkTimelineStepsProps> = ({
         })}
       />
     );
-  const steps = blocks.map((block) => {
-    const dropDelay =
-      revealSeconds === null ? null : DROP_LEAD_SECONDS + block.from * revealSeconds;
-
-    return (
-      <KkTimelineStep
-        key={block.key}
-        block={block}
-        active={block.key === activeKey}
-        selected={block.key === selectedKey}
-        interactive={interactive}
-        dropDelay={dropDelay}
-        lane={lane}
-        pan={pan}
-        onSelect={onSelect}
-      />
-    );
-  });
+  const steps = blocks.map((block) => (
+    <KkTimelineStep
+      key={block.key}
+      block={block}
+      active={block.key === activeKey}
+      selected={block.key === selectedKey}
+      pan={pan}
+    />
+  ));
 
   return (
     <Box
-      role={interactive ? 'group' : undefined}
-      aria-label={interactive ? label : undefined}
-      aria-hidden={interactive ? undefined : true}
+      aria-hidden
       data-kk-timeline-steps
       sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >

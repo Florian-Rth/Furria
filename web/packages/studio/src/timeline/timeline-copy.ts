@@ -4,5 +4,4 @@ export const TIMELINE_ROW_LABELS = {
   wave: 'Musik',
   steps: 'Schritte',
   videos: 'Videos',
-  keys: 'Wegpunkte',
 } as const;

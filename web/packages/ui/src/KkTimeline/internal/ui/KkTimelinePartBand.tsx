@@ -1,12 +1,10 @@
 import Box from '@mui/material/Box';
-import ButtonBase from '@mui/material/ButtonBase';
 import { motion } from 'motion/react';
-import type { FC, MouseEvent } from 'react';
-import { focusRing } from '../../../internal/focus-ring';
+import type { FC } from 'react';
 import type { KkGroupTone } from '../../../internal/group-tone';
 import { shadeFill, shadeWash } from '../../../internal/score-paint';
 import { kkTokens } from '../../../tokens';
-import { LANE_VARS, stepsBottom, waveBottom, waveTop } from '../timeline-paint';
+import { LANE_VARS, stepsBottom, waveTop } from '../timeline-paint';
 import type { KkTimelinePan } from '../use-sticky-name';
 import { useStickyName } from '../use-sticky-name';
 import { CUT_LABEL, watchWholeLabel } from '../watch-whole-label';
@@ -14,39 +12,21 @@ import { CUT_LABEL, watchWholeLabel } from '../watch-whole-label';
 export interface KkTimelinePart {
   key: number;
   label: string;
-  hint?: string;
   from: number;
   to: number;
   shade: number;
-  current?: boolean;
-  selected?: boolean;
+  current: boolean;
 }
 
 interface KkTimelinePartBandProps {
   part: KkTimelinePart;
   tone: KkGroupTone | null;
   place: { left: string; width: string };
-  lane: string | undefined;
-  pan: KkTimelinePan | null;
-  onSelect: ((key: number) => void) | undefined;
+  pan: KkTimelinePan;
 }
 
-export const KkTimelinePartBand: FC<KkTimelinePartBandProps> = ({
-  part,
-  tone,
-  place,
-  lane,
-  pan,
-  onSelect,
-}) => {
-  const current = part.current === true;
-  const selected = part.selected === true;
+export const KkTimelinePartBand: FC<KkTimelinePartBandProps> = ({ part, tone, place, pan }) => {
   const sticky = useStickyName(pan, part.from);
-  const chipTop = onSelect === undefined ? `calc(var(${LANE_VARS.ruler}) + 2px)` : '2px';
-  const select = (event: MouseEvent<HTMLElement>): void => {
-    event.stopPropagation();
-    onSelect?.(part.key);
-  };
   const nameRef = (node: HTMLElement | null): (() => void) | undefined => {
     sticky.nameRef(node);
 
@@ -71,14 +51,12 @@ export const KkTimelinePartBand: FC<KkTimelinePartBandProps> = ({
       component="span"
       data-kk-timeline-part
       ref={sticky.chipRef}
-      data-timeline-lane={lane}
-      data-current={current}
-      data-selected={selected}
+      data-current={part.current}
       sx={(theme) => ({
         position: 'absolute',
         left: kkTokens.line.hair,
         right: kkTokens.line.hair,
-        top: chipTop,
+        top: `calc(var(${LANE_VARS.ruler}) + 2px)`,
         height: `calc(var(${LANE_VARS.parts}) - 4px)`,
         display: 'grid',
         alignItems: 'center',
@@ -96,10 +74,6 @@ export const KkTimelinePartBand: FC<KkTimelinePartBandProps> = ({
         ...shadeFill(theme, tone, part.shade),
         '&[data-current="true"]': {
           boxShadow: `0 ${kkTokens.line.section}px 0 ${(theme.vars ?? theme).palette.text.primary}`,
-        },
-        '&[data-selected="true"]': {
-          outline: `${kkTokens.line.section}px solid ${(theme.vars ?? theme).palette.text.primary}`,
-          outlineOffset: -kkTokens.line.section,
         },
       })}
     >
@@ -123,35 +97,10 @@ export const KkTimelinePartBand: FC<KkTimelinePartBandProps> = ({
     </Box>
   );
 
-  if (onSelect === undefined) {
-    return (
-      <Box component="span" style={place} sx={{ position: 'absolute', inset: 0 }}>
-        {wash}
-        {chip}
-      </Box>
-    );
-  }
-
   return (
     <Box component="span" style={place} sx={{ position: 'absolute', inset: 0 }}>
       {wash}
-      <ButtonBase
-        aria-label={part.hint ?? part.label}
-        onClick={select}
-        data-kk-timeline-part-button
-        sx={(theme) => ({
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: `var(${LANE_VARS.ruler})`,
-          bottom: waveBottom,
-          pointerEvents: 'auto',
-          display: 'block',
-          ...focusRing(theme),
-        })}
-      >
-        {chip}
-      </ButtonBase>
+      {chip}
     </Box>
   );
 };

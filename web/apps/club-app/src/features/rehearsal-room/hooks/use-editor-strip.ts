@@ -63,8 +63,8 @@ const NO_PICK = (): void => undefined;
 export const useEditorStrip = (
   songs: EditorStripSongs | null,
   draft: TapDraft | null,
-  loose: EditorStripLoose | null = null,
-  videos: EditorStripVideos | null = null,
+  loose: EditorStripLoose | null,
+  videos: EditorStripVideos | null,
 ): EditorStripView => {
   const { studio, playback, practice } = useEditor();
   const [pxPerSecond, setPxPerSecond] = useState(0);
@@ -73,27 +73,27 @@ export const useEditorStrip = (
   const centre = useCentreScrub({
     player: playback.player,
     length,
-    countMarks: playback.countMarks,
-    targets: [
-      ...(songs === null ? [] : songTargetsOf(songs.chain)),
-      ...looseTargetsOf(looseChips, pxPerSecond, length),
-      ...(videos === null ? [] : videoTargetsOf(studio.videos, videos.draft)),
-    ],
-    editsRebuildPlayer: true,
     seek: practice.seekTo,
-    onTargetTap: (key) => {
-      const songId = songIdOfTarget(key);
-      const looseKey = looseKeyOfTarget(key);
-      const videoId = videoIdOfTarget(key);
-      if (videoId !== null && videos !== null) {
-        videos.onTap(videoId);
-      }
-      if (songId !== null && songs !== null) {
-        songs.onTap(songId);
-      }
-      if (looseKey !== null && loose !== null) {
-        loose.onTap(looseKey);
-      }
+    taps: {
+      targets: [
+        ...(songs === null ? [] : songTargetsOf(songs.chain)),
+        ...looseTargetsOf(looseChips, pxPerSecond, length),
+        ...(videos === null ? [] : videoTargetsOf(studio.videos, videos.draft)),
+      ],
+      onTap: (key) => {
+        const songId = songIdOfTarget(key);
+        const looseKey = looseKeyOfTarget(key);
+        const videoId = videoIdOfTarget(key);
+        if (videoId !== null && videos !== null) {
+          videos.onTap(videoId);
+        }
+        if (songId !== null && songs !== null) {
+          songs.onTap(songId);
+        }
+        if (looseKey !== null && loose !== null) {
+          loose.onTap(looseKey);
+        }
+      },
     },
   });
   if (centre.pxPerSecond !== pxPerSecond) {

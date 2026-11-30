@@ -1,6 +1,5 @@
 import type { StagePoint } from '@furria/studio/choreography-motion';
 import { viewShareOf } from '@furria/studio/practice-stage';
-import type { StageGridLine } from '@furria/studio/stage-grid';
 import { snapLinesOf, stageGridOf } from '@furria/studio/stage-grid';
 import type { StageShare } from '@furria/studio/stage-zoom';
 import { QUARTER_GRID_ZOOM } from '@furria/studio/stage-zoom';
@@ -10,22 +9,21 @@ import { stagePlaceTextOf } from '@furria/studio/studio-copy';
 import type { StudioDot } from '@furria/studio/studio-dots';
 import { studioDotsAt } from '@furria/studio/studio-dots';
 import { draggedPointOf } from '@furria/studio/studio-edits';
-import { useBoxSize } from '@furria/studio/use-box-size';
-import type { StageGestures } from '@furria/studio/use-stage-gestures';
 import { useStageGestures } from '@furria/studio/use-stage-gestures';
 import { useRef, useState } from 'react';
 import { useEditor } from '../edit-context';
 import { movedTextOf } from '../edit-copy';
 import { useFormation } from '../formation-context';
-import type { FormationEcho, FormationName, FormationWay } from '../formation-view';
+import type { FormationEcho, FormationWay } from '../formation-view';
 import {
   facingsAt,
   formationEchoesOf,
-  formationNamesOf,
   formationWaysOf,
   pictureSceneOf,
   withMovesOf,
 } from '../formation-view';
+import type { EditStageCanvas } from './use-edit-stage-names';
+import { useEditStageNames } from './use-edit-stage-names';
 
 const DOT = 'dot:';
 const NO_LIFT: ReadonlySet<number> = new Set();
@@ -41,14 +39,10 @@ export interface FormationDot extends StudioDot {
   lifted: boolean;
 }
 
-export interface FormationStage {
-  gestures: StageGestures;
+export interface FormationStage extends EditStageCanvas {
   dots: readonly FormationDot[];
-  names: readonly FormationName[];
   ways: readonly FormationWay[];
   echoes: readonly FormationEcho[];
-  grid: readonly StageGridLine[];
-  measureRef: (node: HTMLDivElement | null) => void;
 }
 
 const spotOf = (id: string | null): number | null =>
@@ -57,13 +51,12 @@ const spotOf = (id: string | null): number | null =>
 export const useFormationStage = (): FormationStage => {
   const { studio, playback } = useEditor();
   const { stage, player, paths, ownSpotId } = playback;
-  const { pictures, formation, wayStart, selection, firstNames, place } = useFormation();
+  const { pictures, formation, wayStart, selection, place } = useFormation();
   const { picture } = pictures.current;
   const held = useRef<HeldDrag | null>(null);
   const [draft, setDraft] = useState<PictureMoves | null>(null);
   const [lifted, setLifted] = useState<ReadonlySet<number>>(NO_LIFT);
   const [snap, setSnap] = useState<StageShare | null>(null);
-  const box = useBoxSize();
   const shown = withMovesOf(formation, draft);
   const scene = pictureSceneOf(studio.spots, ownSpotId, stage, shown, facingsAt(paths, picture.at));
   const ways = formationWaysOf(paths, picture, wayStart, draft, stage);
@@ -71,7 +64,7 @@ export const useFormationStage = (): FormationStage => {
     ...dot,
     lifted: lifted.has(dot.spotId),
   }));
-  const names = formationNamesOf(dots, firstNames, box.size);
+  const { names, measureRef } = useEditStageNames(dots);
   const released = (): void => {
     held.current = null;
     setDraft(null);
@@ -146,6 +139,6 @@ export const useFormationStage = (): FormationStage => {
     ways,
     echoes: formationEchoesOf(ways),
     grid: [...stageGridOf(stage, gestures.zoom >= QUARTER_GRID_ZOOM), ...snapLinesOf(snap)],
-    measureRef: box.ref,
+    measureRef,
   };
 };

@@ -23,7 +23,7 @@ export const RehearsalEditCheck: FC<RehearsalEditCheckProps> = ({ video, onLeave
     <RehearsalEditFrame
       picture={picture}
       mini={<RehearsalEditStageMini />}
-      strip={<RehearsalEditStrip songs={null} songList={null} videos={check.strip} />}
+      strip={<RehearsalEditStrip videos={check.strip} />}
       tools={<RehearsalEditCheckTools check={check} onCancel={onLeave} />}
     />
   );

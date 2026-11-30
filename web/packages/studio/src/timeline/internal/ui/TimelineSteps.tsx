@@ -9,7 +9,6 @@ export interface TimelineStep {
   key: number;
   number: number;
   name: string;
-  label: string;
   range: TimelineRange | null;
   movement: boolean;
   video: boolean;
@@ -18,45 +17,19 @@ export interface TimelineStep {
 }
 
 interface TimelineStepsProps {
-  label: string;
   steps: readonly TimelineStep[];
   activeKey: number | null;
-  selectedKey?: number | null;
-  revealSeconds?: number | null;
-  lane?: string;
-  onSelect?: (key: number) => void;
+  selectedKey: number | null;
 }
 
-const IGNORE = (): void => undefined;
-
-export const TimelineSteps: FC<TimelineStepsProps> = ({
-  label,
-  steps,
-  activeKey,
-  selectedKey = null,
-  revealSeconds = null,
-  lane,
-  onSelect,
-}) => {
+export const TimelineSteps: FC<TimelineStepsProps> = ({ steps, activeKey, selectedKey }) => {
   const { length, centre } = useTimeline();
   const pan = { x: centre.x, width: centre.contentWidth };
   const blocks = spanSharesOf(steps, length);
-  const interactive = onSelect !== undefined;
-  const select = onSelect ?? IGNORE;
 
   return (
     <TimelineStrip>
-      <KkTimeline.Steps
-        label={label}
-        blocks={blocks}
-        activeKey={activeKey}
-        selectedKey={selectedKey}
-        interactive={interactive}
-        revealSeconds={revealSeconds}
-        lane={lane}
-        pan={pan}
-        onSelect={select}
-      />
+      <KkTimeline.Steps blocks={blocks} activeKey={activeKey} selectedKey={selectedKey} pan={pan} />
     </TimelineStrip>
   );
 };

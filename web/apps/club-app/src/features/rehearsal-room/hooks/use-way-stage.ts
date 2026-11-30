@@ -1,19 +1,18 @@
 import type { SpotPath } from '@furria/studio/choreography-motion';
 import { viewShareOf } from '@furria/studio/practice-stage';
-import type { StageGridLine } from '@furria/studio/stage-grid';
 import { stageGridOf } from '@furria/studio/stage-grid';
 import { QUARTER_GRID_ZOOM } from '@furria/studio/stage-zoom';
 import type { StudioDot } from '@furria/studio/studio-dots';
 import { studioDotsAt } from '@furria/studio/studio-dots';
-import { useBoxSize } from '@furria/studio/use-box-size';
 import { usePlaybackSeconds } from '@furria/studio/use-playback-seconds';
-import type { StageGestures } from '@furria/studio/use-stage-gestures';
 import { useStageGestures } from '@furria/studio/use-stage-gestures';
 import type { KkStageInkLineKind } from '@furria/ui/KkStageInk';
 import { useEditor } from '../edit-context';
 import { useFormation } from '../formation-context';
-import type { FormationName, FormationWay, WayHandle } from '../formation-view';
-import { formationNamesOf, formationWaysOf, sharesOfPoints, wayHandlesOf } from '../formation-view';
+import type { FormationWay, WayHandle } from '../formation-view';
+import { formationWaysOf, sharesOfPoints, wayHandlesOf } from '../formation-view';
+import type { EditStageCanvas } from './use-edit-stage-names';
+import { useEditStageNames } from './use-edit-stage-names';
 import { useWayBend } from './use-way-bend';
 import { useWayDrawing } from './use-way-drawing';
 
@@ -24,14 +23,10 @@ export interface WayStageLine extends FormationWay {
   kind: KkStageInkLineKind;
 }
 
-export interface WayStage {
-  gestures: StageGestures;
+export interface WayStage extends EditStageCanvas {
   dots: readonly StudioDot[];
-  names: readonly FormationName[];
   ways: readonly WayStageLine[];
   handles: readonly WayHandle[];
-  grid: readonly StageGridLine[];
-  measureRef: (node: HTMLDivElement | null) => void;
 }
 
 const idOf = (prefix: string, id: string | null): number | null =>
@@ -43,12 +38,11 @@ const withPathOf = (paths: readonly SpotPath[], bentPath: SpotPath | null): Spot
 export const useWayStage = (): WayStage => {
   const { studio, playback } = useEditor();
   const { stage, player, paths, ownSpotId } = playback;
-  const { pictures, wayStart, selection, firstNames, drawingSpotId } = useFormation();
+  const { pictures, wayStart, selection, drawingSpotId } = useFormation();
   const { picture } = pictures.current;
   const seconds = usePlaybackSeconds(player);
   const drawing = useWayDrawing();
   const bend = useWayBend();
-  const box = useBoxSize();
   const shown = withPathOf(paths, bend.bent?.path ?? null);
   const drawnPoint = drawing.points.at(-1);
   const drawnShare = drawnPoint === undefined ? null : viewShareOf(drawnPoint, stage);
@@ -62,6 +56,7 @@ export const useWayStage = (): WayStage => {
       ? { ...dot, x: drawnShare.x, y: drawnShare.y }
       : dot,
   );
+  const stageNames = useEditStageNames(dots);
   const singlePath = shown.find((path) => path.spotId === selection.single) ?? null;
   const undrawn = shown.filter((path) => path.spotId !== drawingSpotId);
   const drawn: WayStageLine[] =
@@ -147,10 +142,10 @@ export const useWayStage = (): WayStage => {
   return {
     gestures,
     dots,
-    names: formationNamesOf(dots, firstNames, box.size),
+    names: stageNames.names,
     ways,
     handles,
     grid: stageGridOf(stage, gestures.zoom >= QUARTER_GRID_ZOOM),
-    measureRef: box.ref,
+    measureRef: stageNames.measureRef,
   };
 };

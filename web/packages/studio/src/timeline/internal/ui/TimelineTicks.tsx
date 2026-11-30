@@ -8,20 +8,15 @@ import { useTimeline } from '../logic/timeline-context';
 interface TimelineTicksProps {
   steps: readonly TimelineSpan[];
   activeKey: number | null;
-  revealSeconds?: number | null;
 }
 
-export const TimelineTicks: FC<TimelineTicksProps> = ({
-  steps,
-  activeKey,
-  revealSeconds = null,
-}) => {
+export const TimelineTicks: FC<TimelineTicksProps> = ({ steps, activeKey }) => {
   const { length } = useTimeline();
   const ticks = spanSharesOf(steps, length);
 
   return (
     <TimelineStrip>
-      <KkTimeline.Ticks ticks={ticks} activeKey={activeKey} revealSeconds={revealSeconds} />
+      <KkTimeline.Ticks ticks={ticks} activeKey={activeKey} />
     </TimelineStrip>
   );
 };

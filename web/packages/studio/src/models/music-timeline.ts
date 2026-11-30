@@ -194,19 +194,6 @@ export const isStepOnTimeline = (step: StudioStep): step is TimedStudioStep =>
 export const stepRangeOf = (step: StudioStep): TimelineRange | null =>
   isStepOnTimeline(step) ? { start: step.startSeconds, end: step.endSeconds } : null;
 
-export type OffTimelinePlacement = Exclude<StudioStep['placement'], 'onTimeline'>;
-
-export const offTimelinePlacementOf = (step: StudioStep): OffTimelinePlacement | null => {
-  if (isStepOnTimeline(step)) {
-    return null;
-  }
-  if (step.placement !== 'onTimeline') {
-    return step.placement;
-  }
-
-  return step.endPlacement === 'onTimeline' ? 'cutAway' : step.endPlacement;
-};
-
 export const partOfStep = (parts: readonly StudioPart[], stepId: number): StudioPart | null =>
   parts.find((part) => part.stepIds.includes(stepId)) ?? null;
 

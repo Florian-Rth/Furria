@@ -11,8 +11,6 @@ export interface PracticeStrip {
   centre: CentreScrub;
 }
 
-const NO_TARGETS = [] as const;
-
 export const usePracticeStrip = (
   studio: ActStudio,
   playback: StudioPlayback,
@@ -21,8 +19,6 @@ export const usePracticeStrip = (
   const centre = useCentreScrub({
     player: playback.player,
     length: playback.length,
-    countMarks: playback.countMarks,
-    targets: NO_TARGETS,
     seek: practice.seekTo,
   });
 

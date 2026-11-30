@@ -13,7 +13,7 @@ export interface LiftPlacement {
   side: LiftSide;
 }
 
-export const LIFT_GAP = 56;
+const LIFT_GAP = 56;
 
 const clamp = (value: number, min: number, max: number): number =>
   min > max ? (min + max) / 2 : Math.min(Math.max(value, min), max);

@@ -3,6 +3,7 @@ import { Navigate } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { EditorContext } from '../edit-context';
 import { EDITOR_SCREEN_LABEL } from '../edit-copy';
+import { editorModeOf } from '../edit-mode';
 import { editorPicksOf } from '../edit-picks';
 import { useCropRoute } from '../hooks/use-crop-route';
 import { useEditorScreen } from '../hooks/use-editor-screen';
@@ -14,16 +15,12 @@ import { useSongIntake } from '../hooks/use-song-intake';
 import { useSongReplacement } from '../hooks/use-song-replacement';
 import { useVideoPlacing } from '../hooks/use-video-placing';
 import type { VideoUploads } from '../hooks/use-video-uploads';
-import { RehearsalEditCheck } from './RehearsalEditCheck';
-import { RehearsalEditCrop } from './RehearsalEditCrop';
 import { RehearsalEditFilePicks } from './RehearsalEditFilePicks';
-import { RehearsalEditFormation } from './RehearsalEditFormation';
 import { RehearsalEditHistorySheet } from './RehearsalEditHistorySheet';
 import { RehearsalEditLine } from './RehearsalEditLine';
 import { RehearsalEditLooseSheet } from './RehearsalEditLooseSheet';
+import { RehearsalEditMode } from './RehearsalEditMode';
 import { RehearsalEditSongsSheet } from './RehearsalEditSongsSheet';
-import { RehearsalEditSwap } from './RehearsalEditSwap';
-import { RehearsalEditTaps } from './RehearsalEditTaps';
 import { RehearsalEditVideosSheet } from './RehearsalEditVideosSheet';
 
 interface RehearsalEditBodyProps {
@@ -46,9 +43,8 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
   const videosSheetOpen = routes.videosOpen && !screen.wide;
   const looseSheetOpen = loose.listOpen && !screen.wide;
   const layout = screen.wide ? 'split' : 'column';
-  const free = routes.tapsOpen ? (
-    <RehearsalEditTaps from={routes.tapsFrom} editor={routes.editor} onLeave={routes.close} />
-  ) : (
+  const mode = editorModeOf(routes, screen.crop, checked);
+  const line = (
     <RehearsalEditLine
       songs={songs}
       intake={intake}
@@ -59,40 +55,6 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
       picks={picks}
     />
   );
-  const pictured =
-    routes.picture === null ? (
-      free
-    ) : (
-      <RehearsalEditFormation
-        stepId={routes.picture.stepId}
-        way={routes.picture.way}
-        editor={routes.editor}
-        onLeave={routes.close}
-      />
-    );
-  const swapped =
-    routes.swapStepId === null ? (
-      pictured
-    ) : (
-      <RehearsalEditSwap
-        key={routes.swapStepId}
-        stepId={routes.swapStepId}
-        editor={routes.editor}
-        onLeave={routes.close}
-      />
-    );
-  const line =
-    checked === null ? (
-      swapped
-    ) : (
-      <RehearsalEditCheck key={checked.videoId} video={checked} onLeave={routes.close} />
-    );
-  const zones =
-    screen.crop === null ? (
-      line
-    ) : (
-      <RehearsalEditCrop key={screen.crop.song.songId} crop={screen.crop} onLeave={routes.close} />
-    );
 
   if (lost !== null) {
     return <Navigate to={lost.to} params={lost.params} search={lost.search} replace />;
@@ -101,7 +63,7 @@ export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, 
   return (
     <EditorContext value={screen}>
       <KkRehearsalEditor label={EDITOR_SCREEN_LABEL} layout={layout}>
-        {zones}
+        <RehearsalEditMode mode={mode} line={line} />
       </KkRehearsalEditor>
       <RehearsalEditFilePicks intake={intake} replacement={replacement} />
       <RehearsalEditSongsSheet

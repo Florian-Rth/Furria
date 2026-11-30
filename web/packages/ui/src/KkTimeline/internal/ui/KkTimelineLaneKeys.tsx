@@ -1,7 +1,6 @@
 import BookmarkBorderRoundedIcon from '@mui/icons-material/BookmarkBorderRounded';
 import DirectionsWalkRoundedIcon from '@mui/icons-material/DirectionsWalkRounded';
 import MusicNoteRoundedIcon from '@mui/icons-material/MusicNoteRounded';
-import RouteRoundedIcon from '@mui/icons-material/RouteRounded';
 import VideocamRoundedIcon from '@mui/icons-material/VideocamRounded';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -10,8 +9,6 @@ import type { SvgIconProps } from '@mui/material/SvgIcon';
 import Typography from '@mui/material/Typography';
 import type { ComponentType, FC } from 'react';
 import { focusRing } from '../../../internal/focus-ring';
-import { inkWash } from '../../../internal/ink-wash';
-import type { KkSx } from '../../../kk-sx';
 import { kkTokens } from '../../../tokens';
 import { LANE_KEY_WIDTH } from '../lane-sizes';
 import type { KkTimelineLaneKind, KkTimelineLaneLabels, KkTimelineRows } from '../timeline-paint';
@@ -23,7 +20,6 @@ const LANE_ICONS: Readonly<Record<KkTimelineLaneKind, ComponentType<SvgIconProps
   wave: MusicNoteRoundedIcon,
   steps: DirectionsWalkRoundedIcon,
   videos: VideocamRoundedIcon,
-  keys: RouteRoundedIcon,
 };
 
 const RULER_LINE = {
@@ -31,8 +27,6 @@ const RULER_LINE = {
   borderBottomStyle: 'solid',
   borderBottomColor: 'divider',
 } as const;
-
-const NO_ACTIONS: readonly KkTimelineLaneAction[] = [];
 
 export interface KkTimelineLaneAction {
   lane: KkTimelineLaneKind;
@@ -43,18 +37,10 @@ export interface KkTimelineLaneAction {
 interface KkTimelineLaneKeysProps {
   rows: KkTimelineRows;
   labels: KkTimelineLaneLabels;
-  focus?: KkTimelineLaneKind | null;
-  actions?: readonly KkTimelineLaneAction[];
-  sx?: KkSx;
+  actions: readonly KkTimelineLaneAction[];
 }
 
-export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
-  rows,
-  labels,
-  focus = null,
-  actions = NO_ACTIONS,
-  sx,
-}) => {
+export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({ rows, labels, actions }) => {
   const keys = shownLanesOf(rows).map((kind) => {
     const Icon = LANE_ICONS[kind];
     const icon = Icon === null ? null : <Icon fontSize="small" />;
@@ -82,7 +68,6 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
         onClick={action?.onPress}
         data-kk-timeline-lane-key={kind}
         data-pressable={pressable}
-        data-focus={kind === focus}
         title={title}
         style={LANE_PLACES[kind]}
         sx={(theme) => ({
@@ -95,10 +80,6 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
           px: { xs: 0, desktop: 1 },
           color: 'text.secondary',
           ...(kind === 'ruler' ? RULER_LINE : {}),
-          '&[data-focus="true"]': {
-            color: 'text.primary',
-            backgroundColor: inkWash(theme, '9%'),
-          },
           '&[data-pressable="true"]': {
             color: 'text.primary',
             cursor: 'pointer',
@@ -115,17 +96,14 @@ export const KkTimelineLaneKeys: FC<KkTimelineLaneKeysProps> = ({
   return (
     <Box
       data-kk-timeline-lane-keys
-      sx={[
-        {
-          position: 'relative',
-          flexShrink: 0,
-          width: LANE_KEY_WIDTH,
-          borderRightWidth: kkTokens.line.hair,
-          borderRightStyle: 'solid',
-          borderRightColor: 'divider',
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
+      sx={{
+        position: 'relative',
+        flexShrink: 0,
+        width: LANE_KEY_WIDTH,
+        borderRightWidth: kkTokens.line.hair,
+        borderRightStyle: 'solid',
+        borderRightColor: 'divider',
+      }}
     >
       {keys}
     </Box>
