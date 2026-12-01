@@ -1,4 +1,5 @@
 import type { FC, PropsWithChildren } from 'react';
+import { checkForAppUpdate } from '@/features/app-install/app-update-store';
 import { useMeQuery } from '../api';
 import { toMeErrorMessage } from '../session-messages';
 import { MeFailure } from './MeFailure';
@@ -8,6 +9,7 @@ export const RequireMe: FC<PropsWithChildren> = ({ children }) => {
   const errorMessage = toMeErrorMessage(me.error);
 
   const reload = (): void => {
+    checkForAppUpdate();
     void me.refetch();
   };
 

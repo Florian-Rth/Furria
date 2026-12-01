@@ -5,7 +5,7 @@ import {
   MembershipStateSchema,
   PictureSchema,
 } from '@/lib/api/schemas';
-import { ClubIconSchema } from '@/lib/club-icon';
+import { ReceivedClubIconSchema } from '@/lib/club-icon';
 
 export const MemberSummarySchema = z.object({
   personId: z.number().int(),
@@ -40,7 +40,7 @@ export type MemberGroup = z.infer<typeof MemberGroupSchema>;
 export const MemberBoardTermSchema = z.object({
   boardOfficeId: z.number().int(),
   office: z.string(),
-  icon: ClubIconSchema.nullable(),
+  icon: ReceivedClubIconSchema,
   since: z.iso.date(),
   until: z.iso.date().nullable(),
 });

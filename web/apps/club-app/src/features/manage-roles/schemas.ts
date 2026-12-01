@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { HonoursSchema, PersonRefSchema } from '@/lib/api/schemas';
-import { ClubIconSchema } from '@/lib/club-icon';
+import { ClubIconSchema, ReceivedClubIconSchema } from '@/lib/club-icon';
 import { GroupToneSchema } from '@/lib/group-tone';
 import { requiredDay, requiredPerson } from '@/lib/required-fields';
 
@@ -18,6 +18,16 @@ export const RoleCoinSchema = z.object({
   tone: GroupToneSchema,
 });
 export type RoleCoin = z.infer<typeof RoleCoinSchema>;
+
+const ReceivedCoinSchema = z.object({
+  icon: ReceivedClubIconSchema,
+  tone: GroupToneSchema,
+});
+
+const toKnownCoin = (coin: z.infer<typeof ReceivedCoinSchema> | null): RoleCoin | null =>
+  coin === null || coin.icon === null ? null : { icon: coin.icon, tone: coin.tone };
+
+const ReceivedRoleCoinSchema = ReceivedCoinSchema.nullable().transform(toKnownCoin);
 
 export const ImpliedByOfficeSchema = z.object({
   boardOfficeId: z.number().int(),
@@ -47,7 +57,7 @@ export const RoleSummarySchema = z.object({
   roleId: z.number().int(),
   name: z.string(),
   description: z.string(),
-  coin: RoleCoinSchema.nullable(),
+  coin: ReceivedRoleCoinSchema,
   archivedOn: z.iso.date().nullable(),
   permissionKeys: z.array(z.string()),
   holders: z.array(PersonRefSchema),
@@ -75,7 +85,7 @@ export const RoleDetailsSchema = z.object({
   roleId: z.number().int(),
   name: z.string(),
   description: z.string(),
-  coin: RoleCoinSchema.nullable(),
+  coin: ReceivedRoleCoinSchema,
   archivedOn: z.iso.date().nullable(),
   permissionKeys: z.array(z.string()),
   holders: z.array(RoleHolderSchema),

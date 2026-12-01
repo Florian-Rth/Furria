@@ -1,5 +1,5 @@
 import { registerSW } from 'virtual:pwa-register';
-import { connectAppUpdate, markAppUpdateReady } from './app-update-store';
+import { checkForAppUpdate, connectAppUpdate } from './app-update-store';
 
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
@@ -7,17 +7,14 @@ const checkRegularly = (registration: ServiceWorkerRegistration | undefined): vo
   if (registration === undefined) {
     return;
   }
-  window.setInterval(() => {
-    void registration.update();
-  }, UPDATE_CHECK_MS);
+  connectAppUpdate(registration);
+  window.setInterval(checkForAppUpdate, UPDATE_CHECK_MS);
 };
 
 export const startAppUpdates = (): void => {
-  const updateServiceWorker = registerSW({
-    onNeedRefresh: markAppUpdateReady,
+  registerSW({
     onRegisteredSW: (_url, registration) => {
       checkRegularly(registration);
     },
   });
-  connectAppUpdate(() => updateServiceWorker(true));
 };

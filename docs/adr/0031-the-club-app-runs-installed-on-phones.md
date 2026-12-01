@@ -42,9 +42,12 @@ there shows the install page (`features/app-install`) instead of the app.**
   install page 11 times quickly stores `furria.browser-mode` in `localStorage`; a gold corner tag
   marks it and ends it, as does `?pwa=true`. The param is stripped from the URL on boot.
 - **Service worker (`vite-plugin-pwa`, generateSW):** precaches the built shell only; `/api/` and
-  `/.well-known/` stay network-only. A new build raises the "Neue Version da" system notice with a
-  reload action; the app checks for one hourly. nginx serves `sw.js`, `push-worker.js` (Web Push,
-  ADR-0036), `workbox-*.js`,
+  `/.well-known/` stay network-only. A new build takes over at once (`skipWaiting` +
+  `clientsClaim`) and reloads every open window — `app-update-worker.js` navigates them, so even an
+  old build that never learned the new rule moves on without a tap; an installed app can never stay
+  stuck on an old build. The app checks hourly and on the account-failure retry. API responses
+  read club icons leniently: an icon the build doesn't know reads as no icon. nginx serves `sw.js`,
+  `push-worker.js` (Web Push, ADR-0036), `app-update-worker.js`, `workbox-*.js`,
   `manifest.webmanifest` and `index.html` with `no-cache`. The native build (`--mode native`)
   disables the plugin.
 
