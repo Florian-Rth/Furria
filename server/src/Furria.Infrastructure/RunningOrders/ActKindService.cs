@@ -1,5 +1,8 @@
+using System.Diagnostics.Contracts;
+using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
+using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +10,22 @@ namespace Furria.Infrastructure.RunningOrders;
 
 public sealed class ActKindService
 {
+    private const int NoActKindId = 0;
+    private const string UnknownKindMessage = "Diese Art gibt es nicht.";
+    private const string DuplicateNameMessage = WriteConflictMessages.DuplicateActKind;
+    private const string GroupKindNameMessage = "Eine Gruppenart heißt schon so.";
+    private const string ArchivedKindMessage = "Eine archivierte Art kann nicht bearbeitet werden.";
+    private const string AlreadyArchivedMessage = "Diese Art ist bereits archiviert.";
+    private const string NotArchivedMessage = "Diese Art ist nicht archiviert.";
+    private const string KindInUseMessage =
+        "Diese Art ist in Benutzung. Ordne die Ablaufpunkte zuerst einer anderen Art zu.";
+    private const string RenamedWithGroupKindMessage =
+        "Eine Art aus einer Gruppenart wird mit der Gruppenart umbenannt.";
+    private const string ArchivedWithGroupKindMessage =
+        "Eine Art aus einer Gruppenart wird mit der Gruppenart archiviert.";
+    private const string RestoredWithGroupKindMessage =
+        "Eine Art aus einer Gruppenart wird mit der Gruppenart wiederhergestellt.";
+
     private readonly AppDbContext _dbContext;
     private readonly TimeProvider _timeProvider;
 
@@ -30,6 +49,82 @@ public sealed class ActKindService
                 ArchivedOn = kind.ArchivedOn,
             })
             .ToListAsync(ct);
+
+    public async Task<Result<int>> CreateAsync(string name, CancellationToken ct)
+    {
+        if (await NameRefusalAsync(name, NoActKindId, ct) is { } refusal)
+            return Result<int>.Conflict(refusal);
+
+        var kind = new ActKind { Name = name };
+        _dbContext.ActKinds.Add(kind);
+
+        var saved = await _dbContext.SaveOrConflictAsync(ct);
+        if (!saved.IsSuccess)
+            return Result<int>.Conflict(saved.Error.Message);
+
+        return Result<int>.Success(kind.Id);
+    }
+
+    public async Task<Result> UpdateAsync(ActKindUpdateCommand command, CancellationToken ct)
+    {
+        var kind = await TrackedKindAsync(command.ActKindId, ct);
+
+        if (kind is null)
+            return Result.NotFound(UnknownKindMessage);
+
+        if (kind.ArchivedOn is not null)
+            return Result.Conflict(ArchivedKindMessage);
+
+        if (await RenameRefusalAsync(kind, command.Name, ct) is { } refusal)
+            return Result.Conflict(refusal);
+
+        kind.Name = command.Name;
+
+        return await _dbContext.SaveOrConflictAsync(ct);
+    }
+
+    public async Task<Result> ArchiveAsync(int actKindId, CancellationToken ct)
+    {
+        var kind = await TrackedKindAsync(actKindId, ct);
+
+        if (kind is null)
+            return Result.NotFound(UnknownKindMessage);
+
+        if (kind.GroupKindId is not null)
+            return Result.Conflict(ArchivedWithGroupKindMessage);
+
+        if (kind.ArchivedOn is not null)
+            return Result.Conflict(AlreadyArchivedMessage);
+
+        if (await IsInUseAsync(actKindId, ct))
+            return Result.Conflict(KindInUseMessage);
+
+        kind.ArchivedOn = ClubClock.Today(_timeProvider);
+        await _dbContext.SaveChangesAsync(ct);
+
+        return Result.Success();
+    }
+
+    public async Task<Result> RestoreAsync(int actKindId, CancellationToken ct)
+    {
+        var kind = await TrackedKindAsync(actKindId, ct);
+
+        if (kind is null)
+            return Result.NotFound(UnknownKindMessage);
+
+        if (kind.GroupKindId is not null)
+            return Result.Conflict(RestoredWithGroupKindMessage);
+
+        if (kind.ArchivedOn is null)
+            return Result.Conflict(NotArchivedMessage);
+
+        if (await NameRefusalAsync(kind.Name, actKindId, ct) is { } refusal)
+            return Result.Conflict(refusal);
+
+        kind.ArchivedOn = null;
+
+        return await _dbContext.SaveOrConflictAsync(ct);
+    }
 
     public Task<int?> OfGroupAsync(int groupId, CancellationToken ct) =>
         _dbContext
@@ -56,6 +151,41 @@ public sealed class ActKindService
             act.ActKindId = actKindId;
     }
 
+    private Task<ActKind?> TrackedKindAsync(int actKindId, CancellationToken ct) =>
+        _dbContext.ActKinds.SingleOrDefaultAsync(row => row.Id == actKindId, ct);
+
+    private async Task<string?> RenameRefusalAsync(
+        ActKind kind,
+        string name,
+        CancellationToken ct
+    ) =>
+        string.Equals(kind.Name, name, StringComparison.Ordinal) ? null
+        : kind.GroupKindId is not null ? RenamedWithGroupKindMessage
+        : await NameRefusalAsync(name, kind.Id, ct);
+
+    private async Task<string?> NameRefusalAsync(
+        string name,
+        int exceptActKindId,
+        CancellationToken ct
+    )
+    {
+        var lowered = name.ToLowerInvariant();
+        var heldByGroupKind = await _dbContext
+            .ActKinds.AsNoTracking()
+            .Where(row =>
+                row.ArchivedOn == null && row.Id != exceptActKindId && row.Name.ToLower() == lowered
+            )
+            .Select(row => (bool?)(row.GroupKindId != null))
+            .FirstOrDefaultAsync(ct);
+
+        return NameRefusalOf(heldByGroupKind);
+    }
+
+    private Task<bool> IsInUseAsync(int actKindId, CancellationToken ct) =>
+        _dbContext
+            .Acts.AsNoTracking()
+            .AnyAsync(act => act.ActKindId == actKindId && act.ArchivedAt == null, ct);
+
     private async Task<int?> MirrorOfAsync(int? groupKindId, CancellationToken ct) =>
         groupKindId is { } id
             ? await _dbContext
@@ -63,4 +193,13 @@ public sealed class ActKindService
                 .Select(kind => (int?)kind.Id)
                 .SingleOrDefaultAsync(ct)
             : null;
+
+    [Pure]
+    private static string? NameRefusalOf(bool? heldByGroupKind) =>
+        heldByGroupKind switch
+        {
+            null => null,
+            true => GroupKindNameMessage,
+            false => DuplicateNameMessage,
+        };
 }

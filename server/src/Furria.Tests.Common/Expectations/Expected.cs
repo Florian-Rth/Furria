@@ -110,6 +110,8 @@ public sealed class Expected
 
     public ActExpectations Act(int actId) => new(this, actId);
 
+    public ActKindExpectations ActKind(int actKindId) => new(this, actKindId);
+
     public PracticePositionExpectations PracticePosition(int personId, int actId) =>
         new(this, personId, actId);
 

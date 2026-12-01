@@ -35,6 +35,8 @@ public sealed class ActService
     private const string UnknownActKindMessage = "Diese Art gibt es nicht.";
     private const string ArchivedActKindMessage =
         "Eine archivierte Art lässt sich keinem Auftritt zuordnen.";
+    private const string ArchivedOwnKindMessage =
+        "Die Art dieses Ablaufpunkts ist archiviert. Stelle sie zuerst wieder her.";
     private const string ClosedSessionMessage =
         "Die Session dieses Auftritts ist vorbei, er bleibt so, wie er war.";
 
@@ -209,12 +211,22 @@ public sealed class ActService
             return Result.Conflict(ClosedSessionMessage);
         if (command.Archived == act.ArchivedAt is not null)
             return Result.Conflict(command.Archived ? AlreadyArchivedMessage : NotArchivedMessage);
+        if (!command.Archived && await HasArchivedOwnKindAsync(act.ActKindId, ct))
+            return Result.Conflict(ArchivedOwnKindMessage);
 
         act.ArchivedAt = command.Archived ? _timeProvider.GetUtcNow() : null;
         await _dbContext.SaveChangesAsync(ct);
 
         return Result.Success();
     }
+
+    private Task<bool> HasArchivedOwnKindAsync(int? actKindId, CancellationToken ct) =>
+        _dbContext
+            .ActKinds.AsNoTracking()
+            .AnyAsync(
+                kind => kind.Id == actKindId && kind.GroupKindId == null && kind.ArchivedOn != null,
+                ct
+            );
 
     private async Task<ActPlace> PlaceOfAsync(ActScope scope, int? groupId, CancellationToken ct) =>
         new(

@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: in progress — phases 1–4a done, phase 4b next
+status: in progress — phases 1–4b done, phase 5 next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -200,12 +200,15 @@ Goal: act kinds are records mirrored from group kinds plus own ones; acts take t
 - [x] Seeds mirror kinds and own act kinds (`AddActKind`); tests: mirror, carry-along, Ablaufpunkt,
   migration (legacy rows + rule round trip), refusals; media suites seed a Probenraum kind
 
-### Phase 4b — Own act kinds (backend)
+### Phase 4b — Own act kinds (backend) ✅
 Goal: planners add, rename and archive their own act kinds.
-- [ ] `POST act-kinds`, `PUT act-kinds/{id}` (name only for own kinds), archive/restore for own
-  kinds — running-order planners only; a mirrored kind's name is refused
-- [ ] Refusals: unique names across both sources, archiving an own kind used by a running/coming act
-- [ ] Tests per endpoint
+- [x] `POST act-kinds`, `PUT act-kinds/{id}` (name only for own kinds), archive/restore for own
+  kinds — running-order planners only; a mirrored kind's name is refused (an unchanged name passes,
+  so phase 5's spread rides the same PUT), its archive/restore follow the Gruppenart
+- [x] Refusals: unique names across both sources (*Eine Gruppenart heißt schon so.* / *Diese Art
+  gibt es schon.*), archiving an own kind used by a running act, editing an archived kind;
+  an archived Ablaufpunkt can't come back on an archived own kind (*Stelle sie zuerst wieder her.*)
+- [x] Tests per endpoint
 
 ### Phase 5 — *nicht hintereinander* on the act kind (backend)
 Goal: kind spreading is set once on the kind and paused per evening.
