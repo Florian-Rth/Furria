@@ -36,7 +36,7 @@ Today (audit 2026-12-01):
    `ActScope.Covers`, `ActService.ShownIn/WithinScope`) and to nothing in others (`ActStudioGate`
    opens the studio of any act).
 
-Prod data (prod copy, 2026-12-01): kinds Tanz (8 groups, 1 dance act), Büttenrede (1), Gesang (1),
+Prod data (read from the dev DB's prod copy, 2026-12-01): kinds Tanz (8 groups, 1 dance act), Büttenrede (1), Gesang (1),
 Planung / Verwaltung (1, the management group); no group without a kind; one act in total.
 
 ## Rulings (2026-12-01)
@@ -59,8 +59,10 @@ Decided in the session (not asked, Florian may veto):
 - Who edits a kind's settings: whoever manages group kinds today (`groups.manage`).
 - Migration: each kind takes the most frequent act kind among its groups' acts (running/coming
   first, then any), else *Tritt nicht auf*; Probenraum on for kinds that perform Tanz. Prod result:
-  Tanz → Tanz + Probenraum; Büttenrede, Gesang, Planung / Verwaltung → *Tritt nicht auf*; Florian
-  then sets Büttenrede → Rede, Gesang → Musik.
+  Tanz → Tanz + Probenraum; Büttenrede, Gesang, Planung / Verwaltung → *Tritt nicht auf*.
+- **Prod is never changed by Claude** — no writes, no settings, no deploys. The migration reaches
+  prod only through Florian's release; Florian sets Büttenrede → Rede, Gesang → Musik there himself.
+  All checks run on the dev DB (prod copy).
 
 ## Proposal
 
@@ -134,7 +136,7 @@ Goal: Florian configures act kind and Werkzeuge per kind.
 - [ ] `GroupKindEditor`: *Auftritte* chips (required on create), *Werkzeuge* switch rows
 - [ ] `GroupKindPage`: *Auftritte* + *Werkzeuge* rows; refusal messages shown in place
 - [ ] Help sheets (`GroupKindHelp`, `GroupKindEditorHelp`)
-- [ ] Browser check on the prod copy: set Büttenrede → Rede, Gesang → Musik
+- [ ] Browser check on the dev DB (prod copy, never prod): set Büttenrede → Rede, Gesang → Musik
 
 ### Phase 4 — The app follows the tools (club app) + docs
 Goal: no Probenraum entry point for a group without the tool; acts show their derived kind.
