@@ -46,6 +46,8 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<GroupKind> GroupKinds => Set<GroupKind>();
 
+    public DbSet<GroupKindTool> GroupKindTools => Set<GroupKindTool>();
+
     public DbSet<GroupMembership> GroupMemberships => Set<GroupMembership>();
 
     public DbSet<GroupAdmin> GroupAdmins => Set<GroupAdmin>();

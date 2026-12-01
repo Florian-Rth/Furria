@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: draft — phase 1 next
+status: in progress — phase 1 done, phase 2 next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -107,7 +107,9 @@ Decided in the session (Florian may veto):
   pauses); *Muss* weighs like a broken must-rule, *Möglichst* like a preference.
 
 ### API
-- `GET group-kinds`, `POST/PUT manage/groups/kinds` carry `tools: ['rehearsalRoom']`.
+- `GET manage/groups` (its kinds — the Gruppenart page and editor read them) and
+  `POST/PUT manage/groups/kinds` carry `tools: ['rehearsalRoom']`. `GET group-kinds` (the kind
+  pickers) stays without tools until a caller needs them.
 - `GET act-kinds` → `{ actKindId, name, groupKindId|null, spread: 'must'|'prefer'|null, archivedOn }`;
   `POST act-kinds`, `PUT act-kinds/{id}` (name only for own kinds, spread for all),
   archive/restore for own kinds — running-order planners only. Archiving an own kind used by a
@@ -141,17 +143,20 @@ Each phase leaves the system intact (builds, tests pass, no half-done migration)
 ~120k-token session. Phases 4–5 change API shapes the club app adopts in phases 6–7; the branch is
 not released between them.
 
-### Phase 1 — Werkzeuge on group kinds (backend)
+### Phase 1 — Werkzeuge on group kinds (backend) ✅
 Goal: group kinds store and serve their tools.
-- [ ] `GroupTool` enum, `group_kind_tool` table + EF configuration, `GroupTools` query helper
-- [ ] Migration: Probenraum on for every kind whose groups have a dance act
-- [ ] `GET group-kinds`, `POST/PUT manage/groups/kinds` carry `tools`; validator (known, distinct)
-- [ ] Change feed: a kind's tools mark the kind, its groups and their acts
-- [ ] Test builders/seeds: kinds with tools (`GroupSeedBuilder`, `TestGroups`, expectations)
-- [ ] Integration tests: kind endpoints, migration rule
+- [x] `GroupTool` enum, `group_kind_tool` table + EF configuration (the `GroupTools` query helper
+  moved to phase 2, with its first gate)
+- [x] Migration: Probenraum on for every kind whose groups have a dance act
+- [x] `GET manage/groups` kinds, `POST/PUT manage/groups/kinds` carry `tools`; validator (known,
+  distinct)
+- [x] Change feed: a kind's tools mark the kind, its groups and their acts
+- [x] Test builders/seeds: kinds with tools (`GroupSeedBuilder`, expectations)
+- [x] Integration tests: kind endpoints, migration rule
 
 ### Phase 2 — The Probenraum follows the Werkzeug (backend)
 Goal: the server gates every Probenraum surface on the tool.
+- [ ] `GroupTools` query helper ("has group *g* tool *t*") for every gate
 - [ ] `ActStudioGate`: studio reads/writes and practice position 404 without the tool
 - [ ] `groups/{id}/dances`, `acts/mine`, `ActScope`/`ShownIn`/`WithinScope` follow the tool, not `ActKind.Dance`
 - [ ] `hasRehearsalRoom` on group hub, catalogue acts, studio read model

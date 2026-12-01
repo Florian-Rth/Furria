@@ -20,9 +20,14 @@ public sealed class GroupSeedBuilder
 
     internal IReadOnlyList<GroupAdminIntent> Admins => _admins;
 
-    public GroupSeedBuilder AddGroupKind(string alias, string name, DateOnly? archivedOn = null)
+    public GroupSeedBuilder AddGroupKind(
+        string alias,
+        string name,
+        DateOnly? archivedOn = null,
+        IReadOnlyList<GroupTool>? tools = null
+    )
     {
-        _groupKinds.Add(new GroupKindIntent(alias, name, archivedOn));
+        _groupKinds.Add(new GroupKindIntent(alias, name, archivedOn, tools ?? []));
         return this;
     }
 
@@ -98,7 +103,12 @@ public sealed class GroupSeedBuilder
         return this;
     }
 
-    internal sealed record GroupKindIntent(string Alias, string Name, DateOnly? ArchivedOn);
+    internal sealed record GroupKindIntent(
+        string Alias,
+        string Name,
+        DateOnly? ArchivedOn,
+        IReadOnlyList<GroupTool> Tools
+    );
 
     internal sealed record GroupIntent(
         string Alias,

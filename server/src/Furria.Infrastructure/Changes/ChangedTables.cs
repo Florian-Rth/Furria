@@ -50,6 +50,7 @@ public static class ChangedTables
         [typeof(EmailConfirmation)] = [DomainChange.Account],
         [typeof(Group)] = [DomainChange.Group, DomainChange.Picture],
         [typeof(GroupKind)] = [DomainChange.GroupKind],
+        [typeof(GroupKindTool)] = [DomainChange.GroupKind, DomainChange.Group, DomainChange.Act],
         [typeof(GroupMembership)] = [DomainChange.GroupMembership],
         [typeof(GroupAdmin)] = [DomainChange.GroupAdmin],
         [typeof(UsualTrainingTime)] = [DomainChange.UsualTrainingTime],

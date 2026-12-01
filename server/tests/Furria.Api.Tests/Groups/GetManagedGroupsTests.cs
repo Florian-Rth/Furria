@@ -1,6 +1,7 @@
 using System.Net;
 using FastEndpoints;
 using Furria.Api.Endpoints.Groups;
+using Furria.Core.Groups;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 
@@ -126,5 +127,31 @@ public sealed class GetManagedGroupsTests : IClassFixture<ApiTestFixture>
         var zug = result.Kinds.Last();
         Assert.Equal(ArchivedIn2021, zug.ArchivedOn);
         Assert.Equal(0, zug.GroupCount);
+    }
+
+    [Fact]
+    public async Task Should_CarryTheKindsTools_When_TheListIsRead()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                builder.Groups(groups =>
+                    groups
+                        .AddGroupKind("rede", "Büttenrede")
+                        .AddGroupKind("tanz", "Tanz", tools: [GroupTool.RehearsalRoom])
+                ),
+            ct
+        );
+
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var (response, result) = await client.GETAsync<
+            GetManagedGroups,
+            GetManagedGroupsResponse
+        >();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(["Büttenrede", "Tanz"], result.Kinds.Select(kind => kind.Name));
+        Assert.Empty(result.Kinds.First().Tools);
+        Assert.Equal([GroupTool.RehearsalRoom], result.Kinds.Last().Tools);
     }
 }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Groups;
+using Furria.Core.Groups;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 
@@ -21,11 +22,46 @@ public sealed class PostGroupKindTests : IClassFixture<ApiTestFixture>
 
     private static Task<TestResult<PostGroupKindResponse>> CreateKindAsync(
         HttpClient client,
-        string name
+        string name,
+        IReadOnlyList<GroupTool>? tools = null
     ) =>
         client.POSTAsync<PostGroupKind, PostGroupKindRequest, PostGroupKindResponse>(
-            new PostGroupKindRequest { Name = name }
+            new PostGroupKindRequest { Name = name, Tools = tools ?? [] }
         );
+
+    [Fact]
+    public async Task Should_CreateTheKindWithItsTools_When_TheRehearsalRoomIsSwitchedOn()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(_ => { }, ct);
+
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var (response, result) = await CreateKindAsync(client, "Tanz", [GroupTool.RehearsalRoom]);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.GroupKind(result.GroupKindId)
+            .ToHaveName("Tanz")
+            .GroupKind(result.GroupKindId)
+            .ToHaveTools(GroupTool.RehearsalRoom)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RejectTheTools_When_AToolIsNamedTwice()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(_ => { }, ct);
+
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var (response, _) = await CreateKindAsync(
+            client,
+            "Tanz",
+            [GroupTool.RehearsalRoom, GroupTool.RehearsalRoom]
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 
     [Fact]
     public async Task Should_ReturnConflict_When_TheNameIsAlreadyInTheBand()

@@ -46,6 +46,7 @@ public sealed class GetManagedGroups : EndpointWithoutRequest<GetManagedGroupsRe
             Name = kind.Name,
             ArchivedOn = kind.ArchivedOn,
             GroupCount = kind.GroupCount,
+            Tools = kind.Tools,
         };
 
     private static ManagedGroupSummaryDto ToDto(ManagedGroupSummary group) =>
@@ -90,6 +91,8 @@ public sealed record ManagedGroupKindDto
     public required DateOnly? ArchivedOn { get; init; }
 
     public required int GroupCount { get; init; }
+
+    public required IReadOnlyList<GroupTool> Tools { get; init; }
 }
 
 public sealed record ManagedGroupSummaryDto

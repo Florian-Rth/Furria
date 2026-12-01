@@ -29,7 +29,12 @@ internal static class GroupSeedMaterializer
     {
         var kinds = recorded.GroupKinds.ToDictionary(
             intent => intent.Alias,
-            intent => new GroupKind { Name = intent.Name, ArchivedOn = intent.ArchivedOn },
+            intent => new GroupKind
+            {
+                Name = intent.Name,
+                ArchivedOn = intent.ArchivedOn,
+                Tools = [.. intent.Tools.Select(tool => new GroupKindTool { Tool = tool })],
+            },
             StringComparer.Ordinal
         );
 

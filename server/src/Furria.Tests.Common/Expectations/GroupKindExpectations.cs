@@ -27,6 +27,21 @@ public sealed class GroupKindExpectations
                 Assert.Equal(archivedOn, (await SingleAsync(dbContext, ct)).ArchivedOn)
         );
 
+    public Expected ToHaveTools(params GroupTool[] tools) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    tools.Order(),
+                    (
+                        await dbContext
+                            .GroupKindTools.AsNoTracking()
+                            .Where(row => row.GroupKindId == _groupKindId)
+                            .Select(row => row.Tool)
+                            .ToListAsync(ct)
+                    ).Order()
+                )
+        );
+
     public Expected ToBeOpen() =>
         _expected.Enqueue(
             async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).ArchivedOn)

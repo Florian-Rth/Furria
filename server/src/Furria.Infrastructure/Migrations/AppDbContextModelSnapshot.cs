@@ -2647,6 +2647,26 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("group_kind", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.Groups.GroupKindTool", b =>
+                {
+                    b.Property<int>("GroupKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("group_kind_id");
+
+                    b.Property<string>("Tool")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("tool");
+
+                    b.HasKey("GroupKindId", "Tool")
+                        .HasName("pk_group_kind_tool");
+
+                    b.ToTable("group_kind_tool", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_group_kind_tool_tool", "tool IN ('RehearsalRoom')");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Groups.GroupMembership", b =>
                 {
                     b.Property<int>("Id")
@@ -7644,6 +7664,18 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Person");
                 });
 
+            modelBuilder.Entity("Furria.Core.Groups.GroupKindTool", b =>
+                {
+                    b.HasOne("Furria.Core.Groups.GroupKind", "GroupKind")
+                        .WithMany("Tools")
+                        .HasForeignKey("GroupKindId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_group_kind_tool_group_kind_group_kind_id");
+
+                    b.Navigation("GroupKind");
+                });
+
             modelBuilder.Entity("Furria.Core.Groups.GroupMembership", b =>
                 {
                     b.HasOne("Furria.Core.Groups.Group", "Group")
@@ -8925,6 +8957,11 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Memberships");
 
                     b.Navigation("UsualTrainingTimes");
+                });
+
+            modelBuilder.Entity("Furria.Core.Groups.GroupKind", b =>
+                {
+                    b.Navigation("Tools");
                 });
 
             modelBuilder.Entity("Furria.Core.Identity.Membership", b =>

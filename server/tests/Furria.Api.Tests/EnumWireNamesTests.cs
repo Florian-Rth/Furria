@@ -15,6 +15,7 @@ using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
 using Furria.Core.GroupMatcher;
+using Furria.Core.Groups;
 using Furria.Core.Halls;
 using Furria.Core.Identity;
 using Furria.Core.Intakes;
@@ -91,6 +92,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "clubAssistantAnswers",
         [typeof(LogSource)] = "api mediaWorker",
         [typeof(LogEntryLevel)] = "information warning error fatal",
+        [typeof(GroupTool)] = "rehearsalRoom",
         [typeof(ActKind)] = "dance speech music show point",
         [typeof(CalendarEntryAddOnKind)] =
             "attendance participatingGroups poll signUpList daySchedule",

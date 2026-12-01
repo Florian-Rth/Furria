@@ -22,7 +22,12 @@ public sealed class GroupKindService
         "Diese Gruppenart ist in Benutzung. Ordne die Gruppen zuerst einer anderen Art zu.";
 
     private static readonly Expression<Func<GroupKind, KindRow>> KindProjection =
-        kind => new KindRow(kind.Id, kind.Name, kind.ArchivedOn);
+        kind => new KindRow(
+            kind.Id,
+            kind.Name,
+            kind.ArchivedOn,
+            kind.Tools.Select(row => row.Tool).ToList()
+        );
 
     private readonly AppDbContext _dbContext;
     private readonly TimeProvider _timeProvider;
@@ -37,6 +42,7 @@ public sealed class GroupKindService
     {
         var kinds = await OrderedKinds(_dbContext.GroupKinds.AsNoTracking())
             .Select(KindProjection)
+            .AsSingleQuery()
             .ToListAsync(ct);
 
         var usage = await _dbContext
@@ -63,7 +69,7 @@ public sealed class GroupKindService
         if (await NameIsTakenAsync(command.Name, NoGroupKindId, ct))
             return Result<int>.Conflict(DuplicateNameMessage);
 
-        var kind = new GroupKind { Name = command.Name };
+        var kind = new GroupKind { Name = command.Name, Tools = ToolRowsOf(command.Tools) };
 
         _dbContext.GroupKinds.Add(kind);
 
@@ -76,7 +82,7 @@ public sealed class GroupKindService
 
     public async Task<Result> UpdateAsync(GroupKindUpdateCommand command, CancellationToken ct)
     {
-        var kind = await TrackedKindAsync(command.GroupKindId, ct);
+        var kind = await TrackedKindWithToolsAsync(command.GroupKindId, ct);
 
         if (kind is null)
             return Result.NotFound(UnknownKindMessage);
@@ -88,6 +94,7 @@ public sealed class GroupKindService
             return Result.Conflict(DuplicateNameMessage);
 
         kind.Name = command.Name;
+        SwitchTools(kind, command.Tools);
 
         return await _dbContext.SaveOrConflictAsync(ct);
     }
@@ -132,6 +139,20 @@ public sealed class GroupKindService
     private Task<GroupKind?> TrackedKindAsync(int groupKindId, CancellationToken ct) =>
         _dbContext.GroupKinds.SingleOrDefaultAsync(row => row.Id == groupKindId, ct);
 
+    private Task<GroupKind?> TrackedKindWithToolsAsync(int groupKindId, CancellationToken ct) =>
+        _dbContext
+            .GroupKinds.Include(row => row.Tools)
+            .SingleOrDefaultAsync(row => row.Id == groupKindId, ct);
+
+    private static void SwitchTools(GroupKind kind, IReadOnlyList<GroupTool> tools)
+    {
+        foreach (var switchedOff in kind.Tools.Where(row => !tools.Contains(row.Tool)).ToList())
+            kind.Tools.Remove(switchedOff);
+
+        foreach (var switchedOn in ToolRowsOf(tools.Except(kind.Tools.Select(row => row.Tool))))
+            kind.Tools.Add(switchedOn);
+    }
+
     private Task<bool> NameIsTakenAsync(string name, int exceptKindId, CancellationToken ct)
     {
         var lowered = name.ToLowerInvariant();
@@ -159,6 +180,10 @@ public sealed class GroupKindService
             .ThenBy(kind => kind.Id);
 
     [Pure]
+    private static List<GroupKindTool> ToolRowsOf(IEnumerable<GroupTool> tools) =>
+        [.. tools.Select(tool => new GroupKindTool { Tool = tool })];
+
+    [Pure]
     private static int CountOf(IReadOnlyDictionary<int, int> countsByKind, int groupKindId) =>
         countsByKind.TryGetValue(groupKindId, out var count) ? count : 0;
 
@@ -170,9 +195,15 @@ public sealed class GroupKindService
             Name = kind.Name,
             ArchivedOn = kind.ArchivedOn,
             GroupCount = groupCount,
+            Tools = [.. kind.Tools.Order()],
         };
 
-    private sealed record KindRow(int Id, string Name, DateOnly? ArchivedOn);
+    private sealed record KindRow(
+        int Id,
+        string Name,
+        DateOnly? ArchivedOn,
+        IReadOnlyList<GroupTool> Tools
+    );
 
     private sealed record UsageRow(int GroupKindId, int GroupCount);
 }
