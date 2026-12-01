@@ -188,6 +188,10 @@ sampler (`wayTimesOf`) and the count span (`walk-span.ts`), which no longer prin
 for a walk under one count. Every Probenraum route was shot on act 1 of the dev copy at 420 × 740
 (light/dark), 390 × 664 and a 1180 × 820 tablet as the dev admin; the own-walk line and sentence
 need a spot holder's login (device check owed).
+Follow-up 2026-11-30 (Florian: "no live preview when I play"): while the music plays, the
+Aufstellung stage dances live and the pane follows the step at the line (route, rail, caption);
+dragging waits for the pause, and the line stays where it stopped — a picture's line room now
+reaches from the walk into it until the next step starts.
 - [x] Rehearsal model: step = start Aufstellung + own walk out; *Schritte* thumbs and step sheet copy
 - [x] Landing loop frames from start pictures; Üben stage unchanged
 - [x] CONTEXT.md/ADR cross-check, plan, full suites, every Probenraum route shot

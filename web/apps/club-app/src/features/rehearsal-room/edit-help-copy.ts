@@ -25,7 +25,7 @@ export const EDIT_HELP = {
   },
   formation: {
     title: 'Aufstellung',
-    text: '„Aufstellung“ zeigt, wo alle stehen, wenn der Schritt beginnt. Tippe einen Platz an, um ihn zu wählen, und ziehe ihn an seinen Platz; gewählte Plätze ziehen zusammen. Mit „Auswählen“ nimmt jedes Antippen einen Platz dazu oder wieder heraus, „Alle“ wählt alle. Ein geänderter Platz wechselt, wenn der Schritt beginnt – niemand läuft von selbst. Die kleinen Bilder darunter wechseln zu den anderen Schritten und zum „Schluss“, wo alle am Ende des Tanzes stehen. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',
+    text: '„Aufstellung“ zeigt, wo alle stehen, wenn der Schritt beginnt. Tippe einen Platz an, um ihn zu wählen, und ziehe ihn an seinen Platz; gewählte Plätze ziehen zusammen. Mit „Auswählen“ nimmt jedes Antippen einen Platz dazu oder wieder heraus, „Alle“ wählt alle. Ein geänderter Platz wechselt, wenn der Schritt beginnt – niemand läuft von selbst. Beim Abspielen tanzt die Bühne mit der Musik, und die kleinen Bilder springen zum Schritt an der Linie; hältst du an, stellst du diesen Schritt. Die kleinen Bilder darunter wechseln zu den anderen Schritten und zum „Schluss“, wo alle am Ende des Tanzes stehen. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',
   },
   shapes: {
     title: 'Formen und Übernehmen',

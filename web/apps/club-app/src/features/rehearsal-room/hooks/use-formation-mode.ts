@@ -18,6 +18,8 @@ import {
   editorPicturesOf,
   firstNamesOf,
   formationStillsOf,
+  pictureAtLineOf,
+  pictureLineRoomOf,
   spotsByNumberOf,
 } from '../formation-view';
 import type { FormationSelection } from './use-formation-selection';
@@ -49,6 +51,7 @@ export interface FormationMode {
   place: (moves: PictureMoves, text: string) => void;
   commit: (tracks: SpotTracks, text: string) => void;
   show: (stepId: number | null) => void;
+  showAtLine: () => void;
   showWay: (stepId: number | null) => void;
   openWay: (() => void) | null;
   walkIn: (() => void) | null;
@@ -77,7 +80,7 @@ export const useFormationMode = (
   const walkWindow = walk ?? (picture === null ? null : defaultWalkWindowOf(picture, countMarks));
   const walkable =
     picture === null || walkWindow === null ? NO_TRACKS : walkInto(paths, picture, walkWindow);
-  usePictureLine(player, picture);
+  usePictureLine(player, picture, pictures === null ? null : pictureLineRoomOf(pictures));
 
   if (pictures === null || picture === null) {
     return null;
@@ -154,6 +157,12 @@ export const useFormationMode = (
       }
       player.seek(target.picture.at);
       routes.showPicture(next);
+    },
+    showAtLine: () => {
+      const target = pictureAtLineOf(pictures, player.position()).picture;
+      if (target.stepId !== picture.stepId) {
+        routes.showPicture(target.stepId);
+      }
     },
     showWay: (next) => {
       enterWay(next, routes.showWay);

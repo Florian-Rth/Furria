@@ -9,8 +9,9 @@ import { stagePlaceTextOf } from '@furria/studio/studio-copy';
 import type { StudioDot } from '@furria/studio/studio-dots';
 import { studioDotsAt } from '@furria/studio/studio-dots';
 import { draggedPointOf } from '@furria/studio/studio-edits';
+import { usePlaybackSeconds } from '@furria/studio/use-playback-seconds';
 import { useStageGestures } from '@furria/studio/use-stage-gestures';
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useEditor } from '../edit-context';
 import { movedTextOf } from '../edit-copy';
 import { useFormation } from '../formation-context';
@@ -19,6 +20,7 @@ import {
   facingsAt,
   formationEchoesOf,
   formationWaysOf,
+  pictureAtLineOf,
   pictureSceneOf,
   waitingFormationOf,
   withMovesOf,
@@ -28,6 +30,7 @@ import { useEditStageNames } from './use-edit-stage-names';
 
 const DOT = 'dot:';
 const NO_LIFT: ReadonlySet<number> = new Set();
+const NO_WAYS: readonly FormationWay[] = [];
 const IGNORE_HOLD = (): void => undefined;
 
 interface HeldDrag {
@@ -51,10 +54,21 @@ const spotOf = (id: string | null): number | null =>
   id?.startsWith(DOT) === true ? Number(id.slice(DOT.length)) : null;
 
 export const useFormationStage = (): FormationStage => {
-  const { studio, playback } = useEditor();
+  const { studio, playback, practice } = useEditor();
   const { stage, player, paths, ownSpotId } = playback;
-  const { pictures, formation, spotIds, selection, place } = useFormation();
+  const { pictures, formation, spotIds, selection, place, showAtLine } = useFormation();
   const { picture } = pictures.current;
+  const { playing } = practice;
+  const seconds = usePlaybackSeconds(player);
+  const lineStepId = pictureAtLineOf(pictures, seconds).picture.stepId;
+  const followLine = useEffectEvent(showAtLine);
+
+  useEffect(() => {
+    if (playing && lineStepId !== picture.stepId) {
+      followLine();
+    }
+  }, [playing, lineStepId, picture.stepId]);
+
   const held = useRef<HeldDrag | null>(null);
   const [draft, setDraft] = useState<PictureMoves | null>(null);
   const [lifted, setLifted] = useState<ReadonlySet<number>>(NO_LIFT);
@@ -69,12 +83,19 @@ export const useFormationStage = (): FormationStage => {
     new Map([...waiting, ...shown]),
     facingsAt(paths, picture.at),
   );
-  const ways = formationWaysOf(paths, picture, pictures.steps, draft, stage);
-  const dots = studioDotsAt(scene, 0, selection.selected, false).map((dot) => ({
+  const ways = playing ? NO_WAYS : formationWaysOf(paths, picture, pictures.steps, draft, stage);
+  const stillDots = studioDotsAt(scene, 0, selection.selected, false).map((dot) => ({
     ...dot,
     dimmed: waiting.has(dot.spotId),
     lifted: lifted.has(dot.spotId),
   }));
+  const liveDots = studioDotsAt(
+    { paths, spots: studio.spots, ownSpotId, stage },
+    seconds,
+    selection.selected,
+    false,
+  ).map((dot) => ({ ...dot, lifted: false }));
+  const dots = playing ? liveDots : stillDots;
   const { names, measureRef } = useEditStageNames(dots);
   const released = (): void => {
     held.current = null;
@@ -98,11 +119,10 @@ export const useFormationStage = (): FormationStage => {
     onHold: IGNORE_HOLD,
     onDragStart: (id, share) => {
       const spotId = spotOf(id);
-      if (spotId === null) {
+      if (spotId === null || playing) {
         return false;
       }
       const grabbed = selection.grab(spotId);
-      player.pause();
       held.current = {
         start: share,
         primary: spotId,

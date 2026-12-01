@@ -1002,7 +1002,8 @@ draws a way with the finger while only the walk plays slowly: the way starts whe
 stands when the walk begins and arrives as the walk ends, even when the finger stops early; where
 the finger ends is where the dancer stands when the step starts, and the way is always soft (no
 corners, soft start and stop). Every selected dancer's way can be bent by its handles. A dancer's **Blick**
-(facing) at the step start holds like the Aufstellung until a later step turns on its own. Phone
+(facing) at the step start holds like the Aufstellung until a later step turns on its own. While
+the music plays, the Aufstellung shows the dance live and follows the step at the line. Phone
 and tablet offer the same tools; on a landscape tablet they sit inline in a panel beside the big
 stage instead of in sheets (ruled 2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time
 edit page and the step setup).

@@ -1,5 +1,6 @@
 import type { SpotPath, StagePoint } from '@furria/studio/choreography-motion';
 import { poseAt, walksBetween } from '@furria/studio/choreography-motion';
+import type { TimelineRange } from '@furria/studio/music-timeline';
 import type { StageDot, StageScene, ViewShare } from '@furria/studio/practice-stage';
 import { stageDotsAt, viewShareOf } from '@furria/studio/practice-stage';
 import { wayTimesOf } from '@furria/studio/rehearsal-formation';
@@ -91,6 +92,18 @@ export const editorPicturesOf = (
   const current = all[index];
 
   return current === undefined ? null : { steps, all, current, previous: all[index - 1] ?? null };
+};
+
+export const pictureAtLineOf = (pictures: EditorPictures, seconds: number): EditorPicture =>
+  pictures.all.findLast((entry) => entry.picture.at <= seconds + KEY_TOLERANCE_SECONDS) ??
+  pictures.all[0] ??
+  pictures.current;
+
+export const pictureLineRoomOf = (pictures: EditorPictures): TimelineRange => {
+  const { picture } = pictures.current;
+  const next = pictures.all[pictures.all.indexOf(pictures.current) + 1]?.picture.at ?? picture.at;
+
+  return { start: picture.walkRoom?.start ?? picture.at, end: Math.max(picture.at, next) };
 };
 
 export const facingsAt = (
