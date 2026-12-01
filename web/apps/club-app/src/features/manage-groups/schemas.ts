@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AppSearchSchema } from '@/features/session/schemas';
 import { PortraitPersonRefSchema } from '@/lib/api/schemas';
-import { ClubIconSchema } from '@/lib/club-icon';
+import { ClubIconSchema, ReceivedClubIconSchema } from '@/lib/club-icon';
 import { GroupToneSchema } from '@/lib/group-tone';
 
 export const GROUP_NAME_MAX_LENGTH = 80;
@@ -24,7 +24,7 @@ export const ManagedGroupSummarySchema = z.object({
   groupKindId: z.number().int().nullable(),
   groupKindName: z.string().nullable(),
   tone: GroupToneSchema.nullable().default(null),
-  icon: ClubIconSchema.nullable(),
+  icon: ReceivedClubIconSchema,
   archivedOn: z.iso.date().nullable(),
   memberCount: z.number().int(),
   admins: z.array(PortraitPersonRefSchema),

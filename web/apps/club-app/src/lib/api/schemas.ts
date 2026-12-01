@@ -1,6 +1,6 @@
 import { createMediaSchemas, MediaItemStateSchema } from '@furria/api-client';
 import { z } from 'zod';
-import { ClubIconSchema } from '@/lib/club-icon';
+import { ReceivedClubIconSchema } from '@/lib/club-icon';
 import { GroupToneSchema } from '@/lib/group-tone';
 import { apiUrlOf } from './api-fetch';
 
@@ -71,7 +71,7 @@ export type PersonFunctionKind = z.infer<typeof PersonFunctionKindSchema>;
 export const PersonFunctionSchema = z.object({
   kind: PersonFunctionKindSchema,
   name: z.string(),
-  icon: ClubIconSchema.nullable(),
+  icon: ReceivedClubIconSchema,
   tone: GroupToneSchema.nullable(),
 });
 export type PersonFunction = z.infer<typeof PersonFunctionSchema>;

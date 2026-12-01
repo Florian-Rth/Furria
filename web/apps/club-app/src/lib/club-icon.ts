@@ -1,9 +1,14 @@
 import type { KkClubIcon } from '@furria/ui/club-icon';
-import { KK_CLUB_ICONS } from '@furria/ui/club-icon';
+import { isKkClubIcon, KK_CLUB_ICONS } from '@furria/ui/club-icon';
 import { z } from 'zod';
 
 export const ClubIconSchema = z.enum(KK_CLUB_ICONS);
 export type ClubIcon = z.infer<typeof ClubIconSchema>;
+
+const toKnownClubIcon = (icon: string | null): ClubIcon | null =>
+  icon !== null && isKkClubIcon(icon) ? icon : null;
+
+export const ReceivedClubIconSchema = z.string().nullable().transform(toKnownClubIcon);
 
 export const CLUB_ICON_FIELD_LABEL = 'Symbol';
 export const NO_CLUB_ICON_LABEL = 'Kein Symbol';
