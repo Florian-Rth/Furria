@@ -45,11 +45,18 @@ there shows the install page (`features/app-install`) instead of the app.**
   `/.well-known/` stay network-only. A new build takes over at once (`skipWaiting` +
   `clientsClaim`) and reloads every open window — `app-update-worker.js` navigates them, so even an
   old build that never learned the new rule moves on without a tap; an installed app can never stay
-  stuck on an old build. The app checks hourly and on the account-failure retry. API responses
-  read club icons leniently: an icon the build doesn't know reads as no icon. nginx serves `sw.js`,
-  `push-worker.js` (Web Push, ADR-0036), `app-update-worker.js`, `workbox-*.js`,
-  `manifest.webmanifest` and `index.html` with `no-cache`. The native build (`--mode native`)
+  stuck on an old build. The app checks hourly, whenever it comes back to the foreground (a resumed
+  app never navigates, so the browser's own check on start doesn't run) and on the account-failure
+  retry. API responses read club icons leniently: an icon the build doesn't know reads as no icon.
+  nginx serves `sw.js`, `push-worker.js` (Web Push, ADR-0036), `app-update-worker.js`,
+  `workbox-*.js`, `manifest.webmanifest` and `index.html` with `no-cache`. The native build (`--mode native`)
   disables the plugin.
+- **Old builds meet a new API:** until it reloads, the build in the field runs against the
+  released API. A release keeps everything that build needs to open — `/auth/me`, `/start` and
+  the shell's reads — and the reads of screens the release doesn't rework parseable by it: a field
+  the old build requires stays in the response (e.g. `kind: null` on an evening's running-order
+  lines after act kinds replaced it, RFC 0015) until builds without it are gone. Screens a release
+  reworks may show their error in an old build until it reloads.
 
 ## Consequences
 

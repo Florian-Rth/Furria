@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FastEndpoints;
 using FluentValidation;
 using Furria.Api.Authorization;
@@ -116,6 +117,9 @@ public sealed record EveningRunningOrderLineDto
     public required string Name { get; init; }
 
     public required ActKindDto? ActKind { get; init; }
+
+    [JsonPropertyName("kind")]
+    public string? KindRequiredByAppBuildsBeforeActKinds => null;
 
     public required ActGroupDto? Group { get; init; }
 
