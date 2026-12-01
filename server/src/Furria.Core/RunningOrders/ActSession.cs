@@ -6,18 +6,18 @@ namespace Furria.Core.RunningOrders;
 public static class ActSession
 {
     [Pure]
-    public static bool IsTimeless(ActKind? kind) => kind is null or ActKind.Point;
+    public static bool IsTimeless(int? groupId) => groupId is null;
 
     [Pure]
-    public static ActSessionProblem? ProblemOf(ActKind? kind, int? requested, DateOnly today) =>
+    public static ActSessionProblem? ProblemOf(int? groupId, int? requested, DateOnly today) =>
         requested is not { } year ? null
-        : IsTimeless(kind) ? ActSessionProblem.SessionOnTimelessAct
+        : IsTimeless(groupId) ? ActSessionProblem.SessionOnTimelessAct
         : IsClosed(year, today) ? ActSessionProblem.PastSession
         : null;
 
     [Pure]
-    public static int? YearFor(ActKind? kind, int? requested, DateOnly today) =>
-        IsTimeless(kind) ? null : requested ?? ClubSession.RelevantYearOf(today);
+    public static int? YearFor(int? groupId, int? requested, DateOnly today) =>
+        IsTimeless(groupId) ? null : requested ?? ClubSession.RelevantYearOf(today);
 
     [Pure]
     public static bool IsClosed(int? sessionYear, DateOnly today) =>

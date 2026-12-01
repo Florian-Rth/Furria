@@ -22,17 +22,3 @@ export const roundKeyPaint = (theme: Theme): CSSObject => ({
   '&:active': { transform: 'scale(0.95)' },
   ...focusRing(theme),
 });
-
-export const pillKeyPaint = (theme: Theme): CSSObject => ({
-  gap: theme.spacing(0.5),
-  height: kkTokens.tapTarget,
-  paddingInline: theme.spacing(1.25),
-  borderRadius: `${kkTokens.radius.pill}px`,
-  ...theme.typography.caption,
-  fontWeight: 800,
-  color: kkTokens.overlay.onPhotoText,
-  backdropFilter: `blur(${kkTokens.glass.blur})`,
-  transition: kkTokens.motion.press,
-  '&:active': { transform: 'scale(0.95)' },
-  ...focusRing(theme),
-});

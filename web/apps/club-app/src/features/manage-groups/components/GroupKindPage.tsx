@@ -10,6 +10,7 @@ import type { FC } from 'react';
 import { toLandingKey } from '@/features/write/landing-target';
 import { toIsoDay } from '@/lib/day';
 import { formatIsoDay } from '@/lib/membership-labels';
+import { toGroupToolsLine } from '../group-tools';
 import { useGroupKindArchive } from '../hooks/use-group-kind-archive';
 import { GROUPS_HELP_SPOTS } from '../manage-groups-help-copy';
 import type { GroupKindEntry } from '../manage-groups-labels';
@@ -27,6 +28,7 @@ import {
 
 const NAME_LABEL = 'Name';
 const USAGE_LABEL = 'Gruppen';
+const TOOLS_LABEL = 'Werkzeuge';
 const EDIT_LABEL = 'Bearbeiten';
 const EDIT_ARIA_LABEL = 'Gruppenart bearbeiten';
 const ARCHIVE_LABEL = 'Gruppenart archivieren';
@@ -43,6 +45,7 @@ export const GroupKindPage: FC<GroupKindPageProps> = ({ entry, highlight }) => {
   const archive = useGroupKindArchive(entry);
   const canArchive = isGroupKindArchivable(entry);
   const today = formatIsoDay(toIsoDay(new Date()));
+  const toolsLine = toGroupToolsLine(entry.tools);
 
   const action: KkPanelAction = {
     label: EDIT_LABEL,
@@ -86,6 +89,7 @@ export const GroupKindPage: FC<GroupKindPageProps> = ({ entry, highlight }) => {
       <KkPanel highlight={highlight} landing={toLandingKey('group-kind', entry.groupKindId)}>
         <KkFieldRow label={NAME_LABEL} value={entry.name} />
         <KkFieldRow label={USAGE_LABEL} value={toGroupKindUsageLine(entry.groupCount)} />
+        <KkFieldRow label={TOOLS_LABEL} value={toolsLine} />
       </KkPanel>
       {dangerOrNote}
     </KkPanelSection>

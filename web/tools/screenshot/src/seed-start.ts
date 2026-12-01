@@ -94,6 +94,13 @@ interface PersonaSpec {
   readonly appSinceDaysAgo: number | null;
 }
 
+type GroupToolName = 'rehearsalRoom';
+
+interface GroupKindSpec {
+  name: string;
+  tools: readonly GroupToolName[];
+}
+
 interface GroupSpec {
   readonly name: string;
   readonly kind: string | null;
@@ -427,7 +434,11 @@ const REMINDER_DUE_KEYS: readonly string[] = ['bernd', 'sophie'];
 
 const ANNOUNCEMENTS_SEEN_KEYS: readonly string[] = ['lena', 'gerd'];
 
-const GROUP_KINDS: readonly string[] = ['Tanzgarde', 'Männerballett', 'Organisation'];
+const GROUP_KINDS: readonly GroupKindSpec[] = [
+  { name: 'Tanzgarde', tools: ['rehearsalRoom'] },
+  { name: 'Männerballett', tools: ['rehearsalRoom'] },
+  { name: 'Organisation', tools: [] },
+];
 
 const GROUPS: readonly GroupSpec[] = [
   {
@@ -824,14 +835,13 @@ const ensureGroups = async (admin: Session): Promise<Map<string, number>> => {
   const before = await getJson('manage/groups', admin, ManagedGroupsSchema);
   const kindIds = new Map(before.kinds.map((kind) => [kind.name, kind.groupKindId]));
   for (const kind of GROUP_KINDS) {
-    if (!kindIds.has(kind)) {
-      const created = await postJson(
-        'manage/groups/kinds',
-        admin,
-        { name: kind },
-        CreatedGroupKindSchema,
-      );
-      kindIds.set(kind, created.groupKindId);
+    const body = { name: kind.name, tools: kind.tools };
+    const existingId = kindIds.get(kind.name);
+    if (existingId === undefined) {
+      const created = await postJson('manage/groups/kinds', admin, body, CreatedGroupKindSchema);
+      kindIds.set(kind.name, created.groupKindId);
+    } else {
+      await send('PUT', `manage/groups/kinds/${existingId}`, admin, body);
     }
   }
   const groupIds = new Map(before.groups.map((group) => [group.name, group.groupId]));

@@ -3,7 +3,6 @@ using Furria.Api.Authorization;
 using Furria.Api.Endpoints.RunningOrders;
 using Furria.Application.Studio;
 using Furria.Core.Club;
-using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Studio;
 
 namespace Furria.Api.Endpoints.Acts;
@@ -44,7 +43,7 @@ public sealed class GetMyActs : EndpointWithoutRequest<GetMyActsResponse>
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = ActKindDto.From(act.ActKind),
             SessionYear = act.SessionYear,
             Group = ActGroupDto.From(act.Group),
             ViewerInCast = act.ViewerInCast,
@@ -69,11 +68,8 @@ public sealed class GetMyActs : EndpointWithoutRequest<GetMyActsResponse>
         new()
         {
             CalendarEntryId = training.CalendarEntryId,
-            Title = training.Title,
             StartsAt = training.StartsAt,
             ViewerAnswer = training.ViewerAnswer,
-            Present = training.Present,
-            Absent = training.Absent,
         };
 }
 
@@ -88,7 +84,7 @@ public sealed record MyActDto
 
     public required string Name { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required ActKindDto? ActKind { get; init; }
 
     public required int SessionYear { get; init; }
 
@@ -124,13 +120,7 @@ public sealed record MyActTrainingDto
 {
     public required int CalendarEntryId { get; init; }
 
-    public required string Title { get; init; }
-
     public required DateTimeOffset StartsAt { get; init; }
 
     public required AttendanceAnswer? ViewerAnswer { get; init; }
-
-    public required int Present { get; init; }
-
-    public required int Absent { get; init; }
 }

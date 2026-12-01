@@ -1,10 +1,4 @@
-import {
-  countEightsOf,
-  countIndexAt,
-  countPlaceAt,
-  countsBetweenOf,
-  countTrackOf,
-} from '@furria/studio/count-marks';
+import { countEightsOf } from '@furria/studio/count-marks';
 import { describe, expect, it } from 'vitest';
 
 const marks = [
@@ -19,29 +13,5 @@ const marks = [
 describe('countEightsOf', () => {
   it('starts a new eight on every count that does not climb', () => {
     expect(countEightsOf(marks)).toEqual([1, 1, 2, 2, 2, 3]);
-  });
-});
-
-describe('countIndexAt', () => {
-  it.each([
-    [0.5, -1],
-    [1.9995, 2],
-  ])('at %ss is mark %i', (seconds, index) => {
-    expect(countIndexAt(marks, seconds)).toBe(index);
-  });
-});
-
-describe('countPlaceAt', () => {
-  it('names the eight and the count', () => {
-    expect(countPlaceAt(countTrackOf(marks), 3.1)).toEqual({ eight: 2, count: 3 });
-  });
-});
-
-describe('countsBetweenOf', () => {
-  it.each([
-    [1.5, 3, 3],
-    [3, 2, 0],
-  ])('from %ss to %ss holds %i counts', (start, end, counts) => {
-    expect(countsBetweenOf(marks, start, end)).toBe(counts);
   });
 });

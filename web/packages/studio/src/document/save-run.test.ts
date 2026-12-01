@@ -25,34 +25,21 @@ const keyframe = {
 const saved: StudioDocument = {
   songOrder: [1, 2],
   songs: {
-    1: { pieces: [{ startSeconds: 0, endSeconds: 20 }], firstBeatSeconds: 0.5, tempoBpm: 120 },
-    2: { pieces: [{ startSeconds: 0, endSeconds: 20 }], firstBeatSeconds: null, tempoBpm: null },
+    1: { mediaItemId: 1, startSeconds: 0, endSeconds: 20, firstBeatSeconds: 0.5, tempoBpm: 120 },
+    2: { mediaItemId: 2, startSeconds: 0, endSeconds: 20, firstBeatSeconds: null, tempoBpm: null },
   },
   steps: {
-    1: { startSeconds: 0, name: '' },
-    2: { startSeconds: 8, name: '' },
-    3: { startSeconds: 16, name: '' },
+    1: { startSeconds: 0, endSeconds: 8, name: '', startNeedsCheck: false, endNeedsCheck: false },
+    2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: false, endNeedsCheck: false },
+    3: { startSeconds: 16, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: { 10: { name: 'A', firstStepId: 2, lastStepId: 2, mainVideoId: null } },
   spotOrder: [31, 32],
   spots: { 31: { person: lena }, 32: { person: null } },
   tracks: { 31: [keyframe] },
-  videos: { 5: { name: null, startSeconds: null, clipStartSeconds: 0, clipEndSeconds: 30 } },
-  finalTracks: {
-    40: {
-      firstBeatSeconds: null,
-      tempoBpm: null,
-      alignments: { 1: [{ fromSeconds: 0, offsetSeconds: 0, stretch: 1 }] },
-    },
-  },
+  videos: { 5: { name: null, startSeconds: null, needsCheck: false } },
 };
 
-const known: IdMap = withLearnedId(
-  withLearnedId(withLearnedId(NO_IDS, 'steps', -1, 77), 'spots', -2, 88),
-  'spots',
-  31,
-  95,
-);
+const known: IdMap = withLearnedId(NO_IDS, -1, 77);
 
 describe('serverWriteOf', () => {
   it.each<{ write: SaveWrite; sent: ServerWrite | null }>([
@@ -61,48 +48,84 @@ describe('serverWriteOf', () => {
       sent: { kind: 'stepName', stepId: 77, name: 'A' },
     },
     {
-      write: { kind: 'tracks', tracks: [{ spotId: -2, keyframes: [] }] },
-      sent: { kind: 'tracks', baseVersion: 4, tracks: [{ spotId: 88, keyframes: [] }] },
+      write: { kind: 'tracks', tracks: [{ spotId: 31, keyframes: [] }] },
+      sent: { kind: 'tracks', baseVersion: 4, tracks: [{ spotId: 31, keyframes: [] }] },
     },
-    { write: { kind: 'stepMove', stepId: -9, atSeconds: 3 }, sent: null },
+    { write: { kind: 'stepStart', stepId: -9, atSeconds: 3 }, sent: null },
+    {
+      write: { kind: 'stepEnd', stepId: -1, atSeconds: 9 },
+      sent: { kind: 'stepEnd', stepId: 77, atSeconds: 9 },
+    },
   ])('resolves $write.kind', ({ write, sent }) => {
     expect(serverWriteOf(write, known, 4)).toEqual(sent);
   });
 });
 
 describe('idsLearnedFrom', () => {
-  it.each<{
-    name: string;
-    openingStepId: number | null;
-    created: number[];
-    ids: number[][];
-    strays: number[];
-  }>([
+  it.each<{ name: string; write: SaveWrite; steps: number[][] }>([
     {
-      name: 'a mark that opens the timeline',
-      openingStepId: -2,
-      created: [69, 70],
-      ids: [
-        [-1, 70],
-        [-2, 69],
-      ],
-      strays: [],
+      name: 'the id of a created step',
+      write: { kind: 'stepAdd', stepId: -1, startSeconds: 8, endSeconds: 16 },
+      steps: [[-1, 70]],
     },
-    {
-      name: 'an opening nobody asked for',
-      openingStepId: null,
-      created: [69, 70],
-      ids: [[-1, 70]],
-      strays: [69],
-    },
-  ])('learns $name', ({ openingStepId, created, ids, strays }) => {
-    const learned = idsLearnedFrom(
-      { kind: 'stepMark', stepId: -1, openingStepId, atSeconds: 8 },
-      { kind: 'created', ids: created },
-      NO_IDS,
+    { name: 'nothing from a rename', write: { kind: 'stepName', stepId: 3, name: 'A' }, steps: [] },
+  ])('learns $name', ({ write, steps }) => {
+    const learned = idsLearnedFrom(write, { kind: 'created', ids: [70] }, NO_IDS);
+
+    expect([...learned]).toEqual(steps);
+  });
+});
+
+describe('savedAfter a split', () => {
+  it('ends the split step where the created step starts, as the server does', () => {
+    const split = savedAfter(saved, saved, {
+      kind: 'stepAdd',
+      stepId: -1,
+      startSeconds: 30,
+      endSeconds: 40,
+    });
+
+    expect([split.steps[3], split.steps[-1]]).toEqual([
+      { startSeconds: 16, endSeconds: 30, name: '', startNeedsCheck: false, endNeedsCheck: false },
+      { startSeconds: 30, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
+    ]);
+  });
+});
+
+describe('savedAfter on flagged borders', () => {
+  const flagged = produce(saved, (draft) => {
+    for (const step of Object.values(draft.steps)) {
+      step.startNeedsCheck = true;
+      step.endNeedsCheck = true;
+    }
+  });
+
+  const checksOf = (result: StudioDocument): Record<string, [boolean, boolean]> =>
+    Object.fromEntries(
+      Object.entries(result.steps).map(([id, step]) => [
+        id,
+        [step.startNeedsCheck, step.endNeedsCheck],
+      ]),
     );
 
-    expect([[...learned.ids.steps], learned.strayStepIds]).toEqual([ids, strays]);
+  it.each<{ name: string; write: SaveWrite; checks: Record<string, [boolean, boolean]> }>([
+    {
+      name: 'a split gives the old end flag to the created step',
+      write: { kind: 'stepAdd', stepId: -1, startSeconds: 30, endSeconds: 40 },
+      checks: { 1: [true, true], 2: [true, true], 3: [true, false], '-1': [false, true] },
+    },
+    {
+      name: 'a moved start is checked',
+      write: { kind: 'stepStart', stepId: 2, atSeconds: 9 },
+      checks: { 1: [true, true], 2: [false, true], 3: [true, true] },
+    },
+    {
+      name: 'a moved end is checked',
+      write: { kind: 'stepEnd', stepId: 2, atSeconds: 15 },
+      checks: { 1: [true, true], 2: [true, false], 3: [true, true] },
+    },
+  ])('$name', ({ write, checks }) => {
+    expect(checksOf(savedAfter(flagged, flagged, write))).toEqual(checks);
   });
 });
 
@@ -113,38 +136,17 @@ describe('savedAfter', () => {
       {
         kind: 'songSettings',
         songId: 1,
-        pieces: [{ startSeconds: 2, endSeconds: 18 }],
+        startSeconds: 2,
+        endSeconds: 18,
         firstBeatSeconds: 1,
         tempoBpm: 100,
       },
-      {
-        kind: 'finalOffset',
-        finalTrackId: 40,
-        sourceMediaItemId: 1,
-        fromSeconds: 0,
-        untilSeconds: 20,
-        offsetSeconds: 0.4,
-        stretch: 1,
-      },
-      { kind: 'stepRemove', stepId: 2 },
-      { kind: 'stepMark', stepId: -1, openingStepId: -2, atSeconds: 12, lengthSeconds: 40 },
+      { kind: 'stepDelete', stepId: 2 },
+      { kind: 'stepEnd', stepId: 1, atSeconds: 16 },
+      { kind: 'stepSplit', stepId: 1, newStepId: -1, atSeconds: 12 },
       { kind: 'stepName', stepId: -1, name: 'Sprung' },
-      { kind: 'partAdd', partId: -3, firstStepId: -1, lastStepId: -1, name: 'B' },
-      { kind: 'spotRemove', spotId: 31 },
-      { kind: 'spotAdd', spotId: -4 },
-      { kind: 'spotAssign', spotId: -4, person: lena },
-      { kind: 'tracks', tracks: { [-4]: [keyframe] } },
+      { kind: 'tracks', tracks: { 32: [keyframe] } },
       { kind: 'videoStart', videoId: 5, startSeconds: 3 },
-      { kind: 'videoClip', videoId: 5, startSeconds: 1, endSeconds: 9 },
-      {
-        kind: 'finalOffset',
-        finalTrackId: 40,
-        sourceMediaItemId: 1,
-        fromSeconds: 10,
-        untilSeconds: 20,
-        offsetSeconds: 3,
-        stretch: 1,
-      },
     ];
     for (const change of changes) {
       applyChange(draft, change);

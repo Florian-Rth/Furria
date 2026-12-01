@@ -1,6 +1,11 @@
 import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import AlignHorizontalCenterOutlinedIcon from '@mui/icons-material/AlignHorizontalCenterOutlined';
+import AlignVerticalCenterOutlinedIcon from '@mui/icons-material/AlignVerticalCenterOutlined';
 import AlternateEmailOutlinedIcon from '@mui/icons-material/AlternateEmailOutlined';
+import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
+import ArrowDownwardOutlinedIcon from '@mui/icons-material/ArrowDownwardOutlined';
+import ArrowUpwardOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import AutoFixHighOutlinedIcon from '@mui/icons-material/AutoFixHighOutlined';
 import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
@@ -10,6 +15,7 @@ import CakeOutlinedIcon from '@mui/icons-material/CakeOutlined';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import ChairOutlinedIcon from '@mui/icons-material/ChairOutlined';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
@@ -24,11 +30,14 @@ import CloudOffOutlinedIcon from '@mui/icons-material/CloudOffOutlined';
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
+import ContentCutOutlinedIcon from '@mui/icons-material/ContentCutOutlined';
 import CropOutlinedIcon from '@mui/icons-material/CropOutlined';
 import CropSquareOutlinedIcon from '@mui/icons-material/CropSquareOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import DirectionsWalkOutlinedIcon from '@mui/icons-material/DirectionsWalkOutlined';
 import Diversity3Icon from '@mui/icons-material/Diversity3';
 import Diversity3OutlinedIcon from '@mui/icons-material/Diversity3Outlined';
+import DoNotStepOutlinedIcon from '@mui/icons-material/DoNotStepOutlined';
 import DoorFrontOutlinedIcon from '@mui/icons-material/DoorFrontOutlined';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
@@ -36,15 +45,19 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import EuroOutlinedIcon from '@mui/icons-material/EuroOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
+import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import FitScreenOutlinedIcon from '@mui/icons-material/FitScreenOutlined';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
+import FlipOutlinedIcon from '@mui/icons-material/FlipOutlined';
 import FolderZipOutlinedIcon from '@mui/icons-material/FolderZipOutlined';
 import FormatBoldIcon from '@mui/icons-material/FormatBold';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import FormatSizeOutlinedIcon from '@mui/icons-material/FormatSizeOutlined';
+import FullscreenRoundedIcon from '@mui/icons-material/FullscreenRounded';
 import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
+import GestureOutlinedIcon from '@mui/icons-material/GestureOutlined';
 import GridViewIcon from '@mui/icons-material/GridView';
 import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
 import Groups2Icon from '@mui/icons-material/Groups2';
@@ -52,8 +65,10 @@ import Groups2OutlinedIcon from '@mui/icons-material/Groups2Outlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import HomeIcon from '@mui/icons-material/Home';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import HorizontalRuleOutlinedIcon from '@mui/icons-material/HorizontalRuleOutlined';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -70,6 +85,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MailOutlinedIcon from '@mui/icons-material/MailOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
+import MergeOutlinedIcon from '@mui/icons-material/MergeOutlined';
 import MonitorHeartOutlinedIcon from '@mui/icons-material/MonitorHeartOutlined';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -81,6 +97,7 @@ import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsAc
 import OpenInBrowserOutlinedIcon from '@mui/icons-material/OpenInBrowserOutlined';
 import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import PanToolOutlinedIcon from '@mui/icons-material/PanToolOutlined';
+import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined';
@@ -92,32 +109,45 @@ import PolylineOutlinedIcon from '@mui/icons-material/PolylineOutlined';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import QrCode2OutlinedIcon from '@mui/icons-material/QrCode2Outlined';
+import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RedoOutlinedIcon from '@mui/icons-material/RedoOutlined';
 import RemoveOutlinedIcon from '@mui/icons-material/RemoveOutlined';
+import RepeatRoundedIcon from '@mui/icons-material/RepeatRounded';
+import ReplayOutlinedIcon from '@mui/icons-material/ReplayOutlined';
 import RotateLeftOutlinedIcon from '@mui/icons-material/RotateLeftOutlined';
 import RotateRightOutlinedIcon from '@mui/icons-material/RotateRightOutlined';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
+import ScatterPlotOutlinedIcon from '@mui/icons-material/ScatterPlotOutlined';
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import SelectAllOutlinedIcon from '@mui/icons-material/SelectAllOutlined';
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import SensorsOutlinedIcon from '@mui/icons-material/SensorsOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import ShortTextOutlinedIcon from '@mui/icons-material/ShortTextOutlined';
+import SkipNextRoundedIcon from '@mui/icons-material/SkipNextRounded';
+import SkipPreviousRoundedIcon from '@mui/icons-material/SkipPreviousRounded';
 import SportsBarOutlinedIcon from '@mui/icons-material/SportsBarOutlined';
+import StartOutlinedIcon from '@mui/icons-material/StartOutlined';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import StraightenOutlinedIcon from '@mui/icons-material/StraightenOutlined';
+import SwapHorizOutlinedIcon from '@mui/icons-material/SwapHorizOutlined';
 import TableRestaurantOutlinedIcon from '@mui/icons-material/TableRestaurantOutlined';
 import TableRowsOutlinedIcon from '@mui/icons-material/TableRowsOutlined';
 import TextFieldsOutlinedIcon from '@mui/icons-material/TextFieldsOutlined';
 import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined';
+import TrendingFlatOutlinedIcon from '@mui/icons-material/TrendingFlatOutlined';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
+import VideoCallOutlinedIcon from '@mui/icons-material/VideoCallOutlined';
+import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
 import ViewAgendaOutlinedIcon from '@mui/icons-material/ViewAgendaOutlined';
 import ViewTimelineOutlinedIcon from '@mui/icons-material/ViewTimelineOutlined';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import VolumeUpOutlinedIcon from '@mui/icons-material/VolumeUpOutlined';
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import WorkspacesOutlinedIcon from '@mui/icons-material/WorkspacesOutlined';
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined';
@@ -183,6 +213,11 @@ export type KkIconName =
   | 'download'
   | 'upload'
   | 'play'
+  | 'pause'
+  | 'stepBack'
+  | 'stepNext'
+  | 'repeat'
+  | 'fullscreen'
   | 'delete'
   | 'undo'
   | 'redo'
@@ -249,7 +284,32 @@ export type KkIconName =
   | 'chair'
   | 'note'
   | 'groupTables'
-  | 'ungroup';
+  | 'ungroup'
+  | 'split'
+  | 'history'
+  | 'moveUp'
+  | 'moveDown'
+  | 'merge'
+  | 'stepStart'
+  | 'swap'
+  | 'formation'
+  | 'shapes'
+  | 'shapeLine'
+  | 'shapeCircle'
+  | 'shapeBlock'
+  | 'rowAcross'
+  | 'rowDeep'
+  | 'mirror'
+  | 'selectAll'
+  | 'way'
+  | 'straightWay'
+  | 'walk'
+  | 'noWalk'
+  | 'facing'
+  | 'video'
+  | 'videoAdd'
+  | 'sound'
+  | 'replay';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -328,6 +388,11 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   download: FileDownloadOutlinedIcon,
   upload: CloudUploadOutlinedIcon,
   play: PlayArrowRoundedIcon,
+  pause: PauseRoundedIcon,
+  stepBack: SkipPreviousRoundedIcon,
+  stepNext: SkipNextRoundedIcon,
+  repeat: RepeatRoundedIcon,
+  fullscreen: FullscreenRoundedIcon,
   delete: DeleteOutlineOutlinedIcon,
   undo: UndoOutlinedIcon,
   redo: RedoOutlinedIcon,
@@ -389,6 +454,31 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   note: StickyNote2OutlinedIcon,
   groupTables: WorkspacesOutlinedIcon,
   ungroup: LayersClearOutlinedIcon,
+  split: ContentCutOutlinedIcon,
+  history: HistoryOutlinedIcon,
+  moveUp: ArrowUpwardOutlinedIcon,
+  moveDown: ArrowDownwardOutlinedIcon,
+  merge: MergeOutlinedIcon,
+  stepStart: StartOutlinedIcon,
+  swap: SwapHorizOutlinedIcon,
+  formation: ScatterPlotOutlinedIcon,
+  shapes: CategoryOutlinedIcon,
+  shapeLine: HorizontalRuleOutlinedIcon,
+  shapeCircle: RadioButtonUncheckedOutlinedIcon,
+  shapeBlock: AppsOutlinedIcon,
+  rowAcross: AlignVerticalCenterOutlinedIcon,
+  rowDeep: AlignHorizontalCenterOutlinedIcon,
+  mirror: FlipOutlinedIcon,
+  selectAll: SelectAllOutlinedIcon,
+  way: GestureOutlinedIcon,
+  straightWay: TrendingFlatOutlinedIcon,
+  walk: DirectionsWalkOutlinedIcon,
+  noWalk: DoNotStepOutlinedIcon,
+  facing: ExploreOutlinedIcon,
+  video: VideocamOutlinedIcon,
+  videoAdd: VideoCallOutlinedIcon,
+  sound: VolumeUpOutlinedIcon,
+  replay: ReplayOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {

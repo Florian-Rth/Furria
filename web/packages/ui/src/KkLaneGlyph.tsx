@@ -17,7 +17,6 @@ import HistoryRounded from '@mui/icons-material/HistoryRounded';
 import HorizontalRuleRounded from '@mui/icons-material/HorizontalRuleRounded';
 import KeyboardDoubleArrowLeftRounded from '@mui/icons-material/KeyboardDoubleArrowLeftRounded';
 import KeyboardDoubleArrowRightRounded from '@mui/icons-material/KeyboardDoubleArrowRightRounded';
-import LibraryMusicRounded from '@mui/icons-material/LibraryMusicRounded';
 import MoreHorizRounded from '@mui/icons-material/MoreHorizRounded';
 import MusicNoteRounded from '@mui/icons-material/MusicNoteRounded';
 import PauseRounded from '@mui/icons-material/PauseRounded';
@@ -35,7 +34,6 @@ import SegmentRounded from '@mui/icons-material/SegmentRounded';
 import SelectAllRounded from '@mui/icons-material/SelectAllRounded';
 import SkipNextRounded from '@mui/icons-material/SkipNextRounded';
 import SkipPreviousRounded from '@mui/icons-material/SkipPreviousRounded';
-import SplitscreenRounded from '@mui/icons-material/SplitscreenRounded';
 import StraightRounded from '@mui/icons-material/StraightRounded';
 import UndoRounded from '@mui/icons-material/UndoRounded';
 import UnfoldLessRounded from '@mui/icons-material/UnfoldLessRounded';
@@ -59,11 +57,9 @@ export type KkLaneGlyphName =
   | 'music'
   | 'video'
   | 'steps'
-  | 'parts'
   | 'spots'
   | 'formation'
   | 'paths'
-  | 'final'
   | 'key'
   | 'check'
   | 'mirror'
@@ -109,11 +105,9 @@ const GLYPHS: Record<KkLaneGlyphName, typeof AddRounded> = {
   music: MusicNoteRounded,
   video: VideocamRounded,
   steps: ViewWeekRounded,
-  parts: SplitscreenRounded,
   spots: PersonAddRounded,
   formation: GroupsRounded,
   paths: RouteRounded,
-  final: LibraryMusicRounded,
   key: DiamondRounded,
   check: CheckRounded,
   mirror: FlipRounded,

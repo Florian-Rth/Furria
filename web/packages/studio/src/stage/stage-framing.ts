@@ -16,11 +16,16 @@ export type StagePlaneStyle = Record<string, string>;
 
 export const WHOLE_STAGE_FRAME: StageFrame = { left: 0, top: 0, width: 1, height: 1 };
 
-const FRONT_ROOM = '1rem';
-const DOT_ROOM = '1.25rem';
+const FRONT_ROOM = 'min(1rem, 6cqh)';
+const DOT_ROOM = 'min(1.25rem, 6cqw)';
 const HALF = 0.5;
 const SCALE = '--kk-stage-metre';
 const PERCENT = 100;
+
+export const mirroredFrameOf = (frame: StageFrame): StageFrame => ({
+  ...frame,
+  left: 1 - frame.left - frame.width,
+});
 
 export const frameKeyOf = (frame: StageFrame): string =>
   [frame.left, frame.top, frame.width, frame.height].join(':');

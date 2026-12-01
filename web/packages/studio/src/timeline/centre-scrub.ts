@@ -1,6 +1,5 @@
 import type { GesturePrecisionTier } from '../gestures/gesture-recogniser';
 import type { PanBounds } from '../gestures/pan-bounds';
-import type { CountMark } from '../models/music-timeline';
 import type { TimelineWindow } from './timeline-geometry';
 
 export interface CentreZoomLimits {
@@ -13,18 +12,11 @@ export interface StripWindow {
   width: number;
 }
 
-export interface CentreSnap {
-  seconds: number;
-  snapped: boolean;
-}
-
-export const CENTRE_PX_PER_SECOND = 40;
-export const CENTRE_MAX_PX_PER_SECOND = 480;
-export const STRIP_PITCH = 4;
-export const CENTRE_SNAP_PX = 12;
-export const FLICK_PX_PER_MS = 1.5;
+const CENTRE_PX_PER_SECOND = 40;
+const CENTRE_MAX_PX_PER_SECOND = 480;
+const STRIP_PITCH = 4;
+const FLICK_PX_PER_MS = 1.5;
 const WINDOW_REACH = 2;
-const MIN_SNAP_SPACING = 4;
 
 export const flickVelocityOf = (velocityPerMs: number, tier: GesturePrecisionTier): number =>
   tier === 'full' && Math.abs(velocityPerMs) >= FLICK_PX_PER_MS ? velocityPerMs : 0;
@@ -105,54 +97,3 @@ export const stripSharesOf = (strip: StripWindow, contentWidth: number): Timelin
 
 export const stripBarCountOf = (strip: StripWindow): number =>
   Math.max(0, Math.round(strip.width / STRIP_PITCH));
-
-export const snapCandidatesOf = (marks: readonly CountMark[], pxPerSecond: number): number[] => {
-  const [first, second] = marks;
-  const spacing =
-    first === undefined || second === undefined
-      ? 0
-      : (second.seconds - first.seconds) * pxPerSecond;
-  const usable = spacing >= MIN_SNAP_SPACING ? marks : marks.filter((mark) => mark.count === 1);
-
-  return usable.map((mark) => mark.seconds);
-};
-
-export const snapSecondsOf = (
-  seconds: number,
-  candidates: readonly number[],
-  pxPerSecond: number,
-  snapPx: number = CENTRE_SNAP_PX,
-): CentreSnap => {
-  let best: number | null = null;
-  for (const candidate of candidates) {
-    const distance = Math.abs(candidate - seconds) * pxPerSecond;
-    if (
-      distance <= snapPx &&
-      (best === null || distance < Math.abs(best - seconds) * pxPerSecond)
-    ) {
-      best = candidate;
-    }
-  }
-
-  return best === null ? { seconds, snapped: false } : { seconds: best, snapped: true };
-};
-
-export interface CentreView {
-  start: number;
-  end: number;
-}
-
-export const centreViewOf = (
-  offset: number,
-  pxPerSecond: number,
-  width: number,
-  length: number,
-): CentreView => {
-  if (pxPerSecond <= 0) {
-    return { start: 0, end: 0 };
-  }
-  const now = centreSecondsOf(offset, pxPerSecond, width / 2, length);
-  const half = width / 2 / pxPerSecond;
-
-  return { start: now - half, end: now + half };
-};

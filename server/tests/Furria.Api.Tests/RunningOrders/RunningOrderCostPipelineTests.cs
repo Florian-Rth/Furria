@@ -26,6 +26,24 @@ public sealed class RunningOrderCostPipelineTests
         Assert.Equal(1000, costs[RunningOrderCostStep.MustRules]);
     }
 
+    [Theory]
+    [InlineData(RuleStrength.Must, RunningOrderCostStep.MustRules, 1000)]
+    [InlineData(RuleStrength.Prefer, RunningOrderCostStep.PreferRules, 10)]
+    public void Should_CostLikeTheRuleOfItsStrength_When_TwoActsOfAKeptApartKindFollowEachOther(
+        RuleStrength spread,
+        RunningOrderCostStep step,
+        int cost
+    )
+    {
+        var costs = CostsOf(
+            [Speech(1, 0), Speech(2, 1), Nummer(3, 2)],
+            spreadKinds: [Spread(SpeechKindId, spread)]
+        );
+
+        Assert.Equal(cost, costs[step]);
+        Assert.Equal(cost, costs.Values.Sum());
+    }
+
     [Fact]
     public void Should_CostLessRoomTheMoreAuftritteLieBetween_When_APersonAppearsAgain()
     {
@@ -63,7 +81,7 @@ public sealed class RunningOrderCostPipelineTests
     public void Should_AppendToTheCompleteCost_When_AnyOrderOfTheEveningIsBuiltLineByLine()
     {
         var evening = RuleRichEvening();
-        var pipeline = PipelineOf(evening, RuleRichRules());
+        var pipeline = PipelineOf(evening, RuleRichRules(), RuleRichSpreadKinds());
         var keys = evening.Select(line => line.Key).ToList();
 
         foreach (var order in PermutationsOf(keys))
@@ -72,16 +90,26 @@ public sealed class RunningOrderCostPipelineTests
 
     private static IReadOnlyDictionary<RunningOrderCostStep, int> CostsOf(
         IReadOnlyList<ReviewLine> lines,
-        IReadOnlyList<ReviewRule>? rules = null
+        IReadOnlyList<ReviewRule>? rules = null,
+        IReadOnlyList<SpreadKind>? spreadKinds = null
     ) =>
-        PipelineOf(lines, rules)
+        PipelineOf(lines, rules, spreadKinds)
             .CostsOf([.. PlacedKeysOf(lines)])
             .ToDictionary(cost => cost.Step, cost => cost.Cost);
 
     private static RunningOrderCostPipeline PipelineOf(
         IReadOnlyList<ReviewLine> lines,
-        IReadOnlyList<ReviewRule>? rules = null
-    ) => RunningOrderCostPipeline.For(new() { Lines = lines, Rules = rules ?? [] });
+        IReadOnlyList<ReviewRule>? rules = null,
+        IReadOnlyList<SpreadKind>? spreadKinds = null
+    ) =>
+        RunningOrderCostPipeline.For(
+            new()
+            {
+                Lines = lines,
+                Rules = rules ?? [],
+                SpreadKinds = spreadKinds ?? [],
+            }
+        );
 
     private static IEnumerable<LineKey> PlacedKeysOf(IReadOnlyList<ReviewLine> lines) =>
         lines

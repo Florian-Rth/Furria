@@ -37,14 +37,11 @@ public static class ReferencesToPerson
         HerOwn<WhatsAppAnswer>(nameof(WhatsAppAnswer.PersonId)),
         HerOwn<SignUpLine>(nameof(SignUpLine.PersonId)),
         HerOwn<NewsPostMention>(nameof(NewsPostMention.PersonId)),
-        HerOwn<ActCastChange>(nameof(ActCastChange.PersonId)),
         HerOwn<FrozenCastMember>(nameof(FrozenCastMember.PersonId)),
-        HerOwn<AppearanceCastChange>(nameof(AppearanceCastChange.PersonId)),
         HerOwn<ActCoEditor>(nameof(ActCoEditor.PersonId)),
         HerOwn<BeerListEnrollment>(nameof(BeerListEnrollment.PersonId)),
         HerOwn<BeerTabReminder>(nameof(BeerTabReminder.PersonId)),
         Reference<Spot>(nameof(Spot.PersonId), OnAbsorption.BlocksIt, OnErasure.KeptNamingNobody),
-        HerOwn<AppearanceSpot>(nameof(AppearanceSpot.PersonId)),
         Reference<Announcement>(
             nameof(Announcement.AuthorPersonId),
             OnAbsorption.BlocksIt,
@@ -97,6 +94,11 @@ public static class ReferencesToPerson
         ),
         Reference<ClubAssistantAcquaintance>(
             nameof(ClubAssistantAcquaintance.PersonId),
+            OnAbsorption.MovesToKeeperUnlessSheHoldsOne,
+            OnErasure.ErasedWithHer
+        ),
+        Reference<PracticePosition>(
+            nameof(PracticePosition.PersonId),
             OnAbsorption.MovesToKeeperUnlessSheHoldsOne,
             OnErasure.ErasedWithHer
         ),

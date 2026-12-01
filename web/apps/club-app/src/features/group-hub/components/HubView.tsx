@@ -7,11 +7,11 @@ import { usePermissions } from '@/features/session/hooks/use-permissions';
 import { useLanding } from '@/features/write/hooks/use-landing';
 import { PERMISSION_KEYS } from '@/lib/api/schemas';
 import { HUB_HELP_SPOTS } from '../group-hub-help-copy';
-import { useHubActsAccess } from '../hooks/use-hub-acts-access';
+import { useHubDancesAccess } from '../hooks/use-hub-dances-access';
 import { toHubPeople } from '../hub-people';
 import type { GroupHub } from '../schemas';
-import { HubActsPanel } from './HubActsPanel';
 import { HubCalendarEntriesPanel } from './HubCalendarEntriesPanel';
+import { HubDancesPanel } from './HubDancesPanel';
 import { HubDescriptionLead } from './HubDescriptionLead';
 import { HubPeoplePanel } from './HubPeoplePanel';
 import { HubUsualTrainingTimesPanel } from './HubUsualTrainingTimesPanel';
@@ -22,7 +22,7 @@ interface HubViewProps {
 
 export const HubView: FC<HubViewProps> = ({ hub }) => {
   const permissions = usePermissions();
-  const actsAccess = useHubActsAccess(hub);
+  const dancesAccess = useHubDancesAccess(hub);
   const { highlightedKey } = useLanding();
   const tone = toGroupTone(hub.groupId, hub.tone);
   const people = toHubPeople(hub.members, hub.admins);
@@ -33,8 +33,8 @@ export const HubView: FC<HubViewProps> = ({ hub }) => {
   const seesCalendarEntries = hub.viewerIsMember || hub.viewerMayManage;
   const hasHistory = hub.pastMembers.length > 0 || hub.pastAdmins.length > 0;
 
-  const acts = actsAccess.sees ? (
-    <HubActsPanel groupId={hub.groupId} tone={tone} canManage={actsAccess.manages} />
+  const dances = dancesAccess.sees ? (
+    <HubDancesPanel hub={hub} canCreate={dancesAccess.creates} />
   ) : null;
 
   const calendarEntries = seesCalendarEntries ? (
@@ -59,6 +59,7 @@ export const HubView: FC<HubViewProps> = ({ hub }) => {
   return (
     <KkPanelStack>
       <HubDescriptionLead description={hub.description} />
+      {dances}
       <HubUsualTrainingTimesPanel
         groupId={hub.groupId}
         tone={tone}
@@ -66,7 +67,6 @@ export const HubView: FC<HubViewProps> = ({ hub }) => {
         canManage={hub.viewerMayManage}
       />
       {calendarEntries}
-      {acts}
       <HubPeoplePanel
         tone={tone}
         people={people}

@@ -12,12 +12,12 @@ import {
   requestAudioPeaks,
   requestCoEditorGrant,
   requestCoEditorRevoke,
-  requestGroupActs,
   requestMyActs,
 } from './requests';
-import type { ActStudioResponse, GroupActsResponse, MyActsResponse } from './schemas';
+import type { ActStudioResponse, MyActsResponse } from './schemas';
 
 export interface CoEditorInput {
+  actId: number;
   personId: number;
   name: string;
 }
@@ -36,26 +36,15 @@ export const useActStudioQuery = (actId: number | null): UseQueryResult<ActStudi
         : () => withFreshAccessToken((accessToken) => requestActStudio(actId, accessToken)),
   });
 
-export const useGroupActsQuery = (
-  groupId: number | null,
-): UseQueryResult<GroupActsResponse, Error> =>
-  useQuery({
-    queryKey: queryKeys.groupActs(groupId ?? 0),
-    queryFn:
-      groupId === null
-        ? skipToken
-        : () => withFreshAccessToken((accessToken) => requestGroupActs(groupId, accessToken)),
-  });
-
 export const useMyActsQuery = (mayRead = true): UseQueryResult<MyActsResponse, Error> =>
   useQuery({
     queryKey: queryKeys.myActs,
     queryFn: mayRead ? () => withFreshAccessToken(requestMyActs) : skipToken,
   });
 
-export const useCoEditorMutations = (actId: number): CoEditorMutations => {
+export const useCoEditorMutations = (): CoEditorMutations => {
   const grant = useApiMutation({
-    request: ({ personId }: CoEditorInput, accessToken) =>
+    request: ({ actId, personId }: CoEditorInput, accessToken) =>
       requestCoEditorGrant(actId, personId, accessToken),
     changes: ['actCoEditor'],
     notice: {
@@ -64,7 +53,7 @@ export const useCoEditorMutations = (actId: number): CoEditorMutations => {
     },
   });
   const revoke = useApiMutation({
-    request: ({ personId }: CoEditorInput, accessToken) =>
+    request: ({ actId, personId }: CoEditorInput, accessToken) =>
       requestCoEditorRevoke(actId, personId, accessToken),
     changes: ['actCoEditor'],
     notice: {
@@ -102,23 +91,4 @@ export const useAudioPeaks = (
       return peaksByItem;
     },
   });
-};
-
-export interface SoundSource {
-  mediaItemId: number;
-  peaksUrl: string;
-}
-
-const NO_PEAKS: ReadonlyMap<number, AudioPeaks> = new Map();
-
-export const useSoundPeaks = (source: SoundSource | null): ReadonlyMap<number, AudioPeaks> => {
-  const query = useQuery({
-    queryKey: queryKeys.audioPeaks(source?.mediaItemId ?? 0),
-    queryFn: source === null ? skipToken : () => requestAudioPeaks(source.peaksUrl),
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-
-  return source === null || query.data === undefined
-    ? NO_PEAKS
-    : new Map([[source.mediaItemId, query.data]]);
 };

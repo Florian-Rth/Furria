@@ -11,7 +11,7 @@ public sealed class Act : ITimestamped
 
     public int? GroupId { get; set; }
 
-    public ActKind? Kind { get; set; }
+    public int? ActKindId { get; set; }
 
     public int? SessionYear { get; set; }
 
@@ -27,9 +27,9 @@ public sealed class Act : ITimestamped
 
     public Group? Group { get; set; }
 
-    public Act? FollowsAct { get; set; }
+    public ActKind? ActKind { get; set; }
 
-    public ICollection<ActCastChange> CastChanges { get; set; } = [];
+    public Act? FollowsAct { get; set; }
 
     public ICollection<ActWish> Wishes { get; set; } = [];
 

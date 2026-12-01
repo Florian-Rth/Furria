@@ -55,7 +55,7 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
                 CanEditSettings = details.Viewer.CanEditSettings,
                 CanEditStudio = details.Viewer.CanEditStudio,
                 CanGrantCoEditors = details.Viewer.CanGrantCoEditors,
-                CanMarkAttendance = details.Viewer.CanMarkAttendance,
+                PracticeStepId = details.Viewer.PracticeStepId,
             },
             CoEditors =
             [
@@ -68,27 +68,20 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
                     GrantedAt = editor.GrantedAt,
                 }),
             ],
+            GroupLeadIds = details.GroupLeadIds,
             Studio = details.Content is { } content ? ToDto(content) : null,
         };
 
     private static StudioDto ToDto(ActStudioContent content) =>
         new()
         {
-            Music = new StudioMusicDto
-            {
-                LengthSeconds = content.Music.LengthSeconds,
-                Source = content.Music.Source,
-            },
+            Music = new StudioMusicDto { LengthSeconds = content.Music.LengthSeconds },
             Songs = [.. content.Songs.Select(ToDto)],
-            FinalTracks = [.. content.FinalTracks.Select(ToDto)],
             Steps = [.. content.Steps.Select(ToDto)],
-            Parts = [.. content.Parts.Select(ToDto)],
             Spots = [.. content.Spots.Select(ToDto)],
             Videos = [.. content.Videos.Select(ToDto)],
             Choreography = content.Choreography is { } choreography ? ToDto(choreography) : null,
             Stage = content.Stage is { } stage ? ToDto(stage) : null,
-            Evenings = [.. content.Evenings.Select(ToDto)],
-            Trainings = [.. content.Trainings.Select(ToDto)],
         };
 
     private static StudioStageDto ToDto(ClubStageDetails stage) =>
@@ -105,45 +98,17 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             SongId = song.SongId,
             MediaItemId = song.MediaItemId,
             Position = song.Position,
-            Pieces =
-            [
-                .. song.Pieces.Select(piece => new StudioSongPieceDto
-                {
-                    StartSeconds = piece.StartSeconds,
-                    EndSeconds = piece.EndSeconds,
-                }),
-            ],
+            StartSeconds = song.StartSeconds,
+            EndSeconds = song.EndSeconds,
             FirstBeatSeconds = song.FirstBeatSeconds,
             TempoBpm = song.TempoBpm,
+            AnalysedFirstBeatSeconds = song.AnalysedFirstBeatSeconds,
+            AnalysedTempoBpm = song.AnalysedTempoBpm,
             State = song.State,
             DurationSeconds = song.DurationSeconds,
             FileName = song.FileName,
+            Name = song.Name,
             Urls = ToDto(song.Urls),
-        };
-
-    private static StudioFinalTrackDto ToDto(StudioFinalTrackDetails track) =>
-        new()
-        {
-            FinalTrackId = track.FinalTrackId,
-            MediaItemId = track.MediaItemId,
-            Version = track.Version,
-            Adopted = track.IsAdopted,
-            State = track.State,
-            DurationSeconds = track.DurationSeconds,
-            FileName = track.FileName,
-            FirstBeatSeconds = track.FirstBeatSeconds,
-            TempoBpm = track.TempoBpm,
-            Alignments =
-            [
-                .. track.Alignments.Select(alignment => new StudioFinalTrackAlignmentDto
-                {
-                    SourceMediaItemId = alignment.SourceMediaItemId,
-                    FromSeconds = alignment.FromSeconds,
-                    OffsetSeconds = alignment.OffsetSeconds,
-                    Stretch = alignment.Stretch,
-                }),
-            ],
-            Urls = ToDto(track.Urls),
         };
 
     private static StudioAudioUrlsDto ToDto(StudioAudioUrls urls) =>
@@ -161,20 +126,16 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             Name = step.Name,
             StartSeconds = step.StartSeconds,
             EndSeconds = step.EndSeconds,
+            StartAnchor = ToDto(step.StartAnchor),
+            EndAnchor = ToDto(step.EndAnchor),
             Placement = step.Placement,
+            EndPlacement = step.EndPlacement,
+            StartNeedsCheck = step.StartNeedsCheck,
+            EndNeedsCheck = step.EndNeedsCheck,
         };
 
-    private static StudioPartDto ToDto(StudioPartDetails part) =>
-        new()
-        {
-            PartId = part.PartId,
-            Name = part.Name,
-            FirstStepId = part.FirstStepId,
-            LastStepId = part.LastStepId,
-            StepIds = part.StepIds,
-            MainVideoId = part.MainVideoId,
-            Adrift = part.IsAdrift,
-        };
+    private static MusicAnchorDto ToDto(MusicAnchor anchor) =>
+        new() { SourceMediaItemId = anchor.SourceMediaItemId, Seconds = anchor.Seconds };
 
     private static StudioSpotDto ToDto(StudioSpotDetails spot) =>
         new()
@@ -193,10 +154,10 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             State = video.State,
             DurationSeconds = video.DurationSeconds,
             StartSeconds = video.StartSeconds,
-            ClipStartSeconds = video.ClipStartSeconds,
-            ClipEndSeconds = video.ClipEndSeconds,
             Placement = video.Placement,
-            Outdated = video.IsOutdated,
+            FilmedAt = video.FilmedAt,
+            PreferredAt = video.PreferredAt,
+            NeedsCheck = video.NeedsCheck,
             Urls = new StudioVideoUrlsDto
             {
                 Video = video.Urls.Video,
@@ -217,69 +178,6 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
                 Keyframes = [.. track.Keyframes.Select(ToDto)],
             }),
         ];
-
-    private static StudioTrainingDto ToDto(StudioTrainingDetails training) =>
-        new()
-        {
-            CalendarEntryId = training.CalendarEntryId,
-            Title = training.Title,
-            StartsAt = training.StartsAt,
-            OpenSpotIds = training.OpenSpotIds,
-            Responses = [.. training.Responses.Select(ToDto)],
-        };
-
-    private static StudioAttendanceDto ToDto(StudioAttendanceDetails response) =>
-        new()
-        {
-            PersonId = response.PersonId,
-            Answer = response.Answer,
-            IsRecordedOnBehalf = response.IsRecordedOnBehalf,
-            RecordedBy = response.RecordedBy,
-            Trail = [.. response.Trail.Select(ToDto)],
-        };
-
-    private static StudioAttendanceChangeDto ToDto(StudioAttendanceChangeDetails change) =>
-        new()
-        {
-            Answer = change.Answer,
-            IsRecordedOnBehalf = change.IsRecordedOnBehalf,
-            RecordedBy = change.RecordedBy,
-            RecordedAt = change.RecordedAt,
-        };
-
-    private static StudioEveningDto ToDto(StudioEveningDetails evening) =>
-        new()
-        {
-            EventId = evening.EventId,
-            Title = evening.Title,
-            StartsAt = evening.StartsAt,
-            Appearance = evening.Appearance is { } appearance ? ToDto(appearance) : null,
-        };
-
-    private static StudioAppearanceDto ToDto(StudioAppearanceDetails appearance) =>
-        new()
-        {
-            AppearanceId = appearance.AppearanceId,
-            Position = appearance.Position,
-            Added = [.. appearance.Added.Select(ActPersonDto.From)],
-            RemovedPersonIds = appearance.RemovedPersonIds,
-            SpotChanges =
-            [
-                .. appearance.SpotChanges.Select(change => new StudioSpotChangeDto
-                {
-                    SpotId = change.SpotId,
-                    Person = change.Person is { } person ? ActPersonDto.From(person) : null,
-                }),
-            ],
-            Choreography = appearance.Choreography is { } copy
-                ? new StudioEveningChoreographyDto
-                {
-                    Version = copy.Version,
-                    CopiedFromVersion = copy.CopiedFromVersion,
-                    Tracks = TracksOf(copy.Document),
-                }
-                : null,
-        };
 
     private static KeyframeDto ToDto(Keyframe keyframe) =>
         new()
@@ -318,6 +216,8 @@ public sealed record GetActStudioResponse
 
     public required IReadOnlyList<CoEditorDto> CoEditors { get; init; }
 
+    public required IReadOnlyList<int> GroupLeadIds { get; init; }
+
     public required StudioDto? Studio { get; init; }
 }
 
@@ -331,7 +231,7 @@ public sealed record StudioViewerDto
 
     public required bool CanGrantCoEditors { get; init; }
 
-    public required bool CanMarkAttendance { get; init; }
+    public required int? PracticeStepId { get; init; }
 }
 
 public sealed record CoEditorDto
@@ -353,11 +253,7 @@ public sealed record StudioDto
 
     public required IReadOnlyList<StudioSongDto> Songs { get; init; }
 
-    public required IReadOnlyList<StudioFinalTrackDto> FinalTracks { get; init; }
-
     public required IReadOnlyList<StudioStepDto> Steps { get; init; }
-
-    public required IReadOnlyList<StudioPartDto> Parts { get; init; }
 
     public required IReadOnlyList<StudioSpotDto> Spots { get; init; }
 
@@ -366,89 +262,6 @@ public sealed record StudioDto
     public required StudioChoreographyDto? Choreography { get; init; }
 
     public required StudioStageDto? Stage { get; init; }
-
-    public required IReadOnlyList<StudioEveningDto> Evenings { get; init; }
-
-    public required IReadOnlyList<StudioTrainingDto> Trainings { get; init; }
-}
-
-public sealed record StudioTrainingDto
-{
-    public required int CalendarEntryId { get; init; }
-
-    public required string Title { get; init; }
-
-    public required DateTimeOffset StartsAt { get; init; }
-
-    public required IReadOnlyList<int> OpenSpotIds { get; init; }
-
-    public required IReadOnlyList<StudioAttendanceDto> Responses { get; init; }
-}
-
-public sealed record StudioAttendanceDto
-{
-    public required int PersonId { get; init; }
-
-    public required AttendanceAnswer Answer { get; init; }
-
-    public required bool IsRecordedOnBehalf { get; init; }
-
-    public required string? RecordedBy { get; init; }
-
-    public required IReadOnlyList<StudioAttendanceChangeDto> Trail { get; init; }
-}
-
-public sealed record StudioAttendanceChangeDto
-{
-    public required AttendanceAnswer Answer { get; init; }
-
-    public required bool IsRecordedOnBehalf { get; init; }
-
-    public required string? RecordedBy { get; init; }
-
-    public required DateTimeOffset RecordedAt { get; init; }
-}
-
-public sealed record StudioEveningDto
-{
-    public required int EventId { get; init; }
-
-    public required string Title { get; init; }
-
-    public required DateTimeOffset StartsAt { get; init; }
-
-    public required StudioAppearanceDto? Appearance { get; init; }
-}
-
-public sealed record StudioAppearanceDto
-{
-    public required int AppearanceId { get; init; }
-
-    public required int? Position { get; init; }
-
-    public required IReadOnlyList<ActPersonDto> Added { get; init; }
-
-    public required IReadOnlyList<int> RemovedPersonIds { get; init; }
-
-    public required IReadOnlyList<StudioSpotChangeDto> SpotChanges { get; init; }
-
-    public required StudioEveningChoreographyDto? Choreography { get; init; }
-}
-
-public sealed record StudioSpotChangeDto
-{
-    public required int SpotId { get; init; }
-
-    public required ActPersonDto? Person { get; init; }
-}
-
-public sealed record StudioEveningChoreographyDto
-{
-    public required int Version { get; init; }
-
-    public required int? CopiedFromVersion { get; init; }
-
-    public required IReadOnlyList<SpotTrackDto> Tracks { get; init; }
 }
 
 public sealed record StudioStageDto
@@ -463,8 +276,6 @@ public sealed record StudioStageDto
 public sealed record StudioMusicDto
 {
     public required double LengthSeconds { get; init; }
-
-    public required StudioMusicSource Source { get; init; }
 }
 
 public sealed record StudioAudioUrlsDto
@@ -484,37 +295,17 @@ public sealed record StudioSongDto
 
     public required int Position { get; init; }
 
-    public required IReadOnlyList<StudioSongPieceDto> Pieces { get; init; }
-
-    public required double? FirstBeatSeconds { get; init; }
-
-    public required double? TempoBpm { get; init; }
-
-    public required MediaItemState State { get; init; }
-
-    public required double? DurationSeconds { get; init; }
-
-    public required string FileName { get; init; }
-
-    public required StudioAudioUrlsDto Urls { get; init; }
-}
-
-public sealed record StudioSongPieceDto
-{
     public required double StartSeconds { get; init; }
 
     public required double EndSeconds { get; init; }
-}
 
-public sealed record StudioFinalTrackDto
-{
-    public required int FinalTrackId { get; init; }
+    public required double? FirstBeatSeconds { get; init; }
 
-    public required int MediaItemId { get; init; }
+    public required double? TempoBpm { get; init; }
 
-    public required int Version { get; init; }
+    public required double? AnalysedFirstBeatSeconds { get; init; }
 
-    public required bool Adopted { get; init; }
+    public required double? AnalysedTempoBpm { get; init; }
 
     public required MediaItemState State { get; init; }
 
@@ -522,24 +313,9 @@ public sealed record StudioFinalTrackDto
 
     public required string FileName { get; init; }
 
-    public required double? FirstBeatSeconds { get; init; }
-
-    public required double? TempoBpm { get; init; }
-
-    public required IReadOnlyList<StudioFinalTrackAlignmentDto> Alignments { get; init; }
+    public required string? Name { get; init; }
 
     public required StudioAudioUrlsDto Urls { get; init; }
-}
-
-public sealed record StudioFinalTrackAlignmentDto
-{
-    public required int SourceMediaItemId { get; init; }
-
-    public required double FromSeconds { get; init; }
-
-    public required double OffsetSeconds { get; init; }
-
-    public required double Stretch { get; init; }
 }
 
 public sealed record StudioStepDto
@@ -552,24 +328,24 @@ public sealed record StudioStepDto
 
     public required double? EndSeconds { get; init; }
 
+    public required MusicAnchorDto StartAnchor { get; init; }
+
+    public required MusicAnchorDto EndAnchor { get; init; }
+
     public required AnchorPlacement Placement { get; init; }
+
+    public required AnchorPlacement EndPlacement { get; init; }
+
+    public required bool StartNeedsCheck { get; init; }
+
+    public required bool EndNeedsCheck { get; init; }
 }
 
-public sealed record StudioPartDto
+public sealed record MusicAnchorDto
 {
-    public required int PartId { get; init; }
+    public required int SourceMediaItemId { get; init; }
 
-    public required string Name { get; init; }
-
-    public required int FirstStepId { get; init; }
-
-    public required int LastStepId { get; init; }
-
-    public required IReadOnlyList<int> StepIds { get; init; }
-
-    public required int? MainVideoId { get; init; }
-
-    public required bool Adrift { get; init; }
+    public required double Seconds { get; init; }
 }
 
 public sealed record StudioSpotDto
@@ -606,13 +382,13 @@ public sealed record StudioVideoDto
 
     public required double? StartSeconds { get; init; }
 
-    public required double ClipStartSeconds { get; init; }
-
-    public required double? ClipEndSeconds { get; init; }
-
     public required VideoPlacement Placement { get; init; }
 
-    public required bool Outdated { get; init; }
+    public required DateTimeOffset FilmedAt { get; init; }
+
+    public required DateTimeOffset? PreferredAt { get; init; }
+
+    public required bool NeedsCheck { get; init; }
 
     public required StudioVideoUrlsDto Urls { get; init; }
 }

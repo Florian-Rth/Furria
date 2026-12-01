@@ -13,4 +13,6 @@ public sealed class GroupKind : ITimestamped
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
+
+    public ICollection<GroupKindTool> Tools { get; set; } = [];
 }

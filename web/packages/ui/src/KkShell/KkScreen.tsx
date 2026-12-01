@@ -7,10 +7,12 @@ import { KkHandoverStageContext } from './handover-stage';
 import { KkShellHeader } from './internal/layout/KkShellHeader';
 import { footClearanceOf } from './internal/logic/foot-clearance';
 import { ScreenArrivalContext, useScreenArrivalGate } from './internal/logic/screen-arrival';
+import { ScreenStatusContext } from './internal/logic/screen-status-context';
 import { sectionOriginOf } from './internal/logic/section-origin';
 import { useKkShell } from './internal/logic/shell-context';
 import { useFootMeasure } from './internal/logic/use-foot-measure';
 import { useScreenStance } from './internal/logic/use-screen-stance';
+import { useShellHost } from './internal/logic/use-shell-host';
 import { KkShellActionBar } from './internal/ui/KkShellActionBar';
 import { KkShellBar } from './internal/ui/KkShellBar';
 import type { KkShellBarLead } from './internal/ui/KkShellBarLeading';
@@ -54,6 +56,7 @@ export const KkScreen: FC<KkScreenProps> = ({
 }) => {
   const { path, move, destinations, chromeHost, footHost, indexHost, barFolded } = useKkShell();
   const gate = useScreenArrivalGate();
+  const status = useShellHost();
   const { ref: actionBarRef, measured: measuredActionHeight } = useFootMeasure(
     action !== undefined || foot !== undefined,
   );
@@ -94,6 +97,7 @@ export const KkScreen: FC<KkScreenProps> = ({
               search={search}
               helpLabel={help?.label}
               thread={thread}
+              statusRef={status.hold}
             />
             <KkShellToolRow open={showsTools}>{tools}</KkShellToolRow>
           </>,
@@ -137,10 +141,12 @@ export const KkScreen: FC<KkScreenProps> = ({
       {letterIndex}
       {helpSheet}
       <ScreenArrivalContext.Provider value={gate.arrival}>
-        <KkShellEntrance path={sceneKey ?? path} move={move} bodyHeld={gate.held}>
-          <Header kind={headerKind}>{header}</Header>
-          {children}
-        </KkShellEntrance>
+        <ScreenStatusContext value={{ host: status.node }}>
+          <KkShellEntrance path={sceneKey ?? path} move={move} bodyHeld={gate.held}>
+            <Header kind={headerKind}>{header}</Header>
+            {children}
+          </KkShellEntrance>
+        </ScreenStatusContext>
       </ScreenArrivalContext.Provider>
     </KkHandoverStageContext.Provider>
   );

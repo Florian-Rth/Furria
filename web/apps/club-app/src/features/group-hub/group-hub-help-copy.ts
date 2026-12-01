@@ -1,7 +1,7 @@
 export const HUB_HELP_SPOTS = {
   usualTimes: 'help-usual-times',
   calendar: 'help-calendar',
-  acts: 'help-acts',
+  dances: 'help-dances',
   people: 'help-people',
   history: 'help-history',
 } as const;
@@ -21,10 +21,11 @@ export const HUB_HELP_COPY = {
     manage:
       'Mit „+ Training“ setzt du einen Termin an. Tag und Uhrzeit aus euren festen Zeiten sind schon eingetragen.',
   },
-  acts: {
-    title: 'Eure Auftritte',
-    text: 'Jede Karte ist ein Auftritt dieser Session: wann ihr dran seid, das nächste Training und ob die Musik zum Üben bereitliegt. Antippen öffnet Musik, Schritte und Video.',
-    manage: 'Mit „+ Neu“ legst du einen Sessionsauftritt an.',
+  dances: {
+    title: 'Übungsraum',
+    text: 'Jeder Tanz dieser Session hat eine Zeile: dein Platz, wie viele Schritte und Videos es schon gibt. Antippen öffnet Üben und Schritte, das „i“ erklärt den Übungsraum. Darunter liegen die Tänze früherer Sessionen.',
+    manage:
+      'Mit „Neu anlegen“ oder „Weiteren Tanz anlegen“ legst du einen Tanz an und verteilst gleich die Plätze – tippe die Leute in Platz-Reihenfolge an.',
   },
   people: {
     title: 'Wer dabei ist',

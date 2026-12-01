@@ -3,7 +3,6 @@ import type { FC, PropsWithChildren } from 'react';
 import type { KkTimelineRowKind } from '../timeline-paint';
 import {
   EMPTY_ROW_VARS,
-  keysTop,
   LANE_VARS,
   stepsTop,
   videosTop,
@@ -11,18 +10,17 @@ import {
   waveTop,
 } from '../timeline-paint';
 
-export type KkTimelineRowPlace = Exclude<KkTimelineRowKind, 'ruler' | 'parts'> | 'wave';
+export type KkTimelineRowPlace = Exclude<KkTimelineRowKind, 'ruler'> | 'wave';
 
 const PLACES: Record<KkTimelineRowPlace, { top: string; height: string }> = {
   wave: { top: waveTop, height: `calc(100% - ${waveTop} - ${waveBottom})` },
   steps: { top: stepsTop, height: `var(${LANE_VARS.steps})` },
   videos: { top: videosTop, height: `var(${LANE_VARS.videos})` },
-  keys: { top: keysTop, height: `var(${LANE_VARS.keys})` },
 };
 
 interface KkTimelineRowProps extends PropsWithChildren {
   row: KkTimelineRowPlace;
-  lane?: string;
+  lane: string;
   label?: string;
 }
 

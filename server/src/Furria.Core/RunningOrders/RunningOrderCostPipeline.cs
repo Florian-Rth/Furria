@@ -22,7 +22,6 @@ public sealed class RunningOrderCostPipeline
             new TightChangeoverStep(),
             RuleStep.Must(),
             RuleStep.Prefer(),
-            new SameKindStep(),
             new UnplacedStep(),
         ];
         _roomStep = new ChangeoverRoomStep();
@@ -107,7 +106,7 @@ public sealed class RunningOrderCostPipeline
     internal int RuleCostCertainAhead(PartialOrder partial)
     {
         var cost = 0;
-        foreach (var rule in Facts.SubjectRules)
+        foreach (var rule in Facts.Rules)
         {
             if (RuleVerdicts.IsCertainToBreak(rule, partial, Facts))
                 cost +=

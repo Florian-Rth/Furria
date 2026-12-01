@@ -6,22 +6,14 @@ import { LANE_VARS, stepsTop } from '../timeline-paint';
 import type { KkTimelineTickMark } from './KkTimelineTick';
 import { KkTimelineTick } from './KkTimelineTick';
 
-const DROP_LEAD_SECONDS = 0.15;
-
 interface KkTimelineTicksProps {
   ticks: readonly KkTimelineTickMark[];
   activeKey: number | null;
-  revealSeconds: number | null;
 }
 
-export const KkTimelineTicks: FC<KkTimelineTicksProps> = ({ ticks, activeKey, revealSeconds }) => {
+export const KkTimelineTicks: FC<KkTimelineTicksProps> = ({ ticks, activeKey }) => {
   const marks = ticks.map((tick) => (
-    <KkTimelineTick
-      key={tick.key}
-      tick={tick}
-      active={tick.key === activeKey}
-      dropDelay={revealSeconds === null ? null : DROP_LEAD_SECONDS + tick.from * revealSeconds}
-    />
+    <KkTimelineTick key={tick.key} tick={tick} active={tick.key === activeKey} />
   ));
 
   return (

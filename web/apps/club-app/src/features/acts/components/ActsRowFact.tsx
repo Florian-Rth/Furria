@@ -20,6 +20,12 @@ export const ActsRowFact: FC<ActsRowFactProps> = ({ act, runs }) => {
     act.cast.length === 0 ? null : (
       <KkAvatarStack initials={initials} portraits={portraits} max={FACES} />
     );
+  const kindPart =
+    act.group === null && act.actKind !== null ? (
+      <Box component="span" data-kk-fact>
+        {act.actKind.name}
+      </Box>
+    ) : null;
   const runsPart =
     runs === 0 ? null : (
       <Box component="span" data-kk-fact>
@@ -30,6 +36,7 @@ export const ActsRowFact: FC<ActsRowFactProps> = ({ act, runs }) => {
   return (
     <>
       {faces}
+      {kindPart}
       <Box component="span" data-kk-fact>
         {toCastFact(act.cast.length)}
       </Box>

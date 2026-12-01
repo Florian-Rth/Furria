@@ -14,6 +14,7 @@ interface KkVideoPictureProps {
   videoRef: RefObject<HTMLVideoElement | null>;
   mirrored: boolean;
   focus: KkVideoFocus;
+  sound?: boolean;
 }
 
 export const KkVideoPicture: FC<KkVideoPictureProps> = ({
@@ -22,6 +23,7 @@ export const KkVideoPicture: FC<KkVideoPictureProps> = ({
   videoRef,
   mirrored,
   focus,
+  sound = false,
 }) => {
   const face = {
     transform: mirrored ? 'scaleX(-1)' : 'none',
@@ -36,7 +38,7 @@ export const KkVideoPicture: FC<KkVideoPictureProps> = ({
       src={source?.video}
       poster={source?.poster}
       aria-label={label}
-      muted
+      muted={!sound}
       playsInline
       preload="auto"
       disablePictureInPicture

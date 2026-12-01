@@ -11,5 +11,4 @@ public enum RunningOrderRuleKind
     Before = 7,
     After = 8,
     Apart = 9,
-    KindSpread = 10,
 }

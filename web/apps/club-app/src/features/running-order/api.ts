@@ -28,6 +28,7 @@ import {
   WITHDRAW_LABEL,
 } from './running-order-copy';
 import type {
+  ActCreation,
   ActForm,
   ActsResponse,
   CreatedAct,
@@ -55,7 +56,7 @@ export interface ActWithdrawalInput {
 }
 
 export interface ActMutations {
-  create: UseMutationResult<CreatedAct, Error, ActForm>;
+  create: UseMutationResult<CreatedAct, Error, ActCreation>;
   update: UseMutationResult<void, Error, ActUpdateInput>;
   archive: UseMutationResult<void, Error, ActArchivedInput>;
 }
@@ -104,7 +105,7 @@ export const useActMutations = (): ActMutations => {
     request: requestActCreation,
     changes: ['act'],
     notice: {
-      success: (form: ActForm) => toActCreatedMessage(form.name),
+      success: (creation: ActCreation) => toActCreatedMessage(creation.name),
       failure: toWriteErrorMessage,
     },
   });

@@ -46,6 +46,8 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<GroupKind> GroupKinds => Set<GroupKind>();
 
+    public DbSet<GroupKindTool> GroupKindTools => Set<GroupKindTool>();
+
     public DbSet<GroupMembership> GroupMemberships => Set<GroupMembership>();
 
     public DbSet<GroupAdmin> GroupAdmins => Set<GroupAdmin>();
@@ -198,7 +200,7 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<Act> Acts => Set<Act>();
 
-    public DbSet<ActCastChange> ActCastChanges => Set<ActCastChange>();
+    public DbSet<ActKind> ActKinds => Set<ActKind>();
 
     public DbSet<FrozenCastMember> FrozenCastMembers => Set<FrozenCastMember>();
 
@@ -208,34 +210,34 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<Appearance> Appearances => Set<Appearance>();
 
-    public DbSet<AppearanceCastChange> AppearanceCastChanges => Set<AppearanceCastChange>();
-
     public DbSet<RunningOrderRule> RunningOrderRules => Set<RunningOrderRule>();
 
     public DbSet<RunningOrderSuspendedWish> RunningOrderSuspendedWishes =>
         Set<RunningOrderSuspendedWish>();
 
+    public DbSet<RunningOrderPausedKind> RunningOrderPausedKinds => Set<RunningOrderPausedKind>();
+
     public DbSet<ActSong> ActSongs => Set<ActSong>();
 
-    public DbSet<ActFinalTrack> ActFinalTracks => Set<ActFinalTrack>();
+    public DbSet<ActMusicReplacement> ActMusicReplacements => Set<ActMusicReplacement>();
 
-    public DbSet<ActFinalTrackAlignment> ActFinalTrackAlignments => Set<ActFinalTrackAlignment>();
+    public DbSet<ActStepRemoval> ActStepRemovals => Set<ActStepRemoval>();
+
+    public DbSet<ActVideoRemoval> ActVideoRemovals => Set<ActVideoRemoval>();
 
     public DbSet<ActStep> ActSteps => Set<ActStep>();
-
-    public DbSet<ActPart> ActParts => Set<ActPart>();
 
     public DbSet<ActVideo> ActVideos => Set<ActVideo>();
 
     public DbSet<Spot> Spots => Set<Spot>();
-
-    public DbSet<AppearanceSpot> AppearanceSpots => Set<AppearanceSpot>();
 
     public DbSet<Choreography> Choreographies => Set<Choreography>();
 
     public DbSet<ChoreographyVersion> ChoreographyVersions => Set<ChoreographyVersion>();
 
     public DbSet<ActCoEditor> ActCoEditors => Set<ActCoEditor>();
+
+    public DbSet<PracticePosition> PracticePositions => Set<PracticePosition>();
 
     public DbSet<BeerPot> BeerPots => Set<BeerPot>();
 

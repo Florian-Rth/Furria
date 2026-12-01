@@ -1,5 +1,5 @@
-import type { MusicSegment } from './music-timeline';
-import { timelineSecondsOf } from './music-timeline';
+import type { MusicCut } from './music-timeline';
+import { EDGE_TOLERANCE_SECONDS, timelineSecondsOf } from './music-timeline';
 import type { Choreography, Keyframe } from './studio-schemas';
 
 const FULL_TURN_DEGREES = 360;
@@ -14,6 +14,8 @@ export interface StagePoint {
 }
 
 export type KeyframeEasing = Keyframe['easing'];
+
+export const SWITCH_EASING: KeyframeEasing = 'jump';
 
 export interface TimedKeyframe {
   seconds: number;
@@ -36,7 +38,7 @@ export interface SpotPose {
 }
 
 const timedKeyframeOf = (
-  segments: readonly MusicSegment[],
+  segments: readonly MusicCut[],
   keyframe: Keyframe,
 ): TimedKeyframe | null => {
   const seconds = timelineSecondsOf(segments, {
@@ -55,17 +57,22 @@ const timedKeyframeOf = (
       };
 };
 
-export const spotPathsOf = (
-  choreography: Choreography | null,
-  segments: readonly MusicSegment[],
+export const timedPathsOf = (
+  tracks: readonly { spotId: number; keyframes: readonly Keyframe[] }[],
+  segments: readonly MusicCut[],
 ): SpotPath[] =>
-  (choreography?.tracks ?? []).map((track) => ({
+  tracks.map((track) => ({
     spotId: track.spotId,
     keyframes: track.keyframes
       .map((keyframe) => timedKeyframeOf(segments, keyframe))
       .filter((keyframe) => keyframe !== null)
       .sort((left, right) => left.seconds - right.seconds),
   }));
+
+export const spotPathsOf = (
+  choreography: Choreography | null,
+  segments: readonly MusicCut[],
+): SpotPath[] => timedPathsOf(choreography?.tracks ?? [], segments);
 
 export const easedProgress = (easing: KeyframeEasing, progress: number): number => {
   const clamped = Math.min(1, Math.max(0, progress));
@@ -81,6 +88,8 @@ export const easedProgress = (easing: KeyframeEasing, progress: number): number 
       return clamped < HALF
         ? EASE_IN_OUT_WEIGHT * clamped * clamped
         : 1 - EASE_IN_OUT_WEIGHT * (1 - clamped) * (1 - clamped);
+    case 'jump':
+      return clamped < 1 ? 0 : 1;
   }
 };
 
@@ -137,6 +146,12 @@ export const facingOnMove = (
 const isSamePlace = (left: StagePoint, right: StagePoint): boolean =>
   left.rightMetres === right.rightMetres && left.backMetres === right.backMetres;
 
+export const walksBetween = (from: TimedKeyframe, to: TimedKeyframe): boolean =>
+  to.easing !== SWITCH_EASING && (to.bend !== null || !isSamePlace(from.position, to.position));
+
+const hasSwitched = (to: TimedKeyframe, seconds: number): boolean =>
+  to.easing === SWITCH_EASING && to.seconds - seconds <= EDGE_TOLERANCE_SECONDS;
+
 const holdAt = (spotId: number, keyframe: TimedKeyframe): SpotPose => ({
   spotId,
   position: keyframe.position,
@@ -163,13 +178,18 @@ export const poseAt = (path: SpotPath, seconds: number): SpotPose | null => {
   const nextIndex = path.keyframes.findIndex((keyframe) => keyframe.seconds > seconds);
   const from = path.keyframes[nextIndex - 1] ?? first;
   const to = path.keyframes[nextIndex] ?? last;
+
+  if (hasSwitched(to, seconds)) {
+    return holdAt(path.spotId, to);
+  }
+
   const progress = easedProgress(to.easing, (seconds - from.seconds) / (to.seconds - from.seconds));
 
   return {
     spotId: path.spotId,
     position: pointOnMove(from.position, to.position, to.bend, progress),
     facingDegrees: facingOnMove(from.facingDegrees, to.facingDegrees, progress),
-    moving: to.bend !== null || !isSamePlace(from.position, to.position),
+    moving: walksBetween(from, to),
   };
 };
 

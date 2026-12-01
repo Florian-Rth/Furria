@@ -67,6 +67,7 @@ export const GroupHubSchema = z.object({
   foundedYear: z.number().int().nullable(),
   tone: GroupToneSchema.nullable(),
   icon: ReceivedClubIconSchema,
+  hasRehearsalRoom: z.boolean(),
   usualTrainingTimes: z.array(UsualTrainingTimeSchema),
   admins: z.array(GroupDetailAdminSchema),
   members: z.array(GroupDetailMemberSchema),
@@ -233,3 +234,21 @@ export const GroupCalendarResponseSchema = z.object({
   entries: z.array(GroupCalendarEntrySchema),
 });
 export type GroupCalendarResponse = z.infer<typeof GroupCalendarResponseSchema>;
+
+export const GroupDanceSchema = z.object({
+  actId: z.number().int(),
+  name: z.string(),
+  sessionYear: z.number().int(),
+  archived: z.boolean(),
+  viewerSpot: z.number().int().nullable(),
+  stepCount: z.number().int(),
+  videoCount: z.number().int(),
+});
+export type GroupDance = z.infer<typeof GroupDanceSchema>;
+
+export const GroupDancesSchema = z.object({
+  relevantSessionYear: z.number().int(),
+  current: z.array(GroupDanceSchema),
+  earlier: z.array(GroupDanceSchema),
+});
+export type GroupDances = z.infer<typeof GroupDancesSchema>;

@@ -4,9 +4,10 @@ using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Application.Studio;
 using Furria.Core.Club;
-using Furria.Core.RunningOrders;
-using Furria.Core.Studio;
+using Furria.Core.Groups;
+using Furria.Core.Ties;
 using Furria.Infrastructure.Authorization;
+using Furria.Infrastructure.Groups;
 using Furria.Infrastructure.Persistence;
 using Furria.Infrastructure.RunningOrders;
 using Microsoft.EntityFrameworkCore;
@@ -16,11 +17,14 @@ namespace Furria.Infrastructure.Studio;
 public sealed class ActStudioService
 {
     private const string NoTieMessage = "Dieser Auftritt gehört nicht zu deinen Gruppen.";
-    private const string NotGroupAdminMessage =
-        "Mitbearbeiter ernennt nur die Leitung der Gruppe des Auftritts.";
-    private const string NotInCastMessage = "Mitbearbeiten kann nur, wer im Auftritt mitmacht.";
+    private const string NotCoEditorGranterMessage =
+        "Mitbearbeiter ernennt nur die Leitung der Gruppe oder wer alle Tänze bearbeiten darf.";
+    private const string NotInGroupMessage =
+        "Mitbearbeiten kann nur, wer in der Gruppe des Auftritts ist.";
     private const string NoCoEditorMessage = "Diese Person bearbeitet den Auftritt nicht mit.";
     private const string UnknownGroupMessage = "Diese Gruppe gibt es nicht.";
+    private const string NoPersonMessage = "Dieser Zugang gehört zu keiner Person.";
+    private const string UnknownStepMessage = "Diesen Schritt gibt es im Auftritt nicht.";
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
@@ -28,6 +32,7 @@ public sealed class ActStudioService
     private readonly ActGlanceReader _glances;
     private readonly ActStudioGate _gate;
     private readonly ActAccess _actAccess;
+    private readonly GroupTools _groupTools;
     private readonly PermissionAuthorizer _authorizer;
     private readonly TimeProvider _timeProvider;
 
@@ -38,6 +43,7 @@ public sealed class ActStudioService
         ActGlanceReader glances,
         ActStudioGate gate,
         ActAccess actAccess,
+        GroupTools groupTools,
         PermissionAuthorizer authorizer,
         TimeProvider timeProvider
     )
@@ -48,6 +54,7 @@ public sealed class ActStudioService
         _glances = glances;
         _gate = gate;
         _actAccess = actAccess;
+        _groupTools = groupTools;
         _authorizer = authorizer;
         _timeProvider = timeProvider;
     }
@@ -58,14 +65,17 @@ public sealed class ActStudioService
         CancellationToken ct
     )
     {
-        var act = await _gate.ActAsync(actId, ct);
-        if (act is null)
-            return Result<ActStudioDetails>.NotFound(ActStudioGate.UnknownActMessage);
+        var studioAct = await _gate.StudioActAsync(actId, ct);
+        if (!studioAct.IsSuccess)
+            return Result<ActStudioDetails>.Carrying(studioAct);
 
+        var act = studioAct.Value;
         var editorship = await _gate.EditorshipOfAsync(accountId, act, ct);
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
-        var canEditSettings = scope is not null && scope.Covers(act.Group?.GroupId);
-        var seesStudio = editorship.InCast || editorship.LeadsGroup;
+        var canEditSettings =
+            scope is not null
+            && scope.Covers(new ActPlace(act.Group?.GroupId, act.HasRehearsalRoom));
+        var seesStudio = editorship.SeesStudio;
         var editable = ActStudioGate.IsEditable(act);
         if (!seesStudio && !canEditSettings && !await BelongsToGroupAsync(accountId, act, ct))
             return Result<ActStudioDetails>.Forbidden(NoTieMessage);
@@ -84,13 +94,47 @@ public sealed class ActStudioService
                     InCast = editorship.InCast,
                     CanEditSettings = !act.IsClosed && canEditSettings,
                     CanEditStudio = editable && editorship.MayEditStudio,
-                    CanGrantCoEditors = editable && editorship.LeadsGroup,
-                    CanMarkAttendance = editable && editorship.LeadsGroup,
+                    CanGrantCoEditors = editable && editorship.MayGrantCoEditors,
+                    PracticeStepId = seesStudio
+                        ? await PracticeStepIdOfAsync(editorship.PersonId, act.ActId, ct)
+                        : null,
                 },
-                CoEditors = seesStudio ? await CoEditorsOfAsync(actId, ct) : [],
+                CoEditors = seesStudio ? await CoEditorsOfAsync(act, ct) : [],
+                GroupLeadIds = seesStudio ? await GroupLeadIdsOfAsync(act, ct) : [],
                 Content = seesStudio ? await _reader.ContentOfAsync(act, ct) : null,
             }
         );
+    }
+
+    public async Task<Result> SavePracticePositionAsync(
+        int accountId,
+        SavePracticePositionCommand command,
+        CancellationToken ct
+    )
+    {
+        var act = await _gate.StudioActAsync(command.ActId, ct);
+        if (!act.IsSuccess)
+            return Result.Carrying(act);
+
+        var practiser = await _gate.PractiserOfAsync(accountId, act.Value, ct);
+        if (!practiser.SeesStudio)
+            return Result.Forbidden(NoTieMessage);
+        if (practiser.PersonId is not { } personId)
+            return Result.Forbidden(NoPersonMessage);
+
+        var saved = await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO practice_position (person_id, act_id, step_id)
+            SELECT {personId}, step.act_id, step.id
+            FROM act_step step
+            WHERE step.id = {command.StepId} AND step.act_id = {command.ActId}
+            FOR KEY SHARE OF step
+            ON CONFLICT (person_id, act_id) DO UPDATE SET step_id = excluded.step_id
+            """,
+            ct
+        );
+
+        return saved == 0 ? Result.NotFound(UnknownStepMessage) : Result.Success();
     }
 
     public async Task<Result> GrantCoEditorAsync(
@@ -99,15 +143,15 @@ public sealed class ActStudioService
         CancellationToken ct
     )
     {
-        var act = await _gate.ActAsync(command.ActId, ct);
-        if (act is null)
-            return Result.NotFound(ActStudioGate.UnknownActMessage);
-        if (!await _gate.LeadsGroupAsync(accountId, act, ct))
-            return Result.Forbidden(NotGroupAdminMessage);
-        if (ActStudioGate.ReadOnlyRefusalOf(act) is { } refused)
+        var act = await _gate.StudioActAsync(command.ActId, ct);
+        if (!act.IsSuccess)
+            return Result.Carrying(act);
+        if (!await _gate.MayGrantCoEditorsAsync(accountId, act.Value, ct))
+            return Result.Forbidden(NotCoEditorGranterMessage);
+        if (ActStudioGate.ReadOnlyRefusalOf(act.Value) is { } refused)
             return refused;
-        if (act.Cast.All(member => member.PersonId != command.PersonId))
-            return Result.Conflict(NotInCastMessage);
+        if (act.Value.Cast.All(member => member.PersonId != command.PersonId))
+            return Result.Conflict(NotInGroupMessage);
 
         var grantedBy = await _authorizer.ActivePersonIdAsync(accountId, ct);
         var grantedAt = _timeProvider.GetUtcNow();
@@ -129,12 +173,12 @@ public sealed class ActStudioService
         CancellationToken ct
     )
     {
-        var act = await _gate.ActAsync(command.ActId, ct);
-        if (act is null)
-            return Result.NotFound(ActStudioGate.UnknownActMessage);
-        if (!await _gate.LeadsGroupAsync(accountId, act, ct))
-            return Result.Forbidden(NotGroupAdminMessage);
-        if (ActStudioGate.ReadOnlyRefusalOf(act) is { } refused)
+        var act = await _gate.StudioActAsync(command.ActId, ct);
+        if (!act.IsSuccess)
+            return Result.Carrying(act);
+        if (!await _gate.MayGrantCoEditorsAsync(accountId, act.Value, ct))
+            return Result.Forbidden(NotCoEditorGranterMessage);
+        if (ActStudioGate.ReadOnlyRefusalOf(act.Value) is { } refused)
             return refused;
 
         var revoked = await _dbContext
@@ -159,21 +203,24 @@ public sealed class ActStudioService
         var viewer = new ActGlanceViewer(
             personId.Value,
             await _authorizer.AdministeredGroupIdsAsync(accountId, ct),
-            await CoEditedActIdsAsync(personId.Value, ct),
             today,
             ClubSession.RelevantYearOf(today)
         );
+        var rehearsalRoomGroupIds = _groupTools.GroupIdsWith(GroupTool.RehearsalRoom);
         var acts = await _catalogue.ActsOnAsync(
             act =>
                 act.SessionYear == viewer.SessionYear
                 && act.ArchivedAt == null
+                && act.GroupId != null
+                && rehearsalRoomGroupIds.Contains(act.GroupId.Value)
                 && (
-                    viewer.CoEditedActIds.Contains(act.Id)
-                    || (act.GroupId != null && viewer.LedGroupIds.Contains(act.GroupId.Value))
-                    || act.CastChanges.Any(change => change.PersonId == viewer.PersonId)
-                    || _dbContext.GroupMemberships.Any(membership =>
-                        membership.GroupId == act.GroupId && membership.PersonId == viewer.PersonId
-                    )
+                    viewer.LedGroupIds.Contains(act.GroupId.Value)
+                    || _dbContext
+                        .GroupMemberships.Where(Conferring.GroupMemberships(today))
+                        .Any(membership =>
+                            membership.GroupId == act.GroupId
+                            && membership.PersonId == viewer.PersonId
+                        )
                 ),
             today,
             ct
@@ -186,53 +233,53 @@ public sealed class ActStudioService
         );
     }
 
-    public async Task<Result<GroupActsDetails>> GetGroupActsAsync(
+    public async Task<Result<GroupDancesDetails>> GetGroupDancesAsync(
         int accountId,
         int groupId,
         CancellationToken ct
     )
     {
         if (!await _dbContext.Groups.AnyAsync(group => group.Id == groupId, ct))
-            return Result<GroupActsDetails>.NotFound(UnknownGroupMessage);
+            return Result<GroupDancesDetails>.NotFound(UnknownGroupMessage);
+        if (!await _groupTools.HasAsync(groupId, GroupTool.RehearsalRoom, ct))
+            return Result<GroupDancesDetails>.NotFound(ActStudioGate.NoRehearsalRoomMessage);
 
         var scope = await _actAccess.ScopeOfAsync(accountId, ct);
-        var manages = scope?.Covers(groupId) == true;
+        var manages = scope?.Covers(new ActPlace(groupId, HasRehearsalRoom: true)) == true;
         var mayLook =
             manages || await _authorizer.IsGroupMemberOrAdminAsync(accountId, groupId, ct);
         if (!mayLook)
-            return Result<GroupActsDetails>.Forbidden(NoTieMessage);
+            return Result<GroupDancesDetails>.Forbidden(NoTieMessage);
 
         var personId = await _authorizer.ActivePersonIdAsync(accountId, ct);
-        var today = ClubClock.Today(_timeProvider);
-        var acts = await _catalogue.ActsOnAsync(
-            act =>
+        var dances = await _dbContext
+            .Acts.AsNoTracking()
+            .Where(act =>
                 act.GroupId == groupId
                 && act.SessionYear != null
-                && (manages || act.ArchivedAt == null),
-            today,
-            ct
-        );
-
-        return Result<GroupActsDetails>.Success(
-            new GroupActsDetails
+                && (manages || act.ArchivedAt == null)
+            )
+            .Select(act => new GroupDanceSummary
             {
-                RelevantSessionYear = ClubSession.RelevantYearOf(today),
-                Acts =
-                [
-                    .. acts.OrderByDescending(act => act.SessionYear)
-                        .Select(act => new GroupActSummary
-                        {
-                            ActId = act.ActId,
-                            Name = act.Name,
-                            Kind = act.Kind,
-                            SessionYear = act.SessionYear!.Value,
-                            IsClosed = act.IsClosed,
-                            IsArchived = act.IsArchived,
-                            CastSize = act.Cast.Count,
-                            ViewerInCast = act.Cast.Any(member => member.PersonId == personId),
-                        }),
-                ],
-            }
+                ActId = act.Id,
+                Name = act.Name,
+                SessionYear = act.SessionYear!.Value,
+                IsArchived = act.ArchivedAt != null,
+                ViewerSpot = _dbContext
+                    .Spots.Where(spot =>
+                        spot.ActId == act.Id && spot.PersonId != null && spot.PersonId == personId
+                    )
+                    .Select(spot => (int?)spot.Number)
+                    .FirstOrDefault(),
+                StepCount = _dbContext.ActSteps.Count(step => step.ActId == act.Id),
+                VideoCount = _dbContext.ActVideos.Count(video =>
+                    video.ActId == act.Id && video.StartSourceMediaItemId != null
+                ),
+            })
+            .ToListAsync(ct);
+
+        return Result<GroupDancesDetails>.Success(
+            BySession(dances, ClubSession.RelevantYearOf(ClubClock.Today(_timeProvider)))
         );
     }
 
@@ -244,36 +291,87 @@ public sealed class ActStudioService
         act.Group is { } group
         && await _authorizer.IsGroupMemberOrAdminAsync(accountId, group.GroupId, ct);
 
-    private async Task<List<int>> CoEditedActIdsAsync(int personId, CancellationToken ct) =>
-        await _dbContext
-            .ActCoEditors.Where(editor => editor.PersonId == personId)
-            .Select(editor => editor.ActId)
-            .ToListAsync(ct);
+    private async Task<int?> PracticeStepIdOfAsync(
+        int? personId,
+        int actId,
+        CancellationToken ct
+    ) =>
+        personId is { } id
+            ? await _dbContext
+                .PracticePositions.Where(position =>
+                    position.PersonId == id && position.ActId == actId
+                )
+                .Select(position => (int?)position.StepId)
+                .SingleOrDefaultAsync(ct)
+            : null;
+
+    private async Task<IReadOnlyList<int>> GroupLeadIdsOfAsync(
+        ActSummary act,
+        CancellationToken ct
+    ) =>
+        act.Group is { } group
+            ? await _dbContext
+                .GroupAdmins.AsNoTracking()
+                .Where(Conferring.GroupAdmins(ClubClock.Today(_timeProvider)))
+                .Where(admin => admin.GroupId == group.GroupId)
+                .Select(admin => admin.PersonId)
+                .Distinct()
+                .Order()
+                .ToListAsync(ct)
+            : [];
 
     private async Task<IReadOnlyList<ActCoEditorDetails>> CoEditorsOfAsync(
-        int actId,
+        ActSummary act,
         CancellationToken ct
     )
     {
         var grants = await _dbContext
             .ActCoEditors.AsNoTracking()
-            .Where(editor => editor.ActId == actId)
+            .Where(editor => editor.ActId == act.ActId)
             .ToDictionaryAsync(editor => editor.PersonId, editor => editor.GrantedAt, ct);
-        var persons = await _catalogue.PersonsInNameOrderAsync(grants.Keys, ct);
 
         return
         [
-            .. persons.Select(person => new ActCoEditorDetails
-            {
-                Person = person,
-                GrantedAt = grants[person.PersonId],
-            }),
+            .. act
+                .Cast.Where(member => grants.ContainsKey(member.PersonId))
+                .Select(member => new ActCoEditorDetails
+                {
+                    Person = member,
+                    GrantedAt = grants[member.PersonId],
+                }),
         ];
     }
 
     [Pure]
+    private static GroupDancesDetails BySession(
+        IReadOnlyList<GroupDanceSummary> dances,
+        int relevantSessionYear
+    ) =>
+        new()
+        {
+            RelevantSessionYear = relevantSessionYear,
+            Current =
+            [
+                .. dances
+                    .Where(dance => IsCurrent(dance, relevantSessionYear))
+                    .OrderBy(dance => dance.SessionYear)
+                    .ThenBy(dance => dance.ActId),
+            ],
+            Earlier =
+            [
+                .. dances
+                    .Where(dance => !IsCurrent(dance, relevantSessionYear))
+                    .OrderByDescending(dance => dance.SessionYear)
+                    .ThenBy(dance => dance.ActId),
+            ],
+        };
+
+    [Pure]
+    private static bool IsCurrent(GroupDanceSummary dance, int relevantSessionYear) =>
+        !dance.IsArchived && dance.SessionYear >= relevantSessionYear;
+
+    [Pure]
     private static bool Involves(ActSummary act, ActGlanceViewer viewer) =>
-        viewer.CoEditedActIds.Contains(act.ActId)
-        || (act.Group is { } group && viewer.LedGroupIds.Contains(group.GroupId))
+        (act.Group is { } group && viewer.LedGroupIds.Contains(group.GroupId))
         || act.Cast.Any(member => member.PersonId == viewer.PersonId);
 }

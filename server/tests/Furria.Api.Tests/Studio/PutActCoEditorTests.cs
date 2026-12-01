@@ -21,18 +21,34 @@ public sealed class PutActCoEditorTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_Refuse_When_ThePersonIsNotInTheCast()
+    public async Task Should_Refuse_When_ThePersonIsNotInTheGroup()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
-        var actId = await GardetanzAsync(ctx, ct, removed: [ctx.Identity.People.IdOf(Ben)]);
+        var actId = await GardetanzAsync(ctx, ct);
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
 
         var response = await admin.PUTAsync<PutActCoEditor, PutActCoEditorRequest>(
-            new() { ActId = actId, PersonId = ctx.Identity.People.IdOf(Ben) }
+            new() { ActId = actId, PersonId = ctx.Identity.People.IdOf(Clara) }
         );
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnNotFound_When_TheRehearsalRoomWasSwitchedOff()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        await SwitchRehearsalRoomAsync(ctx, on: false, ct);
+
+        var response = await admin.PUTAsync<PutActCoEditor, PutActCoEditorRequest>(
+            new() { ActId = actId, PersonId = ctx.Identity.People.IdOf(Anna) }
+        );
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -48,5 +64,24 @@ public sealed class PutActCoEditorTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_GrantCoEditing_When_TheGranterMayEditEveryGroupsDances()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+
+        var response = await clara.PUTAsync<PutActCoEditor, PutActCoEditorRequest>(
+            new() { ActId = actId, PersonId = ctx.Identity.People.IdOf(Anna) }
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(
+            ["Anna"],
+            (await StudioOfAsync(clara, actId)).CoEditors.Select(person => person.FirstName)
+        );
     }
 }

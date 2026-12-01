@@ -4,6 +4,7 @@ using Furria.Api.Authorization;
 using Furria.Api.Results;
 using Furria.Application.Authorization;
 using Furria.Application.Groups;
+using Furria.Core.Groups;
 using Furria.Infrastructure.Groups;
 
 namespace Furria.Api.Endpoints.Groups;
@@ -36,7 +37,7 @@ public sealed class PostGroupKind : Endpoint<PostGroupKindRequest, PostGroupKind
     }
 
     private static GroupKindCreateCommand ToCommand(PostGroupKindRequest req) =>
-        new() { Name = req.Name };
+        new() { Name = req.Name, Tools = req.Tools };
 
     private static PostGroupKindResponse ToResponse(int groupKindId) =>
         new() { GroupKindId = groupKindId };
@@ -45,6 +46,8 @@ public sealed class PostGroupKind : Endpoint<PostGroupKindRequest, PostGroupKind
 public sealed record PostGroupKindRequest
 {
     public required string Name { get; init; }
+
+    public required IReadOnlyList<GroupTool> Tools { get; init; }
 }
 
 public sealed class PostGroupKindValidator : Validator<PostGroupKindRequest>
@@ -52,6 +55,11 @@ public sealed class PostGroupKindValidator : Validator<PostGroupKindRequest>
     public PostGroupKindValidator()
     {
         RuleFor(request => request.Name).NotEmpty().MaximumLength(GroupLimits.KindNameLength);
+        RuleFor(request => request.Tools)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(tools => tools.Distinct().Count() == tools.Count);
+        RuleForEach(request => request.Tools).IsInEnum();
     }
 }
 

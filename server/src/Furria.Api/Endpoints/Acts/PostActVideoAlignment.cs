@@ -47,6 +47,7 @@ public sealed class PostActVideoAlignment
             {
                 StartSeconds = result.Value.StartSeconds,
                 Confidence = result.Value.Confidence,
+                NeedsCheck = result.Value.NeedsCheck,
             },
             cancellation: ct
         );
@@ -76,4 +77,6 @@ public sealed record PostActVideoAlignmentResponse
     public required double StartSeconds { get; init; }
 
     public required double Confidence { get; init; }
+
+    public required bool NeedsCheck { get; init; }
 }

@@ -27,6 +27,32 @@ public sealed class GroupKindExpectations
                 Assert.Equal(archivedOn, (await SingleAsync(dbContext, ct)).ArchivedOn)
         );
 
+    public Expected ToHaveTools(params GroupTool[] tools) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    tools.Order(),
+                    (
+                        await dbContext
+                            .GroupKindTools.AsNoTracking()
+                            .Where(row => row.GroupKindId == _groupKindId)
+                            .Select(row => row.Tool)
+                            .ToListAsync(ct)
+                    ).Order()
+                )
+        );
+
+    public Expected ToHaveActKind(string name, DateOnly? archivedOn = null) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var mirror = await dbContext
+                    .ActKinds.AsNoTracking()
+                    .SingleAsync(row => row.GroupKindId == _groupKindId, ct);
+                Assert.Equal((name, archivedOn), (mirror.Name, mirror.ArchivedOn));
+            }
+        );
+
     public Expected ToBeOpen() =>
         _expected.Enqueue(
             async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).ArchivedOn)

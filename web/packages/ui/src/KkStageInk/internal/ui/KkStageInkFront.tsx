@@ -2,6 +2,7 @@ import type { Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
 import { kkTokens } from '../../../tokens';
+import { SMALL_FIELD } from '../../stage-ink-density';
 
 const palette = (theme: Theme) => (theme.vars ?? theme).palette;
 
@@ -25,6 +26,7 @@ export const KkStageInkFront: FC<KkStageInkFrontProps> = ({ text }) => (
       textAlign: 'center',
       color: palette(theme).text.secondary,
       backgroundColor: `color-mix(in srgb, ${palette(theme).background.default} 70%, transparent)`,
+      [SMALL_FIELD]: { display: 'none' },
     })}
   >
     {text}

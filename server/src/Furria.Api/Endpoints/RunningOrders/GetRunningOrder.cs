@@ -44,6 +44,7 @@ public sealed class GetRunningOrder : Endpoint<GetRunningOrderRequest, GetRunnin
             Lines = [.. details.Lines.Select(RunningOrderLineDto.From)],
             Rules = [.. details.Rules.Select(RunningOrderRuleDto.From)],
             ActWishes = [.. details.ActWishes.Select(RunningOrderActWishDto.From)],
+            SpreadKinds = [.. details.SpreadKinds.Select(RunningOrderSpreadKindDto.From)],
             Findings = [.. details.Findings.Select(RunningOrderFindingDto.From)],
         };
 }
@@ -77,6 +78,8 @@ public sealed record GetRunningOrderResponse
     public required IReadOnlyList<RunningOrderRuleDto> Rules { get; init; }
 
     public required IReadOnlyList<RunningOrderActWishDto> ActWishes { get; init; }
+
+    public required IReadOnlyList<RunningOrderSpreadKindDto> SpreadKinds { get; init; }
 
     public required IReadOnlyList<RunningOrderFindingDto> Findings { get; init; }
 }

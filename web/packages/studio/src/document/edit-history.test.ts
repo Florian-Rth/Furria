@@ -9,6 +9,7 @@ import {
   gestureStarted,
   rebased,
   redone,
+  savedUpTo,
   undone,
 } from './edit-history';
 import type { StudioChange } from './studio-changes';
@@ -18,16 +19,20 @@ const document = (patch: Partial<StudioDocument>): StudioDocument => ({
   songOrder: [],
   songs: {},
   steps: {
-    1: { startSeconds: 0, name: 'Auftakt' },
-    2: { startSeconds: 8, name: '' },
-    3: { startSeconds: 16, name: '' },
+    1: {
+      startSeconds: 0,
+      endSeconds: 8,
+      name: 'Auftakt',
+      startNeedsCheck: false,
+      endNeedsCheck: false,
+    },
+    2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: false, endNeedsCheck: false },
+    3: { startSeconds: 16, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: {},
   spotOrder: [],
   spots: {},
   tracks: {},
-  videos: { 5: { name: 'Probe', startSeconds: 2, clipStartSeconds: 0, clipEndSeconds: 30 } },
-  finalTracks: {},
+  videos: { 5: { name: 'Probe', startSeconds: 2, needsCheck: false } },
   ...patch,
 });
 
@@ -35,7 +40,6 @@ const move = (atSeconds: number): StudioChange => ({
   kind: 'stepMove',
   stepId: 2,
   atSeconds,
-  lengthSeconds: 40,
 });
 
 const applied = (
@@ -71,7 +75,7 @@ describe('edited', () => {
         'start',
         move(9),
         move(10),
-        { kind: 'stepRemove', stepId: 3 } as const,
+        { kind: 'stepDelete', stepId: 3 } as const,
         'end',
       ] as const,
       undos: 1,
@@ -85,7 +89,7 @@ describe('edited', () => {
 describe('undone and redone', () => {
   it('restores the document and redoes it', () => {
     const start = editStateOf(document({}));
-    const moved = applied(start, [move(9), { kind: 'stepRemove', stepId: 3 }], 0);
+    const moved = applied(start, [move(9), { kind: 'stepDelete', stepId: 3 }], 0);
     const back = undone(undone(moved));
     const again = redone(back);
 
@@ -112,18 +116,54 @@ describe('rebased', () => {
     );
     const theirs = document({
       steps: {
-        1: { startSeconds: 0, name: 'Auftakt' },
-        2: { startSeconds: 8, name: 'Ihr Name' },
-        3: { startSeconds: 16, name: 'Ihr' },
+        1: {
+          startSeconds: 0,
+          endSeconds: 8,
+          name: 'Auftakt',
+          startNeedsCheck: false,
+          endNeedsCheck: false,
+        },
+        2: {
+          startSeconds: 8,
+          endSeconds: 16,
+          name: 'Ihr Name',
+          startNeedsCheck: false,
+          endNeedsCheck: false,
+        },
+        3: {
+          startSeconds: 16,
+          endSeconds: 40,
+          name: 'Ihr',
+          startNeedsCheck: false,
+          endNeedsCheck: false,
+        },
       },
     });
 
     const result = rebased(mine, theirs, 'replayPending');
 
     expect(result.state.document.steps).toEqual({
-      1: { startSeconds: 0, name: 'Auftakt' },
-      2: { startSeconds: 9, name: 'Ihr Name' },
-      3: { startSeconds: 16, name: 'Mein' },
+      1: {
+        startSeconds: 0,
+        endSeconds: 9,
+        name: 'Auftakt',
+        startNeedsCheck: false,
+        endNeedsCheck: false,
+      },
+      2: {
+        startSeconds: 9,
+        endSeconds: 16,
+        name: 'Ihr Name',
+        startNeedsCheck: false,
+        endNeedsCheck: false,
+      },
+      3: {
+        startSeconds: 16,
+        endSeconds: 40,
+        name: 'Mein',
+        startNeedsCheck: false,
+        endNeedsCheck: false,
+      },
     });
   });
 
@@ -138,8 +178,20 @@ describe('rebased', () => {
     );
     const withoutStepThree = document({
       steps: {
-        1: { startSeconds: 0, name: 'Auftakt' },
-        2: { startSeconds: 8, name: '' },
+        1: {
+          startSeconds: 0,
+          endSeconds: 8,
+          name: 'Auftakt',
+          startNeedsCheck: false,
+          endNeedsCheck: false,
+        },
+        2: {
+          startSeconds: 8,
+          endSeconds: 16,
+          name: '',
+          startNeedsCheck: false,
+          endNeedsCheck: false,
+        },
       },
     });
 
@@ -150,17 +202,28 @@ describe('rebased', () => {
     ]);
   });
 
-  it('keeps spots and songs someone else added in the replayed order', () => {
+  it.each<[string, number, number, number]>([
+    ['drops an undo step that would cut into the half split off meanwhile', 0, 15, 1],
+    ['keeps an undo step that stays clear of the other half', 2, 20, 0],
+  ])('%s', (_, startSeconds, endSeconds, dropped) => {
+    const song = { mediaItemId: 3, firstBeatSeconds: null, tempoBpm: null };
     const mine = edited(
-      editStateOf(document({ spotOrder: [1], spots: { 1: { person: null } } })),
-      { kind: 'spotAdd', spotId: -1 },
+      editStateOf(
+        document({ songOrder: [1], songs: { 1: { ...song, startSeconds: 0, endSeconds: 20 } } }),
+      ),
+      { kind: 'songSettings', songId: 1, ...song, startSeconds, endSeconds },
       0,
     );
-    const theirs = document({
-      spotOrder: [1, 2],
-      spots: { 1: { person: null }, 2: { person: null } },
+    const split = document({
+      songOrder: [1, 2],
+      songs: {
+        1: { ...song, startSeconds, endSeconds: 12 },
+        2: { ...song, startSeconds: 12, endSeconds },
+      },
     });
 
-    expect(rebased(mine, theirs, 'replayPending').state.document.spotOrder).toEqual([1, -1, 2]);
+    expect(
+      rebased(savedUpTo(mine, mine.pending.length), split, 'replayPending').droppedUndoSteps,
+    ).toBe(dropped);
   });
 });

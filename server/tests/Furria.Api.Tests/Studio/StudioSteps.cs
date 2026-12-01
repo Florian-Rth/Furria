@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Acts;
+using Furria.Api.Endpoints.Groups;
 using Furria.Api.Tests.Media;
+using Furria.Core.Groups;
 using Furria.Core.RunningOrders;
 using Furria.Core.Studio;
 using Furria.Tests.Common.Builder;
@@ -21,21 +23,61 @@ internal static class StudioSteps
     internal static async Task<int> GardetanzAsync(
         SeededContext ctx,
         CancellationToken ct,
-        IReadOnlyList<int>? added = null,
-        IReadOnlyList<int>? removed = null,
         string name = "Gardetanz"
     )
     {
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
 
-        return await CreateActAsync(
-            admin,
-            name,
-            ctx.Groups.Groups.IdOf(Garde),
-            ActKind.Dance,
-            added: added,
-            removed: removed
+        return await CreateActAsync(admin, name, ctx.Groups.Groups.IdOf(Garde));
+    }
+
+    internal static async Task<HttpResponseMessage> StudioResponseOfAsync(
+        HttpClient client,
+        int actId
+    ) =>
+        (
+            await client.GETAsync<GetActStudio, GetActStudioRequest, GetActStudioResponse>(
+                new() { ActId = actId }
+            )
+        ).Response;
+
+    internal static async Task SwitchRehearsalRoomAsync(
+        SeededContext ctx,
+        bool on,
+        CancellationToken ct
+    )
+    {
+        var manager = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var response = await manager.PUTAsync<PutGroupKind, PutGroupKindRequest>(
+            new()
+            {
+                GroupKindId = ctx.Groups.GroupKinds.IdOf(DanceKind),
+                Name = "Tanz",
+                Tools = on ? [GroupTool.RehearsalRoom] : [],
+            }
         );
+        response.EnsureSuccessStatusCode();
+    }
+
+    internal static async Task MoveGroupToKindAsync(
+        HttpClient groupAdmin,
+        int groupId,
+        int groupKindId
+    )
+    {
+        var response = await groupAdmin.PUTAsync<PutGroupInfo, PutGroupInfoRequest>(
+            new()
+            {
+                GroupId = groupId,
+                Description = "",
+                IsRecruiting = false,
+                GroupKindId = groupKindId,
+                FoundedYear = null,
+                Tone = null,
+                Icon = null,
+            }
+        );
+        response.EnsureSuccessStatusCode();
     }
 
     internal static async Task<GetActStudioResponse> StudioOfAsync(HttpClient client, int actId)
@@ -89,55 +131,106 @@ internal static class StudioSteps
         HttpClient client,
         int actId,
         int songId,
-        params (double Start, double End)[] pieces
+        double startSeconds,
+        double endSeconds
+    ) => CutSongAsync(client, actId, songId, (startSeconds, endSeconds), (null, null));
+
+    internal static Task<HttpResponseMessage> CutSongAsync(
+        HttpClient client,
+        int actId,
+        int songId,
+        (double Start, double End) cut,
+        (double? FirstBeatSeconds, double? TempoBpm) beat
     ) =>
         client.PUTAsync<PutActSong, PutActSongRequest>(
             new()
             {
                 ActId = actId,
                 SongId = songId,
-                Pieces = PiecesOf(pieces),
-                FirstBeatSeconds = null,
-                TempoBpm = null,
+                StartSeconds = cut.Start,
+                EndSeconds = cut.End,
+                FirstBeatSeconds = beat.FirstBeatSeconds,
+                TempoBpm = beat.TempoBpm,
             }
         );
 
-    internal static IReadOnlyList<SongPieceDataDto> PiecesOf(
-        params (double Start, double End)[] pieces
-    ) =>
-        [
-            .. pieces.Select(piece => new SongPieceDataDto
+    internal static async Task<(HttpResponseMessage Response, int SongId)> SplitSongAsync(
+        HttpClient client,
+        int actId,
+        int songId,
+        double atSeconds
+    )
+    {
+        var (response, result) = await client.POSTAsync<
+            PostActSongSplit,
+            PostActSongSplitRequest,
+            PostActSongSplitResponse
+        >(
+            new()
             {
-                StartSeconds = piece.Start,
-                EndSeconds = piece.End,
-            }),
+                ActId = actId,
+                SongId = songId,
+                AtSeconds = atSeconds,
+            }
+        );
+
+        return (response, response.IsSuccessStatusCode ? result.SongId : 0);
+    }
+
+    internal static async Task<
+        IReadOnlyList<(int MediaItemId, double Start, double End)>
+    > SongCutsOfAsync(HttpClient client, int actId) =>
+        [
+            .. (await StudioOfAsync(client, actId))
+                .Studio!.Songs.OrderBy(song => song.Position)
+                .ThenBy(song => song.SongId)
+                .Select(song => (song.MediaItemId, song.StartSeconds, song.EndSeconds)),
         ];
 
     internal static async Task<int> AddSpotAsync(HttpClient client, int actId)
     {
-        var (response, result) = await client.POSTAsync<
-            PostActSpot,
-            PostActSpotRequest,
-            PostActSpotResponse
-        >(new() { ActId = actId });
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var spots = await SpotsOfAsync(client, actId);
+        var response = await HoldSpotsAsync(
+            client,
+            actId,
+            [.. spots.Select(spot => spot.Person?.PersonId), null]
+        );
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
-        return result.SpotId;
+        return (await SpotsOfAsync(client, actId))[^1].SpotId;
     }
 
-    internal static Task<HttpResponseMessage> AssignSpotAsync(
+    internal static async Task<HttpResponseMessage> AssignSpotAsync(
         HttpClient client,
         int actId,
         int spotId,
         int? personId
+    )
+    {
+        var spots = await SpotsOfAsync(client, actId);
+
+        return await HoldSpotsAsync(
+            client,
+            actId,
+            [.. spots.Select(spot => HolderAfterAssigning(spot, spotId, personId))]
+        );
+    }
+
+    private static int? HolderAfterAssigning(StudioSpotDto spot, int spotId, int? personId) =>
+        spot.SpotId == spotId ? personId : spot.Person?.PersonId;
+
+    private static async Task<IReadOnlyList<StudioSpotDto>> SpotsOfAsync(
+        HttpClient client,
+        int actId
+    ) => [.. (await StudioOfAsync(client, actId)).Studio!.Spots.OrderBy(spot => spot.Number)];
+
+    internal static Task<HttpResponseMessage> HoldSpotsAsync(
+        HttpClient client,
+        int actId,
+        IReadOnlyList<int?> holderIds
     ) =>
-        client.PUTAsync<PutActSpot, PutActSpotRequest>(
-            new()
-            {
-                ActId = actId,
-                SpotId = spotId,
-                PersonId = personId,
-            }
+        client.PUTAsync<PutActSpots, PutActSpotsRequest>(
+            new() { ActId = actId, HolderIds = holderIds }
         );
 
     internal static async Task<(HttpResponseMessage Response, int Version)> SaveChoreographyAsync(
@@ -192,7 +285,7 @@ internal static class StudioSteps
         CancellationToken ct
     ) => await AddSongAsync(client, actId, await UploadSongAsync(client, actId, ct));
 
-    internal static async Task SongOfAsync(
+    internal static async Task<int> SongOfAsync(
         ApiTestFixture fixture,
         HttpClient client,
         int actId,
@@ -203,68 +296,72 @@ internal static class StudioSteps
         var mediaItemId = await UploadSongAsync(client, actId, ct);
         await fixture.RenderSongDirectlyAsync(mediaItemId, seconds, ct);
         await AddSongAsync(client, actId, mediaItemId);
+
+        return mediaItemId;
     }
 
-    internal static async Task<IReadOnlyList<int>> MarkAsync(
+    internal static Task<HttpResponseMessage> PostStepAsync(
         HttpClient client,
         int actId,
-        double atSeconds
+        double startSeconds,
+        double endSeconds
+    ) =>
+        client.POSTAsync<PostActStep, PostActStepRequest>(
+            new()
+            {
+                ActId = actId,
+                StartSeconds = startSeconds,
+                EndSeconds = endSeconds,
+            }
+        );
+
+    internal static async Task<int> CreateStepAsync(
+        HttpClient client,
+        int actId,
+        double startSeconds,
+        double endSeconds
     )
     {
         var (response, result) = await client.POSTAsync<
             PostActStep,
             PostActStepRequest,
             PostActStepResponse
-        >(new() { ActId = actId, AtSeconds = atSeconds });
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        return result.StepIds;
-    }
-
-    internal static async Task<IReadOnlyList<int>> MarkedAsync(
-        HttpClient client,
-        int actId,
-        params double[] marks
-    )
-    {
-        foreach (var mark in marks)
-            await MarkAsync(client, actId, mark);
-
-        return [.. (await StudioOfAsync(client, actId)).Studio!.Steps.Select(step => step.StepId)];
-    }
-
-    internal static async Task<int> AddPartAsync(
-        HttpClient client,
-        int actId,
-        int firstStepId,
-        int lastStepId,
-        string name
-    )
-    {
-        var (response, result) = await client.POSTAsync<
-            PostActPart,
-            PostActPartRequest,
-            PostActPartResponse
         >(
             new()
             {
                 ActId = actId,
-                FirstStepId = firstStepId,
-                LastStepId = lastStepId,
-                Name = name,
+                StartSeconds = startSeconds,
+                EndSeconds = endSeconds,
             }
         );
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        return result.PartId;
+        return result.StepId;
     }
 
-    internal static async Task<int[][]> PartStepsOfAsync(HttpClient client, int actId) =>
-        [
-            .. (await StudioOfAsync(client, actId)).Studio!.Parts.Select(part =>
-                part.StepIds.ToArray()
-            ),
-        ];
+    internal static async Task<int> SplitAsync(HttpClient client, int actId, double atSeconds)
+    {
+        var split = (await StepSpansOfAsync(client, actId)).Single(span =>
+            span.Start < atSeconds && atSeconds < span.End
+        );
+
+        return await CreateStepAsync(client, actId, atSeconds, split.End ?? atSeconds);
+    }
+
+    internal static async Task<IReadOnlyList<int>> StepsBetweenAsync(
+        HttpClient client,
+        int actId,
+        params double[] borders
+    )
+    {
+        var lengthSeconds = (await StudioOfAsync(client, actId)).Studio!.Music.LengthSeconds;
+        double[] edges = [0, .. borders, lengthSeconds];
+        var stepIds = new List<int>();
+        foreach (var (start, end) in edges.Zip(edges.Skip(1)))
+            stepIds.Add(await CreateStepAsync(client, actId, start, end));
+
+        return stepIds;
+    }
 
     internal static async Task<(double? Start, double? End)[]> StepSpansOfAsync(
         HttpClient client,
@@ -273,6 +370,16 @@ internal static class StudioSteps
         [
             .. (await StudioOfAsync(client, actId)).Studio!.Steps.Select(step =>
                 (step.StartSeconds, step.EndSeconds)
+            ),
+        ];
+
+    internal static async Task<(bool Start, bool End)[]> StepChecksOfAsync(
+        HttpClient client,
+        int actId
+    ) =>
+        [
+            .. (await StudioOfAsync(client, actId)).Studio!.Steps.Select(step =>
+                (step.StartNeedsCheck, step.EndNeedsCheck)
             ),
         ];
 
@@ -335,45 +442,14 @@ internal static class StudioSteps
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
-    internal static Task<HttpResponseMessage> ClipVideoAsync(
+    internal static Task<HttpResponseMessage> PreferVideoAsync(
         HttpClient client,
         int actId,
-        int videoId,
-        double startSeconds,
-        double endSeconds
+        int videoId
     ) =>
-        client.PUTAsync<PutActVideoClip, PutActVideoClipRequest>(
-            new()
-            {
-                ActId = actId,
-                VideoId = videoId,
-                StartSeconds = startSeconds,
-                EndSeconds = endSeconds,
-            }
+        client.POSTAsync<PostActVideoPreference, PostActVideoPreferenceRequest>(
+            new() { ActId = actId, VideoId = videoId }
         );
-
-    internal static async Task<(HttpResponseMessage Response, int VideoId)> SplitVideoAsync(
-        HttpClient client,
-        int actId,
-        int videoId,
-        double atSeconds
-    )
-    {
-        var (response, result) = await client.POSTAsync<
-            PostActVideoSplit,
-            PostActVideoSplitRequest,
-            PostActVideoSplitResponse
-        >(
-            new()
-            {
-                ActId = actId,
-                VideoId = videoId,
-                AtSeconds = atSeconds,
-            }
-        );
-
-        return (response, response.IsSuccessStatusCode ? result.VideoId : 0);
-    }
 
     internal static async Task<StudioVideoDto> VideoInStudioAsync(
         HttpClient client,
@@ -384,85 +460,25 @@ internal static class StudioSteps
             video.VideoId == videoId
         );
 
-    internal static async Task<int> SongMediaOfAsync(
-        ApiTestFixture fixture,
-        HttpClient client,
-        int actId,
-        double seconds,
-        CancellationToken ct
-    )
-    {
-        var mediaItemId = await UploadSongAsync(client, actId, ct);
-        await fixture.RenderSongDirectlyAsync(mediaItemId, seconds, ct);
-        await AddSongAsync(client, actId, mediaItemId);
-
-        return mediaItemId;
-    }
-
-    internal static async Task<(
-        HttpResponseMessage Response,
-        int FinalTrackId
-    )> PostFinalTrackAsync(HttpClient client, int actId, int mediaItemId)
-    {
-        var (response, result) = await client.POSTAsync<
-            PostActFinalTrack,
-            PostActFinalTrackRequest,
-            PostActFinalTrackResponse
-        >(new() { ActId = actId, MediaItemId = mediaItemId });
-
-        return (response, response.IsSuccessStatusCode ? result.FinalTrackId : 0);
-    }
-
-    internal static async Task<(int FinalTrackId, int MediaItemId)> FinalTrackOfAsync(
-        ApiTestFixture fixture,
-        HttpClient client,
-        int actId,
-        double seconds,
-        CancellationToken ct
-    )
-    {
-        var mediaItemId = await UploadSongAsync(client, actId, ct, "Endfassung.wav");
-        await fixture.RenderSongDirectlyAsync(mediaItemId, seconds, ct);
-        var (response, finalTrackId) = await PostFinalTrackAsync(client, actId, mediaItemId);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        return (finalTrackId, mediaItemId);
-    }
-
-    internal static Task<HttpResponseMessage> TuneOffsetAsync(
-        HttpClient client,
-        int actId,
-        int finalTrackId,
-        int sourceMediaItemId,
-        double offsetSeconds,
-        double stretch = 1,
-        double fromSeconds = 0
-    ) =>
-        client.PUTAsync<PutActFinalTrackAlignment, PutActFinalTrackAlignmentRequest>(
-            new()
-            {
-                ActId = actId,
-                FinalTrackId = finalTrackId,
-                SourceMediaItemId = sourceMediaItemId,
-                FromSeconds = fromSeconds,
-                OffsetSeconds = offsetSeconds,
-                Stretch = stretch,
-            }
-        );
-
-    internal static Task<HttpResponseMessage> DeleteSpotAsync(
-        HttpClient client,
-        int actId,
-        int spotId
-    ) =>
-        client.DELETEAsync<DeleteActSpotById, DeleteActSpotByIdRequest>(
-            new() { ActId = actId, SpotId = spotId }
-        );
-
     internal static ChoreographyTrackDataDto TrackAt(
         int spotId,
         int songMediaItemId,
         params (double Seconds, double RightMetres)[] keyframes
+    ) =>
+        EasedTrackAt(
+            spotId,
+            songMediaItemId,
+            [
+                .. keyframes.Select(keyframe =>
+                    (keyframe.Seconds, keyframe.RightMetres, KeyframeEasing.Linear)
+                ),
+            ]
+        );
+
+    internal static ChoreographyTrackDataDto EasedTrackAt(
+        int spotId,
+        int songMediaItemId,
+        params (double Seconds, double RightMetres, KeyframeEasing Easing)[] keyframes
     ) =>
         new()
         {
@@ -475,7 +491,7 @@ internal static class StudioSteps
                     Seconds = keyframe.Seconds,
                     Position = new() { RightMetres = keyframe.RightMetres, BackMetres = 1 },
                     Bend = null,
-                    Easing = KeyframeEasing.Linear,
+                    Easing = keyframe.Easing,
                     FacingDegrees = null,
                 }),
             ],
@@ -526,25 +542,78 @@ internal static class StudioSteps
         return (response, response.IsSuccessStatusCode ? result.Version : 0);
     }
 
-    internal static async Task AdoptMatchedAsync(
-        HttpClient client,
-        int actId,
-        int finalTrackId,
-        int songMediaItemId
+    internal static async Task<CroppedDance> CroppedDanceAsync(
+        ApiTestFixture fixture,
+        CancellationToken ct
     )
     {
-        (
-            await TuneOffsetAsync(client, actId, finalTrackId, songMediaItemId, 0)
-        ).EnsureSuccessStatusCode();
-        (await AdoptAsync(client, actId, finalTrackId)).EnsureSuccessStatusCode();
+        var ctx = await fixture.BuildAsync(StudioSeeds.GardeWithDancers(fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        await SongOfAsync(fixture, admin, actId, 180, ct);
+        var stepIds = await StepsBetweenAsync(admin, actId, 30, 90);
+        var songId = (await StudioOfAsync(admin, actId)).Studio!.Songs[0].SongId;
+        await CutSongAsync(admin, actId, songId, 0, 60);
+
+        return new CroppedDance(admin, actId, songId, [.. stepIds]);
     }
 
-    internal static Task<HttpResponseMessage> AdoptAsync(
+    internal static async Task<(HttpResponseMessage Response, int RemovalId)> RemoveStepsAsync(
         HttpClient client,
         int actId,
-        int finalTrackId
+        IReadOnlyList<int> stepIds
+    )
+    {
+        var (response, result) = await client.POSTAsync<
+            PostActStepRemoval,
+            PostActStepRemovalRequest,
+            PostActStepRemovalResponse
+        >(new() { ActId = actId, StepIds = stepIds });
+
+        return (response, response.IsSuccessStatusCode ? result.RemovalId : 0);
+    }
+
+    internal static async Task<(HttpResponseMessage Response, int RemovalId)> RemoveVideoAsync(
+        HttpClient client,
+        int actId,
+        int videoId
+    )
+    {
+        var (response, result) = await client.POSTAsync<
+            PostActVideoRemoval,
+            PostActVideoRemovalRequest,
+            PostActVideoRemovalResponse
+        >(new() { ActId = actId, VideoId = videoId });
+
+        return (response, response.IsSuccessStatusCode ? result.RemovalId : 0);
+    }
+
+    internal static Task<HttpResponseMessage> UndoVideoRemovalAsync(
+        HttpClient client,
+        int actId,
+        int removalId
     ) =>
-        client.POSTAsync<PostActFinalTrackAdoption, PostActFinalTrackAdoptionRequest>(
-            new() { ActId = actId, FinalTrackId = finalTrackId }
+        client.DELETEAsync<DeleteActVideoRemovalById, DeleteActVideoRemovalByIdRequest>(
+            new() { ActId = actId, RemovalId = removalId }
         );
+
+    internal static async Task NameVideoAsync(
+        HttpClient client,
+        int actId,
+        int videoId,
+        string name
+    )
+    {
+        var response = await client.PUTAsync<PutActVideo, PutActVideoRequest>(
+            new()
+            {
+                ActId = actId,
+                VideoId = videoId,
+                Name = name,
+            }
+        );
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    internal sealed record CroppedDance(HttpClient Admin, int ActId, int SongId, int[] StepIds);
 }

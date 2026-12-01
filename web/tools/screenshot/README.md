@@ -170,7 +170,7 @@ API, finds everything by name and creates only what is missing:
 - the hall *Großer Saal* of the Festhalle and a numbered table plan (42 Biertische, 408 chairs)
   for the 1. Prunksitzung, copied to the other hall evenings
 - the *Marschtanz der Tanzgarde* training material: a synthesized 140 BPM march (WAV, uploaded
-  over tus and processed by the worker), 22 named steps in 6 parts, 12 spots with dancers and a
+  over tus and processed by the worker), 22 named steps, 12 spots with dancers and a
   choreography; Marschtanz and Showtanz trainings around today with answers (one dancer cancels
   the next training, so it shows an open spot)
 - three published news posts

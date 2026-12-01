@@ -129,6 +129,7 @@ public sealed class PostRunningOrderSuggestion
                 Lines = [.. req.Lines.Select(line => line.ToDraft())],
                 Rules = [.. req.Rules.Select(rule => rule.ToDraft())],
                 SuspendedActWishIds = req.SuspendedActWishIds,
+                PausedActKindIds = req.PausedActKindIds,
             },
             SeedActIds = req.SeedActIds,
             SearchTime = TimeSpan.FromSeconds(req.SearchSeconds),
@@ -173,6 +174,7 @@ public sealed class PostRunningOrderSuggestion
             BlockKey = hold.BlockKey,
             RuleIndex = hold.RuleIndex,
             ActWishId = hold.ActWishId,
+            ActKindId = hold.ActKindId,
             ConflictsWithout = hold.ConflictsWithout,
         };
 
@@ -208,6 +210,8 @@ public sealed record PostRunningOrderSuggestionRequest
 
     public required IReadOnlyList<int> SuspendedActWishIds { get; init; }
 
+    public required IReadOnlyList<int> PausedActKindIds { get; init; }
+
     public IReadOnlyList<int> SeedActIds { get; init; } = [];
 
     public int SearchSeconds { get; init; } =
@@ -221,6 +225,7 @@ public sealed class PostRunningOrderSuggestionValidator
 
     private const int MostLines = 200;
     private const int MostRules = 200;
+    private const int MostPausedKinds = 200;
     private const int FewestSearchSeconds = 1;
     private const int MostSearchSeconds = 60;
 
@@ -236,6 +241,10 @@ public sealed class PostRunningOrderSuggestionValidator
             .NotNull()
             .Must(rules => rules.Count <= MostRules);
         RuleFor(request => request.SuspendedActWishIds).NotNull();
+        RuleFor(request => request.PausedActKindIds)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(actKindIds => actKindIds.Count <= MostPausedKinds);
         RuleFor(request => request.SeedActIds)
             .Cascade(CascadeMode.Stop)
             .NotNull()
@@ -289,6 +298,8 @@ public sealed record RunningOrderHoldDto
     public required int? RuleIndex { get; init; }
 
     public required int? ActWishId { get; init; }
+
+    public required int? ActKindId { get; init; }
 
     public required int ConflictsWithout { get; init; }
 }

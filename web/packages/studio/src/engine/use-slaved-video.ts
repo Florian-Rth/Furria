@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { useEffect, useEffectEvent } from 'react';
 import type { StudioVideo } from '../models/studio-schemas';
 import type { MixPlayer } from './mix-player';
+import { shownSecondsOf } from './use-playback-seconds';
 import { videoCorrectionOf, videoSecondsAt, videoStillAt } from './video-sync';
 
 const PAUSED_TOLERANCE_SECONDS = 0.04;
@@ -11,7 +12,7 @@ const followOnce = (element: HTMLVideoElement, player: MixPlayer, video: StudioV
     return;
   }
 
-  const position = player.position();
+  const position = shownSecondsOf(player);
   const target = videoSecondsAt(video, position);
   const still = target ?? videoStillAt(video, position);
   const { playing, rate } = player.state();

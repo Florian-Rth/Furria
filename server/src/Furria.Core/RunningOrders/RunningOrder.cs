@@ -21,4 +21,6 @@ public sealed class RunningOrder : ITimestamped
     public ICollection<RunningOrderRule> Rules { get; set; } = [];
 
     public ICollection<RunningOrderSuspendedWish> SuspendedWishes { get; set; } = [];
+
+    public ICollection<RunningOrderPausedKind> PausedKinds { get; set; } = [];
 }

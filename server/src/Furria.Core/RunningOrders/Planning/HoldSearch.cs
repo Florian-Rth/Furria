@@ -145,8 +145,39 @@ internal static class HoldSearch
                     )
                 )
                 .OrderBy(relaxation => relaxation.Item1.Kind),
+            .. SpreadRelaxationsOf(planned),
         ];
     }
+
+    [Pure]
+    private static IEnumerable<(
+        RunningOrderHold Hold,
+        RunningOrderReviewInput Relaxed
+    )> SpreadRelaxationsOf(RunningOrderReviewInput planned) =>
+        planned
+            .SpreadKinds.Where(spread => spread.Strength == RuleStrength.Must)
+            .Select(spread =>
+                (
+                    HoldOf(RunningOrderHoldKind.MustSpread) with
+                    {
+                        ActKindId = spread.ActKindId,
+                    },
+                    planned with
+                    {
+                        SpreadKinds =
+                        [
+                            .. planned.SpreadKinds.Select(candidate =>
+                                candidate.ActKindId == spread.ActKindId
+                                    ? candidate with
+                                    {
+                                        Strength = RuleStrength.Prefer,
+                                    }
+                                    : candidate
+                            ),
+                        ],
+                    }
+                )
+            );
 
     [Pure]
     private static int RuleIndexOf(IReadOnlyList<ReviewRule> rules, int index) =>
@@ -167,6 +198,7 @@ internal static class HoldSearch
             BlockKey = null,
             RuleIndex = null,
             ActWishId = null,
+            ActKindId = null,
             ConflictsWithout = 0,
         };
 }

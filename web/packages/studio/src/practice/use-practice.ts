@@ -1,8 +1,7 @@
 import type { TimelineRange } from '@furria/studio/music-timeline';
-import { partOfStep, partRangeOf, stepRangeOf } from '@furria/studio/music-timeline';
-import type { LoopKind } from '@furria/studio/practice-controls';
-import { loopKindOf, loopRangeOf } from '@furria/studio/practice-controls';
+import { stepRangeOf } from '@furria/studio/music-timeline';
 import {
+  PRACTICE_GAP,
   PRACTICE_LOAD_FAILED,
   PRACTICE_NO_STEPS,
   PRACTICE_PAUSE,
@@ -12,6 +11,8 @@ import {
 } from '@furria/studio/practice-copy';
 import type { SkipDirection } from '@furria/studio/practice-stepping';
 import {
+  followingStepOf,
+  hasTimedSteps,
   nextRateOf,
   ratePercentOf,
   shownStepOf,
@@ -24,19 +25,21 @@ import { useScreenWakeLock } from '@furria/studio/use-screen-wake-lock';
 import type { StudioPlayback } from '@furria/studio/use-studio-playback';
 
 const NO_STEP_KEY = 'none';
+const GAP_KEY = 'gap';
 
 export interface Practice {
   step: StudioStep | null;
+  following: StudioStep | null;
   stepKey: string;
   stepName: string;
   note: string | null;
-  partName: string | null;
   playing: boolean;
   playLabel: string;
   canPlay: boolean;
   canStep: boolean;
+  canLoop: boolean;
   loop: TimelineRange | null;
-  loopKind: LoopKind;
+  looping: boolean;
   rate: number;
   percent: number;
   rateText: string;
@@ -49,35 +52,34 @@ export interface Practice {
   jumpTo: (stepId: number) => void;
   seekTo: (seconds: number) => void;
   loopStep: (stepId: number) => void;
-  loopPart: (stepId: number) => void;
 }
 
 const sameRange = (left: TimelineRange | null, right: TimelineRange | null): boolean =>
   left !== null && right !== null && left.start === right.start && left.end === right.end;
 
 export const usePractice = (playback: StudioPlayback): Practice => {
-  const { player, steps, parts, state, controls } = playback;
+  const { player, steps, state, controls } = playback;
   useScreenWakeLock(state.playing);
   const stepId = usePlaybackSelection(
     player,
     (seconds) => shownStepOf(steps, seconds)?.stepId ?? null,
   );
+  const followingId = usePlaybackSelection(
+    player,
+    (seconds) => followingStepOf(steps, seconds)?.stepId ?? null,
+  );
   const step = steps.find((candidate) => candidate.stepId === stepId) ?? null;
-  const part = step === null ? null : partOfStep(parts, step.stepId);
-  const loopKind = loopKindOf(state.loop, step, parts, steps);
+  const following = steps.find((candidate) => candidate.stepId === followingId) ?? null;
+  const stepped = hasTimedSteps(steps);
+  const gapName = stepped ? PRACTICE_GAP : PRACTICE_NO_STEPS;
+  const gapKey = stepped ? `${GAP_KEY}-${followingId ?? NO_STEP_KEY}` : NO_STEP_KEY;
   const percent = ratePercentOf(state.rate);
   const stepOf = (id: number): StudioStep | null =>
     steps.find((candidate) => candidate.stepId === id) ?? null;
 
   const carryLoopTo = (target: StudioStep): void => {
-    const kind = loopKindOf(
-      player.state().loop,
-      shownStepOf(steps, player.position()),
-      parts,
-      steps,
-    );
-    if (kind !== 'off') {
-      player.setLoop(loopRangeOf(kind, target, parts, steps));
+    if (player.state().loop !== null) {
+      player.setLoop(stepRangeOf(target));
     }
   };
 
@@ -86,30 +88,20 @@ export const usePractice = (playback: StudioPlayback): Practice => {
     player.seek(target.startSeconds ?? 0);
   };
 
-  const loopTo = (range: TimelineRange | null, target: StudioStep): void => {
-    if (range === null || sameRange(player.state().loop, range)) {
-      player.setLoop(null);
-      return;
-    }
-    player.setLoop(range);
-    player.seek(target.startSeconds ?? range.start);
-  };
-
   return {
     step,
-    stepKey: step === null ? NO_STEP_KEY : String(step.stepId),
+    following,
+    stepKey: step === null ? gapKey : String(step.stepId),
     stepName:
-      step === null
-        ? PRACTICE_NO_STEPS
-        : shownStepNameOf(step.name, stepNumberOf(steps, step.stepId)),
+      step === null ? gapName : shownStepNameOf(step.name, stepNumberOf(steps, step.stepId)),
     note: state.load === 'failed' ? PRACTICE_LOAD_FAILED : null,
-    partName: part?.name ?? null,
     playing: state.playing,
     playLabel: state.playing ? PRACTICE_PAUSE : PRACTICE_PLAY,
     canPlay: state.load === 'ready',
-    canStep: step !== null,
+    canStep: stepped,
+    canLoop: step !== null,
     loop: state.loop,
-    loopKind,
+    looping: state.loop !== null,
     rate: state.rate,
     percent,
     rateText: rateTextOf(percent),
@@ -141,16 +133,13 @@ export const usePractice = (playback: StudioPlayback): Practice => {
     },
     loopStep: (id) => {
       const target = stepOf(id);
-      if (target !== null) {
-        loopTo(stepRangeOf(target), target);
+      const range = target === null ? null : stepRangeOf(target);
+      if (range === null || sameRange(player.state().loop, range)) {
+        player.setLoop(null);
+        return;
       }
-    },
-    loopPart: (id) => {
-      const target = stepOf(id);
-      const owner = target === null ? null : partOfStep(parts, target.stepId);
-      if (target !== null) {
-        loopTo(owner === null ? stepRangeOf(target) : partRangeOf(owner, steps), target);
-      }
+      player.setLoop(range);
+      player.seek(range.start);
     },
   };
 };

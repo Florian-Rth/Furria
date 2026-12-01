@@ -3,10 +3,7 @@ import type { MusicSegment } from '@furria/studio/music-timeline';
 import {
   anchorAt,
   anchoredTrackOf,
-  baseVersionOf,
   distributedOf,
-  formationPlacedOf,
-  freePointOf,
   presetPointsOf,
 } from '@furria/studio/studio-formation';
 import type { Keyframe } from '@furria/studio/studio-schemas';
@@ -30,6 +27,7 @@ const segment = (
   sourceEnd: number,
   timelineStart: number,
 ): MusicSegment => ({
+  songId: mediaItemId,
   mediaItemId,
   audioUrl: '/a',
   peaksUrl: '/p',
@@ -60,47 +58,44 @@ describe('presetPointsOf', () => {
 });
 
 describe('distributedOf', () => {
-  it('spaces the spots evenly between the outer ones, keeping their order', () => {
-    expect(distributedOf([point(4, 1), point(-4, 2), point(3, 3)], 'across', stage)).toEqual([
-      point(4, 1),
-      point(-4, 2),
-      point(0, 3),
-    ]);
-  });
-});
-
-describe('freePointOf', () => {
   it.each([
-    [[point(0, 1)], point(-1, 1)],
-    [[point(0, 1), point(-1, 1), point(1.2, 1)], point(-2, 1)],
-  ])('finds the free place nearest the front centre among %j', (occupied, expected) => {
-    expect(freePointOf(occupied, stage)).toEqual(expected);
-  });
-});
-
-describe('formationPlacedOf', () => {
-  const span = { start: 10, end: 20 };
-
-  it('moves the keyframe at the step border and its hold inside the step', () => {
-    const track = [key(0, 0, 0), key(10, 1, 1), key(18, 1, 1), key(20, 3, 3)];
-
-    expect(formationPlacedOf(1, track, span, point(2, 2))).toEqual([
-      key(0, 0, 0),
-      key(10, 2, 2),
-      key(18, 2, 2),
-      key(20, 3, 3),
-    ]);
-  });
-
-  it('adds a keyframe at the border and keeps a hold that started earlier', () => {
-    const track = [key(0, 1, 1), key(15, 1, 1), key(20, 3, 3)];
-
-    expect(formationPlacedOf(1, track, span, point(2, 2))).toEqual([
-      key(0, 1, 1),
-      key(10, 2, 2),
-      key(15, 2, 2),
-      key(20, 3, 3),
-    ]);
+    {
+      case: 'spaces the spots evenly between the outer ones, keeping their order',
+      points: [point(4, 1), point(-4, 2), point(3, 3)],
+      axis: 'across' as const,
+      room: stage,
+      expected: [point(4, 1), point(-4, 2), point(0, 3)],
+    },
+    {
+      case: 'spreads spots that share a column around it instead of stacking them',
+      points: [point(1, 1), point(1, 3), point(1, 2)],
+      axis: 'across' as const,
+      room: stage,
+      expected: [point(-0.5, 1), point(1, 3), point(2.5, 2)],
+    },
+    {
+      case: 'keeps a spread row off the stage edge',
+      points: [point(4.5, 1), point(4.5, 2)],
+      axis: 'across' as const,
+      room: stage,
+      expected: [point(2.5, 1), point(4, 2)],
+    },
+    {
+      case: 'spreads a row in depth that stood too close behind the front',
+      points: [point(0, 2), point(1, 2), point(2, 2)],
+      axis: 'deep' as const,
+      room: stage,
+      expected: [point(0, 1), point(1, 2.5), point(2, 4)],
+    },
+    {
+      case: 'closes the spacing up rather than stack when the stage is too narrow',
+      points: [point(0, 1), point(0, 2), point(0, 3), point(0, 4), point(0, 5)],
+      axis: 'across' as const,
+      room: { widthMetres: 4, depthMetres: 8 },
+      expected: [point(-1, 1), point(-0.5, 2), point(0, 3), point(0.5, 4), point(1, 5)],
+    },
+  ])('$case', ({ points, axis, room, expected }) => {
+    expect(distributedOf(points, axis, room)).toEqual(expected);
   });
 });
 
@@ -137,13 +132,14 @@ describe('anchoredTrackOf', () => {
       stored(99, 3),
     ]);
   });
-});
 
-describe('baseVersionOf', () => {
   it.each([
-    [3, 2, 3],
-    [2, 4, 4],
-  ])('expects version %s/%s as %s', (saved, cached, expected) => {
-    expect(baseVersionOf(saved, cached)).toBe(expected);
-  });
+    { case: 'a step ends there', stepEnds: [30], expected: stored(11, 40) },
+    { case: 'only a step starts there', stepEnds: [], expected: stored(12, 5) },
+  ])(
+    'anchors a keyframe on a song border in the song that holds it when $case',
+    ({ stepEnds, expected }) => {
+      expect(anchoredTrackOf([], [key(30, 0, 0)], mix, stage, stepEnds)).toEqual([expected]);
+    },
+  );
 });

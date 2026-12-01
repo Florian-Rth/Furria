@@ -16,28 +16,16 @@ public sealed class ActTimelineReader
     public async Task<ActTimeline> TimelineOfAsync(int actId, CancellationToken ct)
     {
         var music = await PlayedMusicOfAsync(actId, ct);
-        var stepStarts = await _dbContext
+        var stepAnchors = await _dbContext
             .ActSteps.Where(step => step.ActId == actId)
-            .Select(step => new
-            {
+            .Select(step => new StepAnchors(
                 step.Id,
-                step.StartSourceMediaItemId,
-                step.StartSeconds,
-            })
-            .ToListAsync(ct);
-        var steps = ActSteps.Tile(
-            stepStarts.Select(step => new StepStart(
-                step.Id,
-                new MusicAnchor(step.StartSourceMediaItemId, step.StartSeconds)
-            )),
-            music
-        );
-        var partRanges = await _dbContext
-            .ActParts.Where(part => part.ActId == actId)
-            .Select(part => new PartRange(part.Id, part.FirstStepId, part.LastStepId))
+                new MusicAnchor(step.StartSourceMediaItemId, step.StartSeconds),
+                new MusicAnchor(step.EndSourceMediaItemId, step.EndSeconds)
+            ))
             .ToListAsync(ct);
 
-        return new ActTimeline(music, steps, ActParts.Group(steps, partRanges));
+        return new ActTimeline(music, ActSteps.Tile(stepAnchors, music));
     }
 
     public async Task<ActMusic> PlayedMusicOfAsync(int actId, CancellationToken ct) =>
@@ -45,25 +33,6 @@ public sealed class ActTimelineReader
 
     public async Task<IReadOnlyList<MusicSource>> MusicOfAsync(int actId, CancellationToken ct)
     {
-        var adopted = await _dbContext
-            .ActFinalTracks.Where(track => track.ActId == actId && track.AdoptedAt != null)
-            .OrderByDescending(track => track.Version)
-            .Select(track => new
-            {
-                track.MediaItemId,
-                track.MediaItem!.StorageKey,
-                track.MediaItem.DurationSeconds,
-            })
-            .FirstOrDefaultAsync(ct);
-        if (adopted is not null)
-            return
-            [
-                new MusicSource(
-                    MusicCut.OfFinalTrack(adopted.MediaItemId, adopted.DurationSeconds),
-                    adopted.StorageKey
-                ),
-            ];
-
         var songs = await _dbContext
             .ActSongs.Where(song => song.ActId == actId)
             .OrderBy(song => song.Position)
@@ -71,7 +40,8 @@ public sealed class ActTimelineReader
             .Select(song => new
             {
                 song.MediaItemId,
-                song.Pieces,
+                song.StartSeconds,
+                song.EndSeconds,
                 song.MediaItem!.StorageKey,
                 song.MediaItem.DurationSeconds,
             })
@@ -79,11 +49,15 @@ public sealed class ActTimelineReader
 
         return
         [
-            .. songs.SelectMany(song =>
-                MusicCut
-                    .OfSong(song.MediaItemId, song.Pieces, song.DurationSeconds)
-                    .Select(cut => new MusicSource(cut, song.StorageKey))
-            ),
+            .. songs.Select(song => new MusicSource(
+                MusicCut.OfSong(
+                    song.MediaItemId,
+                    song.StartSeconds,
+                    song.EndSeconds,
+                    song.DurationSeconds
+                ),
+                song.StorageKey
+            )),
         ];
     }
 }

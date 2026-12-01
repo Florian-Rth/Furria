@@ -6,6 +6,7 @@ import { BroomSweepLeading } from '../broom-sweep/BroomSweepLeading';
 import type { KkBarScene } from '../logic/bar-scene';
 import { REST_READY, REST_WAITING } from '../logic/bar-search-motion';
 import { useBarDebut } from '../logic/use-bar-debut';
+import type { KkShellHost } from '../logic/use-shell-host';
 import { KkShellBarTrailing } from './KkShellBarTrailing';
 
 const REST_STYLE: CSSProperties = { display: 'flex', flex: 1, minWidth: 0 };
@@ -14,6 +15,7 @@ interface KkShellBarRestProps {
   actions?: readonly KkScreenAction[];
   search?: KkScreenSearch;
   helpLabel?: string;
+  statusRef?: KkShellHost['hold'];
   scene: KkBarScene;
   divided: boolean;
 }
@@ -22,6 +24,7 @@ export const KkShellBarRest: FC<KkShellBarRestProps> = ({
   actions,
   search,
   helpLabel,
+  statusRef,
   scene,
   divided,
 }) => {
@@ -39,6 +42,7 @@ export const KkShellBarRest: FC<KkShellBarRestProps> = ({
           search={search}
           actions={actions}
           helpLabel={helpLabel}
+          statusRef={statusRef}
           divided={divided}
         />
       </Stack>

@@ -4,7 +4,7 @@ using Furria.Api.Authorization;
 using Furria.Api.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
-using Furria.Core.RunningOrders;
+using Furria.Core.Studio;
 using Furria.Infrastructure.RunningOrders;
 
 namespace Furria.Api.Endpoints.Acts;
@@ -41,7 +41,7 @@ public sealed class PostAct : Endpoint<PostActRequest, PostActResponse>
             return;
         }
 
-        var result = await _actService.CreateAsync(scope, ToFacts(req), ct);
+        var result = await _actService.CreateAsync(scope, ToCommand(req), ct);
         if (!result.IsSuccess)
         {
             await HttpContext.Response.SendFailureAsync(result.Error, ct);
@@ -51,16 +51,18 @@ public sealed class PostAct : Endpoint<PostActRequest, PostActResponse>
         await Send.OkAsync(new PostActResponse { ActId = result.Value }, cancellation: ct);
     }
 
-    private static ActFactsCommand ToFacts(PostActRequest req) =>
+    private static CreateActCommand ToCommand(PostActRequest req) =>
         new()
         {
-            Name = req.Name,
-            GroupId = req.GroupId,
-            Kind = req.Kind,
-            SessionYear = req.SessionYear,
-            AddedPersonIds = req.AddedPersonIds,
-            RemovedPersonIds = req.RemovedPersonIds,
-            Wishes = [.. req.Wishes.Select(wish => wish.ToInput())],
+            Facts = new()
+            {
+                Name = req.Name,
+                GroupId = req.GroupId,
+                ActKindId = req.ActKindId,
+                SessionYear = req.SessionYear,
+                Wishes = [.. req.Wishes.Select(wish => wish.ToInput())],
+            },
+            SpotHolderIds = req.SpotHolderIds,
         };
 }
 
@@ -70,15 +72,13 @@ public sealed record PostActRequest
 
     public required int? GroupId { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required int? ActKindId { get; init; }
 
     public required int? SessionYear { get; init; }
 
-    public required IReadOnlyList<int> AddedPersonIds { get; init; }
-
-    public required IReadOnlyList<int> RemovedPersonIds { get; init; }
-
     public required IReadOnlyList<ActWishDataDto> Wishes { get; init; }
+
+    public required IReadOnlyList<int> SpotHolderIds { get; init; }
 }
 
 public sealed class PostActValidator : Validator<PostActRequest>
@@ -89,17 +89,16 @@ public sealed class PostActValidator : Validator<PostActRequest>
             .Must(name => !string.IsNullOrWhiteSpace(name))
             .WithMessage(ActLimits.NameMissingMessage)
             .MaximumLength(ActLimits.NameLength);
-        RuleFor(request => request.AddedPersonIds)
-            .Cascade(CascadeMode.Stop)
-            .NotNull()
-            .Must(personIds => personIds.Count <= ActLimits.MostPersons);
-        RuleFor(request => request.RemovedPersonIds)
-            .Cascade(CascadeMode.Stop)
-            .NotNull()
-            .Must(personIds => personIds.Count <= ActLimits.MostPersons);
         RuleFor(request => request.Wishes).NotNull();
         RuleFor(request => request.SessionYear)
             .GreaterThanOrEqualTo(ClubSession.EarliestSessionYear);
+        RuleFor(request => request.ActKindId).GreaterThan(0);
+        RuleFor(request => request.SpotHolderIds)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(personIds => personIds.Count <= Spot.MostPerAct)
+            .Must(personIds => personIds.Distinct().Count() == personIds.Count);
+        RuleForEach(request => request.SpotHolderIds).GreaterThan(0);
     }
 }
 

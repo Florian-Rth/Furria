@@ -1,41 +1,23 @@
 import type { SpotPath } from '@furria/studio/choreography-motion';
-import type { CountMark } from '@furria/studio/music-timeline';
-import { glyphsLabelOf, partHintOf, rangeTextOf, stepTitleOf } from '@furria/studio/score-copy';
-import type { ScorePart, ScoreStep } from '@furria/studio/score-steps';
-import { scorePartsOf, scoreStepsOf } from '@furria/studio/score-steps';
+import { stepRangeOf } from '@furria/studio/music-timeline';
+import { stepWalksOf } from '@furria/studio/step-walks';
 import type { Studio } from '@furria/studio/studio-schemas';
-import type { TimelinePart, TimelineStep } from '@furria/studio/Timeline';
+import type { StepFacts } from '@furria/studio/timeline-facts';
+import { stepFactsOf } from '@furria/studio/timeline-facts';
+import { stepTitleOf } from '@furria/studio/timeline-step-copy';
+import type { TimelineStep, TimelineWalk } from '@furria/studio/timeline-types';
 
 export interface TimelineRows {
-  parts: TimelinePart[];
   steps: TimelineStep[];
+  walks: TimelineWalk[];
 }
 
-export const stepRowLabelOf = (step: ScoreStep): string =>
-  [
-    `${step.number}. ${stepTitleOf(step.number, step.name)}`,
-    rangeTextOf(step.range),
-    glyphsLabelOf(step.movement, step.video !== null, step.flag),
-  ]
-    .filter((piece) => piece !== '')
-    .join(', ');
+const END_WALK_KEY = 'end';
 
-export const partRowsOf = (
-  parts: readonly ScorePart[],
-  currentStepId: number | null = null,
-  selectedPartId: number | null = null,
-): TimelinePart[] =>
-  parts.map((part) => ({
-    key: part.partId,
-    label: part.name,
-    hint: partHintOf(part.name),
-    range: part.range,
-    shade: part.index,
-    current: currentStepId !== null && part.stepIds.includes(currentStepId),
-    selected: part.partId === selectedPartId,
-  }));
+export const walkKeyOf = (stepId: number | null): string =>
+  stepId === null ? END_WALK_KEY : String(stepId);
 
-export const stepRowsOf = (steps: readonly ScoreStep[]): TimelineStep[] =>
+const stepRowsOf = (steps: readonly StepFacts[]): TimelineStep[] =>
   steps.flatMap((step) =>
     step.range === null
       ? []
@@ -44,25 +26,28 @@ export const stepRowsOf = (steps: readonly ScoreStep[]): TimelineStep[] =>
             key: step.stepId,
             number: step.number,
             name: stepTitleOf(step.number, step.name),
-            label: stepRowLabelOf(step),
             range: step.range,
             movement: step.movement,
-            video: step.video !== null,
+            video: step.video,
           },
         ],
   );
 
-export const timelineRowsOf = (
-  studio: Studio,
-  paths: readonly SpotPath[],
-  marks: readonly CountMark[],
-  currentStepId: number | null,
-  selectedPartId: number | null = null,
-): TimelineRows => {
-  const parts = scorePartsOf(studio);
+const walkRowsOf = (studio: Studio, paths: readonly SpotPath[]): TimelineWalk[] =>
+  stepWalksOf(
+    paths,
+    studio.steps.flatMap((step) => {
+      const range = stepRangeOf(step);
 
-  return {
-    parts: partRowsOf(parts, currentStepId, selectedPartId),
-    steps: stepRowsOf(scoreStepsOf(studio, parts, paths, marks)),
-  };
-};
+      return range === null ? [] : [{ stepId: step.stepId, range }];
+    }),
+  ).map((walk) => ({
+    key: walkKeyOf(walk.stepId),
+    stepId: walk.stepId,
+    range: walk.window,
+  }));
+
+export const timelineRowsOf = (studio: Studio, paths: readonly SpotPath[]): TimelineRows => ({
+  steps: stepRowsOf(stepFactsOf(studio, paths)),
+  walks: walkRowsOf(studio, paths),
+});

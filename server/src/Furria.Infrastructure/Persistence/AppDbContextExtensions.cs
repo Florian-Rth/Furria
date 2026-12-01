@@ -23,6 +23,7 @@ public static class AppDbContextExtensions
             ["ix_attendance_response_calendar_entry_id_person_id"] =
                 WriteConflictMessages.DuplicateAttendanceResponse,
             ["ix_group_kind_name_active"] = WriteConflictMessages.DuplicateGroupKind,
+            ["ix_act_kind_name_active"] = WriteConflictMessages.DuplicateActKind,
             ["ix_calendar_entry_group_calendar_entry_id_group_id"] =
                 WriteConflictMessages.DuplicateParticipation,
             ["pk_club_record"] = WriteConflictMessages.ClubRecordWrittenMeanwhile,
@@ -32,9 +33,11 @@ public static class AppDbContextExtensions
                 WriteConflictMessages.RunningBeerListEnrollment,
             ["ix_beer_drink_name"] = WriteConflictMessages.DuplicateBeerDrink,
             ["ix_hall_venue_id_name"] = WriteConflictMessages.DuplicateHall,
+            ["ix_act_video_media_item_id"] = WriteConflictMessages.DuplicateActVideo,
             ["pk_table_plan"] = WriteConflictMessages.TablePlanExists,
             ["pk_group_matcher_stance"] = WriteConflictMessages.ChangedMeanwhile,
             ["pk_group_admission_age"] = WriteConflictMessages.ChangedMeanwhile,
+            ["pk_group_kind_tool"] = WriteConflictMessages.ChangedMeanwhile,
             ["uq_group_matcher_statement_sort_order"] = WriteConflictMessages.ChangedMeanwhile,
         }.ToFrozenDictionary(StringComparer.Ordinal);
 

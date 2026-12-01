@@ -55,6 +55,8 @@ public sealed class ArchiveGroupKindTests : IClassFixture<ApiTestFixture>
         await ctx
             .Expected.GroupKind(ctx.Groups.GroupKinds.IdOf("spielmannszug"))
             .ToBeArchivedOn(_fixture.Today)
+            .GroupKind(ctx.Groups.GroupKinds.IdOf("spielmannszug"))
+            .ToHaveActKind("Spielmannszug", _fixture.Today)
             .Group(ctx.Groups.Groups.IdOf("alter-zug"))
             .ToBeArchivedOn(ArchivedIn2021)
             .AssertAsync(ct);

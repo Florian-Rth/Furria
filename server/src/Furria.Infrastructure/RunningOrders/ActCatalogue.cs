@@ -5,6 +5,7 @@ using Furria.Application.RunningOrders;
 using Furria.Core.Club;
 using Furria.Core.Groups;
 using Furria.Core.RunningOrders;
+using Furria.Infrastructure.Groups;
 using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -15,12 +16,19 @@ public sealed class ActCatalogue
 {
     private readonly AppDbContext _dbContext;
     private readonly PictureLookup _pictures;
+    private readonly GroupTools _groupTools;
     private readonly TimeProvider _timeProvider;
 
-    public ActCatalogue(AppDbContext dbContext, PictureLookup pictures, TimeProvider timeProvider)
+    public ActCatalogue(
+        AppDbContext dbContext,
+        PictureLookup pictures,
+        GroupTools groupTools,
+        TimeProvider timeProvider
+    )
     {
         _dbContext = dbContext;
         _pictures = pictures;
+        _groupTools = groupTools;
         _timeProvider = timeProvider;
     }
 
@@ -30,6 +38,7 @@ public sealed class ActCatalogue
         CancellationToken ct
     )
     {
+        var rehearsalRoomGroupIds = _groupTools.GroupIdsWith(GroupTool.RehearsalRoom);
         var acts = await _dbContext
             .Acts.AsNoTracking()
             .Where(filter)
@@ -38,15 +47,15 @@ public sealed class ActCatalogue
             .Select(act => new ActRow(
                 act.Id,
                 act.Name,
-                act.Kind,
+                act.ActKindId,
+                act.ActKind == null ? null : act.ActKind.Name,
                 act.SessionYear,
                 act.ArchivedAt != null,
                 act.GroupId,
                 act.Group == null ? null : act.Group.Name,
                 act.Group == null ? null : act.Group.Tone,
                 act.Group == null ? null : act.Group.Icon,
-                act.CastChanges.Select(change => new ChangeRow(change.PersonId, change.Change))
-                    .ToList(),
+                act.GroupId != null && rehearsalRoomGroupIds.Contains(act.GroupId.Value),
                 act.CastFrozenAt != null,
                 act.FrozenCast.Select(member => member.PersonId).ToList(),
                 act.Wishes.Select(wish => new ActWishDetails
@@ -69,10 +78,7 @@ public sealed class ActCatalogue
             act => act.ActId,
             act => CastOf(act, memberships, CastDayOf(act, day, today))
         );
-        var personIds = casts
-            .Values.SelectMany(cast => cast)
-            .Concat(acts.SelectMany(act => act.Changes.Select(change => change.PersonId)))
-            .ToHashSet();
+        var personIds = casts.Values.SelectMany(cast => cast).ToHashSet();
         var persons = await PersonsInNameOrderAsync(personIds, ct);
         var groupPictures = await _pictures.GroupPicturesOfAsync(groupIds, ct);
 
@@ -97,16 +103,14 @@ public sealed class ActCatalogue
         IReadOnlyList<CastMember> persons,
         PictureDetails? groupPicture,
         DateOnly today
-    )
-    {
-        var added = PersonsChanged(act, CastChange.Added);
-        var removed = PersonsChanged(act, CastChange.Removed);
-
-        return new ActSummary
+    ) =>
+        new()
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = act.ActKindId is { } actKindId
+                ? new ActKindReference { ActKindId = actKindId, Name = act.ActKindName! }
+                : null,
             SessionYear = act.SessionYear,
             IsClosed = ActSession.IsClosed(act.SessionYear, today),
             IsArchived = act.IsArchived,
@@ -120,12 +124,10 @@ public sealed class ActCatalogue
                     Picture = groupPicture,
                 }
                 : null,
+            HasRehearsalRoom = act.HasRehearsalRoom,
             Cast = InNameOrder(cast, persons),
-            Added = InNameOrder(added, persons),
-            Removed = InNameOrder(removed, persons),
             Wishes = [.. act.Wishes.OrderBy(wish => wish.Kind)],
         };
-    }
 
     [Pure]
     private static DateOnly CastDayOf(ActRow act, DateOnly day, DateOnly today) =>
@@ -146,19 +148,11 @@ public sealed class ActCatalogue
         if (act.IsCastFrozen)
             return act.FrozenCast.ToHashSet();
 
-        var groupMembers = memberships
+        return memberships
             .Where(membership => membership.GroupId == act.GroupId && membership.HeldOn(castDay))
-            .Select(membership => membership.PersonId);
-
-        return groupMembers
-            .Concat(PersonsChanged(act, CastChange.Added))
-            .Except(PersonsChanged(act, CastChange.Removed))
+            .Select(membership => membership.PersonId)
             .ToHashSet();
     }
-
-    [Pure]
-    private static IReadOnlySet<int> PersonsChanged(ActRow act, CastChange change) =>
-        act.Changes.Where(row => row.Change == change).Select(row => row.PersonId).ToHashSet();
 
     [Pure]
     private static IReadOnlyList<CastMember> InNameOrder(
@@ -230,20 +224,19 @@ public sealed class ActCatalogue
     private sealed record ActRow(
         int ActId,
         string Name,
-        ActKind? Kind,
+        int? ActKindId,
+        string? ActKindName,
         int? SessionYear,
         bool IsArchived,
         int? GroupId,
         string? GroupName,
         GroupTone? GroupTone,
         ClubIcon? GroupIcon,
-        List<ChangeRow> Changes,
+        bool HasRehearsalRoom,
         bool IsCastFrozen,
         List<int> FrozenCast,
         List<ActWishDetails> Wishes
     );
-
-    private sealed record ChangeRow(int PersonId, CastChange Change);
 
     private sealed record MembershipRow(
         int GroupId,

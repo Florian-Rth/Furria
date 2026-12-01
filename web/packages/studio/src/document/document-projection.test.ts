@@ -11,12 +11,16 @@ const song = (songId: number, position: number, startSeconds: number, endSeconds
   songId,
   mediaItemId: songId,
   position,
-  pieces: [{ startSeconds, endSeconds }],
+  startSeconds,
+  endSeconds,
   firstBeatSeconds: 0.5,
   tempoBpm: 120,
+  analysedFirstBeatSeconds: 0.5,
+  analysedTempoBpm: 120,
   state: 'ready' as const,
   durationSeconds: 90,
   fileName: 'song.mp3',
+  name: null,
   urls,
 });
 
@@ -26,33 +30,17 @@ const step = (stepId: number, startSeconds: number, endSeconds: number) => ({
   startSeconds,
   endSeconds,
   placement: 'onTimeline' as const,
+  endPlacement: 'onTimeline' as const,
+  startAnchor: null,
+  endAnchor: null,
+  startNeedsCheck: false,
+  endNeedsCheck: false,
 });
 
 const base: Studio = {
-  music: { lengthSeconds: 30, source: 'workingMix' },
+  music: { lengthSeconds: 30 },
   songs: [song(1, 0, 10, 30), song(2, 1, 0, 10)],
-  finalTracks: [],
   steps: [step(11, 0, 8), step(12, 8, 16), step(13, 16, 30)],
-  parts: [
-    {
-      partId: 21,
-      name: 'A',
-      firstStepId: 11,
-      lastStepId: 11,
-      stepIds: [11],
-      mainVideoId: null,
-      adrift: false,
-    },
-    {
-      partId: 22,
-      name: 'B',
-      firstStepId: 12,
-      lastStepId: 13,
-      stepIds: [12, 13],
-      mainVideoId: null,
-      adrift: false,
-    },
-  ],
   spots: [
     { spotId: 31, number: 1, person: null },
     { spotId: 32, number: 2, person: null },
@@ -77,26 +65,16 @@ describe('studioOf', () => {
     expect(projected()).toEqual(base);
   });
 
-  it('lets a marked step join the part it splits', () => {
-    const studio = projected({
-      kind: 'stepMark',
-      stepId: -1,
-      openingStepId: -2,
-      atSeconds: 20,
-      lengthSeconds: 40,
-    });
+  it('places a split step right after the step it splits', () => {
+    const studio = projected({ kind: 'stepSplit', stepId: 13, newStepId: -1, atSeconds: 20 });
 
-    expect([
+    expect(
       studio.steps.map((known) => [known.stepId, known.startSeconds, known.endSeconds]),
-      studio.parts.map((part) => part.stepIds),
-    ]).toEqual([
-      [
-        [11, 0, 8],
-        [12, 8, 16],
-        [13, 16, 20],
-        [-1, 20, 30],
-      ],
-      [[11], [12, 13, -1]],
+    ).toEqual([
+      [11, 0, 8],
+      [12, 8, 16],
+      [13, 16, 20],
+      [-1, 20, 30],
     ]);
   });
 
@@ -105,7 +83,8 @@ describe('studioOf', () => {
       {
         kind: 'songSettings',
         songId: 1,
-        pieces: [{ startSeconds: 10, endSeconds: 20 }],
+        startSeconds: 10,
+        endSeconds: 20,
         firstBeatSeconds: 0.5,
         tempoBpm: 120,
       },
@@ -115,14 +94,18 @@ describe('studioOf', () => {
     expect([
       studio.music.lengthSeconds,
       studio.songs.map((known) => [known.songId, known.position]),
-      studio.steps.at(-1)?.endSeconds,
+      studio.steps.map((known) => [known.stepId, known.endSeconds, known.endPlacement]),
     ]).toEqual([
       20,
       [
         [1, 1],
         [2, 0],
       ],
-      20,
+      [
+        [11, 8, 'onTimeline'],
+        [12, 16, 'onTimeline'],
+        [13, null, 'cutAway'],
+      ],
     ]);
   });
 });

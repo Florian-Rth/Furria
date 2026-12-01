@@ -16,5 +16,7 @@ public sealed record RunningOrderDetails
 
     public required IReadOnlyList<RunningOrderActWishDetails> ActWishes { get; init; }
 
+    public required IReadOnlyList<RunningOrderSpreadKindDetails> SpreadKinds { get; init; }
+
     public required IReadOnlyList<RunningOrderFindingDetails> Findings { get; init; }
 }

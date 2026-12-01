@@ -6,8 +6,21 @@ import { stretchedSvgSourceOf } from '../../../internal/stretched-svg-source';
 import { KkPhoto } from '../../../KkPhoto';
 import { kkTokens } from '../../../tokens';
 import type { KkStageInkDensity, KkStageInkFrontEdge } from '../../stage-ink-density';
+import { SMALL_FIELD } from '../../stage-ink-density';
 
 const VEIL = '16%';
+const FRONT_AT_TOP_TURN = 'rotate(180deg)';
+const MIRROR_FLIP = 'scaleX(-1)';
+const UNTURNED = 'none';
+
+const artworkTurnOf = (front: KkStageInkFrontEdge, mirrored: boolean): string => {
+  const turns = [
+    ...(front === 'top' ? [FRONT_AT_TOP_TURN] : []),
+    ...(mirrored ? [MIRROR_FLIP] : []),
+  ];
+
+  return turns.length === 0 ? UNTURNED : turns.join(' ');
+};
 
 const palette = (theme: Theme) => (theme.vars ?? theme).palette;
 
@@ -16,12 +29,9 @@ const surfaces: Record<KkStageInkDensity, (theme: Theme) => CSSObject> = {
     borderRadius: `${kkTokens.radius.base}px`,
     backgroundColor: palette(theme).background.paper,
     boxShadow: kkTokens.shadow.raised,
+    [SMALL_FIELD]: { borderRadius: `${kkTokens.radius.base / 4}px`, boxShadow: 'none' },
   }),
-  card: (theme) => ({
-    borderRadius: `${kkTokens.radius.base / 2}px`,
-    backgroundColor: inkWash(theme, '4%'),
-    border: `${kkTokens.line.hair}px solid ${palette(theme).divider}`,
-  }),
+  card: () => ({}),
   thumb: (theme) => ({
     borderRadius: `${kkTokens.radius.base / 4}px`,
     backgroundColor: inkWash(theme, '7%'),
@@ -34,6 +44,7 @@ interface KkStageInkPlaneProps {
   front: KkStageInkFrontEdge;
   artworkSvg: string | null;
   centre: boolean;
+  mirrored?: boolean;
 }
 
 export const KkStageInkPlane: FC<KkStageInkPlaneProps> = ({
@@ -41,9 +52,10 @@ export const KkStageInkPlane: FC<KkStageInkPlaneProps> = ({
   front,
   artworkSvg,
   centre,
+  mirrored = false,
 }) => {
   const source = density === 'full' ? stretchedSvgSourceOf(artworkSvg) : null;
-  const turned = front === 'top' ? 'rotate(180deg)' : 'none';
+  const turned = artworkTurnOf(front, mirrored);
   const artwork =
     source === null ? null : (
       <KkPhoto

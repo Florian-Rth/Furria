@@ -8,16 +8,13 @@ internal sealed class PlanFacts
 
     private readonly IReadOnlyDictionary<LineKey, IReadOnlyList<ReviewRule>> _rulesByTrigger;
     private readonly IReadOnlyDictionary<LineKey, PlanLine> _linesByKey;
+    private readonly IReadOnlyDictionary<int, RuleStrength> _spreadsByActKindId;
 
     public IReadOnlyList<PlanLine> Lines { get; }
 
     public int PersonCount { get; }
 
-    public IReadOnlyList<ReviewRule> SubjectRules { get; }
-
-    public IReadOnlyList<ReviewRule> SpreadRules { get; }
-
-    public bool AreSpeechesSpreadByRule { get; }
+    public IReadOnlyList<ReviewRule> Rules { get; }
 
     public PlanFacts(RunningOrderReviewInput input)
     {
@@ -41,20 +38,12 @@ internal sealed class PlanFacts
                 .Select((line, index) => new PlanLine(line, placed.Count + index, slotsByPersonId)),
         ];
         _linesByKey = Lines.ToDictionary(line => line.Key);
-        SubjectRules =
-        [
-            .. input.Rules.Where(rule =>
-                rule.Kind != RunningOrderRuleKind.KindSpread && rule.ActId is not null
-            ),
-        ];
-        SpreadRules =
-        [
-            .. input.Rules.Where(rule =>
-                rule.Kind == RunningOrderRuleKind.KindSpread && rule.ActKind is not null
-            ),
-        ];
-        AreSpeechesSpreadByRule = SpreadRules.Any(rule => rule.ActKind == ActKind.Speech);
-        _rulesByTrigger = SubjectRules
+        Rules = [.. input.Rules.Where(rule => rule.ActId is not null)];
+        _spreadsByActKindId = input.SpreadKinds.ToDictionary(
+            spread => spread.ActKindId,
+            spread => spread.Strength
+        );
+        _rulesByTrigger = Rules
             .SelectMany(rule => TriggersOf(rule).Select(trigger => (trigger, rule)))
             .GroupBy(pair => pair.trigger)
             .ToDictionary(
@@ -66,6 +55,12 @@ internal sealed class PlanFacts
     [Pure]
     public IReadOnlyList<ReviewRule> RulesTriggeredBy(LineKey key) =>
         _rulesByTrigger.TryGetValue(key, out var rules) ? rules : NoRules;
+
+    [Pure]
+    public RuleStrength? SpreadOf(int? actKindId) =>
+        actKindId is { } id && _spreadsByActKindId.TryGetValue(id, out var strength)
+            ? strength
+            : null;
 
     [Pure]
     public PlanLine LineOf(LineKey key) => _linesByKey[key];

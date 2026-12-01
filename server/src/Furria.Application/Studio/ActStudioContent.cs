@@ -8,11 +8,7 @@ public sealed record ActStudioContent
 
     public required IReadOnlyList<StudioSongDetails> Songs { get; init; }
 
-    public required IReadOnlyList<StudioFinalTrackDetails> FinalTracks { get; init; }
-
     public required IReadOnlyList<StudioStepDetails> Steps { get; init; }
-
-    public required IReadOnlyList<StudioPartDetails> Parts { get; init; }
 
     public required IReadOnlyList<StudioSpotDetails> Spots { get; init; }
 
@@ -21,8 +17,4 @@ public sealed record ActStudioContent
     public required StudioChoreographyDetails? Choreography { get; init; }
 
     public required ClubStageDetails? Stage { get; init; }
-
-    public required IReadOnlyList<StudioEveningDetails> Evenings { get; init; }
-
-    public required IReadOnlyList<StudioTrainingDetails> Trainings { get; init; }
 }

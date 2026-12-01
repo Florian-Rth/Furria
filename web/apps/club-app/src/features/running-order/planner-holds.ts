@@ -2,6 +2,7 @@ import {
   dissolveBlock,
   placedLinesOf,
   toggleActWish,
+  toggleKindPause,
   togglePin,
 } from '@/features/running-order/running-order-ops';
 import type {
@@ -19,13 +20,20 @@ export interface HoldRow {
   blockKeys: LineKey[];
   ruleKey: RuleKey | null;
   actWishId: number | null;
+  actKindId: number | null;
   held: number;
   without: number;
 }
 
-type HoldTarget = Pick<HoldRow, 'lineKey' | 'blockKeys' | 'ruleKey' | 'actWishId'>;
+type HoldTarget = Pick<HoldRow, 'lineKey' | 'blockKeys' | 'ruleKey' | 'actWishId' | 'actKindId'>;
 
-const NO_TARGET: HoldTarget = { lineKey: null, blockKeys: [], ruleKey: null, actWishId: null };
+const NO_TARGET: HoldTarget = {
+  lineKey: null,
+  blockKeys: [],
+  ruleKey: null,
+  actWishId: null,
+  actKindId: null,
+};
 
 const targetOf = (draft: RunningOrderDraft, hold: SuggestionHold): HoldTarget | null => {
   const placed = placedLinesOf(draft);
@@ -66,6 +74,16 @@ const targetOf = (draft: RunningOrderDraft, hold: SuggestionHold): HoldTarget | 
 
       return wish === undefined ? null : { ...NO_TARGET, actWishId: wish.actWishId };
     }
+    case 'mustSpread': {
+      const spread = draft.spreadKinds.find(
+        (candidate) =>
+          candidate.actKindId === hold.actKindId &&
+          candidate.spread === 'must' &&
+          !draft.pausedActKindIds.includes(candidate.actKindId),
+      );
+
+      return spread === undefined ? null : { ...NO_TARGET, actKindId: spread.actKindId };
+    }
   }
 };
 
@@ -104,5 +122,7 @@ export const relaxHold = (draft: RunningOrderDraft, row: HoldRow): RunningOrderD
       };
     case 'mustWish':
       return row.actWishId === null ? draft : toggleActWish(draft, row.actWishId);
+    case 'mustSpread':
+      return row.actKindId === null ? draft : toggleKindPause(draft, row.actKindId);
   }
 };

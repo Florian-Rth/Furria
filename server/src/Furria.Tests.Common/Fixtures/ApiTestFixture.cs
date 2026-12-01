@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Furria.Api.Altcha;
 using Furria.Api.Proxies;
 using Furria.Api.RateLimiting;
@@ -16,7 +17,7 @@ using Furria.Core.Groups;
 using Furria.Core.Halls;
 using Furria.Core.Identity;
 using Furria.Core.Media;
-using Furria.Core.RunningOrders;
+using Furria.Core.Sound;
 using Furria.Infrastructure.Assistant;
 using Furria.Infrastructure.BeerList;
 using Furria.Infrastructure.Changes;
@@ -35,6 +36,7 @@ using Furria.Infrastructure.WhatsApp;
 using Furria.MediaWorker;
 using Furria.MediaWorker.Heartbeat;
 using Furria.MediaWorker.Jobs;
+using Furria.MediaWorker.Sound;
 using Furria.Tests.Common.Assistant;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Expectations;
@@ -469,6 +471,33 @@ public sealed class ApiTestFixture : IAsyncLifetime
         );
     }
 
+    public async Task FlagStepBordersForCheckAsync(int stepId, CancellationToken ct = default)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db
+            .ActSteps.Where(step => step.Id == stepId)
+            .ExecuteUpdateAsync(
+                setters =>
+                    setters
+                        .SetProperty(step => step.StartNeedsCheck, true)
+                        .SetProperty(step => step.EndNeedsCheck, true),
+                ct
+            );
+    }
+
+    public async Task FlagVideoForCheckAsync(int videoId, CancellationToken ct = default)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db
+            .ActVideos.Where(video => video.Id == videoId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(video => video.NeedsCheck, true),
+                ct
+            );
+    }
+
     public async Task BookClubAssistantCallAsync(
         ClubAssistantTokens tokens,
         CancellationToken ct = default
@@ -679,6 +708,40 @@ public sealed class ApiTestFixture : IAsyncLifetime
         await db.GetService<IMigrator>().MigrateAsync(migration, cancellationToken: ct);
     }
 
+    public async Task<int> InsertActBeforeActKindsAsync(
+        string name,
+        int? groupId,
+        string? kind,
+        int? sessionYear,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var ids = await db
+            .Database.SqlQuery<int>(
+                $"INSERT INTO act (name, group_id, kind, session_year) VALUES ({name}, {groupId}, {kind}, {sessionYear}) RETURNING id AS \"Value\""
+            )
+            .ToListAsync(ct);
+
+        return ids.Single();
+    }
+
+    public async Task InsertKindSpreadRuleBeforeSpreadKindsAsync(
+        int eventId,
+        int actKindId,
+        string strength,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.ExecuteSqlAsync(
+            $"INSERT INTO running_order_rule (calendar_entry_id, kind, strength, act_kind_id) VALUES ({eventId}, 'KindSpread', {strength}, {actKindId})",
+            ct
+        );
+    }
+
     public Task RunDatabaseMigratorAsync(CancellationToken ct = default) =>
         Services.GetServices<IHostedService>().OfType<DatabaseMigrator>().Single().StartAsync(ct);
 
@@ -871,6 +934,96 @@ public sealed class ApiTestFixture : IAsyncLifetime
         await db.SaveChangesAsync(ct);
     }
 
+    public async Task StampVideoRecordingDirectlyAsync(
+        int mediaItemId,
+        DateTimeOffset capturedAt,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db
+            .MediaItems.Where(item => item.Id == mediaItemId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(item => item.CapturedAt, capturedAt),
+                ct
+            );
+    }
+
+    public async Task AnalyseSongDirectlyAsync(
+        int mediaItemId,
+        double firstBeatSeconds,
+        double tempoBpm,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var item = await db.MediaItems.SingleAsync(row => row.Id == mediaItemId, ct);
+        item.Audio = new MediaAudioFacts
+        {
+            SampleRate = 44100,
+            LoudnessLufs = -14,
+            TruePeakDbtp = -1,
+            LeadingSilenceSeconds = 0,
+            FirstBeatSeconds = firstBeatSeconds,
+            TempoBpm = tempoBpm,
+            AnalysisVersion = SoundAnalysis.Version,
+        };
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task OutdateSongAnalysisDirectlyAsync(
+        int mediaItemId,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync(
+            $"UPDATE media_item SET audio_analysis_version = 1 WHERE id = {mediaItemId}",
+            ct
+        );
+    }
+
+    public async Task DeleteOriginalDirectlyAsync(int mediaItemId, CancellationToken ct = default)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var storageKey = await db
+            .MediaItems.Where(item => item.Id == mediaItemId)
+            .Select(item => item.StorageKey)
+            .SingleAsync(ct);
+        File.Delete(Path.Combine(MediaRoot, MediaPaths.OriginalOf(storageKey)));
+    }
+
+    public Task QueueOutdatedSoundAsync(CancellationToken ct = default) =>
+        MediaWorker.GetRequiredService<SoundReanalysis>().QueueOutdatedAsync(ct);
+
+    public async Task SetSongBeatDirectlyAsync(
+        int actId,
+        int mediaItemId,
+        double firstBeatSeconds,
+        double tempoBpm,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE act_song SET first_beat_seconds = {firstBeatSeconds}, tempo_bpm = {tempoBpm}
+            WHERE act_id = {actId} AND media_item_id = {mediaItemId}
+            """,
+            ct
+        );
+    }
+
     public async Task<long> WriteLogEntryDirectlyAsync(
         LogSource source,
         LogEntryLevel level,
@@ -931,32 +1084,198 @@ public sealed class ApiTestFixture : IAsyncLifetime
     public string SignedMediaUrl(int mediaItemId, MediaOwner owner, MediaRendition rendition) =>
         Services.GetRequiredService<MediaUrlSigner>().UrlOf(mediaItemId, owner, rendition);
 
-    public async Task ChangeEveningCastDirectlyAsync(
-        int eventId,
+    public async Task<int> CopyChoreographyForEveningOnOldSchemaDirectlyAsync(
         int actId,
-        int personId,
-        CastChange change,
+        int eventId,
+        int copyVersion,
         CancellationToken ct = default
     )
     {
         await using var scope = Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var appearanceId = await db
-            .Appearances.Where(appearance =>
-                appearance.CalendarEntryId == eventId && appearance.ActId == actId
-            )
-            .Select(appearance => appearance.Id)
-            .SingleAsync(ct);
-        db.AppearanceCastChanges.Add(
-            new AppearanceCastChange
-            {
-                AppearanceId = appearanceId,
-                PersonId = personId,
-                Change = change,
-            }
+        return await db.Database.ExecuteSqlAsync(
+            $"""
+            WITH copy AS (
+                INSERT INTO choreography (act_id, appearance_id, document, version, copied_from_version)
+                SELECT c.act_id, a.id, c.document, {copyVersion}, c.version
+                FROM choreography AS c
+                JOIN appearance AS a ON a.act_id = c.act_id AND a.calendar_entry_id = {eventId}
+                WHERE c.act_id = {actId} AND c.appearance_id IS NULL
+                RETURNING id, version, document)
+            INSERT INTO choreography_version (choreography_id, version, kind, document, saved_at)
+            SELECT id, version, 'Saved', document, now() FROM copy
+            """,
+            ct
         );
-        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task CutSongOnOldSchemaDirectlyAsync(
+        int actId,
+        int mediaItemId,
+        IReadOnlyList<(double Start, double End)> pieces,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var json = JsonSerializer.Serialize(
+            pieces.Select(piece => new { startSeconds = piece.Start, endSeconds = piece.End })
+        );
+
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE act_song SET pieces = {json}::jsonb
+            WHERE act_id = {actId} AND media_item_id = {mediaItemId}
+            """,
+            ct
+        );
+    }
+
+    public async Task AddFinalTrackOnOldSchemaDirectlyAsync(
+        int actId,
+        int mediaItemId,
+        int version,
+        bool adopted,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        DateTimeOffset? adoptedAt = adopted ? DateTimeOffset.UtcNow : null;
+
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO act_final_track (act_id, media_item_id, version, adopted_at, tempo_bpm)
+            VALUES ({actId}, {mediaItemId}, {version}, {adoptedAt}, 128)
+            """,
+            ct
+        );
+    }
+
+    public async Task<int> SplitVideoOnOldSchemaDirectlyAsync(
+        int videoId,
+        double atSeconds,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var inserted = await db
+            .Database.SqlQuery<int>(
+                $"""
+                WITH head AS (
+                    UPDATE act_video SET clip_end_seconds = {atSeconds}
+                    WHERE id = {videoId}
+                    RETURNING *)
+                INSERT INTO act_video (act_id, media_item_id, name, start_source_media_item_id,
+                    start_seconds, start_video_seconds, clip_start_seconds, clip_end_seconds)
+                SELECT act_id, media_item_id, name, start_source_media_item_id, start_seconds,
+                    start_video_seconds, {atSeconds}, NULL
+                FROM head
+                RETURNING id AS "Value"
+                """
+            )
+            .ToListAsync(ct);
+
+        return inserted.Single();
+    }
+
+    public async Task UnplaceVideoOnOldSchemaDirectlyAsync(
+        int videoId,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE act_video SET start_source_media_item_id = NULL, start_seconds = NULL
+            WHERE id = {videoId}
+            """,
+            ct
+        );
+    }
+
+    public async Task<bool> MediaItemExistsAsync(int mediaItemId, CancellationToken ct = default)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        return await db.MediaItems.AnyAsync(item => item.Id == mediaItemId, ct);
+    }
+
+    public async Task<int> MarkStepOnOldSchemaDirectlyAsync(
+        int actId,
+        int startSourceMediaItemId,
+        double startSeconds,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var inserted = await db
+            .Database.SqlQuery<int>(
+                $"""
+                INSERT INTO act_step (act_id, start_source_media_item_id, start_seconds, name)
+                VALUES ({actId}, {startSourceMediaItemId}, {startSeconds}, '')
+                RETURNING id AS "Value"
+                """
+            )
+            .ToListAsync(ct);
+
+        return inserted.Single();
+    }
+
+    public async Task MarkMusicAdoptedOnOldSchemaDirectlyAsync(
+        int actId,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE choreography_version SET kind = 'MusicAdopted'
+            WHERE choreography_id IN (SELECT id FROM choreography WHERE act_id = {actId})
+            """,
+            ct
+        );
+    }
+
+    public async Task RemoveSpotDirectlyAsync(int spotId, CancellationToken ct = default)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync($"DELETE FROM spot WHERE id = {spotId}", ct);
+    }
+
+    public async Task SeatAndEntrustDirectlyAsync(
+        int actId,
+        int spotId,
+        int personId,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await db.Database.ExecuteSqlAsync(
+            $"UPDATE spot SET person_id = {personId} WHERE id = {spotId}",
+            ct
+        );
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO act_co_editor (act_id, person_id, granted_by_person_id, granted_at)
+            VALUES ({actId}, {personId}, NULL, now())
+            """,
+            ct
+        );
     }
 
     public async Task RemoveRolePermissionDirectlyAsync(

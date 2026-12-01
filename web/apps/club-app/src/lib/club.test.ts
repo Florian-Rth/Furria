@@ -8,6 +8,7 @@ import {
   relevantSessionYear,
   sessionAt,
   sessionDayOf,
+  sessionShortLabelOf,
 } from './club';
 
 describe('sessionAt', () => {
@@ -94,5 +95,15 @@ describe('sessionDayOf', () => {
     { label: 'the day after Aschermittwoch', date: new Date(2027, 1, 11, 0, 0), expected: null },
   ])('is $expected on $label', ({ date, expected }) => {
     expect(sessionDayOf(date)).toBe(expected);
+  });
+});
+
+describe('sessionShortLabelOf', () => {
+  it.each([
+    { startYear: 2026, expected: '26/27' },
+    { startYear: 2009, expected: '09/10' },
+    { startYear: 2099, expected: '99/00' },
+  ])('names the session from $startYear as $expected', ({ startYear, expected }) => {
+    expect(sessionShortLabelOf(startYear)).toBe(expected);
   });
 });

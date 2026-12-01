@@ -2,8 +2,13 @@ using System.Diagnostics.Contracts;
 using System.Linq.Expressions;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
+using Furria.Application.Studio;
 using Furria.Core.Club;
+using Furria.Core.Groups;
 using Furria.Core.RunningOrders;
+using Furria.Core.Studio;
+using Furria.Core.Ties;
+using Furria.Infrastructure.Groups;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,17 +26,17 @@ public sealed class ActService
         "Eine archivierte Gruppe lässt sich keinem Auftritt zuordnen.";
     private const string ManagementGroupMessage =
         "Einer Verwaltungsgruppe lässt sich kein Auftritt zuordnen.";
-    private const string UnknownPersonMessage = "Diese Person steht nicht im Register.";
-    private const string AddedAndRemovedMessage =
-        "Eine Person kann nicht zugleich hinzugefügt und herausgenommen werden.";
-    private const string RemovedWithoutGroupMessage =
-        "Aus einem Auftritt ohne Gruppe lässt sich niemand herausnehmen.";
     private const string ForeignGroupMessage =
         "Auftritte anderer Gruppen lassen sich hier nicht bearbeiten.";
     private const string UnknownWishMessage = "Diesen Wunsch gibt es für einen Auftritt nicht.";
     private const string PlannersWishesMessage =
         "Die Wünsche eines Auftritts legt die Ablaufplanung fest.";
     private const string RepeatedWishMessage = "Jeder Wunsch steht nur einmal an einem Auftritt.";
+    private const string UnknownActKindMessage = "Diese Art gibt es nicht.";
+    private const string ArchivedActKindMessage =
+        "Eine archivierte Art lässt sich keinem Auftritt zuordnen.";
+    private const string ArchivedOwnKindMessage =
+        "Die Art dieses Ablaufpunkts ist archiviert. Stelle sie zuerst wieder her.";
     private const string ClosedSessionMessage =
         "Die Session dieses Auftritts ist vorbei, er bleibt so, wie er war.";
 
@@ -44,12 +49,22 @@ public sealed class ActService
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
+    private readonly ActKindService _actKinds;
+    private readonly GroupTools _groupTools;
     private readonly TimeProvider _timeProvider;
 
-    public ActService(AppDbContext dbContext, ActCatalogue catalogue, TimeProvider timeProvider)
+    public ActService(
+        AppDbContext dbContext,
+        ActCatalogue catalogue,
+        ActKindService actKinds,
+        GroupTools groupTools,
+        TimeProvider timeProvider
+    )
     {
         _dbContext = dbContext;
         _catalogue = catalogue;
+        _actKinds = actKinds;
+        _groupTools = groupTools;
         _timeProvider = timeProvider;
     }
 
@@ -63,9 +78,10 @@ public sealed class ActService
         var relevantYear = ClubSession.RelevantYearOf(today);
         var shownYear = sessionYear ?? relevantYear;
         var withTimeless = !ActSession.IsClosed(shownYear, today);
+        var rehearsalRoomGroupIds = _groupTools.GroupIdsWith(GroupTool.RehearsalRoom);
         var recordedYears = await _dbContext
             .Acts.AsNoTracking()
-            .Where(WithinScope(scope))
+            .Where(WithinScope(scope, rehearsalRoomGroupIds))
             .Where(act => act.SessionYear != null)
             .Select(act => act.SessionYear!.Value)
             .Distinct()
@@ -82,7 +98,11 @@ public sealed class ActService
                     .Distinct()
                     .OrderDescending(),
             ],
-            Acts = await _catalogue.ActsOnAsync(ShownIn(scope, shownYear, withTimeless), today, ct),
+            Acts = await _catalogue.ActsOnAsync(
+                ShownIn(scope, rehearsalRoomGroupIds, shownYear, withTimeless),
+                today,
+                ct
+            ),
         };
     }
 
@@ -105,23 +125,27 @@ public sealed class ActService
 
     public async Task<Result<int>> CreateAsync(
         ActScope scope,
-        ActFactsCommand facts,
+        CreateActCommand command,
         CancellationToken ct
     )
     {
-        if (!scope.Covers(facts.GroupId))
+        var facts = command.Facts;
+        if (!scope.Covers(await PlaceOfAsync(scope, facts.GroupId, ct)))
             return Result<int>.Forbidden(ForeignGroupMessage);
         if (!scope.SetsWishes && facts.Wishes.Count > 0)
             return Result<int>.Forbidden(PlannersWishesMessage);
 
         var today = ClubClock.Today(_timeProvider);
-        var refusal = await RefusalOfAsync(facts, null, today, ct);
+        var refusal =
+            await RefusalOfAsync(facts, new Act(), today, ct)
+            ?? await SpotHolderRefusalOfAsync(facts.GroupId, command.SpotHolderIds, today, ct);
         if (refusal is { } refused)
             return Result<int>.Validation(refused);
 
         var act = new Act();
-        Apply(act, facts, today);
+        Apply(act, facts, await ActKindIdOfAsync(facts, ct), today);
         _dbContext.Acts.Add(act);
+        _dbContext.Spots.AddRange(SpotsOf(act, command.SpotHolderIds));
         await _dbContext.SaveChangesAsync(ct);
 
         return Result<int>.Success(act.Id);
@@ -134,12 +158,16 @@ public sealed class ActService
     )
     {
         var act = await _dbContext
-            .Acts.Include(row => row.CastChanges)
-            .Include(row => row.Wishes)
+            .Acts.Include(row => row.Wishes)
             .SingleOrDefaultAsync(row => row.Id == command.ActId, ct);
         if (act is null)
             return Result.NotFound(UnknownActMessage);
-        if (!scope.AllowsEditing(act.GroupId, command.Facts.GroupId))
+        var current = await PlaceOfAsync(scope, act.GroupId, ct);
+        var edited =
+            command.Facts.GroupId == act.GroupId
+                ? current
+                : await PlaceOfAsync(scope, command.Facts.GroupId, ct);
+        if (!scope.AllowsEditing(current, edited))
             return Result.Forbidden(ForeignGroupMessage);
         if (!scope.SetsWishes && !KeepsTheWishes(act, command.Facts.Wishes))
             return Result.Forbidden(PlannersWishesMessage);
@@ -150,7 +178,7 @@ public sealed class ActService
         if (ActSession.IsClosed(act.SessionYear, today))
             return Result.Conflict(ClosedSessionMessage);
 
-        var refusal = await RefusalOfAsync(command.Facts, act.GroupId, today, ct);
+        var refusal = await RefusalOfAsync(command.Facts, act, today, ct);
         if (refusal is { } refused)
             return Result.Validation(refused);
 
@@ -160,6 +188,7 @@ public sealed class ActService
             {
                 SessionYear = command.Facts.SessionYear ?? act.SessionYear,
             },
+            await ActKindIdOfAsync(command.Facts, ct),
             today
         );
         await _dbContext.SaveChangesAsync(ct);
@@ -176,12 +205,14 @@ public sealed class ActService
         var act = await _dbContext.Acts.SingleOrDefaultAsync(row => row.Id == command.ActId, ct);
         if (act is null)
             return Result.NotFound(UnknownActMessage);
-        if (!scope.Covers(act.GroupId))
+        if (!scope.Covers(await PlaceOfAsync(scope, act.GroupId, ct)))
             return Result.Forbidden(ForeignGroupMessage);
         if (ActSession.IsClosed(act.SessionYear, ClubClock.Today(_timeProvider)))
             return Result.Conflict(ClosedSessionMessage);
         if (command.Archived == act.ArchivedAt is not null)
             return Result.Conflict(command.Archived ? AlreadyArchivedMessage : NotArchivedMessage);
+        if (!command.Archived && await HasArchivedOwnKindAsync(act.ActKindId, ct))
+            return Result.Conflict(ArchivedOwnKindMessage);
 
         act.ArchivedAt = command.Archived ? _timeProvider.GetUtcNow() : null;
         await _dbContext.SaveChangesAsync(ct);
@@ -189,16 +220,80 @@ public sealed class ActService
         return Result.Success();
     }
 
+    private Task<bool> HasArchivedOwnKindAsync(int? actKindId, CancellationToken ct) =>
+        _dbContext
+            .ActKinds.AsNoTracking()
+            .AnyAsync(
+                kind => kind.Id == actKindId && kind.GroupKindId == null && kind.ArchivedOn != null,
+                ct
+            );
+
+    private async Task<ActPlace> PlaceOfAsync(ActScope scope, int? groupId, CancellationToken ct) =>
+        new(
+            groupId,
+            scope.DependsOnRehearsalRoom(groupId)
+                && await _groupTools.HasAsync(groupId, GroupTool.RehearsalRoom, ct)
+        );
+
     private async Task<string?> RefusalOfAsync(
         ActFactsCommand facts,
-        int? currentGroupId,
+        Act current,
         DateOnly today,
         CancellationToken ct
     ) =>
-        ShapeRefusalOf(facts)
+        WishRefusalOf(facts.Wishes)
         ?? SessionRefusalOf(facts, today)
-        ?? await GroupRefusalOfAsync(facts.GroupId, currentGroupId, ct)
-        ?? await PersonRefusalOfAsync(facts, ct);
+        ?? await GroupRefusalOfAsync(facts.GroupId, current.GroupId, ct)
+        ?? await ActKindRefusalOfAsync(facts, current.ActKindId, ct);
+
+    private async Task<string?> ActKindRefusalOfAsync(
+        ActFactsCommand facts,
+        int? currentActKindId,
+        CancellationToken ct
+    )
+    {
+        if (facts.GroupId is not null || facts.ActKindId is not { } actKindId)
+            return null;
+        if (actKindId == currentActKindId)
+            return null;
+
+        var kind = await _dbContext
+            .ActKinds.AsNoTracking()
+            .Where(row => row.Id == actKindId)
+            .Select(row => new { row.ArchivedOn })
+            .SingleOrDefaultAsync(ct);
+
+        return kind is null ? UnknownActKindMessage
+            : kind.ArchivedOn is not null ? ArchivedActKindMessage
+            : null;
+    }
+
+    private async Task<int?> ActKindIdOfAsync(ActFactsCommand facts, CancellationToken ct) =>
+        facts.GroupId is { } groupId ? await _actKinds.OfGroupAsync(groupId, ct) : facts.ActKindId;
+
+    private async Task<string?> SpotHolderRefusalOfAsync(
+        int? groupId,
+        IReadOnlyList<int> holderIds,
+        DateOnly today,
+        CancellationToken ct
+    )
+    {
+        if (holderIds.Count == 0)
+            return null;
+        if (groupId is null)
+            return SpotHolderRule.NotInGroupMessage;
+
+        var membersHolding = await _dbContext
+            .GroupMemberships.Where(Conferring.GroupMemberships(today))
+            .Where(membership =>
+                membership.GroupId == groupId && holderIds.Contains(membership.PersonId)
+            )
+            .Select(membership => membership.PersonId)
+            .Distinct()
+            .CountAsync(ct);
+
+        return membersHolding == holderIds.Count ? null : SpotHolderRule.NotInGroupMessage;
+    }
 
     private async Task FreezeAsync(int sessionYear, IReadOnlyList<Act> acts, CancellationToken ct)
     {
@@ -222,17 +317,40 @@ public sealed class ActService
     [Pure]
     private static Expression<Func<Act, bool>> ShownIn(
         ActScope scope,
+        IQueryable<int> rehearsalRoomGroupIds,
         int sessionYear,
         bool withTimeless
     )
     {
         var groupIds = scope.GroupIds;
+        var everyGroupsDances = scope.EveryGroupsDances;
 
         return act =>
-            (groupIds == null || (act.GroupId != null && groupIds.Contains(act.GroupId.Value)))
+            (
+                groupIds == null
+                || (
+                    act.GroupId != null
+                    && (
+                        groupIds.Contains(act.GroupId.Value)
+                        || (everyGroupsDances && rehearsalRoomGroupIds.Contains(act.GroupId.Value))
+                    )
+                )
+            )
             && (act.GroupId == null || !act.Group!.IsManagementGroup)
             && (act.SessionYear == sessionYear || (withTimeless && act.SessionYear == null));
     }
+
+    [Pure]
+    private static IEnumerable<Spot> SpotsOf(Act act, IReadOnlyList<int> holderIds) =>
+        holderIds.Select(
+            (personId, index) =>
+                new Spot
+                {
+                    Act = act,
+                    Number = Spot.FirstNumber + index,
+                    PersonId = personId,
+                }
+        );
 
     [Pure]
     private static bool KeepsTheWishes(Act act, IReadOnlyList<ActWishInput> wishes) =>
@@ -243,24 +361,34 @@ public sealed class ActService
 
     [Pure]
     private static string? SessionRefusalOf(ActFactsCommand facts, DateOnly today) =>
-        ActSession.ProblemOf(facts.Kind, facts.SessionYear, today) is { } problem
+        ActSession.ProblemOf(facts.GroupId, facts.SessionYear, today) is { } problem
             ? SessionMessages[problem]
             : null;
 
     [Pure]
-    private static Expression<Func<Act, bool>> WithinScope(ActScope scope) =>
-        scope.GroupIds is { } groupIds
-            ? act => act.GroupId != null && groupIds.Contains(act.GroupId.Value)
-            : _ => true;
+    private static Expression<Func<Act, bool>> WithinScope(
+        ActScope scope,
+        IQueryable<int> rehearsalRoomGroupIds
+    )
+    {
+        if (scope.GroupIds is not { } groupIds)
+            return _ => true;
+
+        var everyGroupsDances = scope.EveryGroupsDances;
+
+        return act =>
+            act.GroupId != null
+            && (
+                groupIds.Contains(act.GroupId.Value)
+                || (everyGroupsDances && rehearsalRoomGroupIds.Contains(act.GroupId.Value))
+            );
+    }
 
     [Pure]
-    private static string? ShapeRefusalOf(ActFactsCommand facts) =>
-        facts.AddedPersonIds.Intersect(facts.RemovedPersonIds).Any() ? AddedAndRemovedMessage
-        : facts.GroupId is null && facts.RemovedPersonIds.Count > 0 ? RemovedWithoutGroupMessage
-        : facts.Wishes.Any(wish => !RunningOrderRuleKinds.ActWishKinds.Contains(wish.Kind))
+    private static string? WishRefusalOf(IReadOnlyList<ActWishInput> wishes) =>
+        wishes.Any(wish => !RunningOrderRuleKinds.ActWishKinds.Contains(wish.Kind))
             ? UnknownWishMessage
-        : facts.Wishes.DistinctBy(wish => wish.Kind).Count() != facts.Wishes.Count
-            ? RepeatedWishMessage
+        : wishes.DistinctBy(wish => wish.Kind).Count() != wishes.Count ? RepeatedWishMessage
         : null;
 
     private async Task<string?> GroupRefusalOfAsync(
@@ -284,49 +412,13 @@ public sealed class ActService
             : null;
     }
 
-    private async Task<string?> PersonRefusalOfAsync(ActFactsCommand facts, CancellationToken ct)
-    {
-        var personIds = facts.AddedPersonIds.Concat(facts.RemovedPersonIds).ToHashSet();
-        var known = await _dbContext.People.CountAsync(person => personIds.Contains(person.Id), ct);
-
-        return known == personIds.Count ? null : UnknownPersonMessage;
-    }
-
-    private static void Apply(Act act, ActFactsCommand facts, DateOnly today)
+    private static void Apply(Act act, ActFactsCommand facts, int? actKindId, DateOnly today)
     {
         act.Name = facts.Name.Trim();
         act.GroupId = facts.GroupId;
-        act.Kind = facts.Kind;
-        act.SessionYear = ActSession.YearFor(facts.Kind, facts.SessionYear, today);
-        SyncCastChanges(act, facts);
+        act.ActKindId = actKindId;
+        act.SessionYear = ActSession.YearFor(facts.GroupId, facts.SessionYear, today);
         SyncWishes(act, facts.Wishes);
-    }
-
-    private static void SyncCastChanges(Act act, ActFactsCommand facts)
-    {
-        var wanted = facts
-            .AddedPersonIds.Distinct()
-            .Select(personId => (PersonId: personId, Change: CastChange.Added))
-            .Concat(
-                facts
-                    .RemovedPersonIds.Distinct()
-                    .Select(personId => (PersonId: personId, Change: CastChange.Removed))
-            )
-            .ToDictionary(pair => pair.PersonId, pair => pair.Change);
-
-        foreach (
-            var stale in act.CastChanges.Where(row => !wanted.ContainsKey(row.PersonId)).ToList()
-        )
-            act.CastChanges.Remove(stale);
-
-        foreach (var (personId, change) in wanted)
-        {
-            var existing = act.CastChanges.SingleOrDefault(row => row.PersonId == personId);
-            if (existing is null)
-                act.CastChanges.Add(new ActCastChange { PersonId = personId, Change = change });
-            else
-                existing.Change = change;
-        }
     }
 
     private static void SyncWishes(Act act, IReadOnlyList<ActWishInput> wishes)

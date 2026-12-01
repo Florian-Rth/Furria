@@ -6,16 +6,14 @@ import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
 import { useId } from 'react';
 import { PlannerLineMark } from '@/features/running-order/components/PlannerLineMark';
-import { ActKindSchema } from '@/features/running-order/schemas';
 import {
   CLOSE_LABEL,
   KIND_CHOICE_LABEL,
   NAME_LABEL,
   NAME_PLACEHOLDER,
-  POINT_CONTEXT,
   SESSION_CHOICE_LABEL,
   toNameIssueText,
-  toPaneTitle,
+  toPaneContext,
 } from '../acts-copy';
 import type { ActEditor } from '../hooks/use-act-editor';
 
@@ -26,9 +24,11 @@ interface ActPaneHeadProps {
 
 export const ActPaneHead: FC<ActPaneHeadProps> = ({ editor, onClose }) => {
   const nameId = useId();
-  const context = editor.isNew
-    ? toPaneTitle(true)
-    : (editor.headerAct.group?.name ?? POINT_CONTEXT);
+  const context = toPaneContext(
+    editor.isNew,
+    editor.headerAct.group?.name ?? null,
+    editor.kindName,
+  );
   const close =
     onClose === undefined ? null : (
       <KkIconButton label={CLOSE_LABEL} icon="close" size="small" onClick={onClose} />
@@ -46,13 +46,14 @@ export const ActPaneHead: FC<ActPaneHeadProps> = ({ editor, onClose }) => {
       onChange={editor.chooseSession}
     />
   ) : null;
-  const chooseKind = (id: string): void => {
-    const parsed = ActKindSchema.safeParse(id);
-
-    if (parsed.success) {
-      editor.chooseKind(parsed.data);
-    }
-  };
+  const kind = editor.choosesKind ? (
+    <KkChoiceChips
+      label={KIND_CHOICE_LABEL}
+      choices={editor.kindChoices}
+      value={editor.kindValue}
+      onChange={editor.chooseKind}
+    />
+  ) : null;
 
   return (
     <Stack sx={{ gap: 1.25, minWidth: 0 }}>
@@ -73,12 +74,7 @@ export const ActPaneHead: FC<ActPaneHeadProps> = ({ editor, onClose }) => {
         {close}
       </Stack>
       {issue}
-      <KkChoiceChips
-        label={KIND_CHOICE_LABEL}
-        choices={editor.kindChoices}
-        value={editor.draft.kind}
-        onChange={chooseKind}
-      />
+      {kind}
       {session}
     </Stack>
   );

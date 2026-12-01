@@ -6,13 +6,13 @@ import type { StudioDocument } from './studio-document';
 const document: StudioDocument = {
   songOrder: [1],
   songs: {},
-  steps: { 2: { startSeconds: 8, name: '' } },
-  parts: {},
+  steps: {
+    2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: false, endNeedsCheck: false },
+  },
   spotOrder: [],
   spots: {},
   tracks: {},
   videos: {},
-  finalTracks: {},
 };
 
 describe('patchedWhereFitting', () => {

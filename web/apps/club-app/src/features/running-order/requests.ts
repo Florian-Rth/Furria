@@ -3,6 +3,7 @@ import { apiFetch, apiStream } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
 import { isNotFoundError } from '@/lib/query-error';
 import type {
+  ActCreation,
   ActForm,
   ActsResponse,
   CreatedAct,
@@ -54,8 +55,11 @@ export const requestActs = (
 ): Promise<ActsResponse> =>
   apiFetch(actsPathOf(sessionYear), { schema: ActsResponseSchema, accessToken });
 
-export const requestActCreation = (form: ActForm, accessToken: string): Promise<CreatedAct> =>
-  apiFetch('/api/acts', { method: 'POST', body: form, schema: CreatedActSchema, accessToken });
+export const requestActCreation = (
+  creation: ActCreation,
+  accessToken: string,
+): Promise<CreatedAct> =>
+  apiFetch('/api/acts', { method: 'POST', body: creation, schema: CreatedActSchema, accessToken });
 
 export const requestActUpdate = (
   actId: number,

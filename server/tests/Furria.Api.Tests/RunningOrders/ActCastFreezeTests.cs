@@ -35,7 +35,7 @@ public sealed class ActCastFreezeTests : IClassFixture<ApiTestFixture>
                 var people = ctx.Identity.People;
                 await ctx
                     .Expected.Act(actId)
-                    .ToHaveFrozenCastExactly(people.IdOf(Anna), people.IdOf(Ben), people.IdOf(Dora))
+                    .ToHaveFrozenCastExactly(people.IdOf(Anna), people.IdOf(Dora))
                     .AssertAsync(ct);
             }
         );
@@ -67,13 +67,7 @@ public sealed class ActCastFreezeTests : IClassFixture<ApiTestFixture>
                     ct
                 );
                 var client = await ctx.Identity.ClientForAsync(Planner, ct);
-                actId = await CreateActAsync(
-                    client,
-                    "Gardetanz",
-                    ctx.Groups.Groups.IdOf(Garde),
-                    ActKind.Dance,
-                    added: [ctx.Identity.People.IdOf(Ben)]
-                );
+                actId = await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
             }
         );
 

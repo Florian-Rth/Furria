@@ -1,29 +1,43 @@
 import Box from '@mui/material/Box';
 import type { FC } from 'react';
+import { useClipLoop } from '../use-clip-loop';
 
-const OFFSET_DIGITS = 2;
+const MIRRORED = { transform: 'scaleX(-1)' } as const;
+const UPRIGHT = { transform: 'none' } as const;
 
 interface KkVideoClipProps {
   label: string;
   source: string;
   poster: string;
-  offsetSeconds: number;
+  fromSeconds: number;
+  toSeconds: number;
+  mirrored: boolean;
 }
 
-export const KkVideoClip: FC<KkVideoClipProps> = ({ label, source, poster, offsetSeconds }) => {
-  const fragment = `${source}#t=${Math.max(0, offsetSeconds).toFixed(OFFSET_DIGITS)}`;
+export const KkVideoClip: FC<KkVideoClipProps> = ({
+  label,
+  source,
+  poster,
+  fromSeconds,
+  toSeconds,
+  mirrored,
+}) => {
+  const videoRef = useClipLoop(source, fromSeconds, toSeconds);
+  const face = mirrored ? MIRRORED : UPRIGHT;
 
   return (
     <Box
       component="video"
-      key={fragment}
+      ref={videoRef}
       aria-label={label}
-      controls
+      muted
       playsInline
-      preload="none"
+      preload="auto"
+      disablePictureInPicture
       poster={poster}
-      src={fragment}
+      src={source}
       data-kk-video-clip
+      style={face}
       sx={{
         position: 'absolute',
         inset: 0,
@@ -31,6 +45,7 @@ export const KkVideoClip: FC<KkVideoClipProps> = ({ label, source, poster, offse
         width: '100%',
         height: '100%',
         objectFit: 'contain',
+        pointerEvents: 'none',
       }}
     />
   );

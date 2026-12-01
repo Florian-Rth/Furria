@@ -37,6 +37,7 @@ interface UseStageGesturesOptions {
   targets: () => readonly StageGestureTarget[];
   onTap: (id: string | null) => void;
   onHold: (id: string | null) => void;
+  onHoldEnd?: () => void;
   onDragStart: (id: string, share: StageShare) => boolean;
   onDrag: (share: StageShare) => string | null;
   onDragEnd: () => void;
@@ -126,6 +127,9 @@ export const useStageGestures = (options: UseStageGesturesOptions): StageGesture
         options.onHold(id);
         return;
       }
+      case 'holdEnd':
+        options.onHoldEnd?.();
+        return;
       case 'dragStart': {
         const id = hitAt(intent.origin);
         const box = planeBox();

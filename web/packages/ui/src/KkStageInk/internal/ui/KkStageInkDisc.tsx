@@ -5,7 +5,7 @@ import type { FC } from 'react';
 import { goldInkOf } from '../../../internal/gold-ink';
 import { kkTokens } from '../../../tokens';
 import type { KkStageInkDensity, KkStageInkDiscKind } from '../../stage-ink-density';
-import { NARROW_FIELD } from '../../stage-ink-density';
+import { NARROW_FIELD, SMALL_FIELD } from '../../stage-ink-density';
 
 const palette = (theme: Theme) => (theme.vars ?? theme).palette;
 
@@ -13,9 +13,15 @@ interface DiscSize {
   xs: string;
   desktop: string;
   narrow: string;
+  small: string;
 }
 
-const fullSize: DiscSize = { xs: '1.25rem', desktop: '1.625rem', narrow: '0.75rem' };
+const fullSize: DiscSize = {
+  xs: '1.25rem',
+  desktop: '1.625rem',
+  narrow: '0.75rem',
+  small: '0.5rem',
+};
 
 const smallSizes: Record<Exclude<KkStageInkDensity, 'full'>, string> = {
   card: '5.5cqw',
@@ -25,17 +31,16 @@ const smallSizes: Record<Exclude<KkStageInkDensity, 'full'>, string> = {
 interface DiscPaint {
   kind: KkStageInkDiscKind;
   muted: boolean;
-  moving: boolean;
   density: KkStageInkDensity;
 }
 
-const paintOf = (theme: Theme, { kind, muted, moving, density }: DiscPaint): CSSObject => {
+const paintOf = (theme: Theme, { kind, muted, density }: DiscPaint): CSSObject => {
   if (kind === 'own') {
     const gap = palette(theme).background.paper;
-    const ring = palette(theme).primary.main;
+    const ring = palette(theme).warning.main;
     return {
       backgroundColor: ring,
-      color: palette(theme).primary.contrastText,
+      color: palette(theme).warning.contrastText,
       boxShadow:
         density === 'thumb'
           ? 'none'
@@ -61,19 +66,10 @@ const paintOf = (theme: Theme, { kind, muted, moving, density }: DiscPaint): CSS
         };
   }
 
-  if (moving) {
-    return {
-      backgroundColor: palette(theme).primary.main,
-      color: palette(theme).primary.contrastText,
-      transition: 'background-color 160ms ease-out, color 160ms ease-out',
-    };
-  }
-
   return muted
     ? {
-        backgroundColor: `color-mix(in srgb, ${palette(theme).background.paper} 90%, transparent)`,
-        color: palette(theme).text.secondary,
-        boxShadow: kkTokens.shadow.rest,
+        backgroundColor: `color-mix(in srgb, ${palette(theme).text.primary} 24%, ${palette(theme).background.paper})`,
+        color: palette(theme).text.primary,
       }
     : {
         backgroundColor: palette(theme).text.primary,
@@ -93,6 +89,7 @@ const sizeOf = (theme: Theme, density: KkStageInkDensity): CSSObject => {
         height: fullSize.narrow,
         '& [data-kk-stage-number]': { display: 'none' },
       },
+      [SMALL_FIELD]: { width: fullSize.small, height: fullSize.small },
     };
   }
 
@@ -105,7 +102,6 @@ interface KkStageInkDiscProps {
   density: KkStageInkDensity;
   number: number;
   muted?: boolean;
-  moving?: boolean;
   turn?: number | null;
   selected?: boolean;
   lifted?: boolean;
@@ -117,20 +113,19 @@ export const KkStageInkDisc: FC<KkStageInkDiscProps> = ({
   density,
   number,
   muted = false,
-  moving = false,
   turn = null,
   selected = false,
   lifted = false,
   dimmed = false,
 }) => {
   const full = density === 'full';
-  const paint: DiscPaint = { kind, muted, moving, density };
+  const paint: DiscPaint = { kind, muted, density };
   const notch =
     turn === null || !full ? null : (
       <Box
         aria-hidden
         style={{ transform: `rotate(${turn}deg)` }}
-        sx={{ position: 'absolute', inset: 0 }}
+        sx={{ position: 'absolute', inset: 0, [SMALL_FIELD]: { display: 'none' } }}
       >
         <Box
           sx={(theme) => ({
@@ -142,7 +137,7 @@ export const KkStageInkDisc: FC<KkStageInkDiscProps> = ({
             transform: 'translate(-50%, 0.25rem)',
             borderLeft: '0.3125rem solid transparent',
             borderRight: '0.3125rem solid transparent',
-            borderTop: `0.4375rem solid ${palette(theme).primary.main}`,
+            borderTop: `0.4375rem solid ${palette(theme).text.primary}`,
           })}
         />
       </Box>
@@ -183,7 +178,7 @@ export const KkStageInkDisc: FC<KkStageInkDiscProps> = ({
         transition:
           'background-color 160ms ease-out, color 160ms ease-out, outline-color 160ms ease-out, transform 160ms ease-out, opacity 160ms ease-out',
         '&[data-selected="true"]': {
-          outlineColor: palette(theme).primary.main,
+          outlineColor: palette(theme).info.main,
           transform: 'scale(1.12)',
         },
         '&[data-lifted="true"]': {

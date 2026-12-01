@@ -134,7 +134,7 @@ internal sealed class UnitLayout
 
     [Pure]
     private static string TwinSignatureOf(PlanUnit unit) =>
-        $"{unit.Lines[0].ActKind}:{string.Join(',', unit.Lines[0].PersonSlots)}";
+        $"{unit.Lines[0].ActKindId}:{string.Join(',', unit.Lines[0].PersonSlots)}";
 
     [Pure]
     private static HashSet<LineKey> RuledLinesOf(RunningOrderReviewInput input) =>

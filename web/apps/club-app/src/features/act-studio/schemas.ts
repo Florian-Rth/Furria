@@ -4,31 +4,23 @@ import { PortraitPersonRefSchema } from '@/lib/api/schemas';
 export const AddedSongSchema = z.object({ songId: z.int() });
 export type AddedSong = z.infer<typeof AddedSongSchema>;
 
-export const AddedSpotSchema = z.object({ spotId: z.int(), number: z.int() });
-export type AddedSpot = z.infer<typeof AddedSpotSchema>;
-
 export const SavedChoreographySchema = z.object({ version: z.int() });
 export type SavedChoreography = z.infer<typeof SavedChoreographySchema>;
-export const MarkedStepsSchema = z.object({ stepIds: z.array(z.int()) });
-export type MarkedSteps = z.infer<typeof MarkedStepsSchema>;
 
-export const AddedPartSchema = z.object({ partId: z.int() });
-export type AddedPart = z.infer<typeof AddedPartSchema>;
+export const AddedStepSchema = z.object({ stepId: z.int() });
+export type AddedStep = z.infer<typeof AddedStepSchema>;
 
 export const AddedVideoSchema = z.object({ videoId: z.int() });
 export type AddedVideo = z.infer<typeof AddedVideoSchema>;
 
-export const SplitVideoSchema = z.object({ videoId: z.int() });
-export type SplitVideo = z.infer<typeof SplitVideoSchema>;
-
-export const AddedFinalTrackSchema = z.object({ finalTrackId: z.int() });
-export type AddedFinalTrack = z.infer<typeof AddedFinalTrackSchema>;
+export const SplitSongSchema = z.object({ songId: z.int() });
+export type SplitSong = z.infer<typeof SplitSongSchema>;
 
 export const CHOREOGRAPHY_VERSION_KINDS = [
   'saved',
   'restored',
   'spotRemoved',
-  'musicAdopted',
+  'musicReplaced',
 ] as const;
 
 export const ChoreographyVersionSchema = z.object({

@@ -13,6 +13,11 @@ export const GroupKindHelp: FC = () => (
       <ScreenHelpShow spot={GROUPS_HELP_SPOTS.kind} />
     </KkHelp.Hint>
     <KkHelp.Hint>
+      <KkHelp.Title>{GROUPS_HELP_COPY.kindTools.title}</KkHelp.Title>
+      <KkHelp.Text>{GROUPS_HELP_COPY.kindTools.text}</KkHelp.Text>
+      <KkHelp.Text>{GROUPS_HELP_COPY.kindTools.off}</KkHelp.Text>
+    </KkHelp.Hint>
+    <KkHelp.Hint>
       <KkHelp.Title>{GROUPS_HELP_COPY.kindArchive.title}</KkHelp.Title>
       <KkHelp.Text>{GROUPS_HELP_COPY.kindArchive.text}</KkHelp.Text>
       <KkHelp.Text>{GROUPS_HELP_COPY.kindArchive.restore}</KkHelp.Text>

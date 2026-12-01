@@ -1,21 +1,22 @@
-import type { Keyframe, SongPiece, StudioPerson } from '../models/studio-schemas';
+import type { Keyframe, StudioPerson } from '../models/studio-schemas';
 
-export interface DocumentSong {
-  pieces: SongPiece[];
+export interface SongSettings {
+  startSeconds: number;
+  endSeconds: number;
   firstBeatSeconds: number | null;
   tempoBpm: number | null;
 }
 
-export interface DocumentStep {
-  startSeconds: number | null;
-  name: string;
+export interface DocumentSong extends SongSettings {
+  mediaItemId: number;
 }
 
-export interface DocumentPart {
+export interface DocumentStep {
+  startSeconds: number | null;
+  endSeconds: number | null;
   name: string;
-  firstStepId: number | null;
-  lastStepId: number | null;
-  mainVideoId: number | null;
+  startNeedsCheck: boolean;
+  endNeedsCheck: boolean;
 }
 
 export interface DocumentSpot {
@@ -25,42 +26,18 @@ export interface DocumentSpot {
 export interface DocumentVideo {
   name: string | null;
   startSeconds: number | null;
-  clipStartSeconds: number;
-  clipEndSeconds: number | null;
-}
-
-export interface DocumentAlignment {
-  fromSeconds: number;
-  offsetSeconds: number;
-  stretch: number;
-}
-
-export interface DocumentFinalTrack {
-  firstBeatSeconds: number | null;
-  tempoBpm: number | null;
-  alignments: Record<number, DocumentAlignment[]>;
+  needsCheck: boolean;
 }
 
 export interface StudioDocument {
   songOrder: number[];
   songs: Record<number, DocumentSong>;
   steps: Record<number, DocumentStep>;
-  parts: Record<number, DocumentPart>;
   spotOrder: number[];
   spots: Record<number, DocumentSpot>;
   tracks: Record<number, Keyframe[]>;
   videos: Record<number, DocumentVideo>;
-  finalTracks: Record<number, DocumentFinalTrack>;
 }
-
-export type DocumentCollection =
-  | 'songs'
-  | 'steps'
-  | 'parts'
-  | 'spots'
-  | 'tracks'
-  | 'videos'
-  | 'finalTracks';
 
 export const idsOf = <TItem>(collection: Readonly<Record<number, TItem>>): number[] =>
   Object.keys(collection).map(Number);
@@ -69,3 +46,15 @@ export const itemOf = <TItem>(
   collection: Readonly<Record<number, TItem>>,
   id: number,
 ): TItem | null => (Object.hasOwn(collection, id) ? (collection[id] ?? null) : null);
+
+export const stepBetween = (
+  startSeconds: number,
+  endSeconds: number,
+  endNeedsCheck: boolean,
+): DocumentStep => ({
+  startSeconds,
+  endSeconds,
+  name: '',
+  startNeedsCheck: false,
+  endNeedsCheck,
+});

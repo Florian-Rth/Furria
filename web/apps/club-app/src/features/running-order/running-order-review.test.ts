@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { reviewRunningOrder } from './running-order-review';
-import type { ActKind, ActWish, CastPerson, LineKey } from './schemas';
-import type { DraftLine, DraftRule, ReviewFinding, RunningOrderDraft } from './types';
+import type { ActKindRef, ActWish, CastPerson, LineKey } from './schemas';
+import type {
+  DraftLine,
+  DraftRule,
+  DraftSpreadKind,
+  ReviewFinding,
+  RunningOrderDraft,
+} from './types';
 
 const person = (personId: number, absent = false): CastPerson => ({
   personId,
@@ -12,9 +18,12 @@ const person = (personId: number, absent = false): CastPerson => ({
 });
 
 interface ActOptions {
-  kind?: ActKind;
+  actKind?: ActKindRef;
   placed?: boolean;
 }
+
+const DANCE: ActKindRef = { actKindId: 1, name: 'Tanz' };
+const SPEECH: ActKindRef = { actKindId: 2, name: 'Büttenrede' };
 
 const act = (actId: number, cast: CastPerson[], options: ActOptions = {}): DraftLine => ({
   key: `act:${actId}`,
@@ -22,21 +31,30 @@ const act = (actId: number, cast: CastPerson[], options: ActOptions = {}): Draft
   act: {
     actId,
     name: `Auftritt ${actId}`,
-    kind: options.kind ?? 'dance',
+    actKind: options.actKind ?? DANCE,
     group: { groupId: actId, name: 'Gruppe', tone: null, icon: null, picture: null },
     cast,
   },
   placed: options.placed ?? true,
   pinned: false,
   blockKey: null,
-  eveningChanges: [],
 });
 
 const evening = (
   lines: DraftLine[],
   rules: DraftRule[] = [],
   actWishes: ActWish[] = [],
-): RunningOrderDraft => ({ version: 1, lines, rules, actWishes, suspendedActWishIds: [] });
+  spreadKinds: DraftSpreadKind[] = [],
+  pausedActKindIds: number[] = [],
+): RunningOrderDraft => ({
+  version: 1,
+  lines,
+  rules,
+  actWishes,
+  suspendedActWishIds: [],
+  spreadKinds,
+  pausedActKindIds,
+});
 
 const found = (
   kind: ReviewFinding['kind'],
@@ -50,6 +68,7 @@ const found = (
   personIds: [],
   ruleKey: null,
   actWishId: null,
+  actKindId: null,
   ...extra,
 });
 
@@ -74,22 +93,47 @@ describe('reviewRunningOrder', () => {
       ],
     },
     {
-      name: 'kindSpreadRuleReplacesBuiltIn',
+      name: 'mustSpreadKindAdjacent',
       draft: evening(
-        [act(1, [person(1)], { kind: 'speech' }), act(2, [person(2)], { kind: 'speech' })],
         [
-          {
-            ruleKey: 'rule:4',
-            ruleId: 4,
-            kind: 'kindSpread',
-            strength: 'prefer',
-            actId: null,
-            otherActId: null,
-            actKind: 'speech',
-          },
+          act(1, [person(1)], { actKind: SPEECH }),
+          act(2, [person(2)], { actKind: SPEECH }),
+          act(3, [person(3)]),
         ],
+        [],
+        [],
+        [{ actKindId: 2, name: 'Büttenrede', spread: 'must' }],
       ),
-      findings: [found('preferRuleMissed', 'hint', ['act:1', 'act:2'], { ruleKey: 'rule:4' })],
+      findings: [found('mustRuleBroken', 'conflict', ['act:1', 'act:2'], { actKindId: 2 })],
+    },
+    {
+      name: 'preferSpreadKindAdjacent',
+      draft: evening(
+        [act(1, [person(1)]), act(2, [person(2)])],
+        [],
+        [],
+        [{ actKindId: 1, name: 'Tanz', spread: 'prefer' }],
+      ),
+      findings: [found('preferRuleMissed', 'hint', ['act:1', 'act:2'], { actKindId: 1 })],
+    },
+    {
+      name: 'pausedSpreadKind',
+      draft: evening(
+        [act(1, [person(1)], { actKind: SPEECH }), act(2, [person(2)], { actKind: SPEECH })],
+        [],
+        [],
+        [{ actKindId: 2, name: 'Büttenrede', spread: 'must' }],
+        [2],
+      ),
+      findings: [],
+    },
+    {
+      name: 'adjacentSpeechesWithoutSpread',
+      draft: evening([
+        act(1, [person(1)], { actKind: SPEECH }),
+        act(2, [person(2)], { actKind: SPEECH }),
+      ]),
+      findings: [],
     },
     {
       name: 'wholeCastAbsent',
@@ -150,7 +194,6 @@ describe('reviewRunningOrder', () => {
       strength: 'must',
       actId: 1,
       otherActId: 2,
-      actKind: null,
     };
     const together = evening([act(1, [person(1)]), act(2, [person(2)])], [rule]);
     const apart = evening([act(1, [person(1)]), act(3, [person(3)]), act(2, [person(2)])], [rule]);

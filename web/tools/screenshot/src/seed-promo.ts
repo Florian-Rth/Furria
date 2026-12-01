@@ -32,11 +32,9 @@ import {
   CreatedEventSchema,
   CreatedHallSchema,
   CreatedNewsPostSchema,
-  CreatedPartSchema,
   CreatedSessionRecordSchema,
   CreatedSongSchema,
-  CreatedSpotSchema,
-  CreatedStepsSchema,
+  CreatedStepSchema,
   EventsSchema,
   HallSchema,
   HallsSchema,
@@ -70,7 +68,6 @@ import type { IsoDay, Moment } from './seed-time.ts';
 import { addDays, berlinInstant, daysAfter, momentOf, nextWeekday } from './seed-time.ts';
 
 type GroupName = 'Elferrat' | 'Männerballett' | 'Tanzgarde' | 'Showtanzgruppe' | 'Kindergarde';
-type ActKind = 'dance' | 'speech' | 'music' | 'show' | 'point';
 type Answer = 'yes' | 'no' | 'maybe';
 type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type TicketAvailability = 'available' | 'fewLeft' | 'soldOut';
@@ -134,10 +131,15 @@ interface EventSpec {
 
 interface ActSpec {
   readonly name: string;
-  readonly group: GroupName | null;
-  readonly kind: ActKind;
-  readonly added: readonly string[];
+  readonly group: string | null;
   readonly wish: 'first' | 'last' | null;
+}
+
+interface SpeakerGroupSpec {
+  readonly name: string;
+  readonly icon: 'mic' | 'musicNote' | 'star';
+  readonly joinedOn: IsoDay;
+  readonly speakers: readonly string[];
 }
 
 interface TrainingSpec {
@@ -447,44 +449,38 @@ const MAENNERBALLETT = 'Männerballett: Schwanensee mal anders';
 const FINALE = 'Großes Finale mit allen Aktiven';
 
 const ACTS: readonly ActSpec[] = [
-  { name: EINMARSCH, group: 'Elferrat', kind: 'show', added: [], wish: 'first' },
-  { name: BEGRUESSUNG, group: null, kind: 'point', added: [], wish: null },
-  { name: MARSCHTANZ, group: 'Tanzgarde', kind: 'dance', added: [], wish: null },
+  { name: EINMARSCH, group: 'Elferrat', wish: 'first' },
+  { name: BEGRUESSUNG, group: null, wish: null },
+  { name: MARSCHTANZ, group: 'Tanzgarde', wish: null },
+  { name: HAUSMEISTER, group: 'Ralf Köhler', wish: null },
+  { name: KINDERGARDE, group: 'Kindergarde', wish: null },
+  { name: BAUAMT, group: 'Heike Martin & Dieter Beyer', wish: null },
+  { name: MARIECHEN, group: 'Mia Schubert', wish: null },
+  { name: ORDEN, group: null, wish: null },
+  { name: SHOWTANZ, group: 'Showtanzgruppe', wish: null },
+  { name: PUTZFRAU, group: 'Gabriele Hahn', wish: null },
+  { name: SESSIONSLIED, group: 'Jörg Sommer & Silke Brückner', wish: null },
+  { name: TOMBOLA, group: null, wish: null },
+  { name: MAENNERBALLETT, group: 'Männerballett', wish: null },
+  { name: FINALE, group: null, wish: 'last' },
+];
+
+const SPEAKER_GROUPS: readonly SpeakerGroupSpec[] = [
+  { name: 'Ralf Köhler', icon: 'mic', joinedOn: '2010-11-11', speakers: ['Ralf Köhler'] },
   {
-    name: HAUSMEISTER,
-    group: null,
-    kind: 'speech',
-    added: ['Ralf Köhler'],
-    wish: null,
+    name: 'Heike Martin & Dieter Beyer',
+    icon: 'mic',
+    joinedOn: '2016-11-11',
+    speakers: ['Heike Martin', 'Dieter Beyer'],
   },
-  { name: KINDERGARDE, group: 'Kindergarde', kind: 'dance', added: [], wish: null },
+  { name: 'Mia Schubert', icon: 'star', joinedOn: '2023-11-11', speakers: ['Mia Schubert'] },
+  { name: 'Gabriele Hahn', icon: 'mic', joinedOn: '2012-11-11', speakers: ['Gabriele Hahn'] },
   {
-    name: BAUAMT,
-    group: null,
-    kind: 'speech',
-    added: ['Heike Martin', 'Dieter Beyer'],
-    wish: null,
+    name: 'Jörg Sommer & Silke Brückner',
+    icon: 'musicNote',
+    joinedOn: '2019-11-11',
+    speakers: ['Jörg Sommer', 'Silke Brückner'],
   },
-  { name: MARIECHEN, group: null, kind: 'dance', added: ['Mia Schubert'], wish: null },
-  { name: ORDEN, group: null, kind: 'point', added: [], wish: null },
-  { name: SHOWTANZ, group: 'Showtanzgruppe', kind: 'dance', added: [], wish: null },
-  {
-    name: PUTZFRAU,
-    group: null,
-    kind: 'speech',
-    added: ['Gabriele Hahn'],
-    wish: null,
-  },
-  {
-    name: SESSIONSLIED,
-    group: null,
-    kind: 'music',
-    added: ['Jörg Sommer', 'Silke Brückner'],
-    wish: null,
-  },
-  { name: TOMBOLA, group: null, kind: 'point', added: [], wish: null },
-  { name: MAENNERBALLETT, group: 'Männerballett', kind: 'dance', added: [], wish: null },
-  { name: FINALE, group: null, kind: 'point', added: [], wish: 'last' },
 ];
 
 const eventSpecsOf = (sessionYear: number): EventSpec[] => {
@@ -761,22 +757,29 @@ const USUAL_TRAINING_TIMES: Record<
   Kindergarde: [{ weekday: 'friday', startsAt: '16:30', durationMinutes: 60 }],
 };
 
-const MARCH_STEPS: readonly { readonly part: string; readonly names: readonly string[] }[] = [
-  { part: 'Einmarsch', names: ['Aufmarsch im Block'] },
-  { part: 'Marsch', names: ['Grundschritt', 'Kick-Reihe', 'Drehung links', 'Fächer'] },
-  { part: 'Refrain', names: ['Spagat-Welle', 'Radschlag', 'Hebung', 'Pyramide'] },
-  {
-    part: 'Trio',
-    names: ['Pose halten', 'Kreis', 'Gasse', 'Wechselschritt', 'Diagonale'],
-  },
-  {
-    part: 'Zweiter Marsch',
-    names: ['Grundschritt hoch', 'Kick-Reihe hoch', 'Sternformation', 'Tor'],
-  },
-  {
-    part: 'Finale',
-    names: ['Schlusslinie', 'Große Hebung', 'Kicks zum Publikum', 'Abgang mit Gruß'],
-  },
+const MARCH_STEP_NAMES: readonly string[] = [
+  'Aufmarsch im Block',
+  'Grundschritt',
+  'Kick-Reihe',
+  'Drehung links',
+  'Fächer',
+  'Spagat-Welle',
+  'Radschlag',
+  'Hebung',
+  'Pyramide',
+  'Pose halten',
+  'Kreis',
+  'Gasse',
+  'Wechselschritt',
+  'Diagonale',
+  'Grundschritt hoch',
+  'Kick-Reihe hoch',
+  'Sternformation',
+  'Tor',
+  'Schlusslinie',
+  'Große Hebung',
+  'Kicks zum Publikum',
+  'Abgang mit Gruß',
 ];
 
 const newsSpecsOf = (): NewsSpec[] => [
@@ -1227,7 +1230,42 @@ const ensureGroupTies = async (ctx: Context): Promise<void> => {
   log('group memberships, trainers and usual training times: in place');
 };
 
-const groupDetailOf = (ctx: Context, group: GroupName): Promise<GroupDetail> =>
+const ensureSpeakerGroup = async (ctx: Context, spec: SpeakerGroupSpec): Promise<void> => {
+  const knownId = ctx.groupIds.get(spec.name);
+  const groupId =
+    knownId ??
+    (
+      await postJson(
+        'manage/groups',
+        ctx.admin,
+        { name: spec.name, groupKindId: null, icon: spec.icon },
+        CreatedGroupSchema,
+      )
+    ).groupId;
+  ctx.groupIds.set(spec.name, groupId);
+  const detail = await groupDetailOf(ctx, spec.name);
+  for (const speaker of spec.speakers) {
+    const personId = lookUp(ctx.personIds, speaker, 'person');
+    const isTied = [...detail.members, ...detail.pastMembers].some(
+      (row) => row.personId === personId,
+    );
+    if (!isTied) {
+      await send('POST', `groups/${groupId}/memberships`, ctx.admin, {
+        personId,
+        joinedOn: spec.joinedOn,
+      });
+    }
+  }
+};
+
+const ensureSpeakerGroups = async (ctx: Context): Promise<void> => {
+  for (const spec of SPEAKER_GROUPS) {
+    await ensureSpeakerGroup(ctx, spec);
+  }
+  log(`speaker groups: ${SPEAKER_GROUPS.length}`);
+};
+
+const groupDetailOf = (ctx: Context, group: string): Promise<GroupDetail> =>
   getJson(`groups/${lookUp(ctx.groupIds, group, 'group')}`, ctx.admin, GroupDetailSchema);
 
 const ensureVenues = async (ctx: Context): Promise<void> => {
@@ -1401,10 +1439,8 @@ const ensureActs = async (ctx: Context): Promise<Map<string, number>> => {
     const body = {
       name: spec.name,
       groupId: spec.group === null ? null : lookUp(ctx.groupIds, spec.group, 'group'),
-      kind: spec.kind,
-      sessionYear: spec.kind === 'point' ? null : ctx.sessionYear,
-      addedPersonIds: spec.added.map((name) => lookUp(ctx.personIds, name, 'person')),
-      removedPersonIds: [],
+      actKindId: null,
+      sessionYear: spec.group === null ? null : ctx.sessionYear,
       wishes: spec.wish === null ? [] : [{ kind: spec.wish, strength: 'must' }],
     };
     const actId = actIds.get(spec.name);
@@ -1450,7 +1486,13 @@ const ensureRunningOrders = async (
       : await putJson(
           route,
           ctx.admin,
-          { version: current?.version ?? null, lines, rules: [], suspendedActWishIds: [] },
+          {
+            version: current?.version ?? null,
+            lines,
+            rules: [],
+            suspendedActWishIds: [],
+            pausedActKindIds: [],
+          },
           RunningOrderSchema,
         );
     const confirmed =
@@ -1587,7 +1629,6 @@ const ensureAttendance = async (
   ctx: Context,
   specs: readonly TrainingSpec[],
   trainingIds: ReadonlyMap<string, number>,
-  marschtanzId: number,
 ): Promise<void> => {
   const trainer = await sessionOf(ctx, TRAINER);
   const members = MEMBERS.filter((spec) => spec.hasAccount);
@@ -1611,7 +1652,7 @@ const ensureAttendance = async (
           if (spec.day >= ctx.moment.today && answer !== 'maybe') {
             await send(
               'PUT',
-              `acts/${marschtanzId}/trainings/${calendarEntryId}/attendance/${lookUp(ctx.personIds, person, 'person')}`,
+              `calendar/entries/${calendarEntryId}/attendance/${lookUp(ctx.personIds, person, 'person')}`,
               trainer,
               { answer },
             );
@@ -1653,6 +1694,21 @@ const waitForMusic = async (session: Session, actId: number): Promise<Studio> =>
   throw new Error('the march was not ready in time — is the promo media worker running?');
 };
 
+interface PlacedStep {
+  stepId: number;
+  name: string;
+  startSeconds: number;
+}
+
+const placedStepsOf = (studio: Studio): PlacedStep[] =>
+  studio.steps
+    .flatMap((step) =>
+      step.startSeconds === null || step.endSeconds === null
+        ? []
+        : [{ stepId: step.stepId, name: step.name, startSeconds: step.startSeconds }],
+    )
+    .sort((first, second) => first.startSeconds - second.startSeconds);
+
 const ensureStudio = async (ctx: Context, actId: number): Promise<void> => {
   const trainer = await sessionOf(ctx, TRAINER);
   const march = carnivalMarch();
@@ -1679,46 +1735,31 @@ const ensureStudio = async (ctx: Context, actId: number): Promise<void> => {
       tempoBpm: MARCH_BPM,
     });
   }
-  const stepCount = MARCH_STEPS.reduce((count, part) => count + part.names.length, 0);
+  const stepCount = MARCH_STEP_NAMES.length;
   const stepSeconds = march.barSeconds * STEP_BARS;
+  const musicSeconds = song.durationSeconds;
   if (studio.steps.length === 0) {
-    for (let step = 1; step < stepCount; step += 1) {
+    for (let step = 0; step < stepCount; step += 1) {
+      const endSeconds = step === stepCount - 1 ? musicSeconds : (step + 1) * stepSeconds;
       await postJson(
         `acts/${actId}/steps`,
         trainer,
-        { atSeconds: step * stepSeconds },
-        CreatedStepsSchema,
+        { startSeconds: step * stepSeconds, endSeconds },
+        CreatedStepSchema,
       );
     }
   }
   studio = await studioOf(trainer, actId);
-  const steps = [...studio.steps].sort((first, second) => first.startSeconds - second.startSeconds);
-  const names = MARCH_STEPS.flatMap((part) => part.names);
+  const steps = placedStepsOf(studio);
   for (const [index, step] of steps.entries()) {
-    const name = names[index] ?? '';
+    const name = MARCH_STEP_NAMES[index] ?? '';
     if (step.name !== name) {
       await send('PUT', `acts/${actId}/steps/${step.stepId}`, trainer, { name });
     }
   }
-  if (studio.parts.length === 0) {
-    let first = 0;
-    for (const part of MARCH_STEPS) {
-      const firstStep = steps[first];
-      const lastStep = steps[first + part.names.length - 1];
-      if (firstStep !== undefined && lastStep !== undefined) {
-        await postJson(
-          `acts/${actId}/parts`,
-          trainer,
-          { firstStepId: firstStep.stepId, lastStepId: lastStep.stepId, name: part.part },
-          CreatedPartSchema,
-        );
-      }
-      first += part.names.length;
-    }
-  }
   await ensureSpotsAndChoreography(ctx, trainer, actId, song.mediaItemId, march.barSeconds);
   log(
-    `studio: ${MARSCHTANZ} with music, ${steps.length} steps, ${MARCH_STEPS.length} parts, ${MARSCH_SPOT_HOLDERS.length} spots`,
+    `studio: ${MARSCHTANZ} with music, ${steps.length} steps, ${MARSCH_SPOT_HOLDERS.length} spots`,
   );
 };
 
@@ -1729,20 +1770,11 @@ const ensureSpotsAndChoreography = async (
   mediaItemId: number,
   barSeconds: number,
 ): Promise<void> => {
-  let studio = await studioOf(trainer, actId);
-  for (let missing = studio.spots.length; missing < MARSCH_SPOT_HOLDERS.length; missing += 1) {
-    await postJson(`acts/${actId}/spots`, trainer, {}, CreatedSpotSchema);
-  }
-  studio = await studioOf(trainer, actId);
+  const holderIds = MARSCH_SPOT_HOLDERS.map((holder) => lookUp(ctx.personIds, holder, 'person'));
+  await send('PUT', `acts/${actId}/spots`, trainer, { holderIds });
+  const studio = await studioOf(trainer, actId);
   const spots = [...studio.spots].sort((first, second) => first.number - second.number);
-  for (const [index, spot] of spots.entries()) {
-    const holder = MARSCH_SPOT_HOLDERS[index];
-    const personId = holder === undefined ? null : lookUp(ctx.personIds, holder, 'person');
-    if (spot.person?.personId !== personId) {
-      await send('PUT', `acts/${actId}/spots/${spot.spotId}`, trainer, { personId });
-    }
-  }
-  const steps = [...studio.steps].sort((first, second) => first.startSeconds - second.startSeconds);
+  const steps = placedStepsOf(studio);
   const formations = steps.map((_, index) => formationOf(index, spots.length));
   const keyframe = (seconds: number, position: Position): Keyframe => ({
     sourceMediaItemId: mediaItemId,
@@ -1873,6 +1905,7 @@ const run = async (): Promise<void> => {
   await ensureShowtanzGroup(ctx);
   await ensurePersons(ctx);
   await ensureGroupTies(ctx);
+  await ensureSpeakerGroups(ctx);
   await ensureRoles(ctx);
   await ensureAccounts(ctx);
 
@@ -1887,7 +1920,7 @@ const run = async (): Promise<void> => {
   await ensureStudio(ctx, marschtanzId);
   const trainingSpecs = trainingSpecsOf(moment);
   const trainingIds = await ensureTrainings(ctx, trainingSpecs);
-  await ensureAttendance(ctx, trainingSpecs, trainingIds, marschtanzId);
+  await ensureAttendance(ctx, trainingSpecs, trainingIds);
 
   const newsSpecs = newsSpecsOf();
   await ensureNews(ctx, newsSpecs, eventIds);
@@ -1909,14 +1942,13 @@ const run = async (): Promise<void> => {
     log('realism SQL applied');
   }
 
-  const studio = await studioOf(await sessionOf(ctx, TRAINER), marschtanzId);
-  const nextTraining = studio.trainings.find((training) => training.title.startsWith('Marschtanz'));
+  const nextTraining = trainingSpecs
+    .filter((spec) => spec.day >= moment.today && spec.title.startsWith('Marschtanz'))
+    .toSorted((left, right) => left.day.localeCompare(right.day))[0];
   log(`\npersona: ${PERSONA} lena.brandt@furria.local / ${PERSONA_PASSWORD}`);
+  log(`act ${MARSCHTANZ}: ${marschtanzId} (/acts/${marschtanzId}, /practice)`);
   log(
-    `act ${MARSCHTANZ}: ${marschtanzId} (/acts/${marschtanzId}, /practice, /training, /trainings/<training id>)`,
-  );
-  log(
-    `next Marschtanz training: ${nextTraining === undefined ? 'none' : `${nextTraining.calendarEntryId} ${nextTraining.title}`}`,
+    `next Marschtanz training: ${nextTraining === undefined ? 'none' : `${lookUp(trainingIds, nextTraining.title, 'training')} ${nextTraining.title}`}`,
   );
   log(
     `event 1. Prunksitzung: ${lookUp(eventIds, PRUNKSITZUNG, 'event')} (/events/<id>/running-order, /table-plan)`,

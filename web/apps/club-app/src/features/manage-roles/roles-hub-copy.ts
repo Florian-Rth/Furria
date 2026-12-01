@@ -186,6 +186,7 @@ export const RIGHT_GROUP_DEFINITIONS: readonly RightGroupDefinition[] = [
     id: 'club',
     keys: [
       'groups.manage',
+      'acts.edit_dances',
       'roles.manage',
       'board.manage',
       'club.read',

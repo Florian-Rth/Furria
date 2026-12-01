@@ -27,6 +27,30 @@ public sealed class ActExpectations
                 Assert.Equal(groupId, (await SingleAsync(dbContext, ct)).GroupId)
         );
 
+    public Expected ToHaveActKind(int? actKindId) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(actKindId, (await SingleAsync(dbContext, ct)).ActKindId)
+        );
+
+    public Expected ToHaveActKindNamed(string? name) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    name,
+                    await dbContext
+                        .Acts.AsNoTracking()
+                        .Where(row => row.Id == _actId)
+                        .Select(row => row.ActKind == null ? null : row.ActKind.Name)
+                        .SingleAsync(ct)
+                )
+        );
+
+    public Expected ToBelongToASession() =>
+        _expected.Enqueue(
+            async (dbContext, ct) => Assert.NotNull((await SingleAsync(dbContext, ct)).SessionYear)
+        );
+
     public Expected ToBelongToSession(int? sessionYear) =>
         _expected.Enqueue(
             async (dbContext, ct) =>
@@ -47,24 +71,72 @@ public sealed class ActExpectations
                 )
         );
 
-    public Expected ToBeInUse() =>
-        _expected.Enqueue(
-            async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).ArchivedAt)
-        );
-
-    public Expected ToChangeTheCastExactly(params (int PersonId, CastChange Change)[] changes) =>
+    public Expected ToSeatExactly(params (int SpotId, int? PersonId)[] spots) =>
         _expected.Enqueue(
             async (dbContext, ct) =>
                 Assert.Equal(
-                    changes.OrderBy(change => change.PersonId),
+                    spots.OrderBy(spot => spot.SpotId),
                     (
                         await dbContext
-                            .ActCastChanges.AsNoTracking()
+                            .Spots.AsNoTracking()
                             .Where(row => row.ActId == _actId)
-                            .OrderBy(row => row.PersonId)
+                            .OrderBy(row => row.Id)
+                            .Select(row => new { row.Id, row.PersonId })
                             .ToListAsync(ct)
-                    ).Select(row => (row.PersonId, row.Change))
+                    ).Select(row => (row.Id, row.PersonId))
                 )
+        );
+
+    public Expected ToBeCoEditedByExactly(params int[] personIds) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    personIds.Order(),
+                    await dbContext
+                        .ActCoEditors.AsNoTracking()
+                        .Where(row => row.ActId == _actId)
+                        .OrderBy(row => row.PersonId)
+                        .Select(row => row.PersonId)
+                        .ToListAsync(ct)
+                )
+        );
+
+    public Expected ToHaveChoreographiesAtVersions(params int[] versions) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    versions.Order(),
+                    await dbContext
+                        .Choreographies.AsNoTracking()
+                        .Where(row => row.ActId == _actId)
+                        .OrderBy(row => row.Version)
+                        .Select(row => row.Version)
+                        .ToListAsync(ct)
+                )
+        );
+
+    public Expected ToHaveChoreographyHistoryAtVersions(params int[] versions) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    versions.Order(),
+                    await dbContext
+                        .ChoreographyVersions.AsNoTracking()
+                        .Where(row => row.Choreography!.ActId == _actId)
+                        .OrderBy(row => row.Version)
+                        .Select(row => row.Version)
+                        .ToListAsync(ct)
+                )
+        );
+
+    public Expected ToBeArchived() =>
+        _expected.Enqueue(
+            async (dbContext, ct) => Assert.NotNull((await SingleAsync(dbContext, ct)).ArchivedAt)
+        );
+
+    public Expected ToBeInUse() =>
+        _expected.Enqueue(
+            async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).ArchivedAt)
         );
 
     public Expected ToWishExactly(

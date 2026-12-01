@@ -3,7 +3,7 @@ import type { KkScreenActions } from '@furria/ui/screen-declaration';
 import { useNavigate } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { toScreenHelp } from '@/features/help/screen-help';
-import { EVENTS_TITLE, MORE_SECTION } from '@/features/session/app-sections';
+import { ACTS_PATH, EVENTS_TITLE, MORE_SECTION } from '@/features/session/app-sections';
 import { ACTS_ACTION_LABEL, NEW_EVENT_ACTION_LABEL } from '../event-board-copy';
 import { useEventsWorkbench } from '../hooks/use-events-workbench';
 import { EventsBody } from './EventsBody';
@@ -27,7 +27,7 @@ export const EventsPage: FC = () => {
     label: ACTS_ACTION_LABEL,
     icon: 'stage',
     onSelect: () => {
-      void navigate({ to: '/acts' });
+      void navigate({ to: ACTS_PATH });
     },
   } as const;
   const actions: KkScreenActions = plansRunningOrder ? [acts, newEvent] : [newEvent];

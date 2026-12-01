@@ -20,7 +20,7 @@ const act = (
   act: {
     actId,
     name: `Auftritt ${actId}`,
-    kind: 'dance',
+    actKind: null,
     group: null,
     cast: cast.map((personId) => ({
       personId,
@@ -33,7 +33,6 @@ const act = (
   placed: options.placed ?? true,
   pinned: options.pinned ?? false,
   blockKey: null,
-  eveningChanges: [],
 });
 
 const evening = (lines: DraftLine[]): RunningOrderDraft => ({
@@ -42,6 +41,8 @@ const evening = (lines: DraftLine[]): RunningOrderDraft => ({
   rules: [],
   actWishes: [],
   suspendedActWishIds: [],
+  spreadKinds: [],
+  pausedActKindIds: [],
 });
 
 describe('fixOf', () => {
@@ -78,7 +79,6 @@ describe('placeOptionsOf', () => {
     strength: 'must',
     actId,
     otherActId: null,
-    actKind: null,
   });
 
   it('counts the broken wish of a block member that was not tapped', () => {

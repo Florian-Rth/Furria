@@ -15,6 +15,7 @@ using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
 using Furria.Core.GroupMatcher;
+using Furria.Core.Groups;
 using Furria.Core.Halls;
 using Furria.Core.Identity;
 using Furria.Core.Intakes;
@@ -70,7 +71,6 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(NewsPostState)] = "draft published withdrawn",
         [typeof(NewsPublicationRequirement)] = "category title teaser text",
         [typeof(MediaKind)] = "photo video audio",
-        [typeof(EveningChange)] = "cast spots choreography",
         [typeof(MediaOwnerKind)] =
             "person group gallery newsPost website event act session uploadLink intake",
         [typeof(UploadLinkState)] = "open expired revoked",
@@ -92,24 +92,23 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "clubAssistantAnswers",
         [typeof(LogSource)] = "api mediaWorker",
         [typeof(LogEntryLevel)] = "information warning error fatal",
-        [typeof(ActKind)] = "dance speech music show point",
+        [typeof(GroupTool)] = "rehearsalRoom",
         [typeof(CalendarEntryAddOnKind)] =
             "attendance participatingGroups poll signUpList daySchedule",
         [typeof(RunningOrderRuleKind)] =
-            "first last firstHalf secondHalf early late before after apart kindSpread",
+            "first last firstHalf secondHalf early late before after apart",
         [typeof(RuleStrength)] = "must prefer",
         [typeof(FindingKind)] =
-            "noChangeover tightChangeover mustRuleBroken preferRuleMissed sameKindAdjacent "
+            "noChangeover tightChangeover mustRuleBroken preferRuleMissed "
             + "nobodyThere absences unplaced",
         [typeof(FindingSeverity)] = "conflict hint",
         [typeof(RunningOrderCostStep)] =
-            "noChangeover tightChangeover mustRules preferRules sameKind unplaced changeoverRoom",
-        [typeof(RunningOrderHoldKind)] = "pin block mustRule mustWish",
-        [typeof(StudioMusicSource)] = "workingMix finalTrack",
+            "noChangeover tightChangeover mustRules preferRules unplaced changeoverRoom",
+        [typeof(RunningOrderHoldKind)] = "pin block mustRule mustWish mustSpread",
         [typeof(AnchorPlacement)] = "onTimeline cutAway musicMissing",
         [typeof(VideoPlacement)] = "onTimeline cutAway musicMissing unaligned",
-        [typeof(KeyframeEasing)] = "linear easeIn easeOut easeInOut",
-        [typeof(ChoreographyVersionKind)] = "saved restored spotRemoved musicAdopted",
+        [typeof(KeyframeEasing)] = "linear easeIn easeOut easeInOut jump",
+        [typeof(ChoreographyVersionKind)] = "saved restored spotRemoved musicReplaced",
         [typeof(BeerStockMovementKind)] = "delivery correction handoverCarry handedOver",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
         [typeof(AccountEventKind)] =
@@ -121,9 +120,10 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "groupMembership groupAdmin usualTrainingTime calendarEntry attendanceResponse "
             + "event role roleHolding boardOffice boardSeat sessionRecord venue keyHolding "
             + "clubRecord announcement announcementSeen media newsPost websitePicture act "
-            + "actCoEditor actMusic actChoreography actSteps actVideos actEvening runningOrder "
+            + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
-            + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp",
+            + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
+            + "actKind",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =

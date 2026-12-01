@@ -1,5 +1,6 @@
 using System.Net;
 using FastEndpoints;
+using Furria.Api.Endpoints.ActKinds;
 using Furria.Api.Endpoints.Acts;
 using Furria.Api.Endpoints.RunningOrders;
 using Furria.Core.Club;
@@ -143,39 +144,6 @@ public sealed class PutRunningOrderTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_RefuseToTakeTheActOut_When_ItsAppearanceChangesTheEvening()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
-        var client = await ctx.Identity.ClientForAsync(Planner, ct);
-        var eventId = ctx.Club.Events.IdOf(Gala);
-        var tanz = await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
-        var finale = await CreateActAsync(client, "Finale");
-        var first = await SavedAsync(client, eventId, null, [Line(tanz, 0), Line(finale, 1)]);
-        await _fixture.ChangeEveningCastDirectlyAsync(
-            eventId,
-            tanz,
-            ctx.Identity.People.IdOf(Clara),
-            CastChange.Added,
-            ct
-        );
-
-        var (response, _) = await SaveAsync(client, eventId, first.Version, [Line(finale, 0)]);
-
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal(
-            "Für diesen Abend angepasst, die Anpassung ginge verloren: „Gardetanz“ (Besetzung).",
-            await RefusalOfAsync(response)
-        );
-        await ctx
-            .Expected.RunningOrder(eventId)
-            .ToHaveVersion(first.Version)
-            .RunningOrder(eventId)
-            .ToHaveAppearancesOf(tanz, finale)
-            .AssertAsync(ct);
-    }
-
-    [Fact]
     public async Task Should_RefuseTheAct_When_ItBelongsToAnotherSessionThanTheEvening()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -186,7 +154,7 @@ public sealed class PutRunningOrderTests : IClassFixture<ApiTestFixture>
         var tanz = await CreateActAsync(
             client,
             "Gardetanz",
-            kind: ActKind.Dance,
+            ctx.Groups.Groups.IdOf(Garde),
             sessionYear: nextSession
         );
 
@@ -197,5 +165,106 @@ public sealed class PutRunningOrderTests : IClassFixture<ApiTestFixture>
             "Dieser Auftritt gehört zu einer anderen Session als die Veranstaltung.",
             await RefusalOfAsync(response)
         );
+    }
+
+    [Fact]
+    public async Task Should_NameTheKeptApartKind_When_TwoOfItsActsFollowEachOther()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today) + HonoursKeptApart, ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var honour = ctx.Groups.ActKinds.IdOf(Honour);
+        var jubilare = await CreateActAsync(client, "Ehrung der Jubilare", actKindId: honour);
+        var orden = await CreateActAsync(client, "Ordensverleihung", actKindId: honour);
+
+        var saved = await SavedAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            null,
+            [Line(jubilare, 0), Line(orden, 1)]
+        );
+
+        var finding = Assert.Single(saved.Findings);
+        Assert.Equal((FindingKind.MustRuleBroken, (int?)honour), (finding.Kind, finding.ActKindId));
+        Assert.Equal(saved.Lines.Select(line => line.LineId), finding.LineIds);
+        var kept = Assert.Single(saved.SpreadKinds);
+        Assert.Equal(
+            (honour, "Ehrung", RuleStrength.Must, false),
+            (kept.ActKindId, kept.Name, kept.Spread, kept.Paused)
+        );
+    }
+
+    [Fact]
+    public async Task Should_LetTheKindFollowItselfOnlyThatEvening_When_TheEveningPausesIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today) + HonoursKeptApart, ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var honour = ctx.Groups.ActKinds.IdOf(Honour);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        var jubilare = await CreateActAsync(client, "Ehrung der Jubilare", actKindId: honour);
+        var orden = await CreateActAsync(client, "Ordensverleihung", actKindId: honour);
+        IReadOnlyList<RunningOrderLineDataDto> honours = [Line(jubilare, 0), Line(orden, 1)];
+
+        var paused = await SavedAsync(client, gala, null, honours, pausedActKindIds: [honour]);
+        var elsewhere = await SavedAsync(client, ctx.Club.Events.IdOf(SummerParty), null, honours);
+
+        Assert.Empty(paused.Findings);
+        Assert.True(Assert.Single(paused.SpreadKinds).Paused);
+        var (_, reread) = await client.GETAsync<
+            GetRunningOrder,
+            GetRunningOrderRequest,
+            GetRunningOrderResponse
+        >(new() { EventId = gala });
+        Assert.True(Assert.Single(reread.SpreadKinds).Paused);
+        Assert.Equal(honour, Assert.Single(elsewhere.Findings).ActKindId);
+        Assert.False(Assert.Single(elsewhere.SpreadKinds).Paused);
+    }
+
+    [Fact]
+    public async Task Should_LeaveThePauseOut_When_TheKindIsNotKeptApart()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var dance = ctx.Groups.ActKinds.IdOf(DanceKind);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        await SavedAsync(client, gala, null, [], pausedActKindIds: [dance]);
+
+        await client.PUTAsync<PutActKind, PutActKindRequest>(
+            new()
+            {
+                ActKindId = dance,
+                Name = "Tanz",
+                Spread = RuleStrength.Must,
+            }
+        );
+
+        var (_, order) = await client.GETAsync<
+            GetRunningOrder,
+            GetRunningOrderRequest,
+            GetRunningOrderResponse
+        >(new() { EventId = gala });
+        Assert.False(Assert.Single(order.SpreadKinds).Paused);
+    }
+
+    [Fact]
+    public async Task Should_RefuseThePause_When_ItsActKindIsUnknown()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var tanz = await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
+
+        var (response, _) = await SaveAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            null,
+            [Line(tanz, 0)],
+            pausedActKindIds: [int.MaxValue]
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("Diese Art gibt es nicht.", await RefusalOfAsync(response));
     }
 }

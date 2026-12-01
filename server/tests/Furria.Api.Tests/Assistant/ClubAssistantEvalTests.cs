@@ -174,10 +174,22 @@ public sealed class ClubAssistantEvalTests : IClassFixture<ApiTestFixture>
     {
         var planner = await ctx.Identity.ClientForAsync("paula", ct);
         var garde = ctx.Groups.Groups.IdOf("garde");
-        var rede = await CreateActAsync(planner, "Büttenrede", kind: ActKind.Speech);
-        var tanz = await CreateActAsync(planner, "Gardetanz", garde, ActKind.Dance);
-        var lied = await CreateActAsync(planner, "Schunkellied", kind: ActKind.Music);
-        var zauberer = await CreateActAsync(planner, "Zauberer", kind: ActKind.Show);
+        var rede = await CreateActAsync(
+            planner,
+            "Büttenrede",
+            actKindId: ctx.Groups.ActKinds.IdOf("rede")
+        );
+        var tanz = await CreateActAsync(planner, "Gardetanz", garde);
+        var lied = await CreateActAsync(
+            planner,
+            "Schunkellied",
+            actKindId: ctx.Groups.ActKinds.IdOf("musik")
+        );
+        var zauberer = await CreateActAsync(
+            planner,
+            "Zauberer",
+            actKindId: ctx.Groups.ActKinds.IdOf("show")
+        );
         await SavedAsync(
             planner,
             ctx.Club.Events.IdOf("gala"),
@@ -214,6 +226,9 @@ public sealed class ClubAssistantEvalTests : IClassFixture<ApiTestFixture>
             )
             .Groups(groups =>
                 groups
+                    .AddActKind("rede", "Rede")
+                    .AddActKind("musik", "Musik")
+                    .AddActKind("show", "Show")
                     .AddGroup("garde", "Garde")
                     .AddGroup("elferrat", "Elferrat")
                     .AddGroupMembership("alice-garde", "garde", "alice")

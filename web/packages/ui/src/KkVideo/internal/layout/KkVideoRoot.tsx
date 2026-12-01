@@ -1,9 +1,9 @@
 import Box from '@mui/material/Box';
 import type { CSSObject, Theme } from '@mui/material/styles';
 import type { FC, PropsWithChildren } from 'react';
+import { FULLSCREEN_ACTIVE, fullscreenPaint } from '../../../internal/fullscreen-paint';
 import { kkTokens } from '../../../tokens';
 import type { KkFullscreen } from '../../../use-kk-fullscreen';
-import { FULLSCREEN_ACTIVE, fullscreenPaint } from '../fullscreen-paint';
 
 export type KkVideoFit = 'fill' | 'band' | 'card';
 

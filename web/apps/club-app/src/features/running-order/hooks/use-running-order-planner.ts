@@ -9,11 +9,11 @@ import { useActsQuery, useRunningOrdersQuery } from '@/features/running-order/ap
 import {
   dissolveBlock,
   dropAct,
-  isDroppable,
   moveUnit,
   pickActs,
   removeRule,
   toggleActWish,
+  toggleKindPause,
   togglePin,
   unplace,
   unplacedLinesOf,
@@ -38,7 +38,6 @@ import {
 } from '../planner-catalogue';
 import {
   toAllPlacedMessage,
-  toKeptForEveningMessage,
   toPickedMessage,
   toPlacedMessage,
   toRemovedMessage,
@@ -53,8 +52,7 @@ import { personTimelineOf } from '../planner-person';
 import type { PlannerEntry, RailView } from '../planner-rows';
 import { placeNumberOf, plannerEntriesOf, visibleEntriesOf } from '../planner-rows';
 import { actsSessionOfEvening } from '../planner-session';
-import type { LineWish } from '../planner-wishes';
-import { eveningWishesOf, wishCountOf } from '../planner-wishes';
+import { wishCountOf } from '../planner-wishes';
 import type { PlannerMode } from '../schemas';
 import type { PlannerBracket } from './use-planner-bracket';
 import { usePlannerBracket } from './use-planner-bracket';
@@ -97,7 +95,6 @@ export interface RunningOrderPlanner {
   previous: PreviousEvening[];
   rowStateOf: (actId: number) => CatalogueRowState;
   isArchived: (actId: number) => boolean;
-  eveningWishes: LineWish[];
   selectedKey: LineKey | null;
   person: PersonTimeline | null;
   wishesOpen: boolean;
@@ -128,6 +125,7 @@ export interface RunningOrderPlanner {
   applyFix: (fix: PlannerFix) => void;
   removeRuleOf: (ruleKey: RuleKey) => void;
   toggleWish: (actWishId: number) => void;
+  togglePause: (actKindId: number) => void;
 }
 
 export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => {
@@ -149,10 +147,6 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
   const lineNameOf = (key: LineKey): string =>
     draft.lines.find((candidate) => candidate.key === key)?.act.name ?? '';
   const dropLine = (line: DraftLine): void => {
-    if (!isDroppable(line)) {
-      notify({ tone: 'info', message: toKeptForEveningMessage(line.act.name) });
-      return;
-    }
     apply(dropAct(draft, line.act.actId), toRemovedMessage(line.act.name));
   };
   const suggestion = usePlannerSuggestion(eventId, draft, store.findings, apply, lineNameOf);
@@ -233,7 +227,6 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
     ),
     rowStateOf: (actId) => catalogueRowStateOf(draft, actId),
     isArchived: (actId) => archivedActIds.has(actId),
-    eveningWishes: eveningWishesOf(draft, store.findings),
     selectedKey,
     person,
     wishesOpen,
@@ -353,6 +346,9 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
     },
     toggleWish: (actWishId) => {
       apply(toggleActWish(draft, actWishId));
+    },
+    togglePause: (actKindId) => {
+      apply(toggleKindPause(draft, actKindId));
     },
   };
 };

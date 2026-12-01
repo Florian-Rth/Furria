@@ -1,53 +1,31 @@
-import type { FinalBeatInput, FinalOffsetInput } from '@furria/studio/studio-final';
-import type { SongSettings } from '@furria/studio/studio-music';
-import type {
-  Choreography,
-  FinalTrackMatches,
-  VideoAlignment,
-} from '@furria/studio/studio-schemas';
-import { FinalTrackMatchesSchema, VideoAlignmentSchema } from '@furria/studio/studio-schemas';
-import type {
-  PartOpening,
-  PartSettingsInput,
-  StepNameInput,
-  StepStartInput,
-} from '@furria/studio/studio-steps';
-import type {
-  VideoClipInput,
-  VideoNameInput,
-  VideoSplitInput,
-  VideoStartInput,
-} from '@furria/studio/studio-videos';
+import type { SongSettings } from '@furria/studio/studio-document';
+import type { SongSplitInput } from '@furria/studio/studio-music';
+import type { Choreography, VideoAlignment } from '@furria/studio/studio-schemas';
+import { VideoAlignmentSchema } from '@furria/studio/studio-schemas';
+import type { StepBorderInput, StepNameInput, StepSpanInput } from '@furria/studio/studio-steps';
+import type { VideoNameInput, VideoStartInput } from '@furria/studio/studio-videos';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
 import type {
-  AddedFinalTrack,
-  AddedPart,
   AddedSong,
-  AddedSpot,
+  AddedStep,
   AddedVideo,
   ChoreographyVersionPage,
-  MarkedSteps,
   SavedChoreography,
-  SplitVideo,
+  SplitSong,
 } from './schemas';
 import {
-  AddedFinalTrackSchema,
-  AddedPartSchema,
   AddedSongSchema,
-  AddedSpotSchema,
+  AddedStepSchema,
   AddedVideoSchema,
   ChoreographyVersionPageSchema,
-  MarkedStepsSchema,
   SavedChoreographySchema,
-  SplitVideoSchema,
+  SplitSongSchema,
 } from './schemas';
 
 const songsPathOf = (actId: number): string => `/api/acts/${actId}/songs`;
 const stepsPathOf = (actId: number): string => `/api/acts/${actId}/steps`;
-const partsPathOf = (actId: number): string => `/api/acts/${actId}/parts`;
 const videosPathOf = (actId: number): string => `/api/acts/${actId}/videos`;
-const finalTracksPathOf = (actId: number): string => `/api/acts/${actId}/final-tracks`;
 
 export const requestSongAdd = (
   actId: number,
@@ -82,7 +60,8 @@ export const requestSongSettings = (
   apiFetch(`${songsPathOf(actId)}/${songId}`, {
     method: 'PUT',
     body: {
-      pieces: settings.pieces.map(({ startSeconds, endSeconds }) => ({ startSeconds, endSeconds })),
+      startSeconds: settings.startSeconds,
+      endSeconds: settings.endSeconds,
       firstBeatSeconds: settings.firstBeatSeconds,
       tempoBpm: settings.tempoBpm,
     },
@@ -90,37 +69,15 @@ export const requestSongSettings = (
     accessToken,
   });
 
-const spotsPathOf = (actId: number): string => `/api/acts/${actId}/spots`;
-
-export const requestSpotAdd = (actId: number, accessToken: string): Promise<AddedSpot> =>
-  apiFetch(spotsPathOf(actId), {
+export const requestSongSplit = (
+  actId: number,
+  { songId, atSeconds }: SongSplitInput,
+  accessToken: string,
+): Promise<SplitSong> =>
+  apiFetch(`${songsPathOf(actId)}/${songId}/split`, {
     method: 'POST',
-    body: {},
-    schema: AddedSpotSchema,
-    accessToken,
-  });
-
-export const requestSpotAssignment = (
-  actId: number,
-  spotId: number,
-  personId: number | null,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${spotsPathOf(actId)}/${spotId}`, {
-    method: 'PUT',
-    body: { personId },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestSpotRemoval = (
-  actId: number,
-  spotId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${spotsPathOf(actId)}/${spotId}`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
+    body: { atSeconds },
+    schema: SplitSongSchema,
     accessToken,
   });
 
@@ -148,15 +105,15 @@ export const requestSongRemoval = (
     accessToken,
   });
 
-export const requestStepMark = (
+export const requestStepAdd = (
   actId: number,
-  atSeconds: number,
+  { startSeconds, endSeconds }: StepSpanInput,
   accessToken: string,
-): Promise<MarkedSteps> =>
+): Promise<AddedStep> =>
   apiFetch(stepsPathOf(actId), {
     method: 'POST',
-    body: { atSeconds },
-    schema: MarkedStepsSchema,
+    body: { startSeconds, endSeconds },
+    schema: AddedStepSchema,
     accessToken,
   });
 
@@ -174,10 +131,22 @@ export const requestStepName = (
 
 export const requestStepStart = (
   actId: number,
-  { stepId, atSeconds }: StepStartInput,
+  { stepId, atSeconds }: StepBorderInput,
   accessToken: string,
 ): Promise<void> =>
   apiFetch(`${stepsPathOf(actId)}/${stepId}/start`, {
+    method: 'PUT',
+    body: { atSeconds },
+    schema: NoContentSchema,
+    accessToken,
+  });
+
+export const requestStepEnd = (
+  actId: number,
+  { stepId, atSeconds }: StepBorderInput,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`${stepsPathOf(actId)}/${stepId}/end`, {
     method: 'PUT',
     body: { atSeconds },
     schema: NoContentSchema,
@@ -190,46 +159,6 @@ export const requestStepRemoval = (
   accessToken: string,
 ): Promise<void> =>
   apiFetch(`${stepsPathOf(actId)}/${stepId}`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestPartAdd = (
-  actId: number,
-  { firstStepId, lastStepId, name }: PartOpening,
-  accessToken: string,
-): Promise<AddedPart> =>
-  apiFetch(partsPathOf(actId), {
-    method: 'POST',
-    body: { firstStepId, lastStepId, name },
-    schema: AddedPartSchema,
-    accessToken,
-  });
-
-export const requestPartSettings = (
-  actId: number,
-  { partId, settings }: PartSettingsInput,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${partsPathOf(actId)}/${partId}`, {
-    method: 'PUT',
-    body: {
-      name: settings.name,
-      firstStepId: settings.firstStepId,
-      lastStepId: settings.lastStepId,
-      mainVideoId: settings.mainVideoId,
-    },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestPartRemoval = (
-  actId: number,
-  partId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${partsPathOf(actId)}/${partId}`, {
     method: 'DELETE',
     schema: NoContentSchema,
     accessToken,
@@ -259,6 +188,19 @@ export const requestVideoName = (
     accessToken,
   });
 
+export const requestSongName = (
+  actId: number,
+  songId: number,
+  name: string | null,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`${songsPathOf(actId)}/${songId}/name`, {
+    method: 'PUT',
+    body: { name },
+    schema: NoContentSchema,
+    accessToken,
+  });
+
 export const requestVideoStart = (
   actId: number,
   { videoId, startSeconds }: VideoStartInput,
@@ -271,27 +213,14 @@ export const requestVideoStart = (
     accessToken,
   });
 
-export const requestVideoClip = (
+export const requestVideoPreference = (
   actId: number,
-  { videoId, startSeconds, endSeconds }: VideoClipInput,
+  videoId: number,
   accessToken: string,
 ): Promise<void> =>
-  apiFetch(`${videosPathOf(actId)}/${videoId}/clip`, {
-    method: 'PUT',
-    body: { startSeconds, endSeconds },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestVideoSplit = (
-  actId: number,
-  { videoId, atSeconds }: VideoSplitInput,
-  accessToken: string,
-): Promise<SplitVideo> =>
-  apiFetch(`${videosPathOf(actId)}/${videoId}/split`, {
+  apiFetch(`${videosPathOf(actId)}/${videoId}/preference`, {
     method: 'POST',
-    body: { atSeconds },
-    schema: SplitVideoSchema,
+    schema: NoContentSchema,
     accessToken,
   });
 
@@ -306,199 +235,30 @@ export const requestVideoAlignment = (
     accessToken,
   });
 
-export const requestVideoRemoval = (
-  actId: number,
-  videoId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${videosPathOf(actId)}/${videoId}`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
-    accessToken,
-  });
+const choreographyPathOf = (actId: number): string => `/api/acts/${actId}/choreography`;
 
-const eveningPathOf = (actId: number, eventId: number): string =>
-  `/api/acts/${actId}/evenings/${eventId}`;
-
-export const requestEveningJoin = (
-  actId: number,
-  eventId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(eveningPathOf(actId, eventId), {
-    method: 'PUT',
-    body: {},
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestEveningLeave = (
-  actId: number,
-  eventId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(eveningPathOf(actId, eventId), {
-    method: 'DELETE',
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestEveningDancer = (
-  actId: number,
-  eventId: number,
-  personId: number,
-  dances: boolean,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${eveningPathOf(actId, eventId)}/cast/${personId}`, {
-    method: 'PUT',
-    body: { dances },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestEveningSpot = (
-  actId: number,
-  eventId: number,
-  spotId: number,
-  personId: number | null,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${eveningPathOf(actId, eventId)}/spots/${spotId}`, {
-    method: 'PUT',
-    body: { personId },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export type EveningChoreographyBody = {
-  baseVersion: number | null;
-  sessionVersion: number | null;
-  tracks: Choreography['tracks'];
-};
-
-export const requestEveningChoreographySave = (
-  actId: number,
-  eventId: number,
-  body: EveningChoreographyBody,
-  accessToken: string,
-): Promise<SavedChoreography> =>
-  apiFetch(`${eveningPathOf(actId, eventId)}/choreography`, {
-    method: 'PUT',
-    body,
-    schema: SavedChoreographySchema,
-    accessToken,
-  });
-
-const choreographyPathOf = (actId: number, eventId: number | null): string =>
-  eventId === null
-    ? `/api/acts/${actId}/choreography`
-    : `${eveningPathOf(actId, eventId)}/choreography`;
-
-const versionsPathOf = (actId: number, eventId: number | null, before: number | null): string =>
+const versionsPathOf = (actId: number, before: number | null): string =>
   before === null
-    ? `${choreographyPathOf(actId, eventId)}/versions`
-    : `${choreographyPathOf(actId, eventId)}/versions?before=${before}`;
+    ? `${choreographyPathOf(actId)}/versions`
+    : `${choreographyPathOf(actId)}/versions?before=${before}`;
 
 export const requestChoreographyVersions = (
   actId: number,
-  eventId: number | null,
   before: number | null,
   accessToken: string,
 ): Promise<ChoreographyVersionPage> =>
-  apiFetch(versionsPathOf(actId, eventId, before), {
+  apiFetch(versionsPathOf(actId, before), {
     schema: ChoreographyVersionPageSchema,
     accessToken,
   });
 
 export const requestChoreographyRestore = (
   actId: number,
-  eventId: number | null,
   version: number,
   accessToken: string,
 ): Promise<SavedChoreography> =>
-  apiFetch(`${choreographyPathOf(actId, eventId)}/versions/${version}/restore`, {
+  apiFetch(`${choreographyPathOf(actId)}/versions/${version}/restore`, {
     method: 'POST',
     schema: SavedChoreographySchema,
-    accessToken,
-  });
-
-export const requestEveningCopyDrop = (
-  actId: number,
-  eventId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${eveningPathOf(actId, eventId)}/choreography`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestFinalTrackAdd = (
-  actId: number,
-  mediaItemId: number,
-  accessToken: string,
-): Promise<AddedFinalTrack> =>
-  apiFetch(finalTracksPathOf(actId), {
-    method: 'POST',
-    body: { mediaItemId },
-    schema: AddedFinalTrackSchema,
-    accessToken,
-  });
-
-export const requestFinalTrackBeat = (
-  actId: number,
-  { finalTrackId, firstBeatSeconds, tempoBpm }: FinalBeatInput,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${finalTracksPathOf(actId)}/${finalTrackId}`, {
-    method: 'PUT',
-    body: { firstBeatSeconds, tempoBpm },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestFinalTrackRemoval = (
-  actId: number,
-  finalTrackId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${finalTracksPathOf(actId)}/${finalTrackId}`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestFinalTrackMatch = (
-  actId: number,
-  finalTrackId: number,
-  accessToken: string,
-): Promise<FinalTrackMatches> =>
-  apiFetch(`${finalTracksPathOf(actId)}/${finalTrackId}/alignment`, {
-    method: 'POST',
-    schema: FinalTrackMatchesSchema,
-    accessToken,
-  });
-
-export const requestFinalTrackOffset = (
-  actId: number,
-  { finalTrackId, sourceMediaItemId, fromSeconds, offsetSeconds, stretch }: FinalOffsetInput,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${finalTracksPathOf(actId)}/${finalTrackId}/alignments/${sourceMediaItemId}`, {
-    method: 'PUT',
-    body: { fromSeconds, offsetSeconds, stretch },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestFinalTrackAdoption = (
-  actId: number,
-  finalTrackId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${finalTracksPathOf(actId)}/${finalTrackId}/adoption`, {
-    method: 'POST',
-    schema: NoContentSchema,
     accessToken,
   });

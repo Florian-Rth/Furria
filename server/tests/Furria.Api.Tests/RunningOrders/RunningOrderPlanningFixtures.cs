@@ -8,6 +8,8 @@ internal static class RunningOrderPlanningFixtures
     internal const int Ben = 102;
     internal const int Carl = 103;
     internal const int Dora = 104;
+    internal const int DanceKindId = 901;
+    internal const int SpeechKindId = 902;
 
     internal static LineKey Act(int actId) => LineKey.OfAct(actId);
 
@@ -15,7 +17,7 @@ internal static class RunningOrderPlanningFixtures
         new()
         {
             Key = LineKey.OfAct(actId),
-            ActKind = null,
+            ActKindId = null,
             HasGroup = false,
             Position = position,
             IsPinned = false,
@@ -26,13 +28,13 @@ internal static class RunningOrderPlanningFixtures
     internal static ReviewLine Speech(int actId, int? position, params int[] presentPersonIds) =>
         Nummer(actId, position, presentPersonIds) with
         {
-            ActKind = ActKind.Speech,
+            ActKindId = SpeechKindId,
         };
 
     internal static ReviewLine Dance(int actId, int? position, params int[] presentPersonIds) =>
         Nummer(actId, position, presentPersonIds) with
         {
-            ActKind = ActKind.Dance,
+            ActKindId = DanceKindId,
         };
 
     internal static ReviewRule Rule(
@@ -47,22 +49,12 @@ internal static class RunningOrderPlanningFixtures
             Strength = strength,
             ActId = actId,
             OtherActId = otherActId,
-            ActKind = null,
             RuleId = actId * 100 + (int)kind,
             ActWishId = null,
         };
 
-    internal static ReviewRule Spread(ActKind actKind, RuleStrength strength) =>
-        new()
-        {
-            Kind = RunningOrderRuleKind.KindSpread,
-            Strength = strength,
-            ActId = null,
-            OtherActId = null,
-            ActKind = actKind,
-            RuleId = 9000 + (int)actKind,
-            ActWishId = null,
-        };
+    internal static SpreadKind Spread(int actKindId, RuleStrength strength) =>
+        new(actKindId, strength);
 
     internal static IReadOnlyList<ReviewLine> RuleRichEvening() =>
         [
@@ -87,8 +79,10 @@ internal static class RunningOrderPlanningFixtures
             Rule(RunningOrderRuleKind.Before, RuleStrength.Must, 1, 2),
             Rule(RunningOrderRuleKind.After, RuleStrength.Prefer, 3, 5),
             Rule(RunningOrderRuleKind.Apart, RuleStrength.Must, 1, 3),
-            Spread(ActKind.Dance, RuleStrength.Prefer),
         ];
+
+    internal static IReadOnlyList<SpreadKind> RuleRichSpreadKinds() =>
+        [Spread(DanceKindId, RuleStrength.Prefer)];
 
     internal static IEnumerable<IReadOnlyList<T>> PermutationsOf<T>(IReadOnlyList<T> items)
     {

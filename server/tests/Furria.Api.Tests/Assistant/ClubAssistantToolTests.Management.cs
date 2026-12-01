@@ -60,8 +60,8 @@ public sealed partial class ClubAssistantToolTests
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
         var eventId = ctx.Club.Events.IdOf(Gala);
         var garde = ctx.Groups.Groups.IdOf(Garde);
-        var tanz = await CreateActAsync(planner, "Gardetanz", garde, ActKind.Dance);
-        var rede = await CreateActAsync(planner, "Büttenrede", kind: ActKind.Speech);
+        var tanz = await CreateActAsync(planner, "Gardetanz", garde);
+        var rede = await CreateActAsync(planner, "Büttenrede");
         await SavedAsync(planner, eventId, null, [Line(tanz, 0), Line(rede, null)]);
 
         var planning = await ToolResultAsync(

@@ -27,6 +27,26 @@ public sealed class RestoreGroupKindTests : IClassFixture<ApiTestFixture>
         );
 
     [Fact]
+    public async Task Should_RestoreItsActKind_When_TheGroupKindIsRestored()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                builder.Groups(groups =>
+                    groups.AddGroupKind("alter-zug", "Spielmannszug", ArchivedIn2021)
+                ),
+            ct
+        );
+        var kind = ctx.Groups.GroupKinds.IdOf("alter-zug");
+
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var response = await RestoreKindAsync(client, kind);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx.Expected.GroupKind(kind).ToHaveActKind("Spielmannszug").AssertAsync(ct);
+    }
+
+    [Fact]
     public async Task Should_ReturnConflict_When_ARunningGroupKindTookTheNameMeanwhile()
     {
         var ct = TestContext.Current.CancellationToken;

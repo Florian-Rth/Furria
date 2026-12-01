@@ -5,6 +5,7 @@ export const GROUPS_HELP_SPOTS = {
   createForm: 'help-group-create-form',
   kind: 'help-group-kind',
   kindForm: 'help-group-kind-form',
+  kindTools: 'help-group-kind-tools',
 } as const;
 
 export const GROUPS_HELP_COPY = {
@@ -30,8 +31,8 @@ export const GROUPS_HELP_COPY = {
   },
   kinds: {
     title: 'Gruppenarten',
-    text: 'Die Gruppenart sagt, was eine Gruppe ist – etwa Tanzgarde, Showtanz oder Organisation. Jeder Gruppe ordnest du eine zu.',
-    add: 'Mit „+ Gruppenart“ legst du eine neue an. Tippe eine Karte an, um sie umzubenennen oder zu archivieren.',
+    text: 'Die Gruppenart sagt, was eine Gruppe ist – etwa Tanzgarde, Showtanz oder Organisation. Jeder Gruppe ordnest du eine zu. Jede Gruppenart ist zugleich eine Art der Sessionsauftritte: Die Auftritte ihrer Gruppen haben sie als Art.',
+    add: 'Mit „+ Gruppenart“ legst du eine neue an. Tippe eine Karte an, um Name und Werkzeuge zu ändern oder sie zu archivieren.',
   },
   createForm: {
     title: 'Name, Gruppenart und Symbol',
@@ -41,7 +42,7 @@ export const GROUPS_HELP_COPY = {
   },
   kind: {
     title: 'Diese Gruppenart',
-    text: 'Hier siehst du den Namen und wie viele Gruppen diese Art haben. Über „Bearbeiten“ änderst du den Namen – er ändert sich für alle Gruppen dieser Art.',
+    text: 'Hier siehst du den Namen, wie viele Gruppen diese Art haben und welche Werkzeuge sie bekommen. Über „Bearbeiten“ änderst du Name und Werkzeuge – das gilt für alle Gruppen dieser Art.',
   },
   kindArchive: {
     title: 'Archivieren',
@@ -50,10 +51,15 @@ export const GROUPS_HELP_COPY = {
   },
   kindForm: {
     title: 'Name der Gruppenart',
-    text: 'Der Name steht bei jeder Gruppe dieser Art – in der App und auf der Website.',
+    text: 'Der Name steht bei jeder Gruppe dieser Art – in der App und auf der Website – und als Art bei ihren Sessionsauftritten.',
+  },
+  kindTools: {
+    title: 'Werkzeuge',
+    text: 'Werkzeuge sind Teile der App, die jede Gruppe dieser Art bekommt. Mit dem Übungsraum legt die Gruppe Tänze an – mit Musik, Schritten, Aufstellungen und Videos – und übt sie. Schaltest du ein Werkzeug aus, verschwindet es bei diesen Gruppen; was sie damit gemacht haben, bleibt erhalten und ist wieder da, sobald du es einschaltest.',
+    off: 'Schaltest du ein Werkzeug aus, verschwindet es bei allen Gruppen dieser Art. Was sie damit angelegt haben, bleibt erhalten und ist wieder da, sobald du es einschaltest.',
   },
   kindSave: {
     create: 'Mit „Hinzufügen“ steht die neue Gruppenart sofort zur Auswahl.',
-    edit: 'Mit „Speichern“ gilt der neue Name sofort für alle Gruppen dieser Art.',
+    edit: 'Mit „Speichern“ gelten Name und Werkzeuge sofort für alle Gruppen dieser Art.',
   },
 } as const;

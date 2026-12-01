@@ -1,20 +1,12 @@
 import type { SpotPath, StagePoint, TimedKeyframe } from '@furria/studio/choreography-motion';
 import { poseAt } from '@furria/studio/choreography-motion';
-import type { MusicAnchor, MusicSegment } from '@furria/studio/music-timeline';
+import type { MusicAnchor, MusicCut, MusicSegment } from '@furria/studio/music-timeline';
 import { timelineSecondsOf } from '@furria/studio/music-timeline';
-import type { TimeSpan } from '@furria/studio/studio-edits';
-import {
-  GRID_METRES,
-  KEY_TOLERANCE_SECONDS,
-  samePlace,
-  snappedToGrid,
-} from '@furria/studio/studio-edits';
+import { GRID_METRES, KEY_TOLERANCE_SECONDS, snappedToGrid } from '@furria/studio/studio-edits';
 import type { Keyframe, StudioStage } from '@furria/studio/studio-schemas';
 
 const SPACING_METRES = 1.5;
 const MARGIN_METRES = 1;
-const FREE_DISTANCE_METRES = 0.75;
-const FRONT_ROW_METRES = 1;
 const FULL_TURN_DEGREES = 360;
 
 export type FormationPreset = 'line' | 'block' | 'circle';
@@ -117,20 +109,47 @@ export const alignedOf = (
   return points.map((point) => onStageOf(withAlong(point, across, shared), stage));
 };
 
+interface AxisSpan {
+  low: number;
+  high: number;
+}
+
+const roomOf = (axis: ArrangeAxis, stage: StageSize): AxisSpan =>
+  axis === 'across'
+    ? { low: MARGIN_METRES - stage.widthMetres / 2, high: stage.widthMetres / 2 - MARGIN_METRES }
+    : { low: MARGIN_METRES, high: stage.depthMetres - MARGIN_METRES };
+
+const spacedSpanOf = (span: AxisSpan, count: number, room: AxisSpan): AxisSpan => {
+  const wanted = Math.min(room.high - room.low, (count - 1) * SPACING_METRES);
+  if (span.high - span.low >= wanted) {
+    return span;
+  }
+
+  const low = Math.min(
+    room.high - wanted,
+    Math.max(room.low, (span.low + span.high) / 2 - wanted / 2),
+  );
+
+  return { low, high: low + wanted };
+};
+
 export const distributedOf = (
   points: readonly StagePoint[],
   axis: ArrangeAxis,
   stage: StageSize,
 ): StagePoint[] => {
-  if (points.length < 3) {
+  if (points.length < 2) {
     return [...points];
   }
 
   const order = points
     .map((point, index) => ({ index, value: along(point, axis) }))
     .sort((left, right) => left.value - right.value || left.index - right.index);
-  const low = order[0]?.value ?? 0;
-  const high = order.at(-1)?.value ?? 0;
+  const { low, high } = spacedSpanOf(
+    { low: order[0]?.value ?? 0, high: order.at(-1)?.value ?? 0 },
+    points.length,
+    roomOf(axis, stage),
+  );
   const result = [...points];
 
   order.forEach(({ index }, rank) => {
@@ -149,98 +168,18 @@ export const mirroredOf = (point: StagePoint): StagePoint => ({
   backMetres: point.backMetres,
 });
 
-export const freePointOf = (occupied: readonly StagePoint[], stage: StageSize): StagePoint => {
-  const half = stage.widthMetres / 2;
-  const rows = Math.floor(stage.depthMetres - FRONT_ROW_METRES) + 1;
-  const across = Math.floor(half);
+const mirroredFacingOf = (facingDegrees: number | null): number | null =>
+  facingDegrees === null ? null : (FULL_TURN_DEGREES - facingDegrees) % FULL_TURN_DEGREES;
 
-  for (let row = 0; row < rows; row += 1) {
-    for (let step = 0; step <= 2 * across; step += 1) {
-      const right = step % 2 === 0 ? step / 2 : -(step + 1) / 2;
-      const candidate = { rightMetres: right + 0, backMetres: FRONT_ROW_METRES + row };
-      const free = occupied.every(
-        (point) =>
-          Math.hypot(
-            point.rightMetres - candidate.rightMetres,
-            point.backMetres - candidate.backMetres,
-          ) >= FREE_DISTANCE_METRES,
-      );
-      if (free && Math.abs(candidate.rightMetres) <= half) {
-        return candidate;
-      }
-    }
-  }
+const mirroredKeyframeOf = (keyframe: TimedKeyframe): TimedKeyframe => ({
+  ...keyframe,
+  position: mirroredOf(keyframe.position),
+  bend: keyframe.bend === null ? null : mirroredOf(keyframe.bend),
+  facingDegrees: mirroredFacingOf(keyframe.facingDegrees),
+});
 
-  return { rightMetres: 0, backMetres: stage.depthMetres / 2 };
-};
-
-const isAt = (keyframe: TimedKeyframe, seconds: number): boolean =>
-  Math.abs(keyframe.seconds - seconds) <= KEY_TOLERANCE_SECONDS;
-
-const heldFrom = (
-  keyframes: readonly TimedKeyframe[],
-  first: number,
-  span: TimeSpan,
-  place: StagePoint,
-): number => {
-  const holds = (next: TimedKeyframe | undefined): boolean =>
-    next !== undefined &&
-    next.seconds < span.end - KEY_TOLERANCE_SECONDS &&
-    samePlace(next.position, place);
-  let last = first;
-  while (holds(keyframes[last + 1])) {
-    last += 1;
-  }
-
-  return last;
-};
-
-export const formationPlacedOf = (
-  spotId: number,
-  keyframes: readonly TimedKeyframe[],
-  span: TimeSpan,
-  position: StagePoint,
-): TimedKeyframe[] => {
-  const existing = keyframes.findIndex((keyframe) => isAt(keyframe, span.start));
-  const pose = poseAt({ spotId, keyframes }, span.start);
-  const inserted: TimedKeyframe = {
-    seconds: span.start,
-    position,
-    bend: null,
-    easing: 'linear',
-    facingDegrees: pose?.facingDegrees ?? null,
-  };
-  const track =
-    existing >= 0
-      ? [...keyframes]
-      : [...keyframes, inserted].sort((left, right) => left.seconds - right.seconds);
-  const first = existing >= 0 ? existing : track.indexOf(inserted);
-  const held = existing >= 0 ? keyframes[existing]?.position : pose?.position;
-  const last = held === undefined ? first : heldFrom(track, first, span, held);
-
-  return track.map((keyframe, index) =>
-    index >= first && index <= last ? { ...keyframe, position } : keyframe,
-  );
-};
-
-export interface SpotGrab {
-  selected: readonly number[];
-  spotId: number;
-  playing: boolean;
-}
-
-export const grabbedSpotsOf = ({ selected, spotId, playing }: SpotGrab): readonly number[] => {
-  if (playing && selected.length > 0) {
-    return selected;
-  }
-
-  return selected.includes(spotId) ? selected : [spotId];
-};
-
-export const shownSelectionOf = (
-  selected: readonly number[],
-  standing: ReadonlyMap<number, StagePoint>,
-): readonly number[] => selected.filter((spotId) => standing.has(spotId));
+export const mirroredPathsOf = (paths: readonly SpotPath[]): SpotPath[] =>
+  paths.map((path) => ({ ...path, keyframes: path.keyframes.map(mirroredKeyframeOf) }));
 
 export const formationAt = (
   paths: readonly SpotPath[],
@@ -257,10 +196,7 @@ export const formationAt = (
   return points;
 };
 
-export const anchorAt = (
-  segments: readonly MusicSegment[],
-  seconds: number,
-): MusicAnchor | null => {
+export const anchorAt = (segments: readonly MusicCut[], seconds: number): MusicAnchor | null => {
   const last = segments.at(-1);
   const segment =
     segments.find(
@@ -278,28 +214,50 @@ export const anchorAt = (
       };
 };
 
+export const endAnchorAt = (segments: readonly MusicCut[], seconds: number): MusicAnchor | null => {
+  const segment = segments.find(
+    (candidate) =>
+      seconds > candidate.timelineStart + KEY_TOLERANCE_SECONDS &&
+      seconds <= candidate.timelineEnd + KEY_TOLERANCE_SECONDS,
+  );
+
+  return segment === undefined
+    ? anchorAt(segments, seconds)
+    : {
+        sourceMediaItemId: segment.mediaItemId,
+        seconds:
+          segment.sourceStart + (Math.min(seconds, segment.timelineEnd) - segment.timelineStart),
+      };
+};
+
 const turnOf = (degrees: number | null): number | null =>
   degrees === null ? null : ((degrees % FULL_TURN_DEGREES) + FULL_TURN_DEGREES) % FULL_TURN_DEGREES;
 
-export const anchoredTrackOf = (
+const NO_STEP_ENDS: readonly number[] = [];
+
+export const anchoredKeyframesOf = (
   stored: readonly Keyframe[],
   timed: readonly TimedKeyframe[],
-  segments: readonly MusicSegment[],
-  stage: StageSize,
+  segments: readonly MusicCut[],
+  stepEnds: readonly number[] = NO_STEP_ENDS,
 ): Keyframe[] => {
   const offTimeline = stored.filter((keyframe) => timelineSecondsOf(segments, keyframe) === null);
+  const endsAStep = (seconds: number): boolean =>
+    stepEnds.some((end) => Math.abs(end - seconds) <= KEY_TOLERANCE_SECONDS);
   const onTimeline = timed.flatMap((keyframe) => {
-    const anchor = anchorAt(segments, keyframe.seconds);
+    const anchor = endsAStep(keyframe.seconds)
+      ? endAnchorAt(segments, keyframe.seconds)
+      : anchorAt(segments, keyframe.seconds);
 
     return anchor === null
       ? []
       : [
           {
             ...anchor,
-            position: onStageOf(keyframe.position, stage),
+            position: keyframe.position,
             bend: keyframe.bend,
             easing: keyframe.easing,
-            facingDegrees: turnOf(keyframe.facingDegrees),
+            facingDegrees: keyframe.facingDegrees,
           },
         ];
   });
@@ -307,8 +265,20 @@ export const anchoredTrackOf = (
   return [...onTimeline, ...offTimeline];
 };
 
-export const baseVersionOf = (saved: number | null, cached: number | null): number | null => {
-  const known = Math.max(saved ?? 0, cached ?? 0);
-
-  return known > 0 ? known : null;
-};
+export const anchoredTrackOf = (
+  stored: readonly Keyframe[],
+  timed: readonly TimedKeyframe[],
+  segments: readonly MusicSegment[],
+  stage: StageSize,
+  stepEnds: readonly number[] = NO_STEP_ENDS,
+): Keyframe[] =>
+  anchoredKeyframesOf(
+    stored,
+    timed.map((keyframe) => ({
+      ...keyframe,
+      position: onStageOf(keyframe.position, stage),
+      facingDegrees: turnOf(keyframe.facingDegrees),
+    })),
+    segments,
+    stepEnds,
+  );

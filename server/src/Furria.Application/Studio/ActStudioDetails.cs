@@ -10,5 +10,7 @@ public sealed record ActStudioDetails
 
     public required IReadOnlyList<ActCoEditorDetails> CoEditors { get; init; }
 
+    public required IReadOnlyList<int> GroupLeadIds { get; init; }
+
     public required ActStudioContent? Content { get; init; }
 }

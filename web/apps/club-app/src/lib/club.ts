@@ -15,6 +15,11 @@ export interface Session {
 export const sessionYearsLabelOf = (startYear: number): string =>
   `${startYear}/${String((startYear + 1) % 100).padStart(2, '0')}`;
 
+const twoDigitsOf = (year: number): string => String(year % 100).padStart(2, '0');
+
+export const sessionShortLabelOf = (startYear: number): string =>
+  `${twoDigitsOf(startYear)}/${twoDigitsOf(startYear + 1)}`;
+
 export const sessionAt = (date: Date): Session => {
   const month = date.getMonth() + 1;
   const openingHasPassed =

@@ -13,11 +13,10 @@ internal static class RunningOrderSteps
         HttpClient client,
         string name,
         int? groupId = null,
-        ActKind? kind = null,
-        IReadOnlyList<int>? added = null,
-        IReadOnlyList<int>? removed = null,
+        int? actKindId = null,
         IReadOnlyList<ActWishDataDto>? wishes = null,
-        int? sessionYear = null
+        int? sessionYear = null,
+        IReadOnlyList<int>? spotHolderIds = null
     )
     {
         var (response, result) = await client.POSTAsync<PostAct, PostActRequest, PostActResponse>(
@@ -25,11 +24,10 @@ internal static class RunningOrderSteps
             {
                 Name = name,
                 GroupId = groupId,
-                Kind = kind,
+                ActKindId = actKindId,
                 SessionYear = sessionYear,
-                AddedPersonIds = added ?? [],
-                RemovedPersonIds = removed ?? [],
                 Wishes = wishes ?? [],
+                SpotHolderIds = spotHolderIds ?? [],
             }
         );
         response.EnsureSuccessStatusCode();
@@ -43,7 +41,8 @@ internal static class RunningOrderSteps
         int? version,
         IReadOnlyList<RunningOrderLineDataDto> lines,
         IReadOnlyList<RunningOrderRuleDataDto>? rules = null,
-        IReadOnlyList<int>? suspendedActWishIds = null
+        IReadOnlyList<int>? suspendedActWishIds = null,
+        IReadOnlyList<int>? pausedActKindIds = null
     ) =>
         client.PUTAsync<PutRunningOrder, PutRunningOrderRequest, PutRunningOrderResponse>(
             new()
@@ -53,6 +52,7 @@ internal static class RunningOrderSteps
                 Lines = lines,
                 Rules = rules ?? [],
                 SuspendedActWishIds = suspendedActWishIds ?? [],
+                PausedActKindIds = pausedActKindIds ?? [],
             }
         );
 
@@ -62,7 +62,8 @@ internal static class RunningOrderSteps
         int? version,
         IReadOnlyList<RunningOrderLineDataDto> lines,
         IReadOnlyList<RunningOrderRuleDataDto>? rules = null,
-        IReadOnlyList<int>? suspendedActWishIds = null
+        IReadOnlyList<int>? suspendedActWishIds = null,
+        IReadOnlyList<int>? pausedActKindIds = null
     )
     {
         var (response, result) = await SaveAsync(
@@ -71,7 +72,8 @@ internal static class RunningOrderSteps
             version,
             lines,
             rules,
-            suspendedActWishIds
+            suspendedActWishIds,
+            pausedActKindIds
         );
         response.EnsureSuccessStatusCode();
 
@@ -115,7 +117,6 @@ internal static class RunningOrderSteps
             Strength = strength,
             ActId = actId,
             OtherActId = otherActId,
-            ActKind = null,
         };
 
     internal static ActWishDataDto Wish(RunningOrderRuleKind kind, RuleStrength strength) =>

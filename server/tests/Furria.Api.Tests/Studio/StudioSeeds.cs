@@ -1,3 +1,4 @@
+using Furria.Application.Authorization;
 using Furria.Tests.Common.Builder;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 
@@ -11,6 +12,21 @@ internal static class StudioSeeds
             PlannerWithGardeAdmin(today)(builder);
             builder.Identity(identity =>
                 identity.AddAccount(Anna).AddAccount(Ben).AddAccount(Clara)
+            );
+        };
+
+    internal static Action<SeedContextBuilder> GardeWithDanceEditor(DateOnly today) =>
+        builder =>
+        {
+            GardeWithDancers(today)(builder);
+            builder.Roles(roles =>
+                roles.AddRoleWithHolder(
+                    "tanzaufsicht",
+                    "clara-tanzaufsicht",
+                    "Tanzaufsicht",
+                    Clara,
+                    FurriaPermissions.ActsEditDances
+                )
             );
         };
 }

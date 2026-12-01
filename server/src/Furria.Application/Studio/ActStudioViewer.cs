@@ -10,5 +10,5 @@ public sealed record ActStudioViewer
 
     public required bool CanGrantCoEditors { get; init; }
 
-    public required bool CanMarkAttendance { get; init; }
+    public required int? PracticeStepId { get; init; }
 }

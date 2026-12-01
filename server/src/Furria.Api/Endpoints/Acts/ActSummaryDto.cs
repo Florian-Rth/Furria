@@ -2,7 +2,6 @@ using System.Diagnostics.Contracts;
 using Furria.Api.Endpoints.RunningOrders;
 using Furria.Api.Media;
 using Furria.Application.RunningOrders;
-using Furria.Core.RunningOrders;
 
 namespace Furria.Api.Endpoints.Acts;
 
@@ -12,7 +11,7 @@ public sealed record ActSummaryDto
 
     public required string Name { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required ActKindDto? ActKind { get; init; }
 
     public required int? SessionYear { get; init; }
 
@@ -20,13 +19,11 @@ public sealed record ActSummaryDto
 
     public required ActGroupDto? Group { get; init; }
 
+    public required bool HasRehearsalRoom { get; init; }
+
     public required bool Archived { get; init; }
 
     public required IReadOnlyList<CastPersonDto> Cast { get; init; }
-
-    public required IReadOnlyList<ActPersonDto> Added { get; init; }
-
-    public required IReadOnlyList<ActPersonDto> Removed { get; init; }
 
     public required IReadOnlyList<ActWishDto> Wishes { get; init; }
 
@@ -36,14 +33,13 @@ public sealed record ActSummaryDto
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = ActKindDto.From(act.ActKind),
             SessionYear = act.SessionYear,
             Closed = act.IsClosed,
             Group = ActGroupDto.From(act.Group),
+            HasRehearsalRoom = act.HasRehearsalRoom,
             Archived = act.IsArchived,
             Cast = [.. act.Cast.Select(CastPersonDto.From)],
-            Added = [.. act.Added.Select(ActPersonDto.From)],
-            Removed = [.. act.Removed.Select(ActPersonDto.From)],
             Wishes = [.. act.Wishes.Select(ActWishDto.From)],
         };
 }

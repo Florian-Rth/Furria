@@ -11,14 +11,7 @@ import {
   togglePin,
   unplace,
 } from './running-order-ops';
-import type {
-  ActWish,
-  CatalogueAct,
-  EveningChange,
-  LineKey,
-  RunningOrderResponse,
-  Suggestion,
-} from './schemas';
+import type { ActWish, CatalogueAct, LineKey, RunningOrderResponse, Suggestion } from './schemas';
 import type { DraftLine, RunningOrderDraft } from './types';
 
 interface LineOptions {
@@ -26,7 +19,6 @@ interface LineOptions {
   pinned?: boolean;
   blockKey?: number | null;
   cast?: number[];
-  eveningChanges?: EveningChange[];
 }
 
 const act = (actId: number, options: LineOptions = {}): DraftLine => ({
@@ -35,7 +27,7 @@ const act = (actId: number, options: LineOptions = {}): DraftLine => ({
   act: {
     actId,
     name: `Auftritt ${actId}`,
-    kind: 'dance',
+    actKind: null,
     group: null,
     cast: (options.cast ?? []).map((personId) => ({
       personId,
@@ -48,7 +40,6 @@ const act = (actId: number, options: LineOptions = {}): DraftLine => ({
   placed: options.placed ?? true,
   pinned: options.pinned ?? false,
   blockKey: options.blockKey ?? null,
-  eveningChanges: options.eveningChanges ?? [],
 });
 
 const evening = (lines: DraftLine[], actWishes: ActWish[] = []): RunningOrderDraft => ({
@@ -57,19 +48,19 @@ const evening = (lines: DraftLine[], actWishes: ActWish[] = []): RunningOrderDra
   rules: [],
   actWishes,
   suspendedActWishIds: [],
+  spreadKinds: [],
+  pausedActKindIds: [],
 });
 
 const catalogueAct = (actId: number, wishes: ActWish[] = []): CatalogueAct => ({
   actId,
   name: `Auftritt ${actId}`,
-  kind: 'dance',
+  actKind: null,
   group: null,
   sessionYear: null,
   closed: false,
   archived: false,
   cast: [],
-  added: [],
-  removed: [],
   wishes,
 });
 
@@ -87,27 +78,24 @@ describe('draftOf and bodyOf', () => {
     lines: [
       {
         lineId: 11,
-        act: { actId: 2, name: 'B', kind: null, group: null, cast: [] },
+        act: { actId: 2, name: 'B', actKind: null, group: null, cast: [] },
         position: 1,
         pinned: true,
         blockKey: null,
-        eveningChanges: [],
       },
       {
         lineId: 13,
-        act: { actId: 1, name: 'A', kind: null, group: null, cast: [] },
+        act: { actId: 1, name: 'A', actKind: null, group: null, cast: [] },
         position: 0,
         pinned: false,
         blockKey: null,
-        eveningChanges: [],
       },
       {
         lineId: 14,
-        act: { actId: 3, name: 'C', kind: null, group: null, cast: [] },
+        act: { actId: 3, name: 'C', actKind: null, group: null, cast: [] },
         position: null,
         pinned: false,
         blockKey: null,
-        eveningChanges: [],
       },
     ],
     rules: [
@@ -117,12 +105,15 @@ describe('draftOf and bodyOf', () => {
         strength: 'must',
         actId: 1,
         otherActId: 2,
-        actKind: null,
       },
     ],
     actWishes: [
       { actWishId: 6, actId: 1, kind: 'first', strength: 'prefer', suspended: true },
       { actWishId: 7, actId: 2, kind: 'last', strength: 'must', suspended: false },
+    ],
+    spreadKinds: [
+      { actKindId: 3, name: 'Tanz', spread: 'must', paused: true },
+      { actKindId: 4, name: 'Büttenrede', spread: 'prefer', paused: false },
     ],
     findings: [],
   };
@@ -135,8 +126,9 @@ describe('draftOf and bodyOf', () => {
         { actId: 2, position: 1, pinned: true, blockKey: null },
         { actId: 3, position: null, pinned: false, blockKey: null },
       ],
-      rules: [{ kind: 'before', strength: 'must', actId: 1, otherActId: 2, actKind: null }],
+      rules: [{ kind: 'before', strength: 'must', actId: 1, otherActId: 2 }],
       suspendedActWishIds: [6],
+      pausedActKindIds: [3],
     });
   });
 });
@@ -291,7 +283,6 @@ describe('dropAct', () => {
           strength: 'must',
           actId: 2,
           otherActId: 1,
-          actKind: null,
         },
       ],
       suspendedActWishIds: [5],
@@ -304,12 +295,6 @@ describe('dropAct', () => {
       dropped.actWishes,
       dropped.suspendedActWishIds,
     ]).toEqual([['act:2'], [], [], []]);
-  });
-
-  it('keeps a line the evening has changed', () => {
-    const draft = evening([act(1, { eveningChanges: ['cast'] }), act(2)]);
-
-    expect(orderOf(dropAct(draft, 1))).toEqual(['act:1', 'act:2']);
   });
 });
 

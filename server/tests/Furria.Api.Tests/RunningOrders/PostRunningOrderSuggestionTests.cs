@@ -32,12 +32,16 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
     public async Task Should_ProposeTheCheapestOrderWithoutSaving_When_NeighboursShareAPerson()
     {
         var ct = TestContext.Current.CancellationToken;
-        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithGala(_fixture.Today) + SoloGroupsOf(Anna),
+            ct
+        );
         var client = await ctx.Identity.ClientForAsync(Planner, ct);
         var anna = ctx.Identity.People.IdOf(Anna);
+        var annaSolo = ctx.Groups.Groups.IdOf(SoloOf(Anna));
         var eventId = ctx.Club.Events.IdOf(Gala);
-        var einmarsch = await CreateActAsync(client, "Einmarsch", added: [anna]);
-        var rede = await CreateActAsync(client, "Büttenrede", added: [anna]);
+        var einmarsch = await CreateActAsync(client, "Einmarsch", annaSolo);
+        var rede = await CreateActAsync(client, "Büttenrede", annaSolo);
         var lied = await CreateActAsync(client, "Lied");
         var finale = await CreateActAsync(client, "Finale");
 
@@ -75,14 +79,17 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
     public async Task Should_StreamTheCheaperOrdersBeforeTheFinalOne_When_TheSearchImprovesOnTheDraft()
     {
         var ct = TestContext.Current.CancellationToken;
-        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithGala(_fixture.Today) + SoloGroupsOf(Anna, Ben),
+            ct
+        );
         var client = await ctx.Identity.ClientForAsync(Planner, ct);
-        var anna = ctx.Identity.People.IdOf(Anna);
-        var ben = ctx.Identity.People.IdOf(Ben);
-        var einmarsch = await CreateActAsync(client, "Einmarsch", added: [anna]);
-        var rede = await CreateActAsync(client, "Büttenrede", added: [anna]);
-        var tanz = await CreateActAsync(client, "Showtanz", added: [ben]);
-        var lied = await CreateActAsync(client, "Lied", added: [ben]);
+        var annaSolo = ctx.Groups.Groups.IdOf(SoloOf(Anna));
+        var benSolo = ctx.Groups.Groups.IdOf(SoloOf(Ben));
+        var einmarsch = await CreateActAsync(client, "Einmarsch", annaSolo);
+        var rede = await CreateActAsync(client, "Büttenrede", annaSolo);
+        var tanz = await CreateActAsync(client, "Showtanz", benSolo);
+        var lied = await CreateActAsync(client, "Lied", benSolo);
         var finale = await CreateActAsync(client, "Finale");
 
         var (response, lines) = await StreamAsync(
@@ -101,12 +108,38 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
         Assert.Equal(final.Order, lines[^2].Order);
     }
 
+    [Fact]
+    public async Task Should_OfferToPauseTheKind_When_OnlyItsOwnActsAreLeftToFollowEachOther()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today) + HonoursKeptApart, ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var honour = ctx.Groups.ActKinds.IdOf(Honour);
+        var jubilare = await CreateActAsync(client, "Ehrung der Jubilare", actKindId: honour);
+        var orden = await CreateActAsync(client, "Ordensverleihung", actKindId: honour);
+        IReadOnlyList<RunningOrderLineDataDto> honours = [Line(jubilare, 0), Line(orden, 1)];
+        var eventId = ctx.Club.Events.IdOf(Gala);
+
+        var (_, kept) = await SuggestAsync(client, eventId, honours);
+        var (_, paused) = await SuggestAsync(client, eventId, honours, pausedActKindIds: [honour]);
+
+        Assert.Equal(1, kept.ConflictsAfter);
+        var hold = Assert.Single(kept.Holds);
+        Assert.Equal((RunningOrderHoldKind.MustSpread, (int?)honour), (hold.Kind, hold.ActKindId));
+        Assert.Equal((0, 0), (paused.ConflictsBefore, paused.ConflictsAfter));
+    }
+
     private static async Task<(
         HttpResponseMessage Response,
         PostRunningOrderSuggestionResponse Result
-    )> SuggestAsync(HttpClient client, int eventId, IReadOnlyList<RunningOrderLineDataDto> lines)
+    )> SuggestAsync(
+        HttpClient client,
+        int eventId,
+        IReadOnlyList<RunningOrderLineDataDto> lines,
+        IReadOnlyList<int>? pausedActKindIds = null
+    )
     {
-        var (response, streamed) = await StreamAsync(client, eventId, lines);
+        var (response, streamed) = await StreamAsync(client, eventId, lines, pausedActKindIds);
 
         return (response, streamed.LastOrDefault()!);
     }
@@ -114,7 +147,12 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
     private static async Task<(
         HttpResponseMessage Response,
         IReadOnlyList<PostRunningOrderSuggestionResponse> Lines
-    )> StreamAsync(HttpClient client, int eventId, IReadOnlyList<RunningOrderLineDataDto> lines)
+    )> StreamAsync(
+        HttpClient client,
+        int eventId,
+        IReadOnlyList<RunningOrderLineDataDto> lines,
+        IReadOnlyList<int>? pausedActKindIds = null
+    )
     {
         var ct = TestContext.Current.CancellationToken;
         var response = await client.PostAsJsonAsync(
@@ -125,6 +163,7 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
                 Lines = lines,
                 Rules = [],
                 SuspendedActWishIds = [],
+                PausedActKindIds = pausedActKindIds ?? [],
             },
             LineJson,
             ct

@@ -50,6 +50,7 @@ interface StageRootProps extends PropsWithChildren {
   frameChange?: StageFrameChange;
   work?: StageWork;
   overlay?: ReactNode;
+  mirrored?: boolean;
   sx?: KkSx;
 }
 
@@ -65,6 +66,7 @@ export const StageRoot: FC<StageRootProps> = ({
   frameChange = 'fade',
   work,
   overlay,
+  mirrored = false,
   sx,
   children,
 }) => {
@@ -75,7 +77,13 @@ export const StageRoot: FC<StageRootProps> = ({
   const ariaLabel = described ? label : undefined;
   const ariaHidden = described ? undefined : true;
   const plane = (
-    <KkStageInk density={density} front={front} artworkSvg={stage.artworkSvg} centre={centre} />
+    <KkStageInk
+      density={density}
+      front={front}
+      artworkSvg={stage.artworkSvg}
+      centre={centre}
+      mirrored={mirrored}
+    />
   );
   const sxList = Array.isArray(sx) ? sx : [sx];
 

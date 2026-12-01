@@ -56,7 +56,10 @@ public sealed class PostActVideoAlignmentTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(SongSeconds + 7.5, result.StartSeconds, 0.05);
         var video = await VideoInStudioAsync(admin, actId, videoId);
-        Assert.Equal(VideoPlacement.OnTimeline, video.Placement);
+        Assert.Equal(
+            (VideoPlacement.OnTimeline, false, false),
+            (video.Placement, video.NeedsCheck, result.NeedsCheck)
+        );
         Assert.Equal(result.StartSeconds, video.StartSeconds!.Value, 6);
     }
 

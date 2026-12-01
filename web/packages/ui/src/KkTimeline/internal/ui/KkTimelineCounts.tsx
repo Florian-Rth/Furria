@@ -1,24 +1,40 @@
 import Box from '@mui/material/Box';
+import type { Theme } from '@mui/material/styles';
 import type { FC } from 'react';
 import { inkWash } from '../../../internal/ink-wash';
 import { percentOf } from '../../../internal/score-paint';
-import { waveBottom, waveTop } from '../timeline-paint';
+import { kkTokens } from '../../../tokens';
+import { WAVE_EDGES } from '../timeline-paint';
 
-interface KkTimelineCountsProps {
-  shares: readonly number[];
+export interface KkTimelineCountTick {
+  share: number;
+  first: boolean;
 }
 
-export const KkTimelineCounts: FC<KkTimelineCountsProps> = ({ shares }) => {
-  const lines = shares.map((share) => (
+interface KkTimelineCountsProps {
+  ticks: readonly KkTimelineCountTick[];
+}
+
+const FIRST_INK = '55%';
+const COUNT_INK = '22%';
+
+const tickLineOf = (theme: Theme, first: boolean): string =>
+  first
+    ? `${kkTokens.line.section}px solid ${inkWash(theme, FIRST_INK)}`
+    : `${kkTokens.line.hair}px solid ${inkWash(theme, COUNT_INK)}`;
+
+export const KkTimelineCounts: FC<KkTimelineCountsProps> = ({ ticks }) => {
+  const lines = ticks.map((tick) => (
     <Box
-      key={share}
+      key={tick.share}
       component="span"
-      style={{ left: percentOf(share) }}
+      data-kk-timeline-count={tick.first ? 'first' : 'count'}
+      style={{ left: percentOf(tick.share) }}
       sx={(theme) => ({
         position: 'absolute',
         top: 0,
         bottom: 0,
-        borderLeft: `1px solid ${inkWash(theme, '7%')}`,
+        borderLeft: tickLineOf(theme, tick.first),
       })}
     />
   ));
@@ -31,8 +47,8 @@ export const KkTimelineCounts: FC<KkTimelineCountsProps> = ({ shares }) => {
         position: 'absolute',
         left: 0,
         right: 0,
-        top: waveTop,
-        bottom: waveBottom,
+        top: WAVE_EDGES.top,
+        bottom: WAVE_EDGES.bottom,
         pointerEvents: 'none',
       }}
     >

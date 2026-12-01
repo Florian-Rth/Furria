@@ -11,59 +11,37 @@ export type AudioPeaks = z.infer<typeof AudioPeaksSchema>;
 export const VideoAlignmentSchema = z.object({
   startSeconds: z.number(),
   confidence: z.number(),
+  needsCheck: z.boolean(),
 });
 export type VideoAlignment = z.infer<typeof VideoAlignmentSchema>;
-
-export const SongPieceSchema = z.object({
-  startSeconds: z.number(),
-  endSeconds: z.number(),
-});
-export type SongPiece = z.infer<typeof SongPieceSchema>;
-
-export const FinalTrackMatchesSchema = z.object({
-  matches: z.array(
-    z.object({
-      sourceMediaItemId: z.int(),
-      fromSeconds: z.number(),
-      offsetSeconds: z.number(),
-      stretch: z.number().positive(),
-      confidence: z.number(),
-    }),
-  ),
-});
-export type FinalTrackMatches = z.infer<typeof FinalTrackMatchesSchema>;
-
-export const StudioMusicToolSchema = z.enum(['music', 'video']);
-export type StudioMusicTool = z.infer<typeof StudioMusicToolSchema>;
 
 const PlacementSchema = z.enum(['onTimeline', 'cutAway', 'musicMissing']);
 const VideoPlacementSchema = z.enum(['onTimeline', 'cutAway', 'musicMissing', 'unaligned']);
 
 export const StudioMusicSchema = z.object({
   lengthSeconds: z.number(),
-  source: z.enum(['workingMix', 'finalTrack']),
 });
 export type StudioMusic = z.infer<typeof StudioMusicSchema>;
+
+export const MusicAnchorSchema = z.object({
+  sourceMediaItemId: z.int(),
+  seconds: z.number(),
+});
+export type MusicAnchor = z.infer<typeof MusicAnchorSchema>;
 
 export const StudioStepSchema = z.object({
   stepId: z.int(),
   name: z.string(),
   startSeconds: z.number().nullable(),
   endSeconds: z.number().nullable(),
+  startAnchor: MusicAnchorSchema.nullable(),
+  endAnchor: MusicAnchorSchema.nullable(),
   placement: PlacementSchema,
+  endPlacement: PlacementSchema,
+  startNeedsCheck: z.boolean(),
+  endNeedsCheck: z.boolean(),
 });
 export type StudioStep = z.infer<typeof StudioStepSchema>;
-
-export const StudioPartSchema = z.object({
-  partId: z.int(),
-  name: z.string(),
-  firstStepId: z.int(),
-  lastStepId: z.int(),
-  stepIds: z.array(z.int()),
-  mainVideoId: z.int().nullable(),
-  adrift: z.boolean(),
-});
-export type StudioPart = z.infer<typeof StudioPartSchema>;
 
 const StagePointSchema = z.object({ rightMetres: z.number(), backMetres: z.number() });
 
@@ -72,7 +50,7 @@ export const KeyframeSchema = z.object({
   seconds: z.number(),
   position: StagePointSchema,
   bend: StagePointSchema.nullable(),
-  easing: z.enum(['linear', 'easeIn', 'easeOut', 'easeInOut']),
+  easing: z.enum(['linear', 'easeIn', 'easeOut', 'easeInOut', 'jump']),
   facingDegrees: z.number().nullable(),
 });
 export type Keyframe = z.infer<typeof KeyframeSchema>;
@@ -104,33 +82,16 @@ type StudioSongSchema = z.ZodObject<{
   songId: z.ZodInt;
   mediaItemId: z.ZodInt;
   position: z.ZodInt;
-  pieces: z.ZodArray<typeof SongPieceSchema>;
+  startSeconds: z.ZodNumber;
+  endSeconds: z.ZodNumber;
   firstBeatSeconds: z.ZodNullable<z.ZodNumber>;
   tempoBpm: z.ZodNullable<z.ZodNumber>;
+  analysedFirstBeatSeconds: z.ZodNullable<z.ZodNumber>;
+  analysedTempoBpm: z.ZodNullable<z.ZodNumber>;
   state: typeof MediaItemStateSchema;
   durationSeconds: z.ZodNullable<z.ZodNumber>;
   fileName: z.ZodString;
-  urls: AudioUrlsSchema;
-}>;
-
-type StudioFinalTrackSchema = z.ZodObject<{
-  finalTrackId: z.ZodInt;
-  mediaItemId: z.ZodInt;
-  version: z.ZodInt;
-  adopted: z.ZodBoolean;
-  state: typeof MediaItemStateSchema;
-  durationSeconds: z.ZodNullable<z.ZodNumber>;
-  fileName: z.ZodString;
-  firstBeatSeconds: z.ZodNullable<z.ZodNumber>;
-  tempoBpm: z.ZodNullable<z.ZodNumber>;
-  alignments: z.ZodArray<
-    z.ZodObject<{
-      sourceMediaItemId: z.ZodInt;
-      fromSeconds: z.ZodNumber;
-      offsetSeconds: z.ZodNumber;
-      stretch: z.ZodNumber;
-    }>
-  >;
+  name: z.ZodNullable<z.ZodString>;
   urls: AudioUrlsSchema;
 }>;
 
@@ -154,10 +115,10 @@ type StudioVideoSchema = z.ZodObject<{
   state: typeof MediaItemStateSchema;
   durationSeconds: z.ZodNullable<z.ZodNumber>;
   startSeconds: z.ZodNullable<z.ZodNumber>;
-  clipStartSeconds: z.ZodNumber;
-  clipEndSeconds: z.ZodNullable<z.ZodNumber>;
   placement: typeof VideoPlacementSchema;
-  outdated: z.ZodBoolean;
+  filmedAt: z.ZodISODateTime;
+  preferredAt: z.ZodNullable<z.ZodISODateTime>;
+  needsCheck: z.ZodBoolean;
   urls: z.ZodObject<{
     video: MediaUrlSchema;
     compact: MediaUrlSchema;
@@ -169,9 +130,7 @@ type StudioVideoSchema = z.ZodObject<{
 type StudioSchema = z.ZodObject<{
   music: typeof StudioMusicSchema;
   songs: z.ZodArray<StudioSongSchema>;
-  finalTracks: z.ZodArray<StudioFinalTrackSchema>;
   steps: z.ZodArray<typeof StudioStepSchema>;
-  parts: z.ZodArray<typeof StudioPartSchema>;
   spots: z.ZodArray<StudioSpotSchema>;
   videos: z.ZodArray<StudioVideoSchema>;
   choreography: z.ZodNullable<typeof ChoreographySchema>;
@@ -196,32 +155,16 @@ export const createStudioSchemas = ({
     songId: z.int(),
     mediaItemId: z.int(),
     position: z.int(),
-    pieces: z.array(SongPieceSchema),
+    startSeconds: z.number(),
+    endSeconds: z.number(),
     firstBeatSeconds: z.number().nullable(),
     tempoBpm: z.number().nullable(),
+    analysedFirstBeatSeconds: z.number().nullable(),
+    analysedTempoBpm: z.number().nullable(),
     state: MediaItemStateSchema,
     durationSeconds: z.number().nullable(),
     fileName: z.string(),
-    urls: AudioUrlsSchema,
-  });
-  const StudioFinalTrackSchema = z.object({
-    finalTrackId: z.int(),
-    mediaItemId: z.int(),
-    version: z.int(),
-    adopted: z.boolean(),
-    state: MediaItemStateSchema,
-    durationSeconds: z.number().nullable(),
-    fileName: z.string(),
-    firstBeatSeconds: z.number().nullable(),
-    tempoBpm: z.number().nullable(),
-    alignments: z.array(
-      z.object({
-        sourceMediaItemId: z.int(),
-        fromSeconds: z.number(),
-        offsetSeconds: z.number(),
-        stretch: z.number().positive(),
-      }),
-    ),
+    name: z.string().nullable(),
     urls: AudioUrlsSchema,
   });
   const StudioPersonSchema = z.object({
@@ -242,10 +185,10 @@ export const createStudioSchemas = ({
     state: MediaItemStateSchema,
     durationSeconds: z.number().nullable(),
     startSeconds: z.number().nullable(),
-    clipStartSeconds: z.number(),
-    clipEndSeconds: z.number().nullable(),
     placement: VideoPlacementSchema,
-    outdated: z.boolean(),
+    filmedAt: z.iso.datetime({ offset: true }),
+    preferredAt: z.iso.datetime({ offset: true }).nullable(),
+    needsCheck: z.boolean(),
     urls: z.object({
       video: MediaUrlSchema,
       compact: MediaUrlSchema,
@@ -259,9 +202,7 @@ export const createStudioSchemas = ({
     StudioSchema: z.object({
       music: StudioMusicSchema,
       songs: z.array(StudioSongSchema),
-      finalTracks: z.array(StudioFinalTrackSchema),
       steps: z.array(StudioStepSchema),
-      parts: z.array(StudioPartSchema),
       spots: z.array(StudioSpotSchema),
       videos: z.array(StudioVideoSchema),
       choreography: ChoreographySchema.nullable(),
@@ -271,7 +212,6 @@ export const createStudioSchemas = ({
 };
 
 export type StudioSong = z.infer<StudioSongSchema>;
-export type StudioFinalTrack = z.infer<StudioFinalTrackSchema>;
 export type StudioPerson = z.infer<StudioPersonSchema>;
 export type StudioSpot = z.infer<StudioSpotSchema>;
 export type StudioVideo = z.infer<StudioVideoSchema>;

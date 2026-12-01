@@ -18,11 +18,6 @@ public sealed class RunningOrderRuleConfiguration : IEntityTypeConfiguration<Run
         Enum.GetNames<RuleStrength>().Select(name => $"'{name}'")
     );
 
-    private static readonly string KnownActKinds = string.Join(
-        ", ",
-        Enum.GetNames<ActKind>().Select(name => $"'{name}'")
-    );
-
     public void Configure(EntityTypeBuilder<RunningOrderRule> builder)
     {
         builder.ToTable(
@@ -34,17 +29,12 @@ public sealed class RunningOrderRuleConfiguration : IEntityTypeConfiguration<Run
                     "ck_running_order_rule_strength",
                     $"strength IN ({KnownStrengths})"
                 );
-                table.HasCheckConstraint(
-                    "ck_running_order_rule_act_kind",
-                    $"act_kind IS NULL OR act_kind IN ({KnownActKinds})"
-                );
             }
         );
         builder.HasKey(rule => rule.Id);
 
         builder.Property(rule => rule.Kind).HasConversion<string>().HasMaxLength(EnumLength);
         builder.Property(rule => rule.Strength).HasConversion<string>().HasMaxLength(EnumLength);
-        builder.Property(rule => rule.ActKind).HasConversion<string>().HasMaxLength(EnumLength);
 
         builder
             .HasOne(rule => rule.RunningOrder)

@@ -31,11 +31,17 @@ export const ManagedGroupSummarySchema = z.object({
 });
 export type ManagedGroupSummary = z.infer<typeof ManagedGroupSummarySchema>;
 
+export const GroupToolSchema = z.enum(['rehearsalRoom']);
+export type GroupTool = z.infer<typeof GroupToolSchema>;
+
+export const GROUP_TOOLS: readonly GroupTool[] = GroupToolSchema.options;
+
 export const ManagedGroupKindSchema = z.object({
   groupKindId: z.number().int(),
   name: z.string(),
   archivedOn: z.iso.date().nullable(),
   groupCount: z.number().int(),
+  tools: z.array(GroupToolSchema),
 });
 export type ManagedGroupKind = z.infer<typeof ManagedGroupKindSchema>;
 
@@ -57,6 +63,7 @@ export const GroupKindFormSchema = z.object({
     .trim()
     .min(1, KIND_NAME_REQUIRED_MESSAGE)
     .max(GROUP_KIND_NAME_MAX_LENGTH, KIND_NAME_TOO_LONG_MESSAGE),
+  tools: z.array(GroupToolSchema),
 });
 export type GroupKindForm = z.infer<typeof GroupKindFormSchema>;
 

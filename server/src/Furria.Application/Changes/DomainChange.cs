@@ -34,7 +34,6 @@ public enum DomainChange
     ActChoreography = 30,
     ActSteps = 31,
     ActVideos = 32,
-    ActEvening = 33,
     RunningOrder = 34,
     BeerListEnrollment = 35,
     BeerPot = 36,
@@ -51,4 +50,5 @@ public enum DomainChange
     GroupMatcher = 47,
     Intake = 48,
     WhatsApp = 49,
+    ActKind = 50,
 }

@@ -8,8 +8,7 @@ import type { LineKey } from '@/features/running-order/schemas';
 import { usePlanner } from '../planner-context';
 import {
   REMOVE_WISH_LABEL,
-  TODAY_SWITCH_OFF,
-  TODAY_SWITCH_ON,
+  toTodaySwitchLabel,
   toWishLabel,
   toWishStateLabel,
   UNBRACKET_LABEL,
@@ -37,7 +36,7 @@ const actionLabelOf = (wish: LineWish): string => {
     case 'block':
       return UNBRACKET_LABEL;
     case 'actWish':
-      return wish.state === 'off' ? TODAY_SWITCH_ON : TODAY_SWITCH_OFF;
+      return toTodaySwitchLabel(wish.state);
     case 'rule':
       return REMOVE_WISH_LABEL;
   }

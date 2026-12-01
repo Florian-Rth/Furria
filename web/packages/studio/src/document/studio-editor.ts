@@ -16,8 +16,8 @@ import {
   savedUpTo,
   undone,
 } from './edit-history';
-import type { CreatedCollection, IdMap } from './id-map';
-import { localStudioOf, NO_IDS, serverIdOf, serverStudioOf } from './id-map';
+import type { IdMap } from './id-map';
+import { localStudioOf, NO_IDS, serverStudioOf } from './id-map';
 import { sameValue } from './same-value';
 import type { SaveWrite } from './save-plan';
 import { savePlanOf } from './save-plan';
@@ -36,8 +36,6 @@ export interface StudioEditorSnapshot<TStudio extends Studio = Studio> {
   status: SaveStatus;
   canUndo: boolean;
   canRedo: boolean;
-  undoAt: number | null;
-  redoAt: number | null;
   history: readonly HistoryRecord[];
   note: EditorNote | null;
 }
@@ -52,8 +50,7 @@ export interface StudioEditor<TStudio extends Studio = Studio> {
   savedStudio: () => TStudio;
   subscribe: (listener: () => void) => () => void;
   newLocalId: () => number;
-  serverIdOf: (collection: CreatedCollection, id: number) => number | null;
-  change: (change: StudioChange) => void;
+  change: (change: StudioChange) => boolean;
   startGesture: () => void;
   endGesture: () => void;
   undo: () => void;
@@ -106,11 +103,6 @@ const noteOfRun = (end: RunEnd): EditorNote | null => {
   }
 };
 
-const undoAtOf = (edit: EditState): number | null =>
-  (edit.gesture?.patches.length ?? 0) > 0
-    ? (edit.gesture?.at ?? null)
-    : (edit.past.at(-1)?.at ?? null);
-
 export const createStudioEditor = <TStudio extends Studio>(
   studio: TStudio,
   port: StudioSavePort<TStudio>,
@@ -139,8 +131,6 @@ export const createStudioEditor = <TStudio extends Studio>(
       status: saveStatusOf(session.autosave),
       canUndo: canUndo(session.edit),
       canRedo: canRedo(session.edit),
-      undoAt: undoAtOf(session.edit),
-      redoAt: session.edit.future.at(-1)?.at ?? null,
       history: historyRecordsOf(session.edit),
       note: session.note,
     };
@@ -195,7 +185,7 @@ export const createStudioEditor = <TStudio extends Studio>(
   const recorded = (write: SaveWrite, outcome: SaveOutcome, target: StudioDocument): void => {
     session = {
       ...session,
-      ids: idsLearnedFrom(write, outcome, session.ids).ids,
+      ids: idsLearnedFrom(write, outcome, session.ids),
       saved: savedAfter(session.saved, target, write),
       base:
         outcome.kind === 'choreographySaved'
@@ -223,11 +213,7 @@ export const createStudioEditor = <TStudio extends Studio>(
         return { kind: 'rejected' };
       }
 
-      const strays = idsLearnedFrom(write, outcome, session.ids).strayStepIds;
       recorded(write, outcome, target);
-      for (const stepId of strays) {
-        await port.save({ kind: 'stepRemove', stepId });
-      }
     }
 
     return { kind: 'saved' };
@@ -350,12 +336,14 @@ export const createStudioEditor = <TStudio extends Studio>(
 
       return lastLocalId;
     },
-    serverIdOf: (collection, id) => serverIdOf(session.ids, collection, id),
     change: (change) => {
       const edit = edited(session.edit, change, clock.now());
-      if (edit !== session.edit) {
-        update({ edit }, [{ kind: 'changed', at: clock.now() }]);
+      if (edit === session.edit) {
+        return false;
       }
+      update({ edit }, [{ kind: 'changed', at: clock.now() }]);
+
+      return true;
     },
     startGesture: () => {
       if (session.edit.gesture === null) {

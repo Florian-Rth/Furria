@@ -34,7 +34,7 @@ public sealed class RestoreActChoreographyVersionTests : IClassFixture<ApiTestFi
             null,
             [StandingTrack(kept, march, 0, 1), StandingTrack(removed, march, 1, 1)]
         );
-        await DeleteSpotAsync(admin, actId, removed);
+        await _fixture.RemoveSpotDirectlyAsync(removed, ct);
 
         var (response, _) = await RestoreAsync(admin, actId, first);
 

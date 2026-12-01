@@ -9,6 +9,7 @@ import type {
   EndGroupAdminForm,
   EndGroupMembershipForm,
   GroupCalendarResponse,
+  GroupDances,
   GroupHub,
   GroupSettingsForm,
   MyGroupsResponse,
@@ -18,6 +19,7 @@ import {
   AddedGroupAdminSchema,
   AddedGroupMembershipSchema,
   GroupCalendarResponseSchema,
+  GroupDancesSchema,
   GroupHubSchema,
   MyGroupsResponseSchema,
   PersonSearchResponseSchema,
@@ -136,3 +138,6 @@ export const requestSetUsualTrainingTimes = (
     schema: NoContentSchema,
     accessToken,
   });
+
+export const requestGroupDances = (groupId: number, accessToken: string): Promise<GroupDances> =>
+  apiFetch(`/api/groups/${groupId}/dances`, { schema: GroupDancesSchema, accessToken });

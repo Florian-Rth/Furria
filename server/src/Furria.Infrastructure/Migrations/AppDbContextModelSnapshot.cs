@@ -2647,6 +2647,26 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("group_kind", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.Groups.GroupKindTool", b =>
+                {
+                    b.Property<int>("GroupKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("group_kind_id");
+
+                    b.Property<string>("Tool")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("tool");
+
+                    b.HasKey("GroupKindId", "Tool")
+                        .HasName("pk_group_kind_tool");
+
+                    b.ToTable("group_kind_tool", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_group_kind_tool_tool", "tool IN ('RehearsalRoom')");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Groups.GroupMembership", b =>
                 {
                     b.Property<int>("Id")
@@ -3752,7 +3772,7 @@ namespace Furria.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_media_item_album_owner", "album_id IS NULL OR owner_kind = 'Gallery'");
 
-                            t.HasCheckConstraint("ck_media_item_audio_facts", "(audio_sample_rate IS NULL AND audio_loudness_lufs IS NULL AND audio_true_peak_dbtp IS NULL AND audio_leading_silence_seconds IS NULL AND audio_first_beat_seconds IS NULL AND audio_tempo_bpm IS NULL)\nOR (kind = 'Audio' AND audio_sample_rate > 0 AND audio_loudness_lufs IS NOT NULL AND audio_true_peak_dbtp IS NOT NULL AND audio_leading_silence_seconds >= 0\n    AND (audio_first_beat_seconds IS NULL) = (audio_tempo_bpm IS NULL)\n    AND (audio_first_beat_seconds IS NULL OR audio_first_beat_seconds >= 0)\n    AND (audio_tempo_bpm IS NULL OR audio_tempo_bpm > 0))");
+                            t.HasCheckConstraint("ck_media_item_audio_facts", "(audio_sample_rate IS NULL AND audio_loudness_lufs IS NULL AND audio_true_peak_dbtp IS NULL AND audio_leading_silence_seconds IS NULL AND audio_first_beat_seconds IS NULL AND audio_tempo_bpm IS NULL AND audio_analysis_version IS NULL)\nOR (kind = 'Audio' AND audio_sample_rate > 0 AND audio_loudness_lufs IS NOT NULL AND audio_true_peak_dbtp IS NOT NULL AND audio_leading_silence_seconds >= 0 AND audio_analysis_version >= 1\n    AND (audio_first_beat_seconds IS NULL) = (audio_tempo_bpm IS NULL)\n    AND (audio_first_beat_seconds IS NULL OR audio_first_beat_seconds >= 0)\n    AND (audio_tempo_bpm IS NULL OR audio_tempo_bpm > 0))");
 
                             t.HasCheckConstraint("ck_media_item_audio_of_act", "kind <> 'Audio' OR owner_kind = 'Act'");
 
@@ -4320,6 +4340,10 @@ namespace Furria.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ActKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_kind_id");
+
                     b.Property<DateTimeOffset?>("ArchivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("archived_at");
@@ -4342,11 +4366,6 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("group_id");
 
-                    b.Property<string>("Kind")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("kind");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -4367,6 +4386,9 @@ namespace Furria.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_act");
 
+                    b.HasIndex("ActKindId")
+                        .HasDatabaseName("ix_act_act_kind_id");
+
                     b.HasIndex("FollowsActId")
                         .HasDatabaseName("ix_act_follows_act_id");
 
@@ -4382,39 +4404,63 @@ namespace Furria.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_act_frozen_cast_dated", "cast_frozen_at IS NULL OR session_year IS NOT NULL");
 
-                            t.HasCheckConstraint("ck_act_kind", "kind IS NULL OR kind IN ('Dance', 'Speech', 'Music', 'Show', 'Point')");
+                            t.HasCheckConstraint("ck_act_session_with_group", "(session_year IS NULL) = (group_id IS NULL)");
 
                             t.HasCheckConstraint("ck_act_session_year", "session_year IS NULL OR session_year >= 1971");
-
-                            t.HasCheckConstraint("ck_act_timeless_kind", "session_year IS NULL OR (kind IS NOT NULL AND kind <> 'Point')");
                         });
                 });
 
-            modelBuilder.Entity("Furria.Core.RunningOrders.ActCastChange", b =>
+            modelBuilder.Entity("Furria.Core.RunningOrders.ActKind", b =>
                 {
-                    b.Property<int>("ActId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasColumnName("act_id");
+                        .HasColumnName("id");
 
-                    b.Property<int>("PersonId")
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly?>("ArchivedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("archived_on");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int?>("GroupKindId")
                         .HasColumnType("integer")
-                        .HasColumnName("person_id");
+                        .HasColumnName("group_kind_id");
 
-                    b.Property<string>("Change")
+                    b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name")
+                        .UseCollation("de-DE-x-icu");
+
+                    b.Property<string>("SpreadStrength")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
-                        .HasColumnName("change");
+                        .HasColumnName("spread_strength");
 
-                    b.HasKey("ActId", "PersonId")
-                        .HasName("pk_act_cast_change");
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
 
-                    b.HasIndex("PersonId")
-                        .HasDatabaseName("ix_act_cast_change_person_id");
+                    b.HasKey("Id")
+                        .HasName("pk_act_kind");
 
-                    b.ToTable("act_cast_change", null, t =>
+                    b.HasIndex("GroupKindId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_kind_group_kind_id");
+
+                    b.ToTable("act_kind", null, t =>
                         {
-                            t.HasCheckConstraint("ck_act_cast_change_change", "change IN ('Added', 'Removed')");
+                            t.HasCheckConstraint("ck_act_kind_spread_strength", "spread_strength IS NULL OR spread_strength IN ('Must', 'Prefer')");
                         });
                 });
 
@@ -4503,34 +4549,6 @@ namespace Furria.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Furria.Core.RunningOrders.AppearanceCastChange", b =>
-                {
-                    b.Property<int>("AppearanceId")
-                        .HasColumnType("integer")
-                        .HasColumnName("appearance_id");
-
-                    b.Property<int>("PersonId")
-                        .HasColumnType("integer")
-                        .HasColumnName("person_id");
-
-                    b.Property<string>("Change")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("change");
-
-                    b.HasKey("AppearanceId", "PersonId")
-                        .HasName("pk_appearance_cast_change");
-
-                    b.HasIndex("PersonId")
-                        .HasDatabaseName("ix_appearance_cast_change_person_id");
-
-                    b.ToTable("appearance_cast_change", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_appearance_cast_change_change", "change IN ('Added', 'Removed')");
-                        });
-                });
-
             modelBuilder.Entity("Furria.Core.RunningOrders.FrozenCastMember", b =>
                 {
                     b.Property<int>("ActId")
@@ -4587,6 +4605,25 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("running_order", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderPausedKind", b =>
+                {
+                    b.Property<int>("CalendarEntryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("calendar_entry_id");
+
+                    b.Property<int>("ActKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_kind_id");
+
+                    b.HasKey("CalendarEntryId", "ActKindId")
+                        .HasName("pk_running_order_paused_kind");
+
+                    b.HasIndex("ActKindId")
+                        .HasDatabaseName("ix_running_order_paused_kind_act_kind_id");
+
+                    b.ToTable("running_order_paused_kind", (string)null);
+                });
+
             modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderRule", b =>
                 {
                     b.Property<int>("Id")
@@ -4599,11 +4636,6 @@ namespace Furria.Infrastructure.Migrations
                     b.Property<int?>("ActId")
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
-
-                    b.Property<string>("ActKind")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("act_kind");
 
                     b.Property<int>("CalendarEntryId")
                         .HasColumnType("integer")
@@ -4639,9 +4671,7 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("running_order_rule", null, t =>
                         {
-                            t.HasCheckConstraint("ck_running_order_rule_act_kind", "act_kind IS NULL OR act_kind IN ('Dance', 'Speech', 'Music', 'Show', 'Point')");
-
-                            t.HasCheckConstraint("ck_running_order_rule_kind", "kind IN ('First', 'Last', 'FirstHalf', 'SecondHalf', 'Early', 'Late', 'Before', 'After', 'Apart', 'KindSpread')");
+                            t.HasCheckConstraint("ck_running_order_rule_kind", "kind IN ('First', 'Last', 'FirstHalf', 'SecondHalf', 'Early', 'Late', 'Before', 'After', 'Apart')");
 
                             t.HasCheckConstraint("ck_running_order_rule_strength", "strength IN ('Must', 'Prefer')");
                         });
@@ -4698,7 +4728,7 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("act_co_editor", (string)null);
                 });
 
-            modelBuilder.Entity("Furria.Core.Studio.ActFinalTrack", b =>
+            modelBuilder.Entity("Furria.Core.Studio.ActMusicReplacement", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -4711,137 +4741,36 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
 
-                    b.Property<DateTimeOffset?>("AdoptedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("adopted_at");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<double?>("FirstBeatSeconds")
-                        .HasColumnType("double precision")
-                        .HasColumnName("first_beat_seconds");
-
-                    b.Property<int>("MediaItemId")
-                        .HasColumnType("integer")
-                        .HasColumnName("media_item_id");
-
-                    b.Property<double?>("TempoBpm")
-                        .HasColumnType("double precision")
-                        .HasColumnName("tempo_bpm");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<int>("Version")
-                        .HasColumnType("integer")
-                        .HasColumnName("version");
-
-                    b.HasKey("Id")
-                        .HasName("pk_act_final_track");
-
-                    b.HasIndex("MediaItemId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_act_final_track_media_item_id");
-
-                    b.HasIndex("ActId", "Version")
-                        .IsUnique()
-                        .HasDatabaseName("ix_act_final_track_act_id_version");
-
-                    b.ToTable("act_final_track", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_act_final_track_beat_grid", "(first_beat_seconds IS NULL OR first_beat_seconds >= 0) AND (tempo_bpm IS NULL OR tempo_bpm > 0)");
-
-                            t.HasCheckConstraint("ck_act_final_track_version", "version >= 1");
-                        });
-                });
-
-            modelBuilder.Entity("Furria.Core.Studio.ActFinalTrackAlignment", b =>
-                {
-                    b.Property<int>("FinalTrackId")
-                        .HasColumnType("integer")
-                        .HasColumnName("final_track_id");
-
-                    b.Property<int>("SourceMediaItemId")
-                        .HasColumnType("integer")
-                        .HasColumnName("source_media_item_id");
-
-                    b.Property<double>("FromSeconds")
-                        .HasColumnType("double precision")
-                        .HasColumnName("from_seconds");
-
-                    b.Property<double>("OffsetSeconds")
-                        .HasColumnType("double precision")
-                        .HasColumnName("offset_seconds");
-
-                    b.Property<double>("Stretch")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("double precision")
-                        .HasDefaultValue(1.0)
-                        .HasColumnName("stretch");
-
-                    b.HasKey("FinalTrackId", "SourceMediaItemId", "FromSeconds")
-                        .HasName("pk_act_final_track_alignment");
-
-                    b.HasIndex("SourceMediaItemId")
-                        .HasDatabaseName("ix_act_final_track_alignment_source_media_item_id");
-
-                    b.ToTable("act_final_track_alignment", (string)null);
-                });
-
-            modelBuilder.Entity("Furria.Core.Studio.ActPart", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ActId")
-                        .HasColumnType("integer")
-                        .HasColumnName("act_id");
-
-                    b.Property<int>("FirstStepId")
-                        .HasColumnType("integer")
-                        .HasColumnName("first_step_id");
-
-                    b.Property<int>("LastStepId")
-                        .HasColumnType("integer")
-                        .HasColumnName("last_step_id");
-
-                    b.Property<int?>("MainVideoId")
-                        .HasColumnType("integer")
-                        .HasColumnName("main_video_id");
-
-                    b.Property<string>("Name")
+                    b.Property<string>("Before")
                         .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
-                        .HasColumnName("name");
+                        .HasColumnType("jsonb")
+                        .HasColumnName("before");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("fingerprint")
+                        .IsFixedLength();
+
+                    b.Property<int>("SongId")
+                        .HasColumnType("integer")
+                        .HasColumnName("song_id");
 
                     b.HasKey("Id")
-                        .HasName("pk_act_part");
+                        .HasName("pk_act_music_replacement");
 
                     b.HasIndex("ActId")
-                        .HasDatabaseName("ix_act_part_act_id");
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_music_replacement_act_id");
 
-                    b.HasIndex("FirstStepId")
-                        .HasDatabaseName("ix_act_part_first_step_id");
+                    b.HasIndex("SongId")
+                        .HasDatabaseName("ix_act_music_replacement_song_id");
 
-                    b.HasIndex("LastStepId")
-                        .HasDatabaseName("ix_act_part_last_step_id");
-
-                    b.HasIndex("MainVideoId")
-                        .HasDatabaseName("ix_act_part_main_video_id");
-
-                    b.ToTable("act_part", (string)null);
+                    b.ToTable("act_music_replacement", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_act_music_replacement_before", "jsonb_typeof(before) = 'object'");
+                        });
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.ActSong", b =>
@@ -4857,6 +4786,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
 
+                    b.Property<double?>("EndSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("end_seconds");
+
                     b.Property<double?>("FirstBeatSeconds")
                         .HasColumnType("double precision")
                         .HasColumnName("first_beat_seconds");
@@ -4865,16 +4798,18 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("media_item_id");
 
-                    b.Property<string>("Pieces")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("pieces")
-                        .HasDefaultValueSql("'[]'::jsonb");
+                    b.Property<string>("Name")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
 
                     b.Property<int>("Position")
                         .HasColumnType("integer")
                         .HasColumnName("position");
+
+                    b.Property<double>("StartSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("start_seconds");
 
                     b.Property<double?>("TempoBpm")
                         .HasColumnType("double precision")
@@ -4887,14 +4822,13 @@ namespace Furria.Infrastructure.Migrations
                         .HasDatabaseName("ix_act_song_act_id");
 
                     b.HasIndex("MediaItemId")
-                        .IsUnique()
                         .HasDatabaseName("ix_act_song_media_item_id");
 
                     b.ToTable("act_song", null, t =>
                         {
                             t.HasCheckConstraint("ck_act_song_beat_grid", "(first_beat_seconds IS NULL OR first_beat_seconds >= 0) AND (tempo_bpm IS NULL OR tempo_bpm > 0)");
 
-                            t.HasCheckConstraint("ck_act_song_pieces", "jsonb_typeof(pieces) = 'array'");
+                            t.HasCheckConstraint("ck_act_song_cut", "start_seconds >= 0 AND (end_seconds IS NULL OR end_seconds > start_seconds)");
 
                             t.HasCheckConstraint("ck_act_song_position", "position >= 0");
                         });
@@ -4913,11 +4847,27 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
 
+                    b.Property<bool>("EndNeedsCheck")
+                        .HasColumnType("boolean")
+                        .HasColumnName("end_needs_check");
+
+                    b.Property<double>("EndSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("end_seconds");
+
+                    b.Property<int>("EndSourceMediaItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("end_source_media_item_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
+
+                    b.Property<bool>("StartNeedsCheck")
+                        .HasColumnType("boolean")
+                        .HasColumnName("start_needs_check");
 
                     b.Property<double>("StartSeconds")
                         .HasColumnType("double precision")
@@ -4933,6 +4883,9 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("ActId")
                         .HasDatabaseName("ix_act_step_act_id");
 
+                    b.HasIndex("EndSourceMediaItemId")
+                        .HasDatabaseName("ix_act_step_end_source_media_item_id");
+
                     b.HasIndex("StartSourceMediaItemId")
                         .HasDatabaseName("ix_act_step_start_source_media_item_id");
 
@@ -4942,7 +4895,47 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("act_step", null, t =>
                         {
+                            t.HasCheckConstraint("ck_act_step_end", "end_seconds >= 0");
+
                             t.HasCheckConstraint("ck_act_step_start", "start_seconds >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.ActStepRemoval", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<string>("Before")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("before");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("fingerprint")
+                        .IsFixedLength();
+
+                    b.HasKey("Id")
+                        .HasName("pk_act_step_removal");
+
+                    b.HasIndex("ActId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_step_removal_act_id");
+
+                    b.ToTable("act_step_removal", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_act_step_removal_before", "jsonb_typeof(before) = 'object'");
                         });
                 });
 
@@ -4959,14 +4952,6 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
 
-                    b.Property<double?>("ClipEndSeconds")
-                        .HasColumnType("double precision")
-                        .HasColumnName("clip_end_seconds");
-
-                    b.Property<double>("ClipStartSeconds")
-                        .HasColumnType("double precision")
-                        .HasColumnName("clip_start_seconds");
-
                     b.Property<int>("MediaItemId")
                         .HasColumnType("integer")
                         .HasColumnName("media_item_id");
@@ -4975,6 +4960,14 @@ namespace Furria.Infrastructure.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
+
+                    b.Property<bool>("NeedsCheck")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_check");
+
+                    b.Property<DateTimeOffset?>("PreferredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("preferred_at");
 
                     b.Property<double?>("StartSeconds")
                         .HasColumnType("double precision")
@@ -4995,6 +4988,7 @@ namespace Furria.Infrastructure.Migrations
                         .HasDatabaseName("ix_act_video_act_id");
 
                     b.HasIndex("MediaItemId")
+                        .IsUnique()
                         .HasDatabaseName("ix_act_video_media_item_id");
 
                     b.HasIndex("StartSourceMediaItemId")
@@ -5002,36 +4996,71 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("act_video", null, t =>
                         {
-                            t.HasCheckConstraint("ck_act_video_clip", "clip_start_seconds >= 0 AND (clip_end_seconds IS NULL OR clip_end_seconds > clip_start_seconds)");
-
                             t.HasCheckConstraint("ck_act_video_start", "(start_source_media_item_id IS NULL) = (start_seconds IS NULL) AND (start_seconds IS NULL OR start_seconds >= 0) AND start_video_seconds >= 0");
                         });
                 });
 
-            modelBuilder.Entity("Furria.Core.Studio.AppearanceSpot", b =>
+            modelBuilder.Entity("Furria.Core.Studio.ActVideoRemoval", b =>
                 {
-                    b.Property<int>("AppearanceId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasColumnName("appearance_id");
+                        .HasColumnName("id");
 
-                    b.Property<int>("SpotId")
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActId")
                         .HasColumnType("integer")
-                        .HasColumnName("spot_id");
+                        .HasColumnName("act_id");
 
-                    b.Property<int?>("PersonId")
+                    b.Property<int>("MediaItemId")
                         .HasColumnType("integer")
-                        .HasColumnName("person_id");
+                        .HasColumnName("media_item_id");
 
-                    b.HasKey("AppearanceId", "SpotId")
-                        .HasName("pk_appearance_spot");
+                    b.Property<string>("Name")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
 
-                    b.HasIndex("PersonId")
-                        .HasDatabaseName("ix_appearance_spot_person_id");
+                    b.Property<bool>("NeedsCheck")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_check");
 
-                    b.HasIndex("SpotId")
-                        .HasDatabaseName("ix_appearance_spot_spot_id");
+                    b.Property<DateTimeOffset?>("PreferredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("preferred_at");
 
-                    b.ToTable("appearance_spot", (string)null);
+                    b.Property<double?>("StartSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("start_seconds");
+
+                    b.Property<int?>("StartSourceMediaItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("start_source_media_item_id");
+
+                    b.Property<double>("StartVideoSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("start_video_seconds");
+
+                    b.Property<int>("VideoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("video_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_act_video_removal");
+
+                    b.HasIndex("ActId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_video_removal_act_id");
+
+                    b.HasIndex("MediaItemId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_video_removal_media_item_id");
+
+                    b.ToTable("act_video_removal", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_act_video_removal_start", "(start_source_media_item_id IS NULL) = (start_seconds IS NULL) AND start_video_seconds >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.Choreography", b =>
@@ -5046,14 +5075,6 @@ namespace Furria.Infrastructure.Migrations
                     b.Property<int>("ActId")
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
-
-                    b.Property<int?>("AppearanceId")
-                        .HasColumnType("integer")
-                        .HasColumnName("appearance_id");
-
-                    b.Property<int?>("CopiedFromVersion")
-                        .HasColumnType("integer")
-                        .HasColumnName("copied_from_version");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -5082,17 +5103,10 @@ namespace Furria.Infrastructure.Migrations
 
                     b.HasIndex("ActId")
                         .IsUnique()
-                        .HasDatabaseName("ix_choreography_act_id_session")
-                        .HasFilter("appearance_id IS NULL");
-
-                    b.HasIndex("AppearanceId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_choreography_appearance_id");
+                        .HasDatabaseName("ix_choreography_act_id");
 
                     b.ToTable("choreography", null, t =>
                         {
-                            t.HasCheckConstraint("ck_choreography_copied_from_version", "copied_from_version IS NULL OR appearance_id IS NOT NULL");
-
                             t.HasCheckConstraint("ck_choreography_document", "jsonb_typeof(document) = 'object' AND jsonb_typeof(document -> 'tracks') = 'array'");
 
                             t.HasCheckConstraint("ck_choreography_version", "version >= 1");
@@ -5155,12 +5169,38 @@ namespace Furria.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_choreography_version_document", "jsonb_typeof(document) = 'object' AND jsonb_typeof(document -> 'tracks') = 'array'");
 
-                            t.HasCheckConstraint("ck_choreography_version_kind", "kind IN ('Saved', 'Restored', 'SpotRemoved', 'MusicAdopted')");
+                            t.HasCheckConstraint("ck_choreography_version_kind", "kind IN ('Saved', 'Restored', 'SpotRemoved', 'MusicReplaced')");
 
                             t.HasCheckConstraint("ck_choreography_version_restored_from", "(kind = 'Restored') = (restored_from_version IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_choreography_version_version", "version >= 1");
                         });
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.PracticePosition", b =>
+                {
+                    b.Property<int>("PersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("person_id");
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<int>("StepId")
+                        .HasColumnType("integer")
+                        .HasColumnName("step_id");
+
+                    b.HasKey("PersonId", "ActId")
+                        .HasName("pk_practice_position");
+
+                    b.HasIndex("ActId")
+                        .HasDatabaseName("ix_practice_position_act_id");
+
+                    b.HasIndex("StepId")
+                        .HasDatabaseName("ix_practice_position_step_id");
+
+                    b.ToTable("practice_position", (string)null);
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.Spot", b =>
@@ -7648,6 +7688,18 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Person");
                 });
 
+            modelBuilder.Entity("Furria.Core.Groups.GroupKindTool", b =>
+                {
+                    b.HasOne("Furria.Core.Groups.GroupKind", "GroupKind")
+                        .WithMany("Tools")
+                        .HasForeignKey("GroupKindId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_group_kind_tool_group_kind_group_kind_id");
+
+                    b.Navigation("GroupKind");
+                });
+
             modelBuilder.Entity("Furria.Core.Groups.GroupMembership", b =>
                 {
                     b.HasOne("Furria.Core.Groups.Group", "Group")
@@ -7929,6 +7981,10 @@ namespace Furria.Infrastructure.Migrations
                                 .HasColumnType("integer")
                                 .HasColumnName("id");
 
+                            b1.Property<int>("AnalysisVersion")
+                                .HasColumnType("integer")
+                                .HasColumnName("audio_analysis_version");
+
                             b1.Property<double?>("FirstBeatSeconds")
                                 .HasColumnType("double precision")
                                 .HasColumnName("audio_first_beat_seconds");
@@ -8160,6 +8216,12 @@ namespace Furria.Infrastructure.Migrations
 
             modelBuilder.Entity("Furria.Core.RunningOrders.Act", b =>
                 {
+                    b.HasOne("Furria.Core.RunningOrders.ActKind", "ActKind")
+                        .WithMany()
+                        .HasForeignKey("ActKindId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_act_act_kind_act_kind_id");
+
                     b.HasOne("Furria.Core.RunningOrders.Act", "FollowsAct")
                         .WithMany()
                         .HasForeignKey("FollowsActId")
@@ -8169,33 +8231,25 @@ namespace Furria.Infrastructure.Migrations
                     b.HasOne("Furria.Core.Groups.Group", "Group")
                         .WithMany()
                         .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.SetNull)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_act_group_group_id");
+
+                    b.Navigation("ActKind");
 
                     b.Navigation("FollowsAct");
 
                     b.Navigation("Group");
                 });
 
-            modelBuilder.Entity("Furria.Core.RunningOrders.ActCastChange", b =>
+            modelBuilder.Entity("Furria.Core.RunningOrders.ActKind", b =>
                 {
-                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
-                        .WithMany("CastChanges")
-                        .HasForeignKey("ActId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_cast_change_act_act_id");
-
-                    b.HasOne("Furria.Core.Identity.Person", "Person")
+                    b.HasOne("Furria.Core.Groups.GroupKind", "GroupKind")
                         .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_cast_change_person_person_id");
+                        .HasForeignKey("GroupKindId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_act_kind_group_kind_group_kind_id");
 
-                    b.Navigation("Act");
-
-                    b.Navigation("Person");
+                    b.Navigation("GroupKind");
                 });
 
             modelBuilder.Entity("Furria.Core.RunningOrders.ActWish", b =>
@@ -8231,27 +8285,6 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("CalendarEntry");
                 });
 
-            modelBuilder.Entity("Furria.Core.RunningOrders.AppearanceCastChange", b =>
-                {
-                    b.HasOne("Furria.Core.RunningOrders.Appearance", "Appearance")
-                        .WithMany("CastChanges")
-                        .HasForeignKey("AppearanceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_appearance_cast_change_appearance_appearance_id");
-
-                    b.HasOne("Furria.Core.Identity.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_appearance_cast_change_person_person_id");
-
-                    b.Navigation("Appearance");
-
-                    b.Navigation("Person");
-                });
-
             modelBuilder.Entity("Furria.Core.RunningOrders.FrozenCastMember", b =>
                 {
                     b.HasOne("Furria.Core.RunningOrders.Act", "Act")
@@ -8283,6 +8316,27 @@ namespace Furria.Infrastructure.Migrations
                         .HasConstraintName("fk_running_order_calendar_entry_calendar_entry_id");
 
                     b.Navigation("CalendarEntry");
+                });
+
+            modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderPausedKind", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.ActKind", "ActKind")
+                        .WithMany()
+                        .HasForeignKey("ActKindId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_running_order_paused_kind_act_kind_act_kind_id");
+
+                    b.HasOne("Furria.Core.RunningOrders.RunningOrder", "RunningOrder")
+                        .WithMany("PausedKinds")
+                        .HasForeignKey("CalendarEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_running_order_paused_kind_running_order_calendar_entry_id");
+
+                    b.Navigation("ActKind");
+
+                    b.Navigation("RunningOrder");
                 });
 
             modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderRule", b =>
@@ -8363,84 +8417,25 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Person");
                 });
 
-            modelBuilder.Entity("Furria.Core.Studio.ActFinalTrack", b =>
+            modelBuilder.Entity("Furria.Core.Studio.ActMusicReplacement", b =>
                 {
                     b.HasOne("Furria.Core.RunningOrders.Act", "Act")
                         .WithMany()
                         .HasForeignKey("ActId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_act_final_track_act_act_id");
+                        .HasConstraintName("fk_act_music_replacement_act_act_id");
 
-                    b.HasOne("Furria.Core.Media.MediaItem", "MediaItem")
+                    b.HasOne("Furria.Core.Studio.ActSong", "Song")
                         .WithMany()
-                        .HasForeignKey("MediaItemId")
+                        .HasForeignKey("SongId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_act_final_track_media_item_media_item_id");
+                        .HasConstraintName("fk_act_music_replacement_act_song_song_id");
 
                     b.Navigation("Act");
 
-                    b.Navigation("MediaItem");
-                });
-
-            modelBuilder.Entity("Furria.Core.Studio.ActFinalTrackAlignment", b =>
-                {
-                    b.HasOne("Furria.Core.Studio.ActFinalTrack", "FinalTrack")
-                        .WithMany("Alignments")
-                        .HasForeignKey("FinalTrackId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_final_track_alignment_act_final_track_final_track_id");
-
-                    b.HasOne("Furria.Core.Media.MediaItem", "SourceMediaItem")
-                        .WithMany()
-                        .HasForeignKey("SourceMediaItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_final_track_alignment_media_item_source_media_item_id");
-
-                    b.Navigation("FinalTrack");
-
-                    b.Navigation("SourceMediaItem");
-                });
-
-            modelBuilder.Entity("Furria.Core.Studio.ActPart", b =>
-                {
-                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
-                        .WithMany()
-                        .HasForeignKey("ActId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_part_act_act_id");
-
-                    b.HasOne("Furria.Core.Studio.ActStep", "FirstStep")
-                        .WithMany()
-                        .HasForeignKey("FirstStepId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_part_act_step_first_step_id");
-
-                    b.HasOne("Furria.Core.Studio.ActStep", "LastStep")
-                        .WithMany()
-                        .HasForeignKey("LastStepId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_part_act_step_last_step_id");
-
-                    b.HasOne("Furria.Core.Studio.ActVideo", "MainVideo")
-                        .WithMany()
-                        .HasForeignKey("MainVideoId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_act_part_act_video_main_video_id");
-
-                    b.Navigation("Act");
-
-                    b.Navigation("FirstStep");
-
-                    b.Navigation("LastStep");
-
-                    b.Navigation("MainVideo");
+                    b.Navigation("Song");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.ActSong", b =>
@@ -8473,6 +8468,13 @@ namespace Furria.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_act_step_act_act_id");
 
+                    b.HasOne("Furria.Core.Media.MediaItem", "EndSource")
+                        .WithMany()
+                        .HasForeignKey("EndSourceMediaItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_act_step_media_item_end_source_media_item_id");
+
                     b.HasOne("Furria.Core.Media.MediaItem", "StartSource")
                         .WithMany()
                         .HasForeignKey("StartSourceMediaItemId")
@@ -8482,7 +8484,21 @@ namespace Furria.Infrastructure.Migrations
 
                     b.Navigation("Act");
 
+                    b.Navigation("EndSource");
+
                     b.Navigation("StartSource");
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.ActStepRemoval", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_act_step_removal_act_act_id");
+
+                    b.Navigation("Act");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.ActVideo", b =>
@@ -8514,53 +8530,37 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("StartSource");
                 });
 
-            modelBuilder.Entity("Furria.Core.Studio.AppearanceSpot", b =>
-                {
-                    b.HasOne("Furria.Core.RunningOrders.Appearance", "Appearance")
-                        .WithMany()
-                        .HasForeignKey("AppearanceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_appearance_spot_appearance_appearance_id");
-
-                    b.HasOne("Furria.Core.Identity.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .HasConstraintName("fk_appearance_spot_person_person_id");
-
-                    b.HasOne("Furria.Core.Studio.Spot", "Spot")
-                        .WithMany()
-                        .HasForeignKey("SpotId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_appearance_spot_spot_spot_id");
-
-                    b.Navigation("Appearance");
-
-                    b.Navigation("Person");
-
-                    b.Navigation("Spot");
-                });
-
-            modelBuilder.Entity("Furria.Core.Studio.Choreography", b =>
+            modelBuilder.Entity("Furria.Core.Studio.ActVideoRemoval", b =>
                 {
                     b.HasOne("Furria.Core.RunningOrders.Act", "Act")
                         .WithMany()
                         .HasForeignKey("ActId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_choreography_act_act_id");
+                        .HasConstraintName("fk_act_video_removal_act_act_id");
 
-                    b.HasOne("Furria.Core.RunningOrders.Appearance", "Appearance")
+                    b.HasOne("Furria.Core.Media.MediaItem", "MediaItem")
                         .WithMany()
-                        .HasForeignKey("AppearanceId")
+                        .HasForeignKey("MediaItemId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .HasConstraintName("fk_choreography_appearance_appearance_id");
+                        .IsRequired()
+                        .HasConstraintName("fk_act_video_removal_media_item_media_item_id");
 
                     b.Navigation("Act");
 
-                    b.Navigation("Appearance");
+                    b.Navigation("MediaItem");
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.Choreography", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithOne()
+                        .HasForeignKey("Furria.Core.Studio.Choreography", "ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_choreography_act_act_id");
+
+                    b.Navigation("Act");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.ChoreographyVersion", b =>
@@ -8581,6 +8581,36 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Choreography");
 
                     b.Navigation("SavedBy");
+                });
+
+            modelBuilder.Entity("Furria.Core.Studio.PracticePosition", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_practice_position_act_act_id");
+
+                    b.HasOne("Furria.Core.Identity.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_practice_position_person_person_id");
+
+                    b.HasOne("Furria.Core.Studio.ActStep", "Step")
+                        .WithMany()
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_practice_position_act_step_step_id");
+
+                    b.Navigation("Act");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Step");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.Spot", b =>
@@ -8963,6 +8993,11 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("UsualTrainingTimes");
                 });
 
+            modelBuilder.Entity("Furria.Core.Groups.GroupKind", b =>
+                {
+                    b.Navigation("Tools");
+                });
+
             modelBuilder.Entity("Furria.Core.Identity.Membership", b =>
                 {
                     b.Navigation("Pauses");
@@ -9005,28 +9040,18 @@ namespace Furria.Infrastructure.Migrations
 
             modelBuilder.Entity("Furria.Core.RunningOrders.Act", b =>
                 {
-                    b.Navigation("CastChanges");
-
                     b.Navigation("FrozenCast");
 
                     b.Navigation("Wishes");
                 });
 
-            modelBuilder.Entity("Furria.Core.RunningOrders.Appearance", b =>
-                {
-                    b.Navigation("CastChanges");
-                });
-
             modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrder", b =>
                 {
+                    b.Navigation("PausedKinds");
+
                     b.Navigation("Rules");
 
                     b.Navigation("SuspendedWishes");
-                });
-
-            modelBuilder.Entity("Furria.Core.Studio.ActFinalTrack", b =>
-                {
-                    b.Navigation("Alignments");
                 });
 #pragma warning restore 612, 618
         }

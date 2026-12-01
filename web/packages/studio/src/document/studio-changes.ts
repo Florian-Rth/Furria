@@ -1,56 +1,37 @@
 import type { Draft } from 'immer';
-import type { Keyframe, StudioPerson } from '../models/studio-schemas';
-import { stepBordersOf, timelineStepsOf } from './document-projection';
+import { current, isDraft } from 'immer';
+import { nearBorder, STEP_BORDER_TOLERANCE_SECONDS } from '../models/step-borders';
+import type { Keyframe } from '../models/studio-schemas';
+import type { TimedStep } from './document-projection';
+import { timelineStepsOf } from './document-projection';
+import { carriedTracksOf, documentMotionOf } from './document-tracks';
 import { sameValue } from './same-value';
-import type { DocumentSong, StudioDocument } from './studio-document';
-import { idsOf, itemOf } from './studio-document';
+import { swappedTracksOf } from './step-swap';
+import type { SongSettings, StudioDocument } from './studio-document';
+import { idsOf, itemOf, stepBetween } from './studio-document';
 
-const BORDER_TOLERANCE_SECONDS = 0.01;
+export type StepBorderSide = 'start' | 'end';
+
+export interface StepSpanAdd {
+  stepId: number;
+  startSeconds: number;
+  endSeconds: number;
+}
 
 export type StudioChange =
   | { kind: 'songOrder'; songIds: readonly number[] }
-  | ({ kind: 'songSettings'; songId: number } & DocumentSong)
-  | {
-      kind: 'finalBeat';
-      finalTrackId: number;
-      firstBeatSeconds: number | null;
-      tempoBpm: number | null;
-    }
-  | {
-      kind: 'finalOffset';
-      finalTrackId: number;
-      sourceMediaItemId: number;
-      fromSeconds: number;
-      untilSeconds: number;
-      offsetSeconds: number;
-      stretch: number;
-    }
-  | {
-      kind: 'stepMark';
-      stepId: number;
-      openingStepId: number;
-      atSeconds: number;
-      lengthSeconds: number;
-    }
-  | { kind: 'stepMove'; stepId: number; atSeconds: number; lengthSeconds: number }
+  | ({ kind: 'songSettings'; songId: number } & SongSettings)
+  | { kind: 'stepMove'; stepId: number; atSeconds: number }
+  | { kind: 'stepsAdd'; steps: readonly StepSpanAdd[] }
+  | { kind: 'stepEnd'; stepId: number; atSeconds: number }
+  | { kind: 'stepSplit'; stepId: number; newStepId: number; atSeconds: number }
+  | { kind: 'stepMerge'; stepId: number }
+  | { kind: 'stepCheck'; stepId: number; border: StepBorderSide }
   | { kind: 'stepName'; stepId: number; name: string }
-  | { kind: 'stepRemove'; stepId: number }
-  | { kind: 'partAdd'; partId: number; firstStepId: number; lastStepId: number; name: string }
-  | {
-      kind: 'partSettings';
-      partId: number;
-      name: string;
-      firstStepId: number;
-      lastStepId: number;
-      mainVideoId: number | null;
-    }
-  | { kind: 'partRemove'; partId: number }
+  | { kind: 'stepDelete'; stepId: number }
+  | { kind: 'stepSwap'; stepId: number; otherStepId: number }
   | { kind: 'videoName'; videoId: number; name: string | null }
   | { kind: 'videoStart'; videoId: number; startSeconds: number }
-  | { kind: 'videoClip'; videoId: number; startSeconds: number; endSeconds: number }
-  | { kind: 'spotAdd'; spotId: number }
-  | { kind: 'spotRemove'; spotId: number }
-  | { kind: 'spotAssign'; spotId: number; person: StudioPerson | null }
   | { kind: 'tracks'; tracks: Readonly<Record<number, readonly Keyframe[]>> };
 
 type Edit<TKind extends StudioChange['kind']> = (
@@ -58,53 +39,83 @@ type Edit<TKind extends StudioChange['kind']> = (
   change: Extract<StudioChange, { kind: TKind }>,
 ) => void;
 
-const liesOnABorder = (document: StudioDocument, seconds: number): boolean =>
-  stepBordersOf(document).some(
-    (step) => Math.abs(step.startSeconds - seconds) < BORDER_TOLERANCE_SECONDS,
-  );
+const holdingStepOf = (timeline: readonly TimedStep[], seconds: number): TimedStep | null =>
+  timeline.find(
+    (step) =>
+      seconds > step.startSeconds + STEP_BORDER_TOLERANCE_SECONDS &&
+      seconds < step.endSeconds - STEP_BORDER_TOLERANCE_SECONDS,
+  ) ?? null;
 
-const insideTheMusic = (seconds: number, lengthSeconds: number): boolean =>
-  seconds >= 0 && seconds < lengthSeconds;
+const touchingBeforeOf = (timeline: readonly TimedStep[], index: number): TimedStep | null => {
+  const before = timeline[index - 1];
+  const after = timeline[index];
 
-const stepMarked: Edit<'stepMark'> = (
-  draft,
-  { stepId, openingStepId, atSeconds, lengthSeconds },
-) => {
-  if (
-    !insideTheMusic(atSeconds, lengthSeconds) ||
-    itemOf(draft.steps, stepId) !== null ||
-    liesOnABorder(draft, atSeconds)
-  ) {
+  return before !== undefined &&
+    after !== undefined &&
+    nearBorder(before.endSeconds, after.startSeconds)
+    ? before
+    : null;
+};
+
+const touchingAfterOf = (timeline: readonly TimedStep[], index: number): TimedStep | null => {
+  const before = timeline[index];
+  const after = timeline[index + 1];
+
+  return before !== undefined &&
+    after !== undefined &&
+    nearBorder(before.endSeconds, after.startSeconds)
+    ? after
+    : null;
+};
+
+const overlapping = (left: StepSpanAdd, right: TimedStep | StepSpanAdd): boolean =>
+  left.startSeconds < right.endSeconds - STEP_BORDER_TOLERANCE_SECONDS &&
+  right.startSeconds < left.endSeconds - STEP_BORDER_TOLERANCE_SECONDS;
+
+const splitInto = (
+  draft: Draft<StudioDocument>,
+  holding: TimedStep,
+  stepId: number,
+  atSeconds: number,
+): void => {
+  const owner = itemOf(draft.steps, holding.stepId);
+  if (owner === null) {
     return;
   }
 
-  if (timelineStepsOf(draft).length === 0 && atSeconds > BORDER_TOLERANCE_SECONDS) {
-    draft.steps[openingStepId] = { startSeconds: 0, name: '' };
-  }
-  draft.steps[stepId] = { startSeconds: atSeconds, name: '' };
-  const order = timelineStepsOf(draft).map((step) => step.stepId);
-  const split = order[order.indexOf(stepId) - 1];
-  for (const partId of idsOf(draft.parts)) {
-    const part = itemOf(draft.parts, partId);
-    if (part !== null && split !== undefined && part.lastStepId === split) {
-      part.lastStepId = stepId;
-    }
-  }
+  draft.steps[stepId] = stepBetween(atSeconds, holding.endSeconds, owner.endNeedsCheck);
+  owner.endSeconds = atSeconds;
+  owner.endNeedsCheck = false;
 };
 
-const stepMoved: Edit<'stepMove'> = (draft, { stepId, atSeconds, lengthSeconds }) => {
-  const borders = stepBordersOf(draft);
-  const index = borders.findIndex((step) => step.stepId === stepId);
-  const before = borders[index - 1];
-  const after = borders[index + 1];
+const stepMoved: Edit<'stepMove'> = (draft, { stepId, atSeconds }) => {
+  const timeline = timelineStepsOf(draft);
+  const index = timeline.findIndex((step) => step.stepId === stepId);
+  const moved = timeline[index];
   const step = itemOf(draft.steps, stepId);
-  const fits =
-    before !== undefined &&
-    atSeconds > before.startSeconds + BORDER_TOLERANCE_SECONDS &&
-    atSeconds < (after?.startSeconds ?? lengthSeconds) - BORDER_TOLERANCE_SECONDS;
+  if (moved === undefined || step === null) {
+    return;
+  }
 
-  if (step !== null && fits) {
-    step.startSeconds = atSeconds;
+  if (nearBorder(moved.startSeconds, atSeconds)) {
+    return;
+  }
+
+  const touching = touchingBeforeOf(timeline, index);
+  const fitsBefore =
+    touching === null
+      ? atSeconds >= (timeline[index - 1]?.endSeconds ?? 0)
+      : atSeconds > touching.startSeconds + STEP_BORDER_TOLERANCE_SECONDS;
+  if (!fitsBefore || atSeconds >= moved.endSeconds - STEP_BORDER_TOLERANCE_SECONDS) {
+    return;
+  }
+
+  step.startSeconds = atSeconds;
+  step.startNeedsCheck = false;
+  const previous = touching === null ? null : itemOf(draft.steps, touching.stepId);
+  if (previous !== null) {
+    previous.endSeconds = atSeconds;
+    previous.endNeedsCheck = false;
   }
 };
 
@@ -115,116 +126,133 @@ const stepRenamed: Edit<'stepName'> = (draft, { stepId, name }) => {
   }
 };
 
-const orderOf = (document: StudioDocument): number[] =>
-  timelineStepsOf(document).map((step) => step.stepId);
-
-interface StepRange {
-  first: number;
-  last: number;
-}
-
-const rangeOf = (
-  order: readonly number[],
-  firstStepId: number | null,
-  lastStepId: number | null,
-): StepRange | null => {
-  const first = firstStepId === null ? -1 : order.indexOf(firstStepId);
-  const last = lastStepId === null ? -1 : order.indexOf(lastStepId);
-
-  return first < 0 || last < first ? null : { first, last };
-};
-
-const overlaps = (left: StepRange, right: StepRange): boolean =>
-  left.first <= right.last && right.first <= left.last;
-
-const rangeFits = (
-  document: StudioDocument,
-  partId: number,
-  firstStepId: number,
-  lastStepId: number,
-): boolean => {
-  const order = orderOf(document);
-  const wanted = rangeOf(order, firstStepId, lastStepId);
-
-  return (
-    wanted !== null &&
-    idsOf(document.parts).every((otherId) => {
-      const other = itemOf(document.parts, otherId);
-      const range = other === null ? null : rangeOf(order, other.firstStepId, other.lastStepId);
-      return otherId === partId || range === null || !overlaps(range, wanted);
-    })
-  );
-};
-
-const stepRemoved: Edit<'stepRemove'> = (draft, { stepId }) => {
-  if (itemOf(draft.steps, stepId) === null) {
-    return;
-  }
-
-  const order = orderOf(draft);
-  const index = order.indexOf(stepId);
-  const previous = index < 0 ? undefined : order[index - 1];
-  const next = index < 0 ? undefined : order[index + 1];
-
-  for (const partId of idsOf(draft.parts)) {
-    const part = itemOf(draft.parts, partId);
-    if (part !== null && part.firstStepId === stepId && part.lastStepId === stepId) {
-      delete draft.parts[partId];
-    } else if (part !== null && part.firstStepId === stepId) {
-      part.firstStepId = next ?? null;
-    } else if (part !== null && part.lastStepId === stepId) {
-      part.lastStepId = previous ?? null;
-    }
-  }
+export const dropStep = (draft: Draft<StudioDocument>, stepId: number): void => {
   delete draft.steps[stepId];
 };
 
-const partAdded: Edit<'partAdd'> = (draft, { partId, firstStepId, lastStepId, name }) => {
-  if (itemOf(draft.parts, partId) === null && rangeFits(draft, partId, firstStepId, lastStepId)) {
-    draft.parts[partId] = { name, firstStepId, lastStepId, mainVideoId: null };
-  }
-};
-
-const partSet: Edit<'partSettings'> = (
-  draft,
-  { partId, name, firstStepId, lastStepId, mainVideoId },
-) => {
-  const part = itemOf(draft.parts, partId);
-  if (part === null) {
+const stepsAdded: Edit<'stepsAdd'> = (draft, { steps }) => {
+  const timeline = timelineStepsOf(draft);
+  const fits = steps.every(
+    (added, index) =>
+      itemOf(draft.steps, added.stepId) === null &&
+      added.endSeconds - added.startSeconds >= STEP_BORDER_TOLERANCE_SECONDS &&
+      !timeline.some((step) => overlapping(added, step)) &&
+      !steps.some((other, otherIndex) => otherIndex !== index && overlapping(added, other)),
+  );
+  if (!fits) {
     return;
   }
 
-  part.name = name;
-  part.mainVideoId = mainVideoId;
-  if (rangeFits(draft, partId, firstStepId, lastStepId)) {
-    part.firstStepId = firstStepId;
-    part.lastStepId = lastStepId;
+  for (const added of steps) {
+    draft.steps[added.stepId] = stepBetween(added.startSeconds, added.endSeconds, false);
   }
 };
 
-const spotAssigned: Edit<'spotAssign'> = (draft, { spotId, person }) => {
-  const spot = itemOf(draft.spots, spotId);
-  if (spot === null) {
+const stepEnded: Edit<'stepEnd'> = (draft, { stepId, atSeconds }) => {
+  const timeline = timelineStepsOf(draft);
+  const index = timeline.findIndex((step) => step.stepId === stepId);
+  const moved = timeline[index];
+  const step = itemOf(draft.steps, stepId);
+  if (moved === undefined || step === null || nearBorder(moved.endSeconds, atSeconds)) {
     return;
   }
 
-  for (const otherId of idsOf(draft.spots)) {
-    const other = itemOf(draft.spots, otherId);
-    if (otherId !== spotId && person !== null && other?.person?.personId === person.personId) {
-      other.person = null;
+  const touching = touchingAfterOf(timeline, index);
+  const fitsAfter =
+    touching === null
+      ? atSeconds <= (timeline[index + 1]?.startSeconds ?? Number.POSITIVE_INFINITY)
+      : atSeconds < touching.endSeconds - STEP_BORDER_TOLERANCE_SECONDS;
+  if (!fitsAfter || atSeconds <= moved.startSeconds + STEP_BORDER_TOLERANCE_SECONDS) {
+    return;
+  }
+
+  step.endSeconds = atSeconds;
+  step.endNeedsCheck = false;
+  const next = touching === null ? null : itemOf(draft.steps, touching.stepId);
+  if (next !== null) {
+    next.startSeconds = atSeconds;
+    next.startNeedsCheck = false;
+  }
+};
+
+const stepSplitAt: Edit<'stepSplit'> = (draft, { stepId, newStepId, atSeconds }) => {
+  const holding = holdingStepOf(timelineStepsOf(draft), atSeconds);
+  if (holding?.stepId === stepId && itemOf(draft.steps, newStepId) === null) {
+    splitInto(draft, holding, newStepId, atSeconds);
+  }
+};
+
+const stepMerged: Edit<'stepMerge'> = (draft, { stepId }) => {
+  const timeline = timelineStepsOf(draft);
+  const index = timeline.findIndex((step) => step.stepId === stepId);
+  const following = timeline[index + 1];
+  const step = itemOf(draft.steps, stepId);
+  const next = following === undefined ? null : itemOf(draft.steps, following.stepId);
+  if (index < 0 || following === undefined || step === null || next === null) {
+    return;
+  }
+
+  step.endSeconds = following.endSeconds;
+  step.endNeedsCheck = false;
+  if (step.name.trim() === '') {
+    step.name = next.name;
+  }
+  dropStep(draft, following.stepId);
+};
+
+const stepChecked: Edit<'stepCheck'> = (draft, { stepId, border }) => {
+  const timeline = timelineStepsOf(draft);
+  const index = timeline.findIndex((step) => step.stepId === stepId);
+  const step = itemOf(draft.steps, stepId);
+  if (index < 0 || step === null) {
+    return;
+  }
+
+  const touching =
+    border === 'start' ? touchingBeforeOf(timeline, index) : touchingAfterOf(timeline, index);
+  const neighbour = touching === null ? null : itemOf(draft.steps, touching.stepId);
+  if (border === 'start') {
+    step.startNeedsCheck = false;
+    if (neighbour !== null) {
+      neighbour.endNeedsCheck = false;
     }
-  }
-  spot.person = person;
-};
-
-const spotRemoved: Edit<'spotRemove'> = (draft, { spotId }) => {
-  if (itemOf(draft.spots, spotId) === null) {
     return;
   }
 
-  delete draft.spots[spotId];
-  delete draft.tracks[spotId];
-  draft.spotOrder = draft.spotOrder.filter((id) => id !== spotId);
+  step.endNeedsCheck = false;
+  if (neighbour !== null) {
+    neighbour.startNeedsCheck = false;
+  }
+};
+
+const snapshotOf = (draft: Draft<StudioDocument>): StudioDocument =>
+  isDraft(draft) ? current(draft) : draft;
+
+const tracksStored = (
+  draft: Draft<StudioDocument>,
+  tracks: ReadonlyMap<number, readonly Keyframe[]>,
+): void => {
+  for (const [spotId, keyframes] of tracks) {
+    draft.tracks[spotId] = [...keyframes];
+  }
+};
+
+const stepsSwapped: Edit<'stepSwap'> = (draft, { stepId, otherStepId }) => {
+  const leftStep = itemOf(draft.steps, stepId);
+  const rightStep = itemOf(draft.steps, otherStepId);
+  if (stepId === otherStepId || leftStep === null || rightStep === null) {
+    return;
+  }
+
+  const tracks = swappedTracksOf(snapshotOf(draft), stepId, otherStepId);
+  if (tracks === null) {
+    return;
+  }
+
+  const leftName = leftStep.name;
+  leftStep.name = rightStep.name;
+  rightStep.name = leftName;
+  tracksStored(draft, tracks);
 };
 
 const tracksSet: Edit<'tracks'> = (draft, { tracks }) => {
@@ -252,41 +280,14 @@ const songOrdered: Edit<'songOrder'> = (draft, { songIds }) => {
 const songSet: Edit<'songSettings'> = (draft, change) => {
   const song = itemOf(draft.songs, change.songId);
   if (song !== null) {
-    song.pieces = change.pieces.map((piece) => ({ ...piece }));
+    song.startSeconds = change.startSeconds;
+    song.endSeconds = change.endSeconds;
     song.firstBeatSeconds = change.firstBeatSeconds;
     song.tempoBpm = change.tempoBpm;
   }
 };
 
-const finalBeatSet: Edit<'finalBeat'> = (draft, { finalTrackId, firstBeatSeconds, tempoBpm }) => {
-  const track = itemOf(draft.finalTracks, finalTrackId);
-  if (track !== null) {
-    track.firstBeatSeconds = firstBeatSeconds;
-    track.tempoBpm = tempoBpm;
-  }
-};
-
-const finalOffsetSet: Edit<'finalOffset'> = (
-  draft,
-  { finalTrackId, sourceMediaItemId, fromSeconds, untilSeconds, offsetSeconds, stretch },
-) => {
-  const track = itemOf(draft.finalTracks, finalTrackId);
-  if (track === null) {
-    return;
-  }
-
-  const kept = (itemOf(track.alignments, sourceMediaItemId) ?? []).filter(
-    (entry) =>
-      entry.fromSeconds !== fromSeconds &&
-      (entry.fromSeconds < fromSeconds || entry.fromSeconds >= untilSeconds),
-  );
-  track.alignments[sourceMediaItemId] = [
-    ...kept.map((entry) => ({ ...entry })),
-    { fromSeconds, offsetSeconds, stretch },
-  ].sort((left, right) => left.fromSeconds - right.fromSeconds);
-};
-
-export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange): void => {
+const editApplied = (draft: Draft<StudioDocument>, change: StudioChange): void => {
   switch (change.kind) {
     case 'songOrder':
       songOrdered(draft, change);
@@ -294,34 +295,33 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
     case 'songSettings':
       songSet(draft, change);
       return;
-    case 'finalBeat':
-      finalBeatSet(draft, change);
-      return;
-    case 'finalOffset':
-      finalOffsetSet(draft, change);
-      return;
-    case 'stepMark':
-      stepMarked(draft, change);
-      return;
     case 'stepMove':
       stepMoved(draft, change);
+      return;
+    case 'stepsAdd':
+      stepsAdded(draft, change);
+      return;
+    case 'stepEnd':
+      stepEnded(draft, change);
+      return;
+    case 'stepSplit':
+      stepSplitAt(draft, change);
+      return;
+    case 'stepMerge':
+      stepMerged(draft, change);
+      return;
+    case 'stepCheck':
+      stepChecked(draft, change);
       return;
     case 'stepName':
       stepRenamed(draft, change);
       return;
-    case 'stepRemove':
-      stepRemoved(draft, change);
+    case 'stepDelete':
+      dropStep(draft, change.stepId);
       return;
-    case 'partAdd':
-      partAdded(draft, change);
+    case 'stepSwap':
+      stepsSwapped(draft, change);
       return;
-    case 'partSettings':
-      partSet(draft, change);
-      return;
-    case 'partRemove': {
-      delete draft.parts[change.partId];
-      return;
-    }
     case 'videoName': {
       const video = itemOf(draft.videos, change.videoId);
       if (video !== null) {
@@ -333,33 +333,32 @@ export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange):
       const video = itemOf(draft.videos, change.videoId);
       if (video !== null) {
         video.startSeconds = change.startSeconds;
+        video.needsCheck = false;
       }
       return;
     }
-    case 'videoClip': {
-      const video = itemOf(draft.videos, change.videoId);
-      if (video !== null) {
-        video.clipStartSeconds = change.startSeconds;
-        video.clipEndSeconds = change.endSeconds;
-      }
-      return;
-    }
-    case 'spotAdd': {
-      if (itemOf(draft.spots, change.spotId) === null) {
-        draft.spots[change.spotId] = { person: null };
-        draft.spotOrder = [...draft.spotOrder, change.spotId];
-      }
-      return;
-    }
-    case 'spotRemove':
-      spotRemoved(draft, change);
-      return;
-    case 'spotAssign':
-      spotAssigned(draft, change);
-      return;
     case 'tracks':
       tracksSet(draft, change);
       return;
+  }
+};
+
+const BORDER_CHANGE_KINDS: ReadonlySet<StudioChange['kind']> = new Set([
+  'stepMove',
+  'stepEnd',
+  'stepsAdd',
+  'stepSplit',
+  'stepMerge',
+  'stepDelete',
+]);
+
+export const applyChange = (draft: Draft<StudioDocument>, change: StudioChange): void => {
+  const motionBefore = BORDER_CHANGE_KINDS.has(change.kind)
+    ? documentMotionOf(snapshotOf(draft))
+    : null;
+  editApplied(draft, change);
+  if (motionBefore !== null) {
+    tracksStored(draft, carriedTracksOf(snapshotOf(draft), motionBefore));
   }
 };
 
@@ -367,22 +366,16 @@ export const mergeKeyOf = (change: StudioChange): string | null => {
   switch (change.kind) {
     case 'songSettings':
       return `song:${change.songId}`;
-    case 'finalBeat':
-      return `finalBeat:${change.finalTrackId}`;
-    case 'finalOffset':
-      return `finalOffset:${change.finalTrackId}:${change.sourceMediaItemId}:${change.fromSeconds}`;
     case 'stepMove':
       return `stepMove:${change.stepId}`;
+    case 'stepEnd':
+      return `stepEnd:${change.stepId}`;
     case 'stepName':
       return `stepName:${change.stepId}`;
-    case 'partSettings':
-      return `partSettings:${change.partId}`;
     case 'videoName':
       return `videoName:${change.videoId}`;
     case 'videoStart':
       return `videoStart:${change.videoId}`;
-    case 'videoClip':
-      return `videoClip:${change.videoId}`;
     case 'tracks':
       return `tracks:${idsOf(change.tracks)
         .sort((left, right) => left - right)

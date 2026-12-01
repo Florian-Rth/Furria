@@ -26,7 +26,7 @@ internal sealed class RuleStep : ICostStep
     public int BaseViolations(PlanFacts facts) => 0;
 
     public int ViolationsAddedByLastLine(PartialOrder partial, PlanFacts facts) =>
-        BrokenSpreadsOf(partial, facts) + BrokenSubjectRulesOf(partial, facts);
+        BrokenSpreadsOf(partial, facts) + BrokenRulesOf(partial, facts);
 
     public int ViolationsOf(CompleteOrder order) =>
         _strength == RuleStrength.Must
@@ -40,21 +40,14 @@ internal sealed class RuleStep : ICostStep
             return 0;
 
         var (previous, last) = (partial.FromEnd(2), partial.Last);
-        if (previous.ActKind is null || previous.ActKind != last.ActKind)
-            return 0;
 
-        var broken = 0;
-        foreach (var rule in facts.SpreadRules)
-        {
-            if (rule.Strength == _strength && rule.ActKind == last.ActKind)
-                broken++;
-        }
-
-        return broken;
+        return previous.ActKindId == last.ActKindId && facts.SpreadOf(last.ActKindId) == _strength
+            ? 1
+            : 0;
     }
 
     [Pure]
-    private int BrokenSubjectRulesOf(PartialOrder partial, PlanFacts facts)
+    private int BrokenRulesOf(PartialOrder partial, PlanFacts facts)
     {
         var broken = 0;
         foreach (var rule in facts.RulesTriggeredBy(partial.Last.Key))

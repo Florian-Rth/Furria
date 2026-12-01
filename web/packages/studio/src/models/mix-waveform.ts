@@ -45,23 +45,6 @@ const bucketsBetween = (
   });
 };
 
-export const waveformOf = (
-  segments: readonly MusicSegment[],
-  peaksByItem: ReadonlyMap<number, AudioPeaks>,
-  bucketCount: number,
-): number[] => {
-  const length = segments.at(-1)?.timelineEnd ?? 0;
-
-  if (length <= 0 || bucketCount <= 0) {
-    return [];
-  }
-
-  const raw = bucketsBetween(segments, peaksByItem, 0, length, bucketCount);
-  const top = Math.max(...raw);
-
-  return top <= 0 ? raw : raw.map((value) => value / top);
-};
-
 export const loudestPeakOf = (
   segments: readonly MusicSegment[],
   peaksByItem: ReadonlyMap<number, AudioPeaks>,

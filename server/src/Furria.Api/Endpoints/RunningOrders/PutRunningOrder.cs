@@ -44,6 +44,7 @@ public sealed class PutRunningOrder : Endpoint<PutRunningOrderRequest, PutRunnin
                 Lines = [.. req.Lines.Select(line => line.ToDraft())],
                 Rules = [.. req.Rules.Select(rule => rule.ToDraft())],
                 SuspendedActWishIds = req.SuspendedActWishIds,
+                PausedActKindIds = req.PausedActKindIds,
             },
         };
 
@@ -57,6 +58,7 @@ public sealed class PutRunningOrder : Endpoint<PutRunningOrderRequest, PutRunnin
             Lines = [.. details.Lines.Select(RunningOrderLineDto.From)],
             Rules = [.. details.Rules.Select(RunningOrderRuleDto.From)],
             ActWishes = [.. details.ActWishes.Select(RunningOrderActWishDto.From)],
+            SpreadKinds = [.. details.SpreadKinds.Select(RunningOrderSpreadKindDto.From)],
             Findings = [.. details.Findings.Select(RunningOrderFindingDto.From)],
         };
 }
@@ -73,12 +75,15 @@ public sealed record PutRunningOrderRequest
     public required IReadOnlyList<RunningOrderRuleDataDto> Rules { get; init; }
 
     public required IReadOnlyList<int> SuspendedActWishIds { get; init; }
+
+    public required IReadOnlyList<int> PausedActKindIds { get; init; }
 }
 
 public sealed class PutRunningOrderValidator : Validator<PutRunningOrderRequest>
 {
     private const int MostLines = 200;
     private const int MostRules = 200;
+    private const int MostPausedKinds = 200;
 
     public PutRunningOrderValidator()
     {
@@ -92,6 +97,10 @@ public sealed class PutRunningOrderValidator : Validator<PutRunningOrderRequest>
             .NotNull()
             .Must(rules => rules.Count <= MostRules);
         RuleFor(request => request.SuspendedActWishIds).NotNull();
+        RuleFor(request => request.PausedActKindIds)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(actKindIds => actKindIds.Count <= MostPausedKinds);
     }
 }
 
@@ -110,6 +119,8 @@ public sealed record PutRunningOrderResponse
     public required IReadOnlyList<RunningOrderRuleDto> Rules { get; init; }
 
     public required IReadOnlyList<RunningOrderActWishDto> ActWishes { get; init; }
+
+    public required IReadOnlyList<RunningOrderSpreadKindDto> SpreadKinds { get; init; }
 
     public required IReadOnlyList<RunningOrderFindingDto> Findings { get; init; }
 }

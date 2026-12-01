@@ -1,12 +1,21 @@
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import type { Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
+import { motion } from 'motion/react';
 import type { FC } from 'react';
 import { kkTokens } from '../../../tokens';
-import { spanPlaceOf } from '../timeline-paint';
+import { SONG_BAND_VAR, spanPlaceOf } from '../timeline-paint';
+import type { KkTimelinePan } from '../use-sticky-name';
+import { useStickyName } from '../use-sticky-name';
 
 const palette = (theme: Theme) => (theme.vars ?? theme).palette;
+
+const ONE_LINE = {
+  lineHeight: 1,
+  whiteSpace: 'nowrap',
+  overflow: 'clip',
+  textOverflow: 'ellipsis',
+} as const;
 
 interface KkTimelineRegionProps {
   from: number;
@@ -15,6 +24,7 @@ interface KkTimelineRegionProps {
   name: string;
   meta: string;
   selected: boolean;
+  pan: KkTimelinePan;
 }
 
 export const KkTimelineRegion: FC<KkTimelineRegionProps> = ({
@@ -24,8 +34,10 @@ export const KkTimelineRegion: FC<KkTimelineRegionProps> = ({
   name,
   meta,
   selected,
+  pan,
 }) => {
   const place = spanPlaceOf({ from, to });
+  const sticky = useStickyName(pan, from);
 
   return (
     <Box
@@ -45,61 +57,62 @@ export const KkTimelineRegion: FC<KkTimelineRegionProps> = ({
         },
       })}
     >
-      <Stack
-        direction="row"
-        sx={{ alignItems: 'flex-start', gap: 0.75, pl: 0.75, pt: 0.5, minWidth: 0 }}
+      <Box
+        ref={sticky.chipRef}
+        sx={{
+          display: 'grid',
+          alignItems: 'center',
+          height: `var(${SONG_BAND_VAR})`,
+          px: 0.5,
+          overflow: 'clip',
+        }}
       >
         <Box
-          sx={(theme) => ({
-            flexShrink: 0,
+          ref={sticky.nameRef}
+          component={motion.span}
+          style={{ x: sticky.x }}
+          sx={{
             display: 'grid',
-            placeItems: 'center',
-            width: '1.375rem',
-            height: '1.375rem',
-            borderRadius: `${kkTokens.radius.bar}px`,
-            color: selected ? palette(theme).background.paper : palette(theme).text.primary,
-            backgroundColor: selected ? palette(theme).text.primary : 'transparent',
-            boxShadow: `inset 0 0 0 ${kkTokens.line.hair}px ${palette(theme).text.primary}`,
-          })}
+            gridTemplateColumns: 'auto minmax(0, max-content) minmax(0, max-content)',
+            justifySelf: 'start',
+            alignItems: 'center',
+            columnGap: 0.5,
+            minWidth: 0,
+            maxWidth: '100%',
+            willChange: 'transform',
+          }}
         >
           <Typography
             component="span"
-            variant="h4"
-            sx={{ lineHeight: 1, fontVariantNumeric: 'tabular-nums', color: 'inherit' }}
+            variant="caption"
+            sx={(theme) => ({
+              ...ONE_LINE,
+              minWidth: '0.875rem',
+              paddingInline: '0.1875rem',
+              paddingBlock: '0.0625rem',
+              textAlign: 'center',
+              fontWeight: 800,
+              fontVariantNumeric: 'tabular-nums',
+              borderRadius: `${kkTokens.radius.bar}px`,
+              color: selected ? palette(theme).background.paper : palette(theme).text.primary,
+              backgroundColor: selected ? palette(theme).text.primary : 'transparent',
+              boxShadow: `inset 0 0 0 ${kkTokens.line.hair}px ${palette(theme).text.primary}`,
+            })}
           >
             {number}
           </Typography>
-        </Box>
-        <Stack sx={{ minWidth: 0 }}>
-          <Typography
-            component="span"
-            variant="caption"
-            sx={{
-              fontWeight: 800,
-              lineHeight: 1.2,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
+          <Typography component="span" variant="caption" sx={{ ...ONE_LINE, fontWeight: 800 }}>
             {name}
           </Typography>
           <Typography
             component="span"
             variant="caption"
-            sx={{
-              lineHeight: 1.2,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              color: 'text.secondary',
-              fontVariantNumeric: 'tabular-nums',
-            }}
+            sx={{ ...ONE_LINE, color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
           >
             {meta}
           </Typography>
-        </Stack>
-      </Stack>
+        </Box>
+      </Box>
     </Box>
   );
 };

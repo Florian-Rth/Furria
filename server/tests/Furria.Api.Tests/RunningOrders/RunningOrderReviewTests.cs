@@ -10,6 +10,7 @@ public sealed class RunningOrderReviewTests
     private const int Showtanz = 3;
     private const int Buett = 4;
     private const int Finale = 5;
+    private const int SpeechKind = 902;
 
     private const int Anna = 101;
     private const int Clara = 103;
@@ -47,31 +48,31 @@ public sealed class RunningOrderReviewTests
     }
 
     [Fact]
-    public void Should_ReportTheRuleInstead_When_KindSpreadRuleReplacesBuiltIn()
+    public void Should_FindNothing_When_TwoActsOfAKindThatIsNotKeptApartFollowEachOther()
+    {
+        var findings = FindingsOf([Speech(Rede, 0), Speech(Buett, 1)]);
+
+        Assert.Empty(findings);
+    }
+
+    [Theory]
+    [InlineData(RuleStrength.Must, FindingKind.MustRuleBroken, FindingSeverity.Conflict)]
+    [InlineData(RuleStrength.Prefer, FindingKind.PreferRuleMissed, FindingSeverity.Hint)]
+    public void Should_NameTheKeptApartKind_When_TwoActsOfItFollowEachOther(
+        RuleStrength spread,
+        FindingKind kind,
+        FindingSeverity severity
+    )
     {
         var findings = FindingsOf(
-            [
-                Nummer(Rede, 0) with
-                {
-                    ActKind = ActKind.Speech,
-                },
-                Nummer(Buett, 1) with
-                {
-                    ActKind = ActKind.Speech,
-                },
-            ],
-            [
-                Rule(RunningOrderRuleKind.KindSpread, RuleStrength.Must, null, ruleId: 4) with
-                {
-                    ActKind = ActKind.Speech,
-                },
-            ]
+            [Speech(Rede, 0), Speech(Buett, 1), Nummer(Finale, 2)],
+            spreadKinds: [new SpreadKind(SpeechKind, spread)]
         );
 
         var finding = Assert.Single(findings);
-        Assert.Equal(FindingKind.MustRuleBroken, finding.Kind);
+        Assert.Equal((kind, severity), (finding.Kind, finding.Severity));
         Assert.Equal([LineKey.OfAct(Rede), LineKey.OfAct(Buett)], finding.Lines);
-        Assert.Equal(4, finding.RuleId);
+        Assert.Equal(((int?)SpeechKind, (int?)null), (finding.ActKindId, finding.RuleId));
     }
 
     [Fact]
@@ -108,19 +109,34 @@ public sealed class RunningOrderReviewTests
 
     private static IReadOnlyList<RunningOrderFinding> FindingsOf(
         IReadOnlyList<ReviewLine> lines,
-        IReadOnlyList<ReviewRule>? rules = null
-    ) => RunningOrderReview.FindingsOf(new() { Lines = lines, Rules = rules ?? [] });
+        IReadOnlyList<ReviewRule>? rules = null,
+        IReadOnlyList<SpreadKind>? spreadKinds = null
+    ) =>
+        RunningOrderReview.FindingsOf(
+            new()
+            {
+                Lines = lines,
+                Rules = rules ?? [],
+                SpreadKinds = spreadKinds ?? [],
+            }
+        );
 
     private static ReviewLine Nummer(int actId, int? position, params int[] presentPersonIds) =>
         new()
         {
             Key = LineKey.OfAct(actId),
-            ActKind = null,
+            ActKindId = null,
             HasGroup = false,
             Position = position,
             IsPinned = false,
             BlockKey = null,
             Cast = [.. presentPersonIds.Select(personId => new ReviewCastMember(personId, false))],
+        };
+
+    private static ReviewLine Speech(int actId, int position) =>
+        Nummer(actId, position) with
+        {
+            ActKindId = SpeechKind,
         };
 
     private static ReviewRule Rule(
@@ -136,7 +152,6 @@ public sealed class RunningOrderReviewTests
             Strength = strength,
             ActId = actId,
             OtherActId = otherActId,
-            ActKind = null,
             RuleId = ruleId,
             ActWishId = null,
         };

@@ -2,8 +2,9 @@ import { KkOverlapGauge } from '@furria/ui/KkOverlapGauge';
 import { KkPictureMark } from '@furria/ui/KkPictureMark';
 import { KkSpotlightList } from '@furria/ui/KkSpotlightList';
 import type { FC } from 'react';
+import { toActGlyph } from '@/features/running-order/running-order-copy';
 import type { CatalogueAct } from '@/features/running-order/schemas';
-import { KIND_ICONS, OPEN_LABEL, toOverlapCaption, toOverlapLabel } from '../acts-copy';
+import { OPEN_LABEL, toOverlapCaption, toOverlapLabel } from '../acts-copy';
 import { spotlightOf } from '../acts-overlap';
 import type { ActsHub } from '../hooks/use-acts-hub';
 import { ActsRowFact } from './ActsRowFact';
@@ -21,12 +22,13 @@ export const ActsRow: FC<ActsRowProps> = ({ act, hub }) => {
   const open = (): void => {
     hub.open(act.actId);
   };
+  const glyph = toActGlyph(act);
   const mark = (
     <KkPictureMark
       image={null}
       tone={act.group?.tone ?? null}
-      clubIcon={null}
-      icon={KIND_ICONS[act.kind ?? 'point']}
+      clubIcon={act.group?.icon ?? null}
+      icon={glyph}
       alt={act.name}
     />
   );
@@ -53,6 +55,7 @@ export const ActsRow: FC<ActsRowProps> = ({ act, hub }) => {
       chips={chips}
       trailing={gauge}
       spotlight={spotlight}
+      selected={hub.selectedActId === act.actId}
       openLabel={OPEN_LABEL}
       onOpen={open}
     />

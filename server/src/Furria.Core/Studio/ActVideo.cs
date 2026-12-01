@@ -22,9 +22,9 @@ public sealed class ActVideo
 
     public double StartVideoSeconds { get; set; }
 
-    public double ClipStartSeconds { get; set; }
+    public DateTimeOffset? PreferredAt { get; set; }
 
-    public double? ClipEndSeconds { get; set; }
+    public bool NeedsCheck { get; set; }
 
     public Act? Act { get; set; }
 

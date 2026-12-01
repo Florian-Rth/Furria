@@ -26,7 +26,7 @@ export const PROFILE_PATH = '/profile';
 export const GALLERY_PATH = '/gallery';
 export const NEWS_PATH = '/news';
 export const CLUB_NEWS_PATH = '/club/news';
-export const ACTS_PATH = '/acts';
+export const ACTS_PATH = '/events/acts';
 export const SYSTEM_PATH = '/system';
 export const BEER_LIST_PATH = '/beer-list';
 

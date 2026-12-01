@@ -14,17 +14,17 @@ export interface StickyName {
   x: MotionValue<number>;
 }
 
-export const useStickyName = (pan: KkTimelinePan | null, from: number): StickyName => {
+export const useStickyName = (pan: KkTimelinePan, from: number): StickyName => {
   const chipNode = useRef<HTMLElement | null>(null);
   const nameNode = useRef<HTMLElement | null>(null);
   const room = useMotionValue(0);
-  const panX = pan?.x ?? null;
-  const bandLeft = from * (pan?.width ?? 0);
+  const panX = pan.x;
+  const bandLeft = from * pan.width;
 
   useLayoutEffect(() => {
     const chip = chipNode.current;
     const name = nameNode.current;
-    if (chip === null || name === null || panX === null) {
+    if (chip === null || name === null) {
       return;
     }
     const measure = (): void => {
@@ -33,6 +33,7 @@ export const useStickyName = (pan: KkTimelinePan | null, from: number): StickyNa
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(chip);
+    observer.observe(name);
 
     return () => {
       observer.disconnect();

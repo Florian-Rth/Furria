@@ -1,4 +1,3 @@
-import type { KkLinkSearchValues } from '@furria/ui/kk-link-search';
 import type { KkScreenActionLink, KkScreenOrigin } from '@furria/ui/screen-declaration';
 import type { CatalogueAct } from '@/features/running-order/schemas';
 import {
@@ -8,24 +7,15 @@ import {
   START_ORIGIN,
 } from '@/features/session/app-sections';
 import type { BackStackSpot } from '@/lib/back-stack';
-import { actDetailsLinkOf, actDetailsPathOf } from './act-details';
-import { ACT_DETAILS_LABEL } from './act-page-copy';
-import { ACTS_TITLE, GROUP_ACTS_TITLE } from './acts-copy';
-import type { ActPageOrigin, ActScreenSearch, ActsSearch } from './schemas';
+import type { ActScreenSearch } from './schemas';
 
 export const PLANNER_PATH = '/events/$eventId/running-order';
 export const GROUP_HUB_PATH = '/groups/$groupId';
-export const GROUP_ACTS_PATH = '/groups/$groupId/acts';
-export const ACTS_CATALOGUE_PATH = '/acts';
+export const NEW_ACT_PANE_PATH = '/events/acts/new';
+export const ACT_PANE_PATH = '/events/acts/$actId';
 export const ACT_PAGE_PATH = '/acts/$actId';
 
-export type ActsListState = Omit<ActsSearch, 'act'>;
-
-export type ActPageReturn =
-  | { kind: 'catalogue'; list: Record<string, string> }
-  | { kind: 'groupActs'; groupId: number }
-  | { kind: 'group'; groupId: number }
-  | { kind: 'start' };
+export type ActPageReturn = { kind: 'group'; groupId: number } | { kind: 'start' };
 
 export const actPagePathOf = (actId: number): string =>
   ACT_PAGE_PATH.replace('$actId', String(actId));
@@ -35,18 +25,18 @@ export interface ActPageLink {
   search: Record<string, string | number>;
 }
 
-export const actPageLinkOf = (
-  actId: number,
-  search: Record<string, string | number>,
-): ActPageLink => ({ to: actPagePathOf(actId), search });
+const ORIGIN_KEYS = ['from', 'group'] as const;
 
-const ORIGIN_KEYS: readonly string[] = ['from', 'group', 'event', 'filter', 'person', 'session'];
+export type ActOriginSearch = Record<string, string | number>;
 
-export const originLinkSearchOf = (previous: KkLinkSearchValues): KkLinkSearchValues =>
-  Object.fromEntries(Object.entries(previous).filter(([key]) => ORIGIN_KEYS.includes(key)));
+export const originSearchOf = (search: ActScreenSearch): ActOriginSearch =>
+  Object.fromEntries(
+    ORIGIN_KEYS.flatMap((key) => {
+      const value = search[key];
 
-export const groupActsPathOf = (groupId: number): string =>
-  GROUP_ACTS_PATH.replace('$groupId', String(groupId));
+      return value === undefined ? [] : [[key, value]];
+    }),
+  );
 
 const plannerOriginOf = (eventId: number): KkScreenOrigin => ({
   label: 'Ablauf',
@@ -55,52 +45,20 @@ const plannerOriginOf = (eventId: number): KkScreenOrigin => ({
   search: { mode: 'pick' },
 });
 
-export const groupOriginOf = (groupId: number, name: string): KkScreenOrigin => ({
+const groupOriginOf = (groupId: number, name: string): KkScreenOrigin => ({
   label: name,
   to: GROUP_HUB_PATH,
   params: { groupId: String(groupId) },
 });
 
-export const actPageSearchOf = (
-  list: ActsListState,
-): ActScreenSearch & { from: ActPageOrigin } => ({
-  from: 'catalogue',
-  event: list.from,
-  filter: list.filter,
-  person: list.person,
-  session: list.session,
-});
-
-const listSearchOf = (search: ActScreenSearch): Record<string, string> => {
-  const kept = {
-    from: search.event,
-    filter: search.filter,
-    person: search.person,
-    session: search.session,
-  };
-
-  return Object.fromEntries(
-    Object.entries(kept).flatMap(([key, value]) =>
-      value === undefined ? [] : [[key, String(value)]],
-    ),
-  );
-};
-
 export const actPageReturnOf = (
   search: ActScreenSearch,
   act: CatalogueAct | null,
 ): ActPageReturn => {
-  if (search.from === 'catalogue') {
-    return { kind: 'catalogue', list: listSearchOf(search) };
-  }
-
   const groupId = search.group ?? act?.group?.groupId ?? null;
 
   if (search.from === 'start' || groupId === null) {
     return { kind: 'start' };
-  }
-  if (search.from === 'groupActs') {
-    return { kind: 'groupActs', groupId };
   }
 
   return { kind: 'group', groupId };
@@ -110,16 +68,6 @@ export const actPageOriginOf = (
   target: ActPageReturn,
   act: CatalogueAct | null,
 ): KkScreenOrigin => {
-  if (target.kind === 'catalogue') {
-    return { label: ACTS_TITLE, to: ACTS_CATALOGUE_PATH, search: target.list };
-  }
-  if (target.kind === 'groupActs') {
-    return {
-      label: GROUP_ACTS_TITLE,
-      to: GROUP_ACTS_PATH,
-      params: { groupId: String(target.groupId) },
-    };
-  }
   if (target.kind === 'group') {
     const name = act?.group?.groupId === target.groupId ? act.group.name : GROUPS_TITLE;
 
@@ -166,39 +114,16 @@ export const actsCatalogueOriginOf = (target: ActsCatalogueReturn): KkScreenOrig
       return START_ORIGIN;
   }
 };
-export const originTextSearchOf = (search: ActScreenSearch): Record<string, string> => {
-  const kept = {
-    from: search.from,
-    group: search.group,
-    event: search.event,
-    filter: search.filter,
-    person: search.person,
-    session: search.session,
-  };
 
-  return Object.fromEntries(
-    Object.entries(kept).flatMap(([key, value]) =>
-      value === undefined ? [] : [[key, String(value)]],
-    ),
+export const originTextSearchOf = (search: ActScreenSearch): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(originSearchOf(search)).map(([key, value]) => [key, String(value)]),
   );
-};
 
-type ActViewBehind = 'card' | 'details' | null;
+const comesFromLandingOf = (spot: BackStackSpot | undefined, actId: number): boolean =>
+  spot?.pathname === actPagePathOf(actId);
 
-const viewBehindOf = (spot: BackStackSpot | undefined, actId: number): ActViewBehind => {
-  if (spot === undefined) {
-    return null;
-  }
-  if (spot.pathname === actPagePathOf(actId)) {
-    return 'card';
-  }
-
-  const details = actDetailsPathOf(actId, null);
-
-  return spot.pathname === details || spot.pathname.startsWith(`${details}/`) ? 'details' : null;
-};
-
-export const actCardOriginOf = (
+export const landingOriginOf = (
   actId: number,
   search: ActScreenSearch,
   name: string,
@@ -209,7 +134,7 @@ export const actCardOriginOf = (
   search: originTextSearchOf(search),
 });
 
-export const actCardLinkOf = (actId: number, search: ActScreenSearch): KkScreenActionLink => ({
+export const landingLinkOf = (actId: number, search: ActScreenSearch): KkScreenActionLink => ({
   to: ACT_PAGE_PATH,
   params: { actId: String(actId) },
   search: originTextSearchOf(search),
@@ -218,20 +143,8 @@ export const actCardLinkOf = (actId: number, search: ActScreenSearch): KkScreenA
 export const playerOriginOf = (
   actId: number,
   search: ActScreenSearch,
-  eventId: number | null,
   behind: BackStackSpot | undefined,
   away: KkScreenOrigin,
   name: string,
-): KkScreenOrigin => {
-  const view = viewBehindOf(behind, actId);
-
-  if (view === 'details') {
-    return {
-      label: ACT_DETAILS_LABEL,
-      ...actDetailsLinkOf(actId, eventId === null ? null : { kind: 'evening', eventId }),
-      search: originTextSearchOf(search),
-    };
-  }
-
-  return view === 'card' ? actCardOriginOf(actId, search, name) : away;
-};
+): KkScreenOrigin =>
+  comesFromLandingOf(behind, actId) ? landingOriginOf(actId, search, name) : away;

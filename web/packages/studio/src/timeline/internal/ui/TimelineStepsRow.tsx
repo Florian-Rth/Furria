@@ -2,13 +2,14 @@ import { KkTimeline } from '@furria/ui/KkTimeline';
 import type { FC } from 'react';
 import type { TimelineStepsLayer } from '../../studio-timeline-layers';
 import { TIMELINE_LANE } from '../../studio-timeline-layers';
-import { TIMELINE_ROW_LABELS } from '../../timeline-copy';
 import type { TimelineDensity } from '../../timeline-geometry';
-import { TimelineHandles } from './TimelineHandles';
 import { TimelineSteps } from './TimelineSteps';
 import { TimelineTicks } from './TimelineTicks';
+import type { TimelineWalk } from './TimelineWalks';
+import { TimelineWalks } from './TimelineWalks';
+import { TimelineWalkTicks } from './TimelineWalkTicks';
 
-const TICKED: ReadonlySet<TimelineDensity> = new Set<TimelineDensity>(['strip', 'overview']);
+const NO_WALKS: readonly TimelineWalk[] = [];
 
 interface TimelineStepsRowProps {
   steps: TimelineStepsLayer;
@@ -16,29 +17,23 @@ interface TimelineStepsRowProps {
 }
 
 export const TimelineStepsRow: FC<TimelineStepsRowProps> = ({ steps, density }) => {
-  const { activeKey, selectedKey = null, revealSeconds = null, borders, note, onSelect } = steps;
+  const { activeKey, selectedKey = null, note, walks = NO_WALKS, selectedWalkKey = null } = steps;
 
-  if (TICKED.has(density)) {
+  if (density === 'strip') {
     return (
-      <TimelineTicks steps={steps.steps} activeKey={activeKey} revealSeconds={revealSeconds} />
+      <>
+        <TimelineTicks steps={steps.steps} activeKey={activeKey} />
+        <TimelineWalkTicks walks={walks} selectedKey={selectedWalkKey} />
+        <KkTimeline.Row row="steps" lane={TIMELINE_LANE.steps} />
+      </>
     );
   }
 
-  const grips = borders === undefined ? null : <TimelineHandles handles={borders} tone="border" />;
-
   return (
     <>
-      <TimelineSteps
-        label={TIMELINE_ROW_LABELS.steps}
-        steps={steps.steps}
-        activeKey={activeKey}
-        selectedKey={selectedKey}
-        revealSeconds={revealSeconds}
-        lane={TIMELINE_LANE.steps}
-        onSelect={onSelect}
-      />
+      <TimelineWalks walks={walks} selectedKey={selectedWalkKey} />
+      <TimelineSteps steps={steps.steps} activeKey={activeKey} selectedKey={selectedKey} />
       <KkTimeline.Row row="steps" lane={TIMELINE_LANE.steps}>
-        {grips}
         {note}
       </KkTimeline.Row>
     </>
