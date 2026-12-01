@@ -45,14 +45,14 @@ export const RehearsalEditStrip: FC<RehearsalEditStripProps> = ({
   walks = null,
   density = 'track',
 }) => {
-  const { playback, tone } = useEditor();
+  const { playback, tone, snap } = useEditor();
   const strip = useEditorStrip(songs, draft, loose, videos, walks);
   const parts = strip.rows.parts.length === 0 ? null : { parts: strip.rows.parts, tone };
   const ruler = density === 'track';
   const wave = {
     segments: playback.segments,
     peaks: playback.peaksByItem,
-    counts: playback.countMarks,
+    counts: snap === null ? undefined : playback.countMarks,
     cuts: true,
     regions: ruler ? strip.regions : undefined,
     cutAway,

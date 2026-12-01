@@ -13,6 +13,6 @@ export const SETTINGS_HELP = {
   },
   archive: {
     title: 'Archivieren',
-    text: 'Ein archivierter Tanz verschwindet aus dem Probenraum der Gruppe. Die Gruppenleitung findet ihn unter „Frühere Sessionen“ und kann ihn wiederherstellen.',
+    text: 'Ein archivierter Tanz verschwindet aus dem Übungsraum der Gruppe. Die Gruppenleitung findet ihn unter „Frühere Sessionen“ und kann ihn wiederherstellen.',
   },
 } as const;

@@ -17,6 +17,7 @@ const HINTS = [
   EDIT_HELP.facing,
   EDIT_HELP.check,
   EDIT_HELP.songs,
+  EDIT_HELP.beat,
   EDIT_HELP.add,
   EDIT_HELP.replace,
   EDIT_HELP.crop,
@@ -27,6 +28,7 @@ const HINTS = [
   EDIT_HELP.undo,
   EDIT_HELP.saved,
   EDIT_HELP.more,
+  EDIT_HELP.countSnap,
 ];
 
 export const RehearsalEditHelp: FC = () => {

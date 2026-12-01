@@ -33,7 +33,7 @@ interface RehearsalEditBodyProps {
 export const RehearsalEditBody: FC<RehearsalEditBodyProps> = ({ source, routes, uploads }) => {
   const screen = useEditorScreen(source, routes, uploads);
   const intake = useSongIntake(screen, routes.openCrop);
-  const songs = useEditorSongs(screen, routes.openCrop, intake.add);
+  const songs = useEditorSongs(screen, routes.openCrop, routes.openBeat, intake.add);
   const replacement = useSongReplacement(screen, songs.chain, routes.openCrop, songs.unselect);
   const loose = useLooseSteps(screen, songs.chain);
   const videos = useEditorVideos(screen.studio);

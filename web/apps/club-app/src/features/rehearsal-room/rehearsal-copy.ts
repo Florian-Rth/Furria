@@ -22,7 +22,7 @@ const CLOCK = new Intl.DateTimeFormat('de-DE', {
   timeZone: TIME_ZONE,
 });
 
-export const LANDING_LABEL = 'Probenraum';
+export const LANDING_LABEL = 'Übungsraum';
 export const EDIT_LABEL = 'Bearbeiten';
 export const PRACTICE_LABEL = 'Üben';
 export const NO_MUSIC_HINT = 'Noch keine Musik';

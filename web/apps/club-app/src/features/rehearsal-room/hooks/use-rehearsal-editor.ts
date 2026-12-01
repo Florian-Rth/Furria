@@ -14,6 +14,7 @@ import { MORE_LABEL } from '../practice-copy';
 import { linkPropsOf } from '../rehearsal-link-props';
 import type { RehearsalLink } from '../rehearsal-links';
 import {
+  editBeatLinkOf,
   editCheckLinkOf,
   editCropLinkOf,
   editHistoryLinkOf,
@@ -34,6 +35,7 @@ import { useVideoUploads } from './use-video-uploads';
 const HISTORY_ROUTE_ID = '/_app/acts_/$actId_/edit/history';
 const SONGS_ROUTE_ID = '/_app/acts_/$actId_/edit/songs';
 const CROP_ROUTE_ID = '/_app/acts_/$actId_/edit/songs_/$songId/crop';
+const BEAT_ROUTE_ID = '/_app/acts_/$actId_/edit/songs_/$songId/beat';
 const TAPS_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/new';
 const SWAP_ROUTE_ID = '/_app/acts_/$actId_/edit/steps/$stepId/swap';
 const END_ROUTE_ID = '/_app/acts_/$actId_/edit/end';
@@ -52,6 +54,7 @@ const CHILD_ROUTE_IDS: ReadonlySet<string> = new Set([
   HISTORY_ROUTE_ID,
   SONGS_ROUTE_ID,
   CROP_ROUTE_ID,
+  BEAT_ROUTE_ID,
   TAPS_ROUTE_ID,
   SWAP_ROUTE_ID,
   END_ROUTE_ID,
@@ -90,6 +93,7 @@ export interface EditorRoutes {
   songsOpen: boolean;
   videosOpen: boolean;
   cropSongId: number | null;
+  beatSongId: number | null;
   tapsOpen: boolean;
   tapsFrom: number | null;
   swapStepId: number | null;
@@ -99,6 +103,7 @@ export interface EditorRoutes {
   openSongs: () => void;
   openVideos: () => void;
   openCrop: (songId: number) => void;
+  openBeat: (songId: number) => void;
   openTaps: (fromSeconds: number) => void;
   openSwap: (stepId: number) => void;
   openCheck: (videoId: number) => void;
@@ -173,6 +178,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
   const historyMatch = useMatch({ from: HISTORY_ROUTE_ID, shouldThrow: false });
   const songsMatch = useMatch({ from: SONGS_ROUTE_ID, shouldThrow: false });
   const cropMatch = useMatch({ from: CROP_ROUTE_ID, shouldThrow: false });
+  const beatMatch = useMatch({ from: BEAT_ROUTE_ID, shouldThrow: false });
   const tapsMatch = useMatch({ from: TAPS_ROUTE_ID, shouldThrow: false });
   const swapMatch = useMatch({ from: SWAP_ROUTE_ID, shouldThrow: false });
   const endMatch = useMatch({ from: END_ROUTE_ID, shouldThrow: false });
@@ -244,6 +250,7 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       songsOpen: songsMatch !== undefined,
       videosOpen: videosMatch !== undefined,
       cropSongId: parsePositiveId(cropMatch?.params.songId ?? ''),
+      beatSongId: parsePositiveId(beatMatch?.params.songId ?? ''),
       tapsOpen: tapsMatch !== undefined,
       tapsFrom,
       swapStepId: stepIdOfParam(swapMatch?.params.stepId),
@@ -265,6 +272,9 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
       },
       openCrop: (songId) => {
         open((id) => editCropLinkOf(id, songId, origin));
+      },
+      openBeat: (songId) => {
+        open((id) => editBeatLinkOf(id, songId, origin));
       },
       openTaps: (fromSeconds) => {
         setTapsFrom(fromSeconds);

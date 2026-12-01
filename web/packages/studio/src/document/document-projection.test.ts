@@ -15,6 +15,8 @@ const song = (songId: number, position: number, startSeconds: number, endSeconds
   endSeconds,
   firstBeatSeconds: 0.5,
   tempoBpm: 120,
+  analysedFirstBeatSeconds: 0.5,
+  analysedTempoBpm: 120,
   state: 'ready' as const,
   durationSeconds: 90,
   fileName: 'song.mp3',

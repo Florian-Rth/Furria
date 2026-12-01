@@ -161,14 +161,122 @@ export const beatGridAt = (segment: MusicSegment, sourceSeconds: number): BeatGr
   return section === undefined ? null : gridOf(section);
 };
 
+const SNAP_REACH_SECONDS = 1;
+
+export const nearestBeatOf = (beats: readonly number[], seconds: number): number => {
+  let nearest = seconds;
+  let gap = SNAP_REACH_SECONDS;
+  for (const beat of beats) {
+    const distance = Math.abs(beat - seconds);
+    if (distance <= gap) {
+      gap = distance;
+      nearest = beat;
+    }
+  }
+
+  return nearest;
+};
+
+export interface SongBeatGrid {
+  firstBeatSeconds: number | null;
+  tempoBpm: number | null;
+}
+
+export const barOneAtOf = (grid: SongBeatGrid, sourceSeconds: number): number | null => {
+  const { firstBeatSeconds: first, tempoBpm } = grid;
+  if (first === null || tempoBpm === null || tempoBpm <= 0) {
+    return null;
+  }
+  const beat = SECONDS_PER_MINUTE / tempoBpm;
+  const one = first + Math.round((sourceSeconds - first) / beat) * beat;
+  if (one < -EDGE_TOLERANCE_SECONDS) {
+    return null;
+  }
+  const eight = beat * COUNTS_PER_EIGHT;
+  const earliest = Math.min(first, one);
+  const barOne = one - Math.floor((one - earliest) / eight + EDGE_TOLERANCE_SECONDS) * eight;
+
+  return Math.abs(barOne - first) < EDGE_TOLERANCE_SECONDS ? null : Math.max(barOne, 0);
+};
+
+export type CountStep = -1 | 1;
+
+const SLOWEST_BPM = 40;
+const FASTEST_BPM = 300;
+const SAME_TEMPO_BPM = 0.01;
+
+const beatSecondsOfTempo = (tempoBpm: number): number => SECONDS_PER_MINUTE / tempoBpm;
+
+const playableTempoOf = (tempoBpm: number, current: number): number | null =>
+  tempoBpm < SLOWEST_BPM || tempoBpm > FASTEST_BPM || Math.abs(tempoBpm - current) < SAME_TEMPO_BPM
+    ? null
+    : tempoBpm;
+
+export const barOneShiftedOf = (grid: SongBeatGrid, step: CountStep): number | null => {
+  const { firstBeatSeconds: first, tempoBpm } = grid;
+  if (first === null || tempoBpm === null || tempoBpm <= 0) {
+    return null;
+  }
+  const beat = beatSecondsOfTempo(tempoBpm);
+  const shifted = first + step * beat;
+
+  return shifted < 0 ? shifted + beat * COUNTS_PER_EIGHT : shifted;
+};
+
+export const tempoThroughOf = (grid: SongBeatGrid, laterOneSeconds: number): number | null => {
+  const { firstBeatSeconds: first, tempoBpm } = grid;
+  if (first === null || tempoBpm === null || tempoBpm <= 0) {
+    return null;
+  }
+  const span = laterOneSeconds - first;
+  const eights = Math.round(span / (beatSecondsOfTempo(tempoBpm) * COUNTS_PER_EIGHT));
+  if (eights < 1) {
+    return null;
+  }
+
+  return playableTempoOf((SECONDS_PER_MINUTE * COUNTS_PER_EIGHT * eights) / span, tempoBpm);
+};
+
+export const tempoScaledOf = (grid: SongBeatGrid, factor: number): number | null =>
+  grid.tempoBpm === null || grid.tempoBpm <= 0
+    ? null
+    : playableTempoOf(grid.tempoBpm * factor, grid.tempoBpm);
+
 export const countOfBeat = (beatIndex: number): number =>
   (((beatIndex % COUNTS_PER_EIGHT) + COUNTS_PER_EIGHT) % COUNTS_PER_EIGHT) + 1;
 
-const countMarksInSection = (segment: BeatCut, section: BeatSection): CountMark[] => {
+const firstBeatIndexOf = (segment: BeatCut, section: BeatSection): number => {
   const { firstBeatSeconds: firstBeat, beatSeconds: beat } = gridOf(section);
   const start = Math.max(segment.sourceStart, section.sourceStart);
+
+  return Math.ceil((start - firstBeat) / beat - EDGE_TOLERANCE_SECONDS);
+};
+
+const beatSecondsInSection = (segment: BeatCut, section: BeatSection): number[] => {
+  const { firstBeatSeconds: firstBeat, beatSeconds: beat } = gridOf(section);
   const end = Math.min(segment.sourceEnd, section.sourceEnd);
-  const firstIndex = Math.max(0, Math.ceil((start - firstBeat) / beat - EDGE_TOLERANCE_SECONDS));
+  const beats: number[] = [];
+
+  for (
+    let index = firstBeatIndexOf(segment, section);
+    firstBeat + index * beat < end - EDGE_TOLERANCE_SECONDS;
+    index += 1
+  ) {
+    beats.push(segment.timelineStart + (firstBeat + index * beat - segment.sourceStart));
+  }
+
+  return beats;
+};
+
+export const beatSecondsOf = (segments: readonly BeatCut[]): number[] =>
+  segments.flatMap((segment) =>
+    segment.beats.flatMap((section) => beatSecondsInSection(segment, section)),
+  );
+
+const countMarksInSection = (segment: BeatCut, section: BeatSection): CountMark[] => {
+  const { firstBeatSeconds: firstBeat, beatSeconds: beat } = gridOf(section);
+  const end = Math.min(segment.sourceEnd, section.sourceEnd);
+  const firstIndex = Math.max(0, firstBeatIndexOf(segment, section));
   const marks: CountMark[] = [];
 
   for (

@@ -347,4 +347,30 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
             videos.Select(video => (video.VideoId, video.FilmedAt))
         );
     }
+
+    [Fact]
+    public async Task Should_ShowTheAnalysedBeatBesideTheOneSetByHand_When_AnEditorMovedTheOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        var march = await UploadSongAsync(admin, actId, ct);
+        await _fixture.RenderSongDirectlyAsync(march, 180, ct);
+        await _fixture.AnalyseSongDirectlyAsync(march, 0.5, 120, ct);
+        var songId = await AddSongAsync(admin, actId, march);
+        await CutSongAsync(admin, actId, songId, (10, 170), (1, 120));
+
+        var song = Assert.Single((await StudioOfAsync(admin, actId)).Studio!.Songs);
+
+        Assert.Equal(
+            ((double?)1, (double?)120, (double?)0.5, (double?)120),
+            (
+                song.FirstBeatSeconds,
+                song.TempoBpm,
+                song.AnalysedFirstBeatSeconds,
+                song.AnalysedTempoBpm
+            )
+        );
+    }
 }

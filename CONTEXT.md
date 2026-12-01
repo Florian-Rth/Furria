@@ -921,17 +921,22 @@ for its editors *Bearbeiten* and *Einstellungen*. It is reached from the group h
 dance of the relevant session, *Frühere Sessionen* below) and from the Start tile *Üben*, and is
 marked Beta. It is a **group tool**: only the acts of a group whose kind has it switched on have
 one (ruled 2026-12-01; before, every dance act had one); an ended session's Probenraum is
-read-only, practice still works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Probenräume aller Gruppen
+read-only, practice still works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Übungsräume aller Gruppen
 bearbeiten* (`acts.edit_dances`) opens, creates and edits every group's Probenraum from its group
-hub (ruled 2026-11-29; label renamed from *Tänze aller Gruppen bearbeiten* 2026-12-01). *Üben* picks up where each member stopped, on every device (*ab Schritt n*;
-built 2026-11-29). *Schritte* show every step in the Aufstellung it starts in, with the member's
+hub (ruled 2026-11-29; label renamed from *Tänze aller Gruppen bearbeiten* 2026-12-01, then from *Probenräume …* with the UI name).
+In the app it is called **Übungsraum** (renamed from *Probenraum* 2026-12-01, Florian); the
+glossary and code keep *Probenraum* / `RehearsalRoom`. *Üben* picks up where each member stopped, on every device (*ab Schritt n*;
+built 2026-11-29), and plays the music through to its end — music without a step or video plays
+on; it no longer stops after the last step (ruled 2026-12-01, Florian). *Schritte* show every step in the Aufstellung it starts in, with the member's
 own way out of it — the walk into the next step and on which counts it lies (*du läufst*), or
 *du wechselst* when the next Aufstellung switches without a walk; the landing plays the start
 Aufstellungen one after another and ends on *Schluss* (2026-11-30, RFC 0014).
-_UI copy_: Probenraum, Üben, Schritte, Bearbeiten, Einstellungen, Frühere Sessionen, *du läufst*,
-*du wechselst*
+_UI copy_: Übungsraum, Üben, Schritte, Bearbeiten,
+Einstellungen, Frühere Sessionen, *du läufst*, *du wechselst*
 _Avoid_: Sessionsauftritt or *Stück* in member-facing copy; studio, hall mode, *Gruppentraining*
-(retired 2026-11-27)
+(retired 2026-11-27); *Probenraum* in UI copy (renamed 2026-12-01); *digitaler Vereinsraum* (too
+long for the hub row, and a venue is called *Vereinsraum*); *Trainingsraum* (reads as the venue of
+a calendar training)
 
 **Appearance** (`Appearance`):
 One **act** at one **calendar entry** — the gala evening's guard dance: the act's place in that
@@ -949,7 +954,7 @@ evening cast, stand-in, evening copy (retired 2026-11-28)
 **Co-editor** (act):
 A member of the act's group whom a **group admin** has entrusted with one **act**'s training
 material — she edits it like the group admin does, but never the act's group. The
-group (the act's cast) sees the training material. Whoever holds *Probenräume aller Gruppen bearbeiten*
+group (the act's cast) sees the training material. Whoever holds *Übungsräume aller Gruppen bearbeiten*
 (`acts.edit_dances`) does with the dances of every group with a Probenraum what their group admin does — create, rename,
 archive, edit the training material, appoint co-editors (ruled 2026-11-29: every right a
 relationship gives also exists as a permission, so the admin can do everything); planners open
@@ -1007,9 +1012,10 @@ is placed by hand the same way. Deleting a video can be undone until the next vi
 (2026-11-29). Every video of the act — placed or not (music not found, its music cut away or its
 song removed) — stays reachable in the editor's video list; a chosen video fills the editor's
 picture (2026-11-29). Otherwise the editor shows a video only while it covers the now line
-(2026-11-30).
+(2026-11-30). A video always plays as filmed; only *Gespiegelt* in *Üben* mirrors it, and then the
+Bühne beside it mirrors too, so left and right never disagree (ruled 2026-12-01, Florian).
 _UI copy_: Video; *Bevorzugen* (puts it on top for its steps); *Stelle unsicher*; *Prüfen*;
-*Alle Videos*
+*Alle Videos*; *Gespiegelt*
 _Avoid_: clip (for the whole video), main video
 
 **Edit page** (act):
@@ -1037,10 +1043,18 @@ corners, soft start and stop). Every selected dancer's way can be bent by its ha
 the music plays, the Aufstellung shows the dance live and follows the step at the line. Phone
 and tablet offer the same tools; on a landscape tablet they sit inline in a panel beside the big
 stage instead of in sheets (ruled 2026-11-27/28, Probenraum rework; replaces the one-job-at-a-time
-edit page and the step setup).
+edit page and the step setup). Step borders always snap to the nearest count; *Auf Zählzeit
+einrasten* (editor *Mehr*, remembered per device) also shows every count on the music lane and lets
+the line come to rest on the nearest count when it is let go or the music is paused (ruled
+2026-12-01, Florian). Counts come from the song file's analysis (one tempo, the first "1"); a
+song's *Takt* pane corrects them for every editor: *Klick* to hear the counts, *Takt 1 setzen* at the
+line or the "1" a count earlier/later, *Auch hier Takt 1* at a later "1" (the tempo follows, the
+first "1" stays), half/double speed and *Wie erkannt* back to the analysis (ruled 2026-12-01). A
+fresh analysis of the same file gives the same grid, so there is no re-run.
 _UI copy_: *Bearbeiten*; Aufstellung, *Beginn*, *Schluss*, *Schritt beginnt hier*, *Schritt endet
 hier*, *Auswählen*, *Alle*, *Hinlaufen*, *Laufen*, *Nicht laufen*, *Zählzeit*, Weg, *Weg gerade*,
-Blick, *Wer steht hier*
+Blick, *Wer steht hier*, *Auf Zählzeit einrasten*, *Takt*, *Takt 1 setzen*, *Auch hier Takt 1*,
+*Klick*, *Wie erkannt*
 _Avoid_: Anfang (for a picture, retired 2026-11-30); automatic moves (a changed Aufstellung never
 walks by itself); step setup, wizard, checklist (all retired 2026-11-28); card editor, desk
 editor, inspector; Zeitpunkt or Wegpunkt (for a keyframe)

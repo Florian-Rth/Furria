@@ -32,6 +32,7 @@ export type {
   KkTimelineRows,
   KkTimelineSpan,
 } from './internal/timeline-paint';
+export type { KkTimelineCountTick } from './internal/ui/KkTimelineCounts';
 export type { KkTimelineLaneAction } from './internal/ui/KkTimelineLaneKeys';
 export type { KkTimelinePart } from './internal/ui/KkTimelinePartBand';
 export type { KkTimelineTick } from './internal/ui/KkTimelineRuler';

@@ -81,7 +81,7 @@ export const useEditorStrip = (
   videos: EditorStripVideos | null,
   walks: EditorStripWalks | null,
 ): EditorStripView => {
-  const { studio, playback, practice } = useEditor();
+  const { studio, playback, practice, snap } = useEditor();
   const [pxPerSecond, setPxPerSecond] = useState(0);
   const looseChips = loose?.chips ?? NO_LOOSE;
   const { length } = playback;
@@ -91,6 +91,7 @@ export const useEditorStrip = (
     player: playback.player,
     length,
     seek: practice.seekTo,
+    snap,
     taps: {
       targets: [
         ...(songs === null ? [] : songTargetsOf(songs.chain)),

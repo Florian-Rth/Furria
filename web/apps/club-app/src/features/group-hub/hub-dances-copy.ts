@@ -3,19 +3,19 @@ import type { GroupDance } from './schemas';
 
 const FACT_SEPARATOR = ' · ';
 
-export const ROOMS_LABEL = 'Probenraum';
+export const ROOMS_LABEL = 'Übungsraum';
 export const BETA_BADGE = 'Beta';
 export const EMPTY_ROOM_NAME = 'Noch leer';
 export const NEW_DANCE_LABEL = 'Neu anlegen';
 export const ANOTHER_DANCE_LABEL = 'Weiteren Tanz anlegen';
 export const EARLIER_LABEL = 'Frühere Sessionen';
-export const INFO_LABEL = 'Was ist der Probenraum?';
+export const INFO_LABEL = 'Was ist der Übungsraum?';
 export const RETRY_LABEL = 'Noch einmal';
-export const ERROR_TITLE = 'PROBENRAUM NICHT GELADEN';
+export const ERROR_TITLE = 'ÜBUNGSRAUM NICHT GELADEN';
 
-export const INFO_SHEET_ID = 'probenraum-info';
-export const INFO_SHEET_TITLE = 'Probenraum';
-export const INFO_OPEN_LABEL = 'Probenraum öffnen';
+export const INFO_SHEET_ID = 'rehearsal-room-info';
+export const INFO_SHEET_TITLE = 'Übungsraum';
+export const INFO_OPEN_LABEL = 'Übungsraum öffnen';
 export const INFO_POINTS = {
   music: {
     title: 'Musik in Schritten',
@@ -30,7 +30,7 @@ export const INFO_POINTS = {
     text: 'Schritt für Schritt mit Musik und Video – im Training und zu Hause.',
   },
 } as const;
-export const INFO_NOTE = 'Der Probenraum ist neu. Fehler und Wünsche bitte an euren Gruppen-Admin.';
+export const INFO_NOTE = 'Der Übungsraum ist neu. Fehler und Wünsche gerne weitergeben.';
 
 export const NAME_SHEET_ID = 'new-dance-name';
 export const NAME_SHEET_TITLE = 'Neuer Tanz';

@@ -50,7 +50,12 @@ export const RehearsalPracticePicture: FC<RehearsalPracticePictureProps> = ({
         </KkVideo>
       </KkRehearsalPractice.Layer>
       <KkRehearsalPractice.Layer place={picture.plan.stage}>
-        <PracticeStageLayer studio={studio} playback={playback} frame={frame} />
+        <PracticeStageLayer
+          studio={studio}
+          playback={playback}
+          frame={frame}
+          mirrored={video.mirrored}
+        />
       </KkRehearsalPractice.Layer>
       {swap}
       <KkRehearsalPractice.Corner>

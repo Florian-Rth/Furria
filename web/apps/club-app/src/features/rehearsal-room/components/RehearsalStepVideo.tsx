@@ -18,7 +18,7 @@ export const RehearsalStepVideo: FC<RehearsalStepVideoProps> = ({ video, title }
         poster={video.poster}
         fromSeconds={video.fromSeconds}
         toSeconds={video.toSeconds}
-        mirrored
+        mirrored={false}
       />
     </KkVideo>
   );

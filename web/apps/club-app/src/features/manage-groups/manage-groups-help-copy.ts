@@ -31,7 +31,7 @@ export const GROUPS_HELP_COPY = {
   },
   kinds: {
     title: 'Gruppenarten',
-    text: 'Die Gruppenart sagt, was eine Gruppe ist – etwa Tanzgarde, Showtanz oder Organisation. Jeder Gruppe ordnest du eine zu.',
+    text: 'Die Gruppenart sagt, was eine Gruppe ist – etwa Tanzgarde, Showtanz oder Organisation. Jeder Gruppe ordnest du eine zu. Jede Gruppenart ist zugleich eine Art der Sessionsauftritte: Die Auftritte ihrer Gruppen haben sie als Art.',
     add: 'Mit „+ Gruppenart“ legst du eine neue an. Tippe eine Karte an, um Name und Werkzeuge zu ändern oder sie zu archivieren.',
   },
   createForm: {
@@ -51,11 +51,11 @@ export const GROUPS_HELP_COPY = {
   },
   kindForm: {
     title: 'Name der Gruppenart',
-    text: 'Der Name steht bei jeder Gruppe dieser Art – in der App und auf der Website.',
+    text: 'Der Name steht bei jeder Gruppe dieser Art – in der App und auf der Website – und als Art bei ihren Sessionsauftritten.',
   },
   kindTools: {
     title: 'Werkzeuge',
-    text: 'Werkzeuge sind Teile der App, die jede Gruppe dieser Art bekommt. Mit dem Probenraum legt die Gruppe Tänze an – mit Musik, Schritten, Aufstellungen und Videos – und übt sie.',
+    text: 'Werkzeuge sind Teile der App, die jede Gruppe dieser Art bekommt. Mit dem Übungsraum legt die Gruppe Tänze an – mit Musik, Schritten, Aufstellungen und Videos – und übt sie. Schaltest du ein Werkzeug aus, verschwindet es bei diesen Gruppen; was sie damit gemacht haben, bleibt erhalten und ist wieder da, sobald du es einschaltest.',
     off: 'Schaltest du ein Werkzeug aus, verschwindet es bei allen Gruppen dieser Art. Was sie damit angelegt haben, bleibt erhalten und ist wieder da, sobald du es einschaltest.',
   },
   kindSave: {

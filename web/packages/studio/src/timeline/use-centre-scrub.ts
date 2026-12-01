@@ -50,6 +50,7 @@ interface UseCentreScrubOptions {
   length: number;
   seek: (seconds: number) => void;
   taps?: CentreTaps | null;
+  snap?: ((seconds: number) => number) | null;
 }
 
 type CentreDrag =
@@ -58,6 +59,8 @@ type CentreDrag =
 
 const POLICY: GesturePolicy = { drag: true, navigate: true, longPress: false, precision: 'x' };
 const TAP_GLIDE = { type: 'spring', stiffness: 320, damping: 38 } as const;
+const SNAP_GLIDE = { type: 'spring', stiffness: 520, damping: 46 } as const;
+const SNAPPED_SECONDS = 0.001;
 const WHEEL_COMMIT_MS = 160;
 const REACH_STEP = 0.5;
 const LANE = '[data-timeline-lane]';
@@ -84,6 +87,7 @@ export const useCentreScrub = ({
   length,
   seek,
   taps = null,
+  snap = null,
 }: UseCentreScrubOptions): CentreScrub => {
   const reducedMotion = useReducedMotion() ?? false;
   const [chosenPxPerSecond, setChosenPxPerSecond] = useState<number | null>(null);
@@ -207,8 +211,27 @@ export const useCentreScrub = ({
     }
   };
 
+  const glidesToCount = (): boolean => {
+    if (snap === null) {
+      return false;
+    }
+    const now = nowOf();
+    const counted = snap(now);
+    if (Math.abs(counted - now) < SNAPPED_SECONDS) {
+      return false;
+    }
+    const target = centreOffsetOf(counted, pxPerSecond * scale.get(), centre);
+    if (reducedMotion) {
+      axis.jumpTo(target);
+      return false;
+    }
+    glide.current = animate(x, target, { ...SNAP_GLIDE, onComplete: glideDone });
+
+    return true;
+  };
+
   const settle = (): void => {
-    if (!steering.current) {
+    if (!steering.current || glidesToCount()) {
       return;
     }
     glide.current = null;

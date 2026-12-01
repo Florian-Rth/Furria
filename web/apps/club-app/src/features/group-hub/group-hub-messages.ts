@@ -59,7 +59,7 @@ export const toPreviewErrorMessage = (error: Error | null): string | null =>
 
 const DANCES_ERROR_MESSAGES: Record<QueryErrorKind, string> = {
   unreachable: 'Keine Verbindung zum Server. Prüfe deine Internetverbindung.',
-  unexpected: 'Der Probenraum konnte nicht geladen werden.',
+  unexpected: 'Der Übungsraum konnte nicht geladen werden.',
   rejected: 'Der Server hat die Anfrage abgelehnt.',
 };
 

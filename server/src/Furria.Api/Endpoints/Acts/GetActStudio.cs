@@ -103,6 +103,8 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             EndSeconds = song.EndSeconds,
             FirstBeatSeconds = song.FirstBeatSeconds,
             TempoBpm = song.TempoBpm,
+            AnalysedFirstBeatSeconds = song.AnalysedFirstBeatSeconds,
+            AnalysedTempoBpm = song.AnalysedTempoBpm,
             State = song.State,
             DurationSeconds = song.DurationSeconds,
             FileName = song.FileName,
@@ -314,6 +316,10 @@ public sealed record StudioSongDto
     public required double? FirstBeatSeconds { get; init; }
 
     public required double? TempoBpm { get; init; }
+
+    public required double? AnalysedFirstBeatSeconds { get; init; }
+
+    public required double? AnalysedTempoBpm { get; init; }
 
     public required MediaItemState State { get; init; }
 

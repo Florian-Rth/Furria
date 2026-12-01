@@ -10,6 +10,8 @@ const songOf = (songId: number, position: number, firstBeat: number | null = 0.5
   endSeconds: 70,
   firstBeatSeconds: firstBeat,
   tempoBpm: 120,
+  analysedFirstBeatSeconds: firstBeat,
+  analysedTempoBpm: 120,
   state: 'ready',
   durationSeconds: 90,
   fileName: `song-${songId}.mp3`,

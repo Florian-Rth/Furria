@@ -38,7 +38,7 @@ export const RUNNING_ORDER_HELP_COPY = {
     proposal:
       'Du siehst, was sich ändert: einzeln mit „Übernehmen“, alles mit „Alle übernehmen“ – oder „Verwerfen“. Reicht die Zeit nicht, sucht „Weiter suchen“ länger.',
     holds:
-      'Bleiben Konflikte, steht unter „Warum Konflikte bleiben“, welcher feste Platz oder Wunsch im Weg ist – lockern geht dort mit einem Tipp.',
+      'Bleiben Konflikte, steht unter „Warum Konflikte bleiben“, welcher feste Platz, Wunsch oder welche Art, die nicht hintereinander kommen soll, im Weg ist – lockern geht dort mit einem Tipp.',
   },
   marks: {
     title: 'Was die Zeichen heißen',

@@ -1,7 +1,6 @@
 import { musicSegmentsOf } from '@furria/studio/music-timeline';
 import { practiceVideoOf } from '@furria/studio/practice-controls';
 import { playerKeyActionsOf } from '@furria/studio/practice-key-actions';
-import { useDanceEnd } from '@furria/studio/use-dance-end';
 import type { Practice } from '@furria/studio/use-practice';
 import { usePractice } from '@furria/studio/use-practice';
 import { usePracticeResume } from '@furria/studio/use-practice-resume';
@@ -34,8 +33,7 @@ export const usePracticeScreen = ({
 }: PracticeSource): PracticeScreen => {
   const peaksByItem = useAudioPeaks(musicSegmentsOf(studio));
   const playback = useStudioPlayback(studio, viewerId, peaksByItem);
-  const played = usePractice(playback);
-  const practice = { ...played, toggle: useDanceEnd(playback, played.toggle) };
+  const practice = usePractice(playback);
   const video = usePracticeVideo(studio, playback, (seconds) =>
     practiceVideoOf(studio.videos, playback.parts, playback.steps, seconds),
   );

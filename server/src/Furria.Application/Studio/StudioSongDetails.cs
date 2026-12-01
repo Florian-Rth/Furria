@@ -18,6 +18,10 @@ public sealed record StudioSongDetails
 
     public required double? TempoBpm { get; init; }
 
+    public required double? AnalysedFirstBeatSeconds { get; init; }
+
+    public required double? AnalysedTempoBpm { get; init; }
+
     public required MediaItemState State { get; init; }
 
     public required double? DurationSeconds { get; init; }

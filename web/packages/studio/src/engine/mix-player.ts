@@ -1,4 +1,4 @@
-import type { MusicSegment, TimelineRange } from '../models/music-timeline';
+import type { CountMark, MusicSegment, TimelineRange } from '../models/music-timeline';
 import { musicLengthOf } from '../models/music-timeline';
 import { sharedAudioContext } from './audio-context';
 import type { CountIn } from './count-in';
@@ -23,6 +23,7 @@ const FINISHED_RUN_GRACE_SECONDS = 1;
 const CLICK_SECONDS = 0.06;
 const CLICK_PEAK_GAIN = 0.6;
 const SOFT_CLICK_PEAK_GAIN = 0.25;
+const FIRST_COUNT = 1;
 const CLICK_SILENT_GAIN = 0.0001;
 const CLICK_HERTZ = 1046;
 const ACCENT_CLICK_HERTZ = 1568;
@@ -47,6 +48,7 @@ export interface MixPlayer {
   setLoop: (range: TimelineRange | null) => void;
   setRate: (rate: number) => void;
   setCountIn: (beats: number) => void;
+  clickCounts: (marks: readonly CountMark[] | null) => void;
   click: () => void;
   position: () => number;
   leadCount: () => number | null;
@@ -91,6 +93,18 @@ const scheduleClick = (
   return { tone, endsAt: at + CLICK_SECONDS };
 };
 
+const sameMarks = (
+  left: readonly CountMark[] | null,
+  right: readonly CountMark[] | null,
+): boolean =>
+  left === right ||
+  (left !== null &&
+    right !== null &&
+    left.length === right.length &&
+    left.every(
+      (mark, index) => mark.seconds === right[index]?.seconds && mark.count === right[index]?.count,
+    ));
+
 const clampTo = (seconds: number, length: number): number => Math.min(Math.max(0, seconds), length);
 
 export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer => {
@@ -115,6 +129,7 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
     length,
     countInBeats: 0,
   };
+  let countClicks: readonly CountMark[] | null = null;
 
   const publish = (next: Partial<MixPlayerState>): void => {
     current = { ...current, ...next };
@@ -214,6 +229,20 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
     return counted;
   };
 
+  const countClicksIn = (audio: AudioContext, run: MixRun): MixClick[] =>
+    (countClicks ?? [])
+      .filter((mark) => mark.seconds >= run.from && mark.seconds < run.to)
+      .map((mark) => {
+        const first = mark.count === FIRST_COUNT;
+
+        return scheduleClick(
+          audio,
+          run.contextStart + (mark.seconds - run.from) / run.rate,
+          first,
+          first ? CLICK_PEAK_GAIN : SOFT_CLICK_PEAK_GAIN,
+        );
+      });
+
   const scheduleRun = (from: number, to: number, contextStart: number): MixRun => {
     const audio = sharedAudioContext();
     const run: MixRun = { contextStart, from, to, rate: current.rate };
@@ -226,6 +255,7 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
 
     const keptSince = audio.currentTime - FINISHED_RUN_GRACE_SECONDS;
     runs = [...runs.filter((kept) => runEndOf(kept) >= keptSince), run];
+    clicks = [...clicks.filter((click) => click.endsAt >= keptSince), ...countClicksIn(audio, run)];
     return run;
   };
 
@@ -352,6 +382,15 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
     },
     setCountIn: (beats) => {
       publish({ countInBeats: beats });
+    },
+    clickCounts: (marks) => {
+      if (sameMarks(countClicks, marks)) {
+        return;
+      }
+      countClicks = marks;
+      if (current.playing) {
+        startFrom(position(), false);
+      }
     },
     click: () => {
       const audio = sharedAudioContext();

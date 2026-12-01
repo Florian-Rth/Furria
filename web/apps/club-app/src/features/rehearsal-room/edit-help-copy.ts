@@ -49,7 +49,11 @@ export const EDIT_HELP = {
   },
   songs: {
     title: 'Songs',
-    text: 'Tippe einen Song in der Musikspur an, um ihn zuzuschneiden, an der Linie zu teilen, durch eine neue Datei zu ersetzen oder zu entfernen. Das Noten-Symbol links öffnet die Liste der Songs: Reihenfolge, Entfernen und Einfügen.',
+    text: 'Tippe einen Song in der Musikspur an, um ihn zuzuschneiden oder an der Linie zu teilen. „Takt“ öffnet seine Zählzeiten. Unter „Mehr“ benennst du ihn, ersetzt ihn durch eine neue Datei oder entfernst ihn. Das Noten-Symbol links öffnet die Liste der Songs: Reihenfolge, Entfernen und Einfügen.',
+  },
+  beat: {
+    title: 'Takt',
+    text: 'Die Zählzeiten eines Songs erkennt die App aus der Musik. Sitzen sie daneben, tippe den Song an und dann „Takt“. Dort sind die Zählzeiten immer zu sehen, und die Linie rastet auf jeden Schlag ein. „Klick“ lässt beim Abspielen jede Zählzeit hören, die 1 höher – so hörst du, ob sie passen. Stelle die Linie auf die echte 1 und tippe „Takt 1 setzen“, oder schiebe die 1 mit den Pfeilen um eine Zählzeit. Läuft der Takt später davon, stelle die Linie auf eine spätere 1 und tippe „Auch hier Takt 1“: Das Tempo passt sich an, die erste 1 bleibt. Unter „Mehr“ helfen „Halb so schnell“ und „Doppelt so schnell“, wenn doppelt oder halb so schnell gezählt wird; „Wie erkannt“ nimmt alles zurück. Das gilt für alle.',
   },
   add: {
     title: 'Song hinzufügen',
@@ -89,6 +93,10 @@ export const EDIT_HELP = {
   },
   more: {
     title: 'Verlauf und Einstellungen',
-    text: 'Die drei Punkte öffnen „Video hinzufügen“, den Verlauf mit allen gespeicherten Fassungen und die Einstellungen des Tanzes.',
+    text: 'Die drei Punkte öffnen „Auf Zählzeit einrasten“, „Video hinzufügen“, den Verlauf mit allen gespeicherten Fassungen und die Einstellungen des Tanzes.',
+  },
+  countSnap: {
+    title: 'Auf Zählzeit einrasten',
+    text: 'Unter den drei Punkten schaltest du „Auf Zählzeit einrasten“ ein. Dann zeigt die Musikspur jede Zählzeit, die „1“ jedes Achters kräftiger, und die Linie springt beim Loslassen und beim Anhalten auf die nächste Zählzeit. Das gilt nur auf diesem Gerät. Neue Schritte und ihre Enden rasten ohnehin immer auf die nächste Zählzeit ein, sofern die Musik Zählzeiten hat.',
   },
 } as const;

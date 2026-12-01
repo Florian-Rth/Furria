@@ -5,7 +5,7 @@ export const PRACTICE_HELP = {
   },
   line: {
     title: 'Schritt und Zählzeiten',
-    text: 'Die Zeile zeigt, welcher Schritt gerade läuft, und die Punkte zählen den Achter mit. Musik ohne Schritt läuft einfach weiter, nach dem letzten Schritt endet der Tanz.',
+    text: 'Die Zeile zeigt, welcher Schritt gerade läuft, und die Punkte zählen den Achter mit. Musik ohne Schritt oder Video läuft einfach weiter, bis die Musik zu Ende ist.',
   },
   strip: {
     title: 'Der ganze Tanz',
@@ -17,7 +17,7 @@ export const PRACTICE_HELP = {
   },
   more: {
     title: 'Mehr',
-    text: 'Die drei Punkte schalten das Spiegeln des Videos um und zeigen Video und Bühne im Vollbild.',
+    text: 'Über die drei Punkte spiegelst du Video und Bühne gemeinsam und öffnest das Vollbild.',
   },
   resume: {
     title: 'Weitermachen',

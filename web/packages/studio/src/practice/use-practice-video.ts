@@ -28,7 +28,7 @@ export const usePracticeVideo = (
   const { player } = playback;
   const ref = useRef<HTMLVideoElement>(null);
   const compact = useIsMobile();
-  const [mirrored, setMirrored] = useState(true);
+  const [mirrored, setMirrored] = useState(false);
   const videoId = usePlaybackSelection(player, (seconds) => videoAt(seconds)?.videoId ?? null);
   const video = studio.videos.find((candidate) => candidate.videoId === videoId) ?? null;
   const [shownId, setShownId] = useState(videoId);

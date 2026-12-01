@@ -92,8 +92,8 @@ const PERMISSION_COPY: Record<PermissionKey, RolePermissionCopy> = {
     line: 'Vorschläge der Gruppen aufnehmen, umformulieren oder ablehnen; die höchstens zehn Aussagen ordnen, umformulieren und löschen.',
   },
   [PERMISSION_KEYS.actsEditDances]: {
-    title: 'Probenräume aller Gruppen bearbeiten',
-    line: 'Im Probenraum jeder Gruppe, deren Gruppenart ihn hat, Tänze anlegen, bearbeiten und archivieren wie die Leitung der Gruppe: Name, Musik, Schritte, Aufstellungen, Videos, Plätze und wer mitbearbeitet.',
+    title: 'Übungsräume aller Gruppen bearbeiten',
+    line: 'Im Übungsraum jeder Gruppe, deren Gruppenart ihn hat, Tänze anlegen, bearbeiten und archivieren wie die Leitung der Gruppe: Name, Musik, Schritte, Aufstellungen, Videos, Plätze und wer mitbearbeitet.',
   },
   [PERMISSION_KEYS.beerListManage]: {
     title: 'Die Bierliste führen',

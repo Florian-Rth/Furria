@@ -95,12 +95,34 @@ export const spanSharesOf = <T extends TimelineSpan<number | string>>(
             ],
       );
 
-export const countSharesOf = (marks: readonly CountMark[], length: number): number[] =>
+export interface CountTick {
+  share: number;
+  first: boolean;
+}
+
+const MIN_COUNT_GAP_PX = 6;
+
+export const countTicksOf = (
+  marks: readonly CountMark[],
+  length: number,
+  pxPerSecond: number,
+): CountTick[] =>
   length <= 0
     ? []
     : marks
-        .filter((mark) => mark.count === FIRST_COUNT)
-        .map((mark) => shareOf(mark.seconds, length));
+        .filter((mark, index) => {
+          const previous = marks[index - 1];
+
+          return (
+            mark.count === FIRST_COUNT ||
+            previous === undefined ||
+            (mark.seconds - previous.seconds) * pxPerSecond >= MIN_COUNT_GAP_PX
+          );
+        })
+        .map((mark) => ({
+          share: shareOf(mark.seconds, length),
+          first: mark.count === FIRST_COUNT,
+        }));
 
 export const cutSharesOf = (segments: readonly MusicSegment[], length: number): number[] =>
   length <= 0 ? [] : segments.slice(1).map((segment) => shareOf(segment.timelineStart, length));

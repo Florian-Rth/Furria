@@ -168,6 +168,19 @@ export const mirroredOf = (point: StagePoint): StagePoint => ({
   backMetres: point.backMetres,
 });
 
+const mirroredFacingOf = (facingDegrees: number | null): number | null =>
+  facingDegrees === null ? null : (FULL_TURN_DEGREES - facingDegrees) % FULL_TURN_DEGREES;
+
+const mirroredKeyframeOf = (keyframe: TimedKeyframe): TimedKeyframe => ({
+  ...keyframe,
+  position: mirroredOf(keyframe.position),
+  bend: keyframe.bend === null ? null : mirroredOf(keyframe.bend),
+  facingDegrees: mirroredFacingOf(keyframe.facingDegrees),
+});
+
+export const mirroredPathsOf = (paths: readonly SpotPath[]): SpotPath[] =>
+  paths.map((path) => ({ ...path, keyframes: path.keyframes.map(mirroredKeyframeOf) }));
+
 export const formationAt = (
   paths: readonly SpotPath[],
   seconds: number,

@@ -22,6 +22,11 @@ const HALF = 0.5;
 const SCALE = '--kk-stage-metre';
 const PERCENT = 100;
 
+export const mirroredFrameOf = (frame: StageFrame): StageFrame => ({
+  ...frame,
+  left: 1 - frame.left - frame.width,
+});
+
 export const frameKeyOf = (frame: StageFrame): string =>
   [frame.left, frame.top, frame.width, frame.height].join(':');
 

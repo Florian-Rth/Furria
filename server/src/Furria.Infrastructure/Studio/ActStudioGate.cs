@@ -20,7 +20,7 @@ public sealed class ActStudioGate
         "Die Session dieses Auftritts ist vorbei, er bleibt so, wie er war.";
 
     public const string UnknownActMessage = "Diesen Auftritt gibt es nicht.";
-    public const string NoRehearsalRoomMessage = "Diesen Probenraum gibt es nicht.";
+    public const string NoRehearsalRoomMessage = "Diesen Übungsraum gibt es nicht.";
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;

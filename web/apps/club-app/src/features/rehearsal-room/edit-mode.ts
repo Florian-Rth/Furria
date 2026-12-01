@@ -6,6 +6,7 @@ import type { EditorRoutes, PictureRoute } from './hooks/use-rehearsal-editor';
 export type EditorMode =
   | { kind: 'crop'; crop: SongCrop<ActStudio> }
   | { kind: 'check'; video: StudioVideo }
+  | { kind: 'beat'; songId: number }
   | { kind: 'swap'; stepId: number }
   | { kind: 'picture'; picture: PictureRoute }
   | { kind: 'taps'; from: number | null }
@@ -21,6 +22,9 @@ export const editorModeOf = (
   }
   if (checked !== null) {
     return { kind: 'check', video: checked };
+  }
+  if (routes.beatSongId !== null) {
+    return { kind: 'beat', songId: routes.beatSongId };
   }
   if (routes.swapStepId !== null) {
     return { kind: 'swap', stepId: routes.swapStepId };

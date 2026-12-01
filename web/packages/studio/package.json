@@ -76,7 +76,6 @@
     "./RehearsalCueLive": "./src/rehearsal/RehearsalCueLive.tsx",
     "./practice-cue": "./src/rehearsal/practice-cue.ts",
     "./rehearsal-practice-copy": "./src/rehearsal/rehearsal-practice-copy.ts",
-    "./use-dance-end": "./src/rehearsal/use-dance-end.ts",
     "./use-practice-resume": "./src/rehearsal/use-practice-resume.ts",
     "./use-start-at-step": "./src/rehearsal/use-start-at-step.ts",
     "./RehearsalFormation": "./src/rehearsal/RehearsalFormation.tsx",

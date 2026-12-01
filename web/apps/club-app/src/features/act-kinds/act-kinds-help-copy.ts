@@ -23,7 +23,7 @@ export const ACT_KINDS_HELP_COPY = {
     title: 'Nicht hintereinander',
     text: 'Bei „Muss“ stehen zwei Auftritte dieser Art in keinem Ablauf direkt hintereinander, bei „Möglichst“ nur, wenn es nicht anders passt.',
     evening:
-      'Das gilt in jedem Ablauf. Für einen einzelnen Abend lässt es sich im Ablauf pausieren.',
+      'Das gilt in jedem Ablauf. Für einen einzelnen Abend setzt du es im Ablauf unter „Wünsche“ › „Für den ganzen Abend“ mit „Heute aus“ aus.',
   },
   editorName: {
     title: 'Name',

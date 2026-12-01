@@ -1,7 +1,7 @@
 import { KkTimeline } from '@furria/ui/KkTimeline';
 import type { FC } from 'react';
 import type { CountMark } from '../../../models/music-timeline';
-import { countSharesOf } from '../../timeline-geometry';
+import { countTicksOf } from '../../timeline-geometry';
 import { TimelineStrip } from '../layout/TimelineStrip';
 import { useTimeline } from '../logic/timeline-context';
 
@@ -10,13 +10,12 @@ interface TimelineCountsProps {
 }
 
 export const TimelineCounts: FC<TimelineCountsProps> = ({ marks }) => {
-  const { length } = useTimeline();
-
-  const shares = countSharesOf(marks, length);
+  const { length, centre } = useTimeline();
+  const ticks = countTicksOf(marks, length, centre.pxPerSecond);
 
   return (
     <TimelineStrip>
-      <KkTimeline.Counts shares={shares} />
+      <KkTimeline.Counts ticks={ticks} />
     </TimelineStrip>
   );
 };

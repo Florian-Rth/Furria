@@ -22,10 +22,10 @@ export const HUB_HELP_COPY = {
       'Mit „+ Training“ setzt du einen Termin an. Tag und Uhrzeit aus euren festen Zeiten sind schon eingetragen.',
   },
   dances: {
-    title: 'Probenraum',
-    text: 'Jeder Tanz dieser Session hat eine Zeile: dein Platz, wie viele Schritte und Videos es schon gibt. Antippen öffnet Üben und Schritte, das „i“ erklärt den Probenraum. Darunter liegen die Tänze früherer Sessionen.',
+    title: 'Übungsraum',
+    text: 'Jeder Tanz dieser Session hat eine Zeile: dein Platz, wie viele Schritte und Videos es schon gibt. Antippen öffnet Üben und Schritte, das „i“ erklärt den Übungsraum. Darunter liegen die Tänze früherer Sessionen.',
     manage:
-      'Mit „Neu anlegen“ legst du einen Tanz an und verteilst gleich die Plätze – tippe die Leute in Platz-Reihenfolge an.',
+      'Mit „Neu anlegen“ oder „Weiteren Tanz anlegen“ legst du einen Tanz an und verteilst gleich die Plätze – tippe die Leute in Platz-Reihenfolge an.',
   },
   people: {
     title: 'Wer dabei ist',

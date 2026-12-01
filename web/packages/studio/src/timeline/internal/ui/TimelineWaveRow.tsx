@@ -26,8 +26,8 @@ export const TimelineWaveRow: FC<TimelineWaveRowProps> = ({ wave }) => {
       <KkTimeline.Row row="wave" lane={TIMELINE_LANE.wave}>
         {songs}
       </KkTimeline.Row>
-      {countLines}
       <TimelineWave segments={segments} peaks={peaks} />
+      {countLines}
       {cutLines}
       {cut}
     </>

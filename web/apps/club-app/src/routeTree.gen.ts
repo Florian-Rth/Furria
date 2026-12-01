@@ -182,6 +182,7 @@ import { Route as AppActsActIdEditStepsStepIdWalkRouteImport } from './routes/_a
 import { Route as AppActsActIdEditStepsStepIdSwapRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.swap'
 import { Route as AppActsActIdEditStepsStepIdFormationRouteImport } from './routes/_app/acts_.$actId_.edit.steps.$stepId.formation'
 import { Route as AppActsActIdEditSongsSongIdCropRouteImport } from './routes/_app/acts_.$actId_.edit.songs_.$songId.crop'
+import { Route as AppActsActIdEditSongsSongIdBeatRouteImport } from './routes/_app/acts_.$actId_.edit.songs_.$songId.beat'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -1113,6 +1114,12 @@ const AppActsActIdEditSongsSongIdCropRoute =
     path: '/songs/$songId/crop',
     getParentRoute: () => AppActsActIdEditRoute,
   } as any)
+const AppActsActIdEditSongsSongIdBeatRoute =
+  AppActsActIdEditSongsSongIdBeatRouteImport.update({
+    id: '/songs_/$songId/beat',
+    path: '/songs/$songId/beat',
+    getParentRoute: () => AppActsActIdEditRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -1279,6 +1286,7 @@ export interface FileRoutesByFullPath {
   '/manage/persons/$personId/pauses/new': typeof AppManagePersonsPersonIdPausesNewRoute
   '/manage/persons/intakes/$intakeId/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/manage/persons/intakes/$intakeId/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
+  '/acts/$actId/edit/songs/$songId/beat': typeof AppActsActIdEditSongsSongIdBeatRoute
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
   '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
@@ -1448,6 +1456,7 @@ export interface FileRoutesByTo {
   '/manage/persons/$personId/pauses/new': typeof AppManagePersonsPersonIdPausesNewRoute
   '/manage/persons/intakes/$intakeId/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/manage/persons/intakes/$intakeId/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
+  '/acts/$actId/edit/songs/$songId/beat': typeof AppActsActIdEditSongsSongIdBeatRoute
   '/acts/$actId/edit/songs/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
   '/acts/$actId/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/acts/$actId/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
@@ -1624,6 +1633,7 @@ export interface FileRoutesById {
   '/_app/manage/persons_/$personId_/pauses/new': typeof AppManagePersonsPersonIdPausesNewRoute
   '/_app/manage/persons_/intakes_/$intakeId_/edit': typeof AppManagePersonsIntakesIntakeIdEditRoute
   '/_app/manage/persons_/intakes_/$intakeId_/review': typeof AppManagePersonsIntakesIntakeIdReviewRoute
+  '/_app/acts_/$actId_/edit/songs_/$songId/beat': typeof AppActsActIdEditSongsSongIdBeatRoute
   '/_app/acts_/$actId_/edit/songs_/$songId/crop': typeof AppActsActIdEditSongsSongIdCropRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/formation': typeof AppActsActIdEditStepsStepIdFormationRoute
   '/_app/acts_/$actId_/edit/steps/$stepId/swap': typeof AppActsActIdEditStepsStepIdSwapRoute
@@ -1798,6 +1808,7 @@ export interface FileRouteTypes {
     | '/manage/persons/$personId/pauses/new'
     | '/manage/persons/intakes/$intakeId/edit'
     | '/manage/persons/intakes/$intakeId/review'
+    | '/acts/$actId/edit/songs/$songId/beat'
     | '/acts/$actId/edit/songs/$songId/crop'
     | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
@@ -1967,6 +1978,7 @@ export interface FileRouteTypes {
     | '/manage/persons/$personId/pauses/new'
     | '/manage/persons/intakes/$intakeId/edit'
     | '/manage/persons/intakes/$intakeId/review'
+    | '/acts/$actId/edit/songs/$songId/beat'
     | '/acts/$actId/edit/songs/$songId/crop'
     | '/acts/$actId/edit/steps/$stepId/formation'
     | '/acts/$actId/edit/steps/$stepId/swap'
@@ -2142,6 +2154,7 @@ export interface FileRouteTypes {
     | '/_app/manage/persons_/$personId_/pauses/new'
     | '/_app/manage/persons_/intakes_/$intakeId_/edit'
     | '/_app/manage/persons_/intakes_/$intakeId_/review'
+    | '/_app/acts_/$actId_/edit/songs_/$songId/beat'
     | '/_app/acts_/$actId_/edit/songs_/$songId/crop'
     | '/_app/acts_/$actId_/edit/steps/$stepId/formation'
     | '/_app/acts_/$actId_/edit/steps/$stepId/swap'
@@ -3378,6 +3391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActsActIdEditSongsSongIdCropRouteImport
       parentRoute: typeof AppActsActIdEditRoute
     }
+    '/_app/acts_/$actId_/edit/songs_/$songId/beat': {
+      id: '/_app/acts_/$actId_/edit/songs_/$songId/beat'
+      path: '/songs/$songId/beat'
+      fullPath: '/acts/$actId/edit/songs/$songId/beat'
+      preLoaderRoute: typeof AppActsActIdEditSongsSongIdBeatRouteImport
+      parentRoute: typeof AppActsActIdEditRoute
+    }
   }
 }
 
@@ -3496,6 +3516,7 @@ interface AppActsActIdEditRouteChildren {
   AppActsActIdEditEndWalkRoute: typeof AppActsActIdEditEndWalkRoute
   AppActsActIdEditEndWayRoute: typeof AppActsActIdEditEndWayRoute
   AppActsActIdEditStepsNewRoute: typeof AppActsActIdEditStepsNewRoute
+  AppActsActIdEditSongsSongIdBeatRoute: typeof AppActsActIdEditSongsSongIdBeatRoute
   AppActsActIdEditSongsSongIdCropRoute: typeof AppActsActIdEditSongsSongIdCropRoute
   AppActsActIdEditStepsStepIdFormationRoute: typeof AppActsActIdEditStepsStepIdFormationRoute
   AppActsActIdEditStepsStepIdSwapRoute: typeof AppActsActIdEditStepsStepIdSwapRoute
@@ -3512,6 +3533,7 @@ const AppActsActIdEditRouteChildren: AppActsActIdEditRouteChildren = {
   AppActsActIdEditEndWalkRoute: AppActsActIdEditEndWalkRoute,
   AppActsActIdEditEndWayRoute: AppActsActIdEditEndWayRoute,
   AppActsActIdEditStepsNewRoute: AppActsActIdEditStepsNewRoute,
+  AppActsActIdEditSongsSongIdBeatRoute: AppActsActIdEditSongsSongIdBeatRoute,
   AppActsActIdEditSongsSongIdCropRoute: AppActsActIdEditSongsSongIdCropRoute,
   AppActsActIdEditStepsStepIdFormationRoute:
     AppActsActIdEditStepsStepIdFormationRoute,

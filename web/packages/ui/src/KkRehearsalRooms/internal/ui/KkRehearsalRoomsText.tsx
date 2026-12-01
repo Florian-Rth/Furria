@@ -31,7 +31,7 @@ export const KkRehearsalRoomsText: FC<KkRehearsalRoomsTextProps> = ({
 }) => {
   const badgeChip =
     badge === undefined ? null : (
-      <KkChip tone="blue" size="small">
+      <KkChip tone="blue" size="small" sx={{ verticalAlign: 'middle' }}>
         {badge}
       </KkChip>
     );
@@ -65,10 +65,12 @@ export const KkRehearsalRoomsText: FC<KkRehearsalRoomsTextProps> = ({
 
   return (
     <Stack component="span" sx={{ flexGrow: 1, minWidth: 0, gap: 0.25 }}>
-      <Stack component="span" direction="row" sx={{ alignItems: 'center', gap: 1 }}>
-        <KkEyebrow tone="muted">{eyebrow}</KkEyebrow>
+      <Box component="span" sx={{ display: 'block', minWidth: 0 }}>
+        <KkEyebrow tone="muted" sx={{ display: 'inline', mr: 1 }}>
+          {eyebrow}
+        </KkEyebrow>
         {badgeChip}
-      </Stack>
+      </Box>
       <Typography
         component="span"
         variant={NAME_VARIANTS[size]}

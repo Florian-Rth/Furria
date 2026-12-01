@@ -2,7 +2,7 @@ import type { GroupTool } from './schemas';
 import { GROUP_TOOLS } from './schemas';
 
 export const GROUP_TOOL_LABELS: Record<GroupTool, string> = {
-  rehearsalRoom: 'Probenraum',
+  rehearsalRoom: 'Übungsraum',
 };
 
 const NO_TOOLS_LINE = 'Keine';

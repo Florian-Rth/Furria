@@ -9,6 +9,18 @@ import type { KkStageInkDensity, KkStageInkFrontEdge } from '../../stage-ink-den
 import { SMALL_FIELD } from '../../stage-ink-density';
 
 const VEIL = '16%';
+const FRONT_AT_TOP_TURN = 'rotate(180deg)';
+const MIRROR_FLIP = 'scaleX(-1)';
+const UNTURNED = 'none';
+
+const artworkTurnOf = (front: KkStageInkFrontEdge, mirrored: boolean): string => {
+  const turns = [
+    ...(front === 'top' ? [FRONT_AT_TOP_TURN] : []),
+    ...(mirrored ? [MIRROR_FLIP] : []),
+  ];
+
+  return turns.length === 0 ? UNTURNED : turns.join(' ');
+};
 
 const palette = (theme: Theme) => (theme.vars ?? theme).palette;
 
@@ -32,6 +44,7 @@ interface KkStageInkPlaneProps {
   front: KkStageInkFrontEdge;
   artworkSvg: string | null;
   centre: boolean;
+  mirrored?: boolean;
 }
 
 export const KkStageInkPlane: FC<KkStageInkPlaneProps> = ({
@@ -39,9 +52,10 @@ export const KkStageInkPlane: FC<KkStageInkPlaneProps> = ({
   front,
   artworkSvg,
   centre,
+  mirrored = false,
 }) => {
   const source = density === 'full' ? stretchedSvgSourceOf(artworkSvg) : null;
-  const turned = front === 'top' ? 'rotate(180deg)' : 'none';
+  const turned = artworkTurnOf(front, mirrored);
   const artwork =
     source === null ? null : (
       <KkPhoto

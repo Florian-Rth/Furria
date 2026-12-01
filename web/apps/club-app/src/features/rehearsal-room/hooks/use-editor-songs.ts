@@ -1,3 +1,4 @@
+import { barOneAtOf, tempoThroughOf } from '@furria/studio/music-timeline';
 import { songReturnOf } from '@furria/studio/song-return';
 import { splitPointOf } from '@furria/studio/studio-cuts';
 import { songSettingsOf } from '@furria/studio/studio-music';
@@ -41,6 +42,7 @@ export interface EditorSongs {
   busy: boolean;
   split: () => void;
   crop: () => void;
+  beat: () => void;
   remove: () => void;
   rows: readonly SongListRow[];
 }
@@ -60,6 +62,29 @@ export const splitAtOf = (chainSong: ChainSong | null, seconds: number): number 
     : null;
 };
 
+const songSecondsAtOf = (chainSong: ChainSong | null, seconds: number): number | null => {
+  if (chainSong === null) {
+    return null;
+  }
+
+  const { segment } = chainSong;
+  const inside = seconds >= segment.timelineStart && seconds <= segment.timelineEnd;
+
+  return inside ? segment.sourceStart + (seconds - segment.timelineStart) : null;
+};
+
+export const barOneOf = (chainSong: ChainSong | null, seconds: number): number | null => {
+  const at = songSecondsAtOf(chainSong, seconds);
+
+  return chainSong === null || at === null ? null : barOneAtOf(chainSong.song, at);
+};
+
+export const tempoThroughLineOf = (chainSong: ChainSong | null, seconds: number): number | null => {
+  const at = songSecondsAtOf(chainSong, seconds);
+
+  return chainSong === null || at === null ? null : tempoThroughOf(chainSong.song, at);
+};
+
 const movedOf = (order: readonly number[], index: number, direction: MoveDirection): number[] => {
   const moved = [...order];
   const target = index + direction;
@@ -77,6 +102,7 @@ const movedOf = (order: readonly number[], index: number, direction: MoveDirecti
 export const useEditorSongs = (
   screen: EditorScreen,
   openCrop: (songId: number) => void,
+  openBeat: (songId: number) => void,
   onInsert: (beforeSongId: number | null) => void,
 ): EditorSongs => {
   const { full, playback, undo, writes } = screen;
@@ -85,6 +111,7 @@ export const useEditorSongs = (
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = chain.find((chainSong) => chainSong.song.songId === selectedId) ?? null;
   const busy = [
+    writes.cut,
     writes.split,
     writes.unsplit,
     writes.order,
@@ -184,6 +211,11 @@ export const useEditorSongs = (
       }
       undo.clear();
       openCrop(selected.song.songId);
+    },
+    beat: () => {
+      if (selected !== null) {
+        openBeat(selected.song.songId);
+      }
     },
     remove: () => {
       if (selected !== null) {

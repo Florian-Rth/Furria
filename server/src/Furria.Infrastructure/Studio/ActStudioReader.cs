@@ -96,6 +96,8 @@ public sealed class ActStudioReader
                     .EndSeconds,
                 FirstBeatSeconds = row.FirstBeatSeconds ?? row.AnalysedFirstBeat,
                 TempoBpm = row.TempoBpm ?? row.AnalysedTempo,
+                AnalysedFirstBeatSeconds = row.AnalysedFirstBeat,
+                AnalysedTempoBpm = row.AnalysedTempo,
                 State = row.State,
                 DurationSeconds = row.DurationSeconds,
                 FileName = row.OriginalFileName,

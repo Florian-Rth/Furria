@@ -96,6 +96,8 @@ type StudioSongSchema = z.ZodObject<{
   endSeconds: z.ZodNumber;
   firstBeatSeconds: z.ZodNullable<z.ZodNumber>;
   tempoBpm: z.ZodNullable<z.ZodNumber>;
+  analysedFirstBeatSeconds: z.ZodNullable<z.ZodNumber>;
+  analysedTempoBpm: z.ZodNullable<z.ZodNumber>;
   state: typeof MediaItemStateSchema;
   durationSeconds: z.ZodNullable<z.ZodNumber>;
   fileName: z.ZodString;
@@ -168,6 +170,8 @@ export const createStudioSchemas = ({
     endSeconds: z.number(),
     firstBeatSeconds: z.number().nullable(),
     tempoBpm: z.number().nullable(),
+    analysedFirstBeatSeconds: z.number().nullable(),
+    analysedTempoBpm: z.number().nullable(),
     state: MediaItemStateSchema,
     durationSeconds: z.number().nullable(),
     fileName: z.string(),

@@ -26,14 +26,37 @@ export const NAME_CANCEL = 'Abbrechen';
 export const SONGS_CLOSE = 'Songs schließen';
 export const VIDEOS_CLOSE = 'Videos schließen';
 export const HISTORY_TITLE = 'Verlauf';
+export const COUNT_SNAP_LABEL = 'Auf Zählzeit einrasten';
 export const SONGS_TITLE = 'Songs';
 export const SONGS_OPEN_LABEL = 'Songs ordnen';
 export const NO_MUSIC = 'Noch keine Musik';
 export const NO_STEP_HERE = 'noch ohne Schritt';
 export const WITHOUT_STEPS = 'ohne Schritte';
 export const UNSELECT_SONG = 'Auswahl aufheben';
+export const SONG_MORE = 'Mehr zum Song';
+export const SONG_MORE_TITLE = 'Song';
 export const CROP = 'Zuschneiden';
 export const SPLIT = 'Teilen';
+export const BEAT = 'Takt';
+export const BEAT_CLOSE = 'Takt schließen';
+export const BEAT_MORE = 'Mehr zum Takt';
+export const BEAT_MORE_TITLE = 'Tempo';
+export const BAR_ONE_HERE = 'Takt 1 setzen';
+export const BAR_ONE = 'Takt 1';
+export const BAR_ONE_EARLIER = 'Takt 1 eine Zählzeit früher';
+export const BAR_ONE_LATER = 'Takt 1 eine Zählzeit später';
+export const TEMPO_HERE = 'Auch hier Takt 1';
+export const COUNT_CLICK = 'Klick';
+export const TEMPO_HALF = 'Halb so schnell';
+export const TEMPO_DOUBLE = 'Doppelt so schnell';
+export const AS_DETECTED = 'Wie erkannt';
+export const NO_BEAT = 'Keine Zählzeiten erkannt';
+const TEMPO_FORMAT = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+
+export const beatFactOf = (tempoBpm: number, byHand: boolean): string =>
+  `${TEMPO_FORMAT.format(tempoBpm)} BPM · ${byHand ? 'von Hand' : 'erkannt'}`;
+
+export const beatTitleOf = (name: string): string => `Takt · ${name}`;
 export const START_HERE = 'Anfang hier';
 export const END_HERE = 'Ende hier';
 export const DONE = 'Fertig';
@@ -175,6 +198,12 @@ export const songCroppedOf = (number: number, lengthChange: number): string => {
 };
 
 export const songSplitOf = (number: number): string => `Song ${number} geteilt`;
+
+export const barOneMovedOf = (number: number): string => `Takt 1 in Song ${number} gesetzt`;
+
+export const tempoChangedOf = (number: number): string => `Tempo von Song ${number} geändert`;
+
+export const beatDetectedOf = (number: number): string => `Song ${number} wieder wie erkannt`;
 
 export const SONGS_REORDERED = 'Reihenfolge der Songs geändert';
 

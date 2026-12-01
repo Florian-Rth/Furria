@@ -1,6 +1,6 @@
 import type { SaveStatus } from '@furria/studio/autosave';
 import type { HistoryRecord } from '@furria/studio/edit-history';
-import { musicSegmentsOf } from '@furria/studio/music-timeline';
+import { beatSecondsOf, musicSegmentsOf, nearestBeatOf } from '@furria/studio/music-timeline';
 import { lineVideoOf } from '@furria/studio/practice-controls';
 import { playerKeyActionsOf } from '@furria/studio/practice-key-actions';
 import type { SongCrop } from '@furria/studio/song-crop';
@@ -25,6 +25,7 @@ import type { ActStudio } from '@/features/acts/schemas';
 import type { CastPerson } from '@/features/running-order/schemas';
 import type { LooseStepWrites, SongWrites, VideoWrites } from '../api';
 import { useLooseStepWrites, useSongWrites, useVideoWrites } from '../api';
+import { useCountSnap } from './use-count-snap';
 import type { EditorUndo } from './use-editor-undo';
 import { useEditorUndo } from './use-editor-undo';
 import type { EditorRoutes, EditorSource } from './use-rehearsal-editor';
@@ -42,6 +43,23 @@ export interface EditorEdits {
   newLocalId: () => number;
 }
 
+export type CountSnapping = (seconds: number) => number;
+
+const pausingOnCount = (
+  practice: Practice,
+  playback: StudioPlayback,
+  snap: CountSnapping,
+): Practice => ({
+  ...practice,
+  toggle: () => {
+    const wasPlaying = playback.player.state().playing;
+    practice.toggle();
+    if (wasPlaying) {
+      practice.seekTo(snap(playback.player.position()));
+    }
+  },
+});
+
 export interface EditorScreen {
   actId: number;
   title: string;
@@ -52,6 +70,7 @@ export interface EditorScreen {
   cast: readonly CastPerson[];
   playback: StudioPlayback;
   practice: Practice;
+  snap: CountSnapping | null;
   video: PracticeVideo;
   save: EditorSave;
   undo: EditorUndo;
@@ -78,7 +97,13 @@ export const useEditorScreen = (
   const studio = crop?.studio ?? full;
   const peaksByItem = useAudioPeaks(musicSegmentsOf(studio));
   const playback = useStudioPlayback(studio, viewerId, peaksByItem);
-  const practice = usePractice(playback);
+  const countSnap = useCountSnap();
+  const played = usePractice(playback);
+  const snap: CountSnapping | null =
+    countSnap.on || routes.beatSongId !== null
+      ? (seconds) => nearestBeatOf(beatSecondsOf(playback.segments), seconds)
+      : null;
+  const practice = snap === null ? played : pausingOnCount(played, playback, snap);
   const video = usePracticeVideo(studio, playback, (seconds) =>
     lineVideoOf(studio.videos, playback.steps, seconds),
   );
@@ -101,6 +126,7 @@ export const useEditorScreen = (
     cast,
     playback,
     practice,
+    snap,
     video,
     save: { status: controls.status ?? 'saved', retry: controls.retry },
     undo,
