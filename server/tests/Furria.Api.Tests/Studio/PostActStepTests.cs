@@ -1,8 +1,10 @@
 using System.Net;
+using Furria.Core.RunningOrders;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
+using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
 using static Furria.Api.Tests.Studio.StudioSeeds;
 using static Furria.Api.Tests.Studio.StudioSteps;
 
@@ -26,6 +28,25 @@ public sealed class PostActStepTests : IClassFixture<ApiTestFixture>
         await SongOfAsync(_fixture, admin, actId, 180, ct);
 
         return (admin, actId);
+    }
+
+    [Fact]
+    public async Task Should_ReturnNotFound_When_TheActsGroupHasNoRehearsalRoom()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var actId = await CreateActAsync(
+            planner,
+            "Elferratstanz",
+            ctx.Groups.Groups.IdOf(Elferrat),
+            ActKind.Dance
+        );
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+
+        var response = await PostStepAsync(clara, actId, 0, 20);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]

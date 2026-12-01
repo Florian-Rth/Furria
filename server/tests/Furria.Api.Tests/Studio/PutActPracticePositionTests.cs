@@ -89,6 +89,23 @@ public sealed class PutActPracticePositionTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_ReturnNotFound_When_TheRehearsalRoomWasSwitchedOff()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var dance = await DanceAsync(ct);
+        var anna = await dance.Ctx.Identity.ClientForAsync(Anna, ct);
+        await SwitchRehearsalRoomAsync(dance.Ctx, on: false, ct);
+
+        var response = await SavePositionAsync(anna, dance.ActId, dance.StepIds[1]);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        await dance
+            .Ctx.Expected.PracticePosition(dance.PersonIdOf(Anna), dance.ActId)
+            .ToNotExist()
+            .AssertAsync(ct);
+    }
+
+    [Fact]
     public async Task Should_RefuseTheStep_When_ItBelongsToAnotherDance()
     {
         var ct = TestContext.Current.CancellationToken;

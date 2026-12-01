@@ -3,6 +3,7 @@ using FastEndpoints;
 using Furria.Api.Endpoints.Groups;
 using Furria.Api.Tests.Media;
 using Furria.Core.GroupMatcher;
+using Furria.Core.Groups;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -31,6 +32,39 @@ public sealed class GetGroupByIdTests : IClassFixture<ApiTestFixture>
         client.GETAsync<GetGroupById, GetGroupByIdRequest, GetGroupByIdResponse>(
             new GetGroupByIdRequest { GroupId = groupId }
         );
+
+    [Fact]
+    public async Task Should_SayWhichGroupsHaveARehearsalRoom_When_TheirKindCarriesIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                builder
+                    .Identity(identity =>
+                        identity
+                            .AddAccount("anna")
+                            .AddMembership("anna-first", "anna", JoinedIn2017)
+                    )
+                    .Groups(groups =>
+                        groups
+                            .AddGroupKind("tanz", "Tanz", tools: [GroupTool.RehearsalRoom])
+                            .AddGroupKind("rede", "Büttenrede")
+                            .AddGroup("tanzgarde", "Tanzgarde", groupKindAlias: "tanz")
+                            .AddGroup("redner", "Redner", groupKindAlias: "rede")
+                            .AddGroup("ohne-art", "Ohne Art")
+                    ),
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync("anna", ct);
+
+        var rooms = new List<bool>();
+        foreach (var group in new[] { "tanzgarde", "redner", "ohne-art" })
+            rooms.Add(
+                (await ReadHubAsync(client, ctx.Groups.Groups.IdOf(group))).Result.HasRehearsalRoom
+            );
+
+        Assert.Equal([true, false, false], rooms);
+    }
 
     [Fact]
     public async Task Should_CountOpenAndChangedStatements_When_TheGroupAdminReadsHerHub()

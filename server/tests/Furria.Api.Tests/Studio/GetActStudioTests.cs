@@ -1,11 +1,13 @@
 using System.Net;
 using FastEndpoints;
 using Furria.Api.Endpoints.Acts;
+using Furria.Core.RunningOrders;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
+using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
 using static Furria.Api.Tests.Studio.StudioSeeds;
 using static Furria.Api.Tests.Studio.StudioSteps;
 
@@ -19,6 +21,69 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
     public GetActStudioTests(ApiTestFixture fixture)
     {
         _fixture = fixture;
+    }
+
+    [Fact]
+    public async Task Should_ReturnNotFound_When_TheActsGroupHasNoRehearsalRoom()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var actId = await CreateActAsync(
+            planner,
+            "Elferratstanz",
+            ctx.Groups.Groups.IdOf(Elferrat),
+            ActKind.Dance
+        );
+
+        var response = await StudioResponseOfAsync(planner, actId);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_KeepTheStudio_When_TheRehearsalRoomIsSwitchedOffAndOnAgain()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        await SongOfAsync(_fixture, admin, actId, 60, ct);
+        await CreateStepAsync(admin, actId, 0, 20);
+        await SwitchRehearsalRoomAsync(ctx, on: false, ct);
+        var hidden = await StudioResponseOfAsync(admin, actId);
+        await SwitchRehearsalRoomAsync(ctx, on: true, ct);
+
+        var studio = await StudioOfAsync(admin, actId);
+
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        Assert.Single(studio.Studio!.Steps);
+        Assert.True(studio.Act.HasRehearsalRoom);
+    }
+
+    [Fact]
+    public async Task Should_ReturnNotFound_When_TheGroupMovedToAKindWithoutRehearsalRoom()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+            {
+                GardeWithDancers(_fixture.Today)(builder);
+                builder.Groups(groups => groups.AddGroupKind("rede", "Büttenrede"));
+            },
+            ct
+        );
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        await MoveGroupToKindAsync(
+            admin,
+            ctx.Groups.Groups.IdOf(Garde),
+            ctx.Groups.GroupKinds.IdOf("rede")
+        );
+
+        var response = await StudioResponseOfAsync(admin, actId);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]

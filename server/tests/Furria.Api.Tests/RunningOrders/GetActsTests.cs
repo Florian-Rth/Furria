@@ -8,6 +8,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
+using static Furria.Api.Tests.Studio.StudioSeeds;
 
 namespace Furria.Api.Tests.RunningOrders;
 
@@ -47,6 +48,50 @@ public sealed class GetActsTests : IClassFixture<ApiTestFixture>
             [(RunningOrderRuleKind.Early, RuleStrength.Prefer)],
             act.Wishes.Select(wish => (wish.Kind, wish.Strength))
         );
+    }
+
+    [Fact]
+    public async Task Should_SayWhichActsHaveARehearsalRoom_When_ThePlannerListsThem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGardeAdmin(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde), ActKind.Dance);
+        await CreateActAsync(
+            client,
+            "Elferratstanz",
+            ctx.Groups.Groups.IdOf(Elferrat),
+            ActKind.Dance
+        );
+        await CreateActAsync(client, "Einmarsch", kind: ActKind.Point);
+
+        var (_, result) = await client.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
+
+        Assert.Equal(
+            [("Einmarsch", false), ("Elferratstanz", false), ("Gardetanz", true)],
+            result.Acts.Select(act => (act.Name, act.HasRehearsalRoom))
+        );
+    }
+
+    [Fact]
+    public async Task Should_ShowTheActsOfGroupsWithARehearsalRoom_When_TheViewerMayEditEveryGroupsDances()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        await CreateActAsync(planner, "Büttenrede", ctx.Groups.Groups.IdOf(Garde), ActKind.Speech);
+        await CreateActAsync(
+            planner,
+            "Elferratstanz",
+            ctx.Groups.Groups.IdOf(Elferrat),
+            ActKind.Dance
+        );
+        await CreateActAsync(planner, "Einmarsch", kind: ActKind.Point);
+        var clara = await ctx.Identity.ClientForAsync(Clara, ct);
+
+        var (_, result) = await clara.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
+
+        Assert.Equal(["Büttenrede"], result.Acts.Select(act => act.Name));
     }
 
     [Fact]

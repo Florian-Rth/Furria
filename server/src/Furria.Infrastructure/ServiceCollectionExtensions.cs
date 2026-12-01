@@ -109,6 +109,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<GroupMatcherService>();
         services.AddScoped<StatementPoolService>();
         services.AddScoped<GroupKindService>();
+        services.AddScoped<GroupTools>();
         services.AddScoped<UsualTrainingService>();
         services.AddScoped<RoleService>();
         services.AddScoped<RunningBoardSeats>();

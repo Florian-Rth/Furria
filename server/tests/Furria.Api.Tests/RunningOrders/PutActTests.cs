@@ -176,18 +176,18 @@ public sealed class PutActTests : IClassFixture<ApiTestFixture>
     }
 
     [Theory]
-    [InlineData(ActKind.Dance, HttpStatusCode.NoContent)]
-    [InlineData(ActKind.Speech, HttpStatusCode.Forbidden)]
-    public async Task Should_EditItOnlyAsADance_When_TheEditorMayEditEveryGroupsDances(
-        ActKind kind,
+    [InlineData(Garde, HttpStatusCode.NoContent)]
+    [InlineData(Elferrat, HttpStatusCode.Forbidden)]
+    public async Task Should_EditOnlyActsOfGroupsWithARehearsalRoom_When_TheEditorMayEditEveryGroupsDances(
+        string groupAlias,
         HttpStatusCode expected
     )
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
-        var gardeId = ctx.Groups.Groups.IdOf(Garde);
-        var actId = await CreateActAsync(planner, "Gardetanz", gardeId, ActKind.Dance);
+        var groupId = ctx.Groups.Groups.IdOf(groupAlias);
+        var actId = await CreateActAsync(planner, "Gardetanz", groupId, ActKind.Dance);
         var clara = await ctx.Identity.ClientForAsync(Clara, ct);
 
         var response = await clara.PUTAsync<PutAct, PutActRequest>(
@@ -195,8 +195,8 @@ public sealed class PutActTests : IClassFixture<ApiTestFixture>
             {
                 ActId = actId,
                 Name = "Marsch",
-                GroupId = gardeId,
-                Kind = kind,
+                GroupId = groupId,
+                Kind = ActKind.Speech,
                 SessionYear = null,
                 Wishes = [],
             }

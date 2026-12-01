@@ -1,5 +1,4 @@
 using System.Diagnostics.Contracts;
-using Furria.Core.RunningOrders;
 
 namespace Furria.Application.RunningOrders;
 
@@ -28,8 +27,15 @@ public sealed class ActScope
         GroupIds is null
         || (
             place.GroupId is { } groupId
-            && (GroupIds.Contains(groupId) || (EveryGroupsDances && place.Kind == ActKind.Dance))
+            && (GroupIds.Contains(groupId) || (EveryGroupsDances && place.HasRehearsalRoom))
         );
+
+    [Pure]
+    public bool DependsOnRehearsalRoom(int? groupId) =>
+        GroupIds is { } groupIds
+        && EveryGroupsDances
+        && groupId is { } id
+        && !groupIds.Contains(id);
 
     [Pure]
     public bool AllowsEditing(ActPlace current, ActPlace edited) =>

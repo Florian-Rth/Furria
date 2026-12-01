@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Acts;
+using Furria.Api.Endpoints.Groups;
 using Furria.Api.Tests.Media;
+using Furria.Core.Groups;
 using Furria.Core.RunningOrders;
 using Furria.Core.Studio;
 using Furria.Tests.Common.Builder;
@@ -27,6 +29,55 @@ internal static class StudioSteps
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
 
         return await CreateActAsync(admin, name, ctx.Groups.Groups.IdOf(Garde), ActKind.Dance);
+    }
+
+    internal static async Task<HttpResponseMessage> StudioResponseOfAsync(
+        HttpClient client,
+        int actId
+    ) =>
+        (
+            await client.GETAsync<GetActStudio, GetActStudioRequest, GetActStudioResponse>(
+                new() { ActId = actId }
+            )
+        ).Response;
+
+    internal static async Task SwitchRehearsalRoomAsync(
+        SeededContext ctx,
+        bool on,
+        CancellationToken ct
+    )
+    {
+        var manager = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var response = await manager.PUTAsync<PutGroupKind, PutGroupKindRequest>(
+            new()
+            {
+                GroupKindId = ctx.Groups.GroupKinds.IdOf(DanceKind),
+                Name = "Tanz",
+                Tools = on ? [GroupTool.RehearsalRoom] : [],
+            }
+        );
+        response.EnsureSuccessStatusCode();
+    }
+
+    internal static async Task MoveGroupToKindAsync(
+        HttpClient groupAdmin,
+        int groupId,
+        int groupKindId
+    )
+    {
+        var response = await groupAdmin.PUTAsync<PutGroupInfo, PutGroupInfoRequest>(
+            new()
+            {
+                GroupId = groupId,
+                Description = "",
+                IsRecruiting = false,
+                GroupKindId = groupKindId,
+                FoundedYear = null,
+                Tone = null,
+                Icon = null,
+            }
+        );
+        response.EnsureSuccessStatusCode();
     }
 
     internal static async Task<GetActStudioResponse> StudioOfAsync(HttpClient client, int actId)

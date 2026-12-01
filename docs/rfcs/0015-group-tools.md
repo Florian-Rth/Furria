@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: in progress — phase 1 done, phase 2 next
+status: in progress — phases 1–2 done, phase 3 next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -154,18 +154,21 @@ Goal: group kinds store and serve their tools.
 - [x] Test builders/seeds: kinds with tools (`GroupSeedBuilder`, expectations)
 - [x] Integration tests: kind endpoints, migration rule
 
-### Phase 2 — The Probenraum follows the Werkzeug (backend)
+### Phase 2 — The Probenraum follows the Werkzeug (backend) ✅
 Goal: the server gates every Probenraum surface on the tool.
-- [ ] `GroupTools` query helper ("has group *g* tool *t*") for every gate
-- [ ] `ActStudioGate`: studio reads/writes and practice position 404 without the tool
-- [ ] `groups/{id}/dances`, `acts/mine`, `ActScope`/`ShownIn`/`WithinScope` follow the tool, not `ActKind.Dance`
-- [ ] `hasRehearsalRoom` on group hub, catalogue acts, studio read model
-- [ ] Studio fixtures seed a Probenraum kind; tests: tool off hides and keeps, on brings back, group moved
+- [x] `GroupTools` query helper ("has group *g* tool *t*") for every gate
+- [x] `ActStudioGate`: studio reads/writes and practice position 404 without the tool (an act without
+  a group has no Probenraum; the 404 carries no body, like every 404)
+- [x] `groups/{id}/dances`, `acts/mine`, `ActScope`/`ShownIn`/`WithinScope` follow the tool, not `ActKind.Dance`
+  (a Probenraum group's dances are all its acts with a session, whatever their kind)
+- [x] `hasRehearsalRoom` on group hub, catalogue acts, studio read model
+- [x] Studio fixtures seed a Probenraum kind; tests: tool off hides and keeps, on brings back, group moved
 
 ### Phase 3 — Werkzeuge in the club app
 Goal: Florian switches the Probenraum per Gruppenart; no entry point without it.
 - [ ] Schemas + requests for `tools`; `GroupKindEditor` *Werkzeuge* switch rows; `GroupKindPage` row
-- [ ] Group hub panel (`toHubDancesAccess`), act pane/page links on `hasRehearsalRoom`
+- [ ] Group hub panel (`toHubDancesAccess`), act pane/page links on `hasRehearsalRoom`; the
+  `groupDances` read also refreshes on `group` (a group moved to another kind)
 - [ ] Rollen copy *Probenräume aller Gruppen bearbeiten*; help sheets (Gruppenart, group hub)
 - [ ] Browser check on the dev DB (prod copy, never prod): Büttenrede hub without Probenraum, switch on/off round trip
 

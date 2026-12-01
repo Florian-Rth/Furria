@@ -20,6 +20,8 @@ public sealed record ActSummaryDto
 
     public required ActGroupDto? Group { get; init; }
 
+    public required bool HasRehearsalRoom { get; init; }
+
     public required bool Archived { get; init; }
 
     public required IReadOnlyList<CastPersonDto> Cast { get; init; }
@@ -36,6 +38,7 @@ public sealed record ActSummaryDto
             SessionYear = act.SessionYear,
             Closed = act.IsClosed,
             Group = ActGroupDto.From(act.Group),
+            HasRehearsalRoom = act.HasRehearsalRoom,
             Archived = act.IsArchived,
             Cast = [.. act.Cast.Select(CastPersonDto.From)],
             Wishes = [.. act.Wishes.Select(ActWishDto.From)],

@@ -20,6 +20,7 @@ public sealed class ActStudioGate
         "Die Session dieses Auftritts ist vorbei, er bleibt so, wie er war.";
 
     public const string UnknownActMessage = "Diesen Auftritt gibt es nicht.";
+    public const string NoRehearsalRoomMessage = "Diesen Probenraum gibt es nicht.";
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
@@ -39,10 +40,16 @@ public sealed class ActStudioGate
         _timeProvider = timeProvider;
     }
 
-    public async Task<ActSummary?> ActAsync(int actId, CancellationToken ct) =>
-        (
+    public async Task<Result<ActSummary>> StudioActAsync(int actId, CancellationToken ct)
+    {
+        var act = (
             await _catalogue.ActsOnAsync(act => act.Id == actId, ClubClock.Today(_timeProvider), ct)
         ).SingleOrDefault();
+
+        return act is null ? Result<ActSummary>.NotFound(UnknownActMessage)
+            : act.HasRehearsalRoom ? Result<ActSummary>.Success(act)
+            : Result<ActSummary>.NotFound(NoRehearsalRoomMessage);
+    }
 
     public async Task<StudioEditorship> EditorshipOfAsync(
         int accountId,
@@ -108,12 +115,12 @@ public sealed class ActStudioGate
         CancellationToken ct
     )
     {
-        var act = await ActAsync(actId, ct);
-        if (act is null)
-            return Result<ActSummary>.NotFound(UnknownActMessage);
+        var act = await StudioActAsync(actId, ct);
+        if (!act.IsSuccess)
+            return act;
 
-        return (await EditorshipOfAsync(accountId, act, ct)).MayEditStudio
-            ? Result<ActSummary>.Success(act)
+        return (await EditorshipOfAsync(accountId, act.Value, ct)).MayEditStudio
+            ? act
             : Result<ActSummary>.Forbidden(NotStudioEditorMessage);
     }
 

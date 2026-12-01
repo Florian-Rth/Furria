@@ -1,5 +1,6 @@
 using Furria.Application.Authorization;
 using Furria.Core.Club;
+using Furria.Core.Groups;
 using Furria.Tests.Common.Builder;
 
 namespace Furria.Api.Tests.RunningOrders;
@@ -11,6 +12,7 @@ internal static class RunningOrderSeeds
     internal const string Ben = "ben";
     internal const string Clara = "clara";
     internal const string Dora = "dora";
+    internal const string DanceKind = "tanz";
     internal const string Garde = "garde";
     internal const string GardeAdmin = "gerd";
     internal const string Elferrat = "elferrat";
@@ -58,7 +60,8 @@ internal static class RunningOrderSeeds
                 )
                 .Groups(groups =>
                     groups
-                        .AddGroup(Garde, "Tanzgarde")
+                        .AddGroupKind(DanceKind, "Tanz", tools: [GroupTool.RehearsalRoom])
+                        .AddGroup(Garde, "Tanzgarde", groupKindAlias: DanceKind)
                         .AddGroup(ArchivedGroup, "Alte Garde", archivedOn: today.AddDays(-30))
                         .AddGroupMembership("anna-garde", Garde, Anna, today.AddDays(-400))
                         .AddGroupMembership(

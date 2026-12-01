@@ -102,7 +102,7 @@ public sealed class GetGroupDancesTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_LeaveOutTheGroupsOtherActs_When_OnlyDancesHaveAProbenraum()
+    public async Task Should_ListEveryActOfTheGroup_When_ItsKindHasTheRehearsalRoom()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
@@ -110,15 +110,27 @@ public sealed class GetGroupDancesTests : IClassFixture<ApiTestFixture>
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
         await GardetanzAsync(ctx, ct);
         await CreateActAsync(admin, "Büttenrede", garde, ActKind.Speech);
-        await CreateActAsync(admin, "Einzug", garde, ActKind.Point);
         var anna = await ctx.Identity.ClientForAsync(Anna, ct);
 
         var dances = await DancesOfAsync(anna, garde);
 
-        Assert.Equal(
-            ["Gardetanz"],
-            dances.Current.Concat(dances.Earlier).Select(dance => dance.Name)
-        );
+        Assert.Equal(["Gardetanz", "Büttenrede"], dances.Current.Select(dance => dance.Name));
+    }
+
+    [Fact]
+    public async Task Should_ReturnNotFound_When_TheGroupHasNoRehearsalRoom()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+
+        var (response, _) = await planner.GETAsync<
+            GetGroupDances,
+            GetGroupDancesRequest,
+            GetGroupDancesResponse
+        >(new() { GroupId = ctx.Groups.Groups.IdOf(Elferrat) });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]

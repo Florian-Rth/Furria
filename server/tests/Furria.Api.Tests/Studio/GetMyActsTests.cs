@@ -90,6 +90,35 @@ public sealed class GetMyActsTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_LeaveOutAnAct_When_ItsGroupHasNoRehearsalRoom()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+            {
+                GardeWithDancers(_fixture.Today)(builder);
+                builder.Groups(groups =>
+                    groups.AddGroupMembership("anna-elferrat", Elferrat, Anna)
+                );
+            },
+            ct
+        );
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        await GardetanzAsync(ctx, ct);
+        await CreateActAsync(
+            planner,
+            "Elferratstanz",
+            ctx.Groups.Groups.IdOf(Elferrat),
+            ActKind.Dance
+        );
+        var anna = await ctx.Identity.ClientForAsync(Anna, ct);
+
+        var (_, result) = await anna.GETAsync<GetMyActs, GetMyActsResponse>();
+
+        Assert.Equal(["Gardetanz"], result.Acts.Select(act => act.Name));
+    }
+
+    [Fact]
     public async Task Should_SkipACancelledEvening_When_TellingTheNextEvening()
     {
         var ct = TestContext.Current.CancellationToken;

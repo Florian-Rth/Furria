@@ -16,6 +16,8 @@ public sealed record ActSummary
 
     public required ActGroupReference? Group { get; init; }
 
+    public required bool HasRehearsalRoom { get; init; }
+
     public required bool IsArchived { get; init; }
 
     public required IReadOnlyList<CastMember> Cast { get; init; }

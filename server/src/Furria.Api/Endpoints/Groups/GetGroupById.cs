@@ -123,6 +123,7 @@ public sealed class GetGroupById : Endpoint<GetGroupByIdRequest, GetGroupByIdRes
             FoundedYear = group.FoundedYear,
             Tone = group.Tone,
             Icon = group.Icon,
+            HasRehearsalRoom = group.HasRehearsalRoom,
             UsualTrainingTimes = [.. group.UsualTrainingTimes.Select(ToDto)],
             Admins = [.. group.Admins.Select(admin => ToDto(admin, honours))],
             Members = [.. group.Members.Select(member => ToDto(member, honours))],
@@ -230,6 +231,8 @@ public sealed record GetGroupByIdResponse
     public required GroupTone? Tone { get; init; }
 
     public required ClubIcon? Icon { get; init; }
+
+    public required bool HasRehearsalRoom { get; init; }
 
     public required IReadOnlyList<UsualTrainingTimeDto> UsualTrainingTimes { get; init; }
 

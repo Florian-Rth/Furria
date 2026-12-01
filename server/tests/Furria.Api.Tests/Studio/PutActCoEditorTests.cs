@@ -36,6 +36,22 @@ public sealed class PutActCoEditorTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_ReturnNotFound_When_TheRehearsalRoomWasSwitchedOff()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GardeWithDancers(_fixture.Today), ct);
+        var actId = await GardetanzAsync(ctx, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+        await SwitchRehearsalRoomAsync(ctx, on: false, ct);
+
+        var response = await admin.PUTAsync<PutActCoEditor, PutActCoEditorRequest>(
+            new() { ActId = actId, PersonId = ctx.Identity.People.IdOf(Anna) }
+        );
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Should_Forbid_When_APlannerWhoLeadsNoGroupGrantsIt()
     {
         var ct = TestContext.Current.CancellationToken;

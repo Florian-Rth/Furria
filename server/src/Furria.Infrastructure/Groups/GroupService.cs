@@ -127,6 +127,7 @@ public sealed class GroupService
     private readonly AffiliationLookup _affiliationLookup;
     private readonly PictureLookup _pictures;
     private readonly PublicFace _publicFace;
+    private readonly GroupTools _groupTools;
     private readonly TimeProvider _timeProvider;
 
     public GroupService(
@@ -134,6 +135,7 @@ public sealed class GroupService
         AffiliationLookup affiliationLookup,
         PictureLookup pictures,
         PublicFace publicFace,
+        GroupTools groupTools,
         TimeProvider timeProvider
     )
     {
@@ -141,6 +143,7 @@ public sealed class GroupService
         _affiliationLookup = affiliationLookup;
         _pictures = pictures;
         _publicFace = publicFace;
+        _groupTools = groupTools;
         _timeProvider = timeProvider;
     }
 
@@ -265,9 +268,16 @@ public sealed class GroupService
             return Result<GroupDetails>.NotFound(UnknownGroupMessage);
 
         var affiliated = await AffiliatedAmongAsync(row, today, ct);
+        var hasRehearsalRoom = await _groupTools.HasAsync(groupId, GroupTool.RehearsalRoom, ct);
 
         return Result<GroupDetails>.Success(
-            await WithPicturesAsync(ToHubDetails(row, today, affiliated, viewerPersonId), ct)
+            await WithPicturesAsync(
+                ToHubDetails(
+                    row,
+                    new HubFacts(today, affiliated, viewerPersonId, hasRehearsalRoom)
+                ),
+                ct
+            )
         );
     }
 
@@ -874,13 +884,9 @@ public sealed class GroupService
             VenueName = usualTime.VenueName,
         };
 
-    private static GroupDetails ToHubDetails(
-        GroupPageRow row,
-        DateOnly today,
-        IReadOnlySet<int> affiliated,
-        int? viewerPersonId
-    )
+    private static GroupDetails ToHubDetails(GroupPageRow row, HubFacts facts)
     {
+        var (today, affiliated, viewerPersonId, hasRehearsalRoom) = facts;
         var memberChains = ChainStarts(row.Members);
         var adminChains = ChainStarts(row.Admins);
         var viewerIsMember = HasRunningRow(row.Members, viewerPersonId, today);
@@ -897,6 +903,7 @@ public sealed class GroupService
             FoundedYear = row.FoundedYear,
             Tone = row.Tone,
             Icon = row.Icon,
+            HasRehearsalRoom = hasRehearsalRoom,
             UsualTrainingTimes = [.. row.UsualTrainingTimes.Select(ToUsualTimeDetails)],
             Admins =
             [
@@ -1085,6 +1092,13 @@ public sealed class GroupService
     }
 
     private sealed record GroupState(DateOnly? ArchivedOn);
+
+    private sealed record HubFacts(
+        DateOnly Today,
+        IReadOnlySet<int> Affiliated,
+        int? ViewerPersonId,
+        bool HasRehearsalRoom
+    );
 
     private sealed record VenueStateRow(int Id, DateOnly? ArchivedOn);
 

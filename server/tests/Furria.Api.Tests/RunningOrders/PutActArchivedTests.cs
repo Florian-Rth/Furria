@@ -43,17 +43,22 @@ public sealed class PutActArchivedTests : IClassFixture<ApiTestFixture>
     }
 
     [Theory]
-    [InlineData(ActKind.Dance, HttpStatusCode.NoContent)]
-    [InlineData(ActKind.Speech, HttpStatusCode.Forbidden)]
-    public async Task Should_ArchiveOnlyDances_When_TheArchiverMayEditEveryGroupsDances(
-        ActKind kind,
+    [InlineData(Garde, HttpStatusCode.NoContent)]
+    [InlineData(Elferrat, HttpStatusCode.Forbidden)]
+    public async Task Should_ArchiveOnlyActsOfGroupsWithARehearsalRoom_When_TheArchiverMayEditEveryGroupsDances(
+        string groupAlias,
         HttpStatusCode expected
     )
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
-        var actId = await CreateActAsync(planner, "Gardetanz", ctx.Groups.Groups.IdOf(Garde), kind);
+        var actId = await CreateActAsync(
+            planner,
+            "Büttenrede",
+            ctx.Groups.Groups.IdOf(groupAlias),
+            ActKind.Speech
+        );
         var clara = await ctx.Identity.ClientForAsync(Clara, ct);
 
         var response = await SetAsync(clara, actId, archived: true);

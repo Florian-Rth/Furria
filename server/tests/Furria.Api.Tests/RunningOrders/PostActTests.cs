@@ -147,9 +147,10 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
 
     [Theory]
     [InlineData(Garde, ActKind.Dance, HttpStatusCode.OK)]
-    [InlineData(Garde, ActKind.Speech, HttpStatusCode.Forbidden)]
+    [InlineData(Garde, ActKind.Speech, HttpStatusCode.OK)]
+    [InlineData(Elferrat, ActKind.Dance, HttpStatusCode.Forbidden)]
     [InlineData(null, ActKind.Dance, HttpStatusCode.Forbidden)]
-    public async Task Should_CreateOnlyGroupDances_When_TheCreatorMayEditEveryGroupsDances(
+    public async Task Should_CreateOnlyActsOfGroupsWithARehearsalRoom_When_TheCreatorMayEditEveryGroupsDances(
         string? groupAlias,
         ActKind kind,
         HttpStatusCode expected

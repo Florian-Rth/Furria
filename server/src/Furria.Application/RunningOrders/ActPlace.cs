@@ -1,5 +1,3 @@
-using Furria.Core.RunningOrders;
-
 namespace Furria.Application.RunningOrders;
 
-public sealed record ActPlace(int? GroupId, ActKind? Kind);
+public sealed record ActPlace(int? GroupId, bool HasRehearsalRoom);

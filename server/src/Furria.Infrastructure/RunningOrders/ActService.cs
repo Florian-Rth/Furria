@@ -4,9 +4,11 @@ using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Application.Studio;
 using Furria.Core.Club;
+using Furria.Core.Groups;
 using Furria.Core.RunningOrders;
 using Furria.Core.Studio;
 using Furria.Core.Ties;
+using Furria.Infrastructure.Groups;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,12 +44,19 @@ public sealed class ActService
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
+    private readonly GroupTools _groupTools;
     private readonly TimeProvider _timeProvider;
 
-    public ActService(AppDbContext dbContext, ActCatalogue catalogue, TimeProvider timeProvider)
+    public ActService(
+        AppDbContext dbContext,
+        ActCatalogue catalogue,
+        GroupTools groupTools,
+        TimeProvider timeProvider
+    )
     {
         _dbContext = dbContext;
         _catalogue = catalogue;
+        _groupTools = groupTools;
         _timeProvider = timeProvider;
     }
 
@@ -61,9 +70,10 @@ public sealed class ActService
         var relevantYear = ClubSession.RelevantYearOf(today);
         var shownYear = sessionYear ?? relevantYear;
         var withTimeless = !ActSession.IsClosed(shownYear, today);
+        var rehearsalRoomGroupIds = _groupTools.GroupIdsWith(GroupTool.RehearsalRoom);
         var recordedYears = await _dbContext
             .Acts.AsNoTracking()
-            .Where(WithinScope(scope))
+            .Where(WithinScope(scope, rehearsalRoomGroupIds))
             .Where(act => act.SessionYear != null)
             .Select(act => act.SessionYear!.Value)
             .Distinct()
@@ -80,7 +90,11 @@ public sealed class ActService
                     .Distinct()
                     .OrderDescending(),
             ],
-            Acts = await _catalogue.ActsOnAsync(ShownIn(scope, shownYear, withTimeless), today, ct),
+            Acts = await _catalogue.ActsOnAsync(
+                ShownIn(scope, rehearsalRoomGroupIds, shownYear, withTimeless),
+                today,
+                ct
+            ),
         };
     }
 
@@ -108,7 +122,7 @@ public sealed class ActService
     )
     {
         var facts = command.Facts;
-        if (!scope.Covers(new ActPlace(facts.GroupId, facts.Kind)))
+        if (!scope.Covers(await PlaceOfAsync(scope, facts.GroupId, ct)))
             return Result<int>.Forbidden(ForeignGroupMessage);
         if (!scope.SetsWishes && facts.Wishes.Count > 0)
             return Result<int>.Forbidden(PlannersWishesMessage);
@@ -140,12 +154,12 @@ public sealed class ActService
             .SingleOrDefaultAsync(row => row.Id == command.ActId, ct);
         if (act is null)
             return Result.NotFound(UnknownActMessage);
-        if (
-            !scope.AllowsEditing(
-                new ActPlace(act.GroupId, act.Kind),
-                new ActPlace(command.Facts.GroupId, command.Facts.Kind)
-            )
-        )
+        var current = await PlaceOfAsync(scope, act.GroupId, ct);
+        var edited =
+            command.Facts.GroupId == act.GroupId
+                ? current
+                : await PlaceOfAsync(scope, command.Facts.GroupId, ct);
+        if (!scope.AllowsEditing(current, edited))
             return Result.Forbidden(ForeignGroupMessage);
         if (!scope.SetsWishes && !KeepsTheWishes(act, command.Facts.Wishes))
             return Result.Forbidden(PlannersWishesMessage);
@@ -182,7 +196,7 @@ public sealed class ActService
         var act = await _dbContext.Acts.SingleOrDefaultAsync(row => row.Id == command.ActId, ct);
         if (act is null)
             return Result.NotFound(UnknownActMessage);
-        if (!scope.Covers(new ActPlace(act.GroupId, act.Kind)))
+        if (!scope.Covers(await PlaceOfAsync(scope, act.GroupId, ct)))
             return Result.Forbidden(ForeignGroupMessage);
         if (ActSession.IsClosed(act.SessionYear, ClubClock.Today(_timeProvider)))
             return Result.Conflict(ClosedSessionMessage);
@@ -194,6 +208,13 @@ public sealed class ActService
 
         return Result.Success();
     }
+
+    private async Task<ActPlace> PlaceOfAsync(ActScope scope, int? groupId, CancellationToken ct) =>
+        new(
+            groupId,
+            scope.DependsOnRehearsalRoom(groupId)
+                && await _groupTools.HasAsync(groupId, GroupTool.RehearsalRoom, ct)
+        );
 
     private async Task<string?> RefusalOfAsync(
         ActFactsCommand facts,
@@ -251,6 +272,7 @@ public sealed class ActService
     [Pure]
     private static Expression<Func<Act, bool>> ShownIn(
         ActScope scope,
+        IQueryable<int> rehearsalRoomGroupIds,
         int sessionYear,
         bool withTimeless
     )
@@ -265,7 +287,7 @@ public sealed class ActService
                     act.GroupId != null
                     && (
                         groupIds.Contains(act.GroupId.Value)
-                        || (everyGroupsDances && act.Kind == ActKind.Dance)
+                        || (everyGroupsDances && rehearsalRoomGroupIds.Contains(act.GroupId.Value))
                     )
                 )
             )
@@ -299,7 +321,10 @@ public sealed class ActService
             : null;
 
     [Pure]
-    private static Expression<Func<Act, bool>> WithinScope(ActScope scope)
+    private static Expression<Func<Act, bool>> WithinScope(
+        ActScope scope,
+        IQueryable<int> rehearsalRoomGroupIds
+    )
     {
         if (scope.GroupIds is not { } groupIds)
             return _ => true;
@@ -310,7 +335,7 @@ public sealed class ActService
             act.GroupId != null
             && (
                 groupIds.Contains(act.GroupId.Value)
-                || (everyGroupsDances && act.Kind == ActKind.Dance)
+                || (everyGroupsDances && rehearsalRoomGroupIds.Contains(act.GroupId.Value))
             );
     }
 

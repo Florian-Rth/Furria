@@ -5,6 +5,7 @@ using Furria.Application.RunningOrders;
 using Furria.Core.Club;
 using Furria.Core.Groups;
 using Furria.Core.RunningOrders;
+using Furria.Infrastructure.Groups;
 using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -15,12 +16,19 @@ public sealed class ActCatalogue
 {
     private readonly AppDbContext _dbContext;
     private readonly PictureLookup _pictures;
+    private readonly GroupTools _groupTools;
     private readonly TimeProvider _timeProvider;
 
-    public ActCatalogue(AppDbContext dbContext, PictureLookup pictures, TimeProvider timeProvider)
+    public ActCatalogue(
+        AppDbContext dbContext,
+        PictureLookup pictures,
+        GroupTools groupTools,
+        TimeProvider timeProvider
+    )
     {
         _dbContext = dbContext;
         _pictures = pictures;
+        _groupTools = groupTools;
         _timeProvider = timeProvider;
     }
 
@@ -30,6 +38,7 @@ public sealed class ActCatalogue
         CancellationToken ct
     )
     {
+        var rehearsalRoomGroupIds = _groupTools.GroupIdsWith(GroupTool.RehearsalRoom);
         var acts = await _dbContext
             .Acts.AsNoTracking()
             .Where(filter)
@@ -45,6 +54,7 @@ public sealed class ActCatalogue
                 act.Group == null ? null : act.Group.Name,
                 act.Group == null ? null : act.Group.Tone,
                 act.Group == null ? null : act.Group.Icon,
+                act.GroupId != null && rehearsalRoomGroupIds.Contains(act.GroupId.Value),
                 act.CastFrozenAt != null,
                 act.FrozenCast.Select(member => member.PersonId).ToList(),
                 act.Wishes.Select(wish => new ActWishDetails
@@ -111,6 +121,7 @@ public sealed class ActCatalogue
                     Picture = groupPicture,
                 }
                 : null,
+            HasRehearsalRoom = act.HasRehearsalRoom,
             Cast = InNameOrder(cast, persons),
             Wishes = [.. act.Wishes.OrderBy(wish => wish.Kind)],
         };
@@ -217,6 +228,7 @@ public sealed class ActCatalogue
         string? GroupName,
         GroupTone? GroupTone,
         ClubIcon? GroupIcon,
+        bool HasRehearsalRoom,
         bool IsCastFrozen,
         List<int> FrozenCast,
         List<ActWishDetails> Wishes
