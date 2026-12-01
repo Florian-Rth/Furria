@@ -28,6 +28,7 @@ English rendering anywhere else, so two translations never drift apart.
 | fee reduction / basis | Beitragsermäßigung / Grundlage | `FeeReduction`, `FeeReductionBasis` |
 | group | Gruppe | `Group` |
 | group kind | Gruppenart | `GroupKind` |
+| group tool | Werkzeug | `GroupTool` |
 | group profile | Steckbrief | — |
 | founded year | Gründungsjahr | `FoundedYear` |
 | group tone | Gruppenfarbe | `GroupTone` (`#RRGGBB`) |
@@ -236,9 +237,29 @@ its roles, venues and board offices; it is never a code constant (ruled 2026-09-
 shaping). One group kind per group. It groups the public website's group presentation and the
 club app's group list, and it is what a later **running order** hangs on. *Organisation* is the
 kind that does not perform — the Council of Eleven, tech, kitchen.
+A group kind names the **act kind** its groups perform — Tanz, Rede, Musik, Show — or that they
+do not perform; every **act** of its groups has that act kind and has no say of its own, and a
+group of a kind that does not perform has no acts (ruled 2026-12-01). A changed act kind — the
+kind's own, or a group moved to another kind — reaches the acts of the running and coming
+sessions; an ended session's acts keep the kind they had, frozen like their cast. A group with acts
+of the running or coming session never becomes one that does not perform — not by its kind's
+change, not by a move, not by losing its kind — until those acts are archived. A group without a
+kind does not perform and has no tools. It also switches its
+**group tools** on and off.
 _UI copy_: Gruppenart (values: Tanzgarde, Showtanz, Männerballett, Gesang, Büttenrede, Musik,
 Sketch, Organisation)
 _Avoid_: category, type, division, treating it as an enum in code
+
+**Group tool** (`GroupTool`):
+A part of the club app a group has **because of its group kind** — the first is the
+**Probenraum**, a later one a Büttenrede studio. The tools are a fixed set the app brings; which
+of them a group kind has is the club's own setting, each one switched on or off per kind, and a
+group has exactly the tools of its kind (ruled 2026-12-01). Switching a tool off — or moving a
+group to a kind without it — hides what the group made with it and never deletes it; switched back
+on, it is all there again.
+_UI copy_: Werkzeuge
+_Avoid_: Funktionen (that is the calendar add-ons), feature, module, deriving a tool from the act
+kind
 
 **Membership application**:
 A visitor's request to become a member, submitted on the public website. It is **not** a
@@ -861,9 +882,10 @@ _Avoid_: task, phase, milestone, checklist item, *Nachbereitung* (dropped 2026-1
 
 **Act** (`Act`):
 One piece a group (or, without a group, the club itself — an *Ablaufpunkt*) puts on stage in one
-**session**: a dance, a speech, a show. Its **act kind** (dance, speech, music, show, point) decides
-which training the act gets — not the **group kind**, which only suggests the kind of a group's
-new acts (ruled 2026-10-29, group-year grilling). A piece the group keeps is continued into the
+**session**: a dance, a speech, a show. Its **act kind** (dance, speech, music, show, point) only
+serves planning the evening; a group's act takes it from the **group kind**, only an act without a
+group has its own. Which training material an act gets follows its group's **group tools**, never
+the act kind (ruled 2026-12-01, reversing the 2026-10-29 ruling that the act kind decides). A piece the group keeps is continued into the
 next session as a new act that **follows on** the previous one; the chain is the piece's lineage.
 A new act belongs to the **relevant session** unless another coming session is chosen — never an
 ended one. An *Ablaufpunkt* or an act without a kind is **timeless**: it belongs to no session and
@@ -883,14 +905,15 @@ Musik, Show, Ablaufpunkt. Member-facing copy names a dance by its own name insid
 **Probenraum** (ruled 2026-11-27)
 _Avoid_: **Nummer** (retired 2026-10-22), number, routine, piece (as an entity name); bare
 *Auftritt* for the per-session act; *Programm*, *Beitrag* (clashes with *Mitgliedsbeitrag*);
-deriving the training from the group kind
+choosing a group act's kind per act, deriving the training from the act kind
 
 **Probenraum** (act):
 Where a group meets a dance **act**'s training material: its landing, *Üben* and *Schritte*, and
 for its editors *Bearbeiten* and *Einstellungen*. It is reached from the group hub (one row per
 dance of the relevant session, *Frühere Sessionen* below) and from the Start tile *Üben*, and is
-marked Beta. Only dance acts have one; an ended session's Probenraum is read-only, practice still
-works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Tänze aller Gruppen
+marked Beta. It is a **group tool**: only the acts of a group whose kind has it switched on have
+one (ruled 2026-12-01; before, every dance act had one); an ended session's Probenraum is
+read-only, practice still works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Tänze aller Gruppen
 bearbeiten* (`acts.edit_dances`) opens, creates and edits every group's Probenraum from its group
 hub (ruled 2026-11-29). *Üben* picks up where each member stopped, on every device (*ab Schritt n*;
 built 2026-11-29). *Schritte* show every step in the Aufstellung it starts in, with the member's
