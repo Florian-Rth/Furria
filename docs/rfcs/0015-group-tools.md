@@ -1,164 +1,217 @@
 ---
 rfc: 0015
-title: Group kinds decide their groups' tools and act kind
+title: Group kinds carry their groups' tools, and every group kind is an act kind
 status: draft — phase 1 next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
 ---
 
-# RFC 0015: Group kinds decide their groups' tools and act kind
+# RFC 0015: Group kinds carry their groups' tools, and every group kind is an act kind
 
 ## Summary
-A **Gruppenart** gets two settings beside its name: the **act kind its groups perform** (Tanz,
-Rede, Musik, Show, or *Tritt nicht auf*) and its **Werkzeuge** — app parts switched on or off per
-kind, the first being the **Probenraum**. A group has exactly its kind's tools; a group's act takes
-its kind from the group kind and has no kind of its own. The Probenraum (hub panel, *Neuer Tanz*,
-*Üben*, the studio itself, *Probenräume aller Gruppen bearbeiten*) follows the tool, never the act
-kind. Switching a tool off hides what a group made with it and deletes nothing. Grilled
-2026-12-01 (Florian), [ADR-0048](../adr/0048-a-group-s-tools-and-act-kind-come-from-its-group-kind.md),
-CONTEXT.md *Group kind*, *Group tool*, *Act*, *Probenraum*.
+A **Gruppenart** gets **Werkzeuge** — app parts switched on or off per kind, the first being the
+**Probenraum** (a Büttenrede studio may follow). A group has exactly its kind's tools; the
+Probenraum (hub panel, *Neuer Tanz*, *Üben*, the studio, *Probenräume aller Gruppen bearbeiten*)
+follows the tool, never the act kind. **Act kinds** stop being five fixed values in code: every
+Gruppenart **is** an act kind of the same name (locked, renamed and archived with it), and the
+planners add their own for acts without a group. A group's act has its group kind as act kind;
+an act without a group is an **Ablaufpunkt** and timeless. *nicht hintereinander* moves from a
+rule of one evening onto the act kind and holds in every evening. Nothing has to be set by hand
+after the release. Grilled 2026-12-01 (Florian),
+[ADR-0048](../adr/0048-group-kinds-carry-tools-and-are-act-kinds.md), CONTEXT.md *Group kind*,
+*Group tool*, *Act kind*, *Act*, *Probenraum*.
 
 ## Motivation
 Florian, 2026-12-01: "It must be configurable per group kind, if a group should have the dance
-studio. That I can say groups of kind Dance have it, but kind Büttenrede or Verwaltung not." And:
-"It must be configurable. Generic. […] for every group kind there must be options that I can
-enable / disable. To later also support the Büttenreden Studio and so on." And: "a group can only
-have acts of its own kind. There should be no separate kind. The act kinds are later just for
-planning the event."
+studio. That I can say groups of kind Dance have it, but kind Büttenrede or Verwaltung not." —
+"It must be configurable. Generic. […] To later also support the Büttenreden Studio and so on." —
+"There should be no incompatibility between the group kinds and act kinds. […] Every existing
+group kind must have an act kind that is called exactly the same and can't be edited. […] The
+managing person can later just create more additional act kinds. We have to make this system
+simpler." — on *nicht hintereinander*: "is it possible to set those rules in general for the
+kinds? That I don't have to set them later for every group?"
 
 Today (audit 2026-12-01):
 1. Every group hub but a management group's shows the Probenraum panel; its group admin creates
-   dances there (`HubView` → `toHubDancesAccess`, no kind check). Prod: the Büttenrede, Gesang and
-   Planung / Verwaltung groups all show an empty Probenraum.
-2. `Act.Kind` is picked per act; a planner can file a Tanz act under a Büttenrede group.
-3. The Probenraum is tied to `ActKind.Dance` in a few places (`GetGroupDancesAsync`,
-   `ActScope.Covers`, `ActService.ShownIn/WithinScope`) and to nothing in others (`ActStudioGate`
-   opens the studio of any act).
+   dances there (`HubView` → `toHubDancesAccess`, no kind check).
+2. `ActKind` is a code enum (Dance, Speech, Music, Show, Point) picked per act; it matches none of
+   the club's group kinds, and a Tanz act can sit under a Büttenrede group.
+3. The Probenraum hangs on `ActKind.Dance` in some places (`GetGroupDancesAsync`, `ActScope.Covers`,
+   `ActService.ShownIn/WithinScope`) and on nothing in others (`ActStudioGate` opens any act).
+4. `Point` (or no kind) makes an act timeless (`ActSession.IsTimeless`, DB check
+   `session_year IS NULL OR (kind IS NOT NULL AND kind <> 'Point')`).
+5. *Art verteilen* (`RunningOrderRuleKind.KindSpread`) is a rule of one evening; two speeches in a
+   row raise a built-in hint (`SameKindStep`, `RunningOrderReview.SameKindFindingsOf`).
 
-Prod data (read from the dev DB's prod copy, 2026-12-01): kinds Tanz (8 groups, 1 dance act), Büttenrede (1), Gesang (1),
-Planung / Verwaltung (1, the management group); no group without a kind; one act in total.
+Prod data (read from the dev DB's prod copy, 2026-12-01): kinds Tanz (8 groups), Büttenrede (1),
+Gesang (1), Planung / Verwaltung (1, the management group); no group without a kind; one act
+(Tanz group, kind Dance, session 2026); no running-order rules, no appearances.
 
 ## Rulings (2026-12-01)
-- Each group kind names its groups' **act kind**: Tanz, Rede, Musik, Show, or *Tritt nicht auf*. A
-  group's acts always have it; planners never pick it. Only an act without a group picks a kind.
-- **Werkzeuge** (`GroupTool`): a fixed, generic set the app brings; each switched on/off per kind.
-  The first and only tool now: **Probenraum**. A group has exactly its kind's tools.
+- **Werkzeuge** (`GroupTool`): a fixed, generic set the app brings, each switched on/off per
+  Gruppenart. First and only tool now: **Probenraum**. A group has exactly its kind's tools; a
+  group without a kind has none.
 - The Probenraum follows the tool, **not** the act kind (reverses the 2026-10-29 ruling).
 - Switching a tool off (or moving a group to a kind without it) **hides, keeps** all material.
-- A changed act kind reaches acts of the **running and coming sessions**; ended acts keep theirs.
-- A group with acts of the running/coming session can't become one that does not perform (kind
-  set to *Tritt nicht auf*, move to such a kind, kind removed) — **refused** until they are archived.
-- A group without a kind does not perform and has no tools.
+- **Every Gruppenart is an act kind** of the same name: renamed and archived with it, not editable
+  as an act kind. Planners add **own act kinds** (for acts without a group).
+- A group's act **has its group kind**; nobody picks it. A move to another kind reaches acts of the
+  **running and coming sessions**; ended acts keep theirs.
+- An act **without a group is an Ablaufpunkt**: it may pick any act kind, and it is timeless.
+  *Ablaufpunkt* is no longer a kind.
+- *nicht hintereinander* (*Muss* / *Möglichst*) is a setting **on the act kind**, holds in every
+  evening, and one evening may **pause** it like an act wish. The evening rule *Art verteilen* and
+  the built-in speech hint go. Placement wishes stay on the act.
+- **Prod is never changed by Claude** — no writes, no settings, no deploys. The migrations reach prod
+  only through Florian's release, and they need no manual follow-up. Checks run on the dev DB.
 
-Decided in the session (not asked, Florian may veto):
-- Editor: *Auftritte* chips Tanz · Rede · Musik · Show · Tritt nicht auf (required on create, no
-  preselection), *Werkzeuge* with a *Probenraum* switch (off on create). Kind page shows both rows.
+Decided in the session (Florian may veto):
+- Gruppenart editor: a *Werkzeuge* section with one switch row per tool (*Probenraum*), off on
+  create; the kind page shows a *Werkzeuge* row (*Probenraum* / *Keine*). Edited by whoever manages
+  group kinds (`groups.manage`).
+- Act kinds live in *Sessionsauftritte › Arten*, managed by the running-order planners. A kind from
+  a Gruppenart shows its name locked (*aus Gruppenart*) and only *nicht hintereinander* editable.
 - `acts.edit_dances` covers every group whose kind has the Probenraum; label *Probenräume aller
   Gruppen bearbeiten* (key unchanged).
-- Who edits a kind's settings: whoever manages group kinds today (`groups.manage`).
-- Migration: each kind takes the most frequent act kind among its groups' acts (running/coming
-  first, then any), else *Tritt nicht auf*; Probenraum on for kinds that perform Tanz. Prod result:
-  Tanz → Tanz + Probenraum; Büttenrede, Gesang, Planung / Verwaltung → *Tritt nicht auf*.
-- **Prod is never changed by Claude** — no writes, no settings, no deploys. The migration reaches
-  prod only through Florian's release; Florian sets Büttenrede → Rede, Gesang → Musik there himself.
-  All checks run on the dev DB (prod copy).
+- Act kind names are unique across both sources (case-insensitive, among running kinds); a
+  Gruppenart can't be created or renamed onto an own act kind's name.
+- The fixed kind icons go: a group act shows its group's tone mark, an Ablaufpunkt the point glyph;
+  the kind is said in words.
+- Migrations: Probenraum on for every Gruppenart whose groups have a dance act (prod: Tanz). Each
+  Gruppenart gets its act kind; group acts take their group's; group-less acts of a former kind
+  Tanz/Rede/Musik/Show get an own act kind of that name (reusing a same-named one); *Ablaufpunkt*
+  and kind-less acts keep no kind; group acts that were timeless get the relevant session.
+  Existing *Art verteilen* rules become *nicht hintereinander* on the matching act kind (strongest
+  wins). Prod: nothing to convert beyond the one act → *Tanz*.
 
 ## Proposal
 
 ### Model
-- `GroupKind.PerformedActKind : ActKind?` — `null` = does not perform; `Point` is never a group
-  kind's act kind (validator).
-- `GroupTool` enum in Core (`RehearsalRoom = 1`), stored per kind as rows of
-  `group_kind_tool (group_kind_id, tool)`, PK both, cascade with the kind. A pure
-  `GroupKind.Has(GroupTool)` / query helper `GroupTools.Of(groupId)` is the one place every gate asks.
-- `Act.Kind` stays stored (running order reads it; ended acts freeze it). For group acts it is only
-  ever written from the group kind: on create, on a move between groups, on a kind's act-kind
-  change and on a group's kind change — the last two only for acts of the running and coming
-  sessions (`SessionYear >= relevant year`, timeless acts included).
+- `GroupTool` enum in Core (`RehearsalRoom = 1`), stored per kind as
+  `group_kind_tool (group_kind_id, tool)`, PK both, cascade with the kind. One query helper
+  (`GroupTools`) answers "has group *g* tool *t*" for every gate.
+- `ActKind` becomes an entity: `act_kind (id, name, group_kind_id null unique, spread_strength null,
+  archived_on, created_at, updated_at)`. A row with `group_kind_id` mirrors its group kind: created,
+  renamed, archived and restored in the same unit of work as the group kind (`GroupKindService`);
+  its name is never written through the act kind API. `spread_strength` (`Must`/`Prefer`) is
+  *nicht hintereinander*.
+- `Act.ActKindId` (FK, nullable) replaces `Act.Kind`. For group acts it is written only from the
+  group kind: on create, on a move between groups, and when the group's kind changes (acts of the
+  running and coming sessions). DB check: `session_year IS NULL` ⇔ `group_id IS NULL`.
+- `running_order_paused_kind (calendar_entry_id, act_kind_id)` — an evening's pauses, beside
+  `running_order_suspended_wish`. `RunningOrderRuleKind.KindSpread` and
+  `RunningOrderRule.ActKind` are removed.
+- Planning engine: `ReviewLine.ActKindId`; the cost step and review findings for adjacent acts of
+  one kind read the spread kinds (`PlanFacts.SpreadKinds`: act kind → strength, minus the evening's
+  pauses); *Muss* weighs like a broken must-rule, *Möglichst* like a preference.
 
 ### API
-- `GET group-kinds` → each kind adds `performedActKind: 'dance'|'speech'|'music'|'show'|null`,
-  `tools: ['rehearsalRoom']`. `POST/PUT manage/groups/kinds` take both (required).
-- Refusal (409) when a kind becomes *Tritt nicht auf* while one of its groups has non-archived acts
-  of the running/coming sessions: "Gruppen dieser Art haben noch Sessionsauftritte: … Archiviere
-  sie zuerst." Same for `PUT groups/{id}/info` moving a group to such a kind or to no kind.
-- `POST/PUT acts`: `kind` is read only for acts without a group; a group act takes its group
-  kind's act kind; a group whose kind does not perform (or without a kind) is refused like a
-  management group ("Gruppen dieser Art treten nicht auf.").
-- Group hub (`GET groups/{id}`) and acts (catalogue, studio read model, my acts) carry
-  `hasRehearsalRoom`; the client shows Probenraum entry points from it.
-- Probenraum gate: every studio endpoint (`acts/{id}/studio`, steps, songs, videos, parts,
-  choreography, co-editors, practice position) answers 404 "Diesen Probenraum gibt es nicht." when
-  the act's group lacks the tool; `groups/{id}/dances` → 404 the same way; `GET acts/mine` (Üben)
-  leaves those acts out; `ActScope.EveryGroupsDances` covers acts whose group has the tool.
-- Change feed: a kind's settings change marks the kind, its groups and their acts as changed.
+- `GET group-kinds`, `POST/PUT manage/groups/kinds` carry `tools: ['rehearsalRoom']`.
+- `GET act-kinds` → `{ actKindId, name, groupKindId|null, spread: 'must'|'prefer'|null, archivedOn }`;
+  `POST act-kinds`, `PUT act-kinds/{id}` (name only for own kinds, spread for all),
+  archive/restore for own kinds — running-order planners only. Archiving an own kind used by a
+  running/coming act is refused.
+- `POST/PUT acts`: `actKindId` is read only for acts without a group; a group act takes its group
+  kind's; `sessionYear` only with a group.
+- Running order: evening pauses `PUT/DELETE running-orders/{entryId}/paused-kinds/{actKindId}`;
+  findings name the act kind; `KindSpread` rule drafts refused as unknown.
+- Probenraum gate: every studio endpoint and `groups/{id}/dances` answer 404 "Diesen Probenraum gibt
+  es nicht." when the act's group lacks the tool; `GET acts/mine` (Üben) leaves those acts out;
+  `ActScope.EveryGroupsDances` covers acts whose group has the tool. Group hub, catalogue acts and
+  the studio read model carry `hasRehearsalRoom`.
+- Change feed: a group kind's tools or name mark the kind, its act kind, its groups and their acts;
+  an act kind's change marks act kinds and running orders.
 
 ### Club app
-- **Gruppenart** create/edit (`GroupKindEditor`): sections *Auftritte* (KkChoiceChips) and
-  *Werkzeuge* (one switch row per tool, *Probenraum*). Kind page (`GroupKindPage`): field rows
-  *Auftritte* and *Werkzeuge* (*Probenraum* or *Keine*). Help sheets updated.
-- **Group hub**: the Probenraum panel only when `hasRehearsalRoom`.
-- **Sessionsauftritte** editor: a group act shows its kind read-only (from the group); kind chips
-  only without a group; groups that do not perform are not offered. Probenraum links on the act
-  pane and act page only when `hasRehearsalRoom`.
-- **Rollen**: permission copy *Probenräume aller Gruppen bearbeiten*.
+- **Gruppenart** create/edit: *Werkzeuge* switch rows; kind page *Werkzeuge* row. Help updated.
+- **Group hub**: Probenraum panel only with `hasRehearsalRoom`; act pane/page Probenraum links
+  likewise. **Rollen**: *Probenräume aller Gruppen bearbeiten*.
+- **Sessionsauftritte › Arten**: list of act kinds (from Gruppenarten, locked name, then own),
+  create/edit/archive own kinds, *nicht hintereinander* chips (*Aus* · *Möglichst* · *Muss*) on
+  every kind.
+- **Act editor**: with a group the kind is shown, not chosen, and the session is chosen; without a
+  group (*Ablaufpunkt*) a kind is chosen from all running act kinds (optional), no session.
+- **Catalogue + running-order planner**: kinds from the list (counts, filter, line facts), group
+  tone marks instead of kind icons; the evening shows which kinds are kept apart and lets a planner
+  pause one for that evening; *Art verteilen* leaves the evening's rule form.
 
 ## Phases
 Each phase leaves the system intact (builds, tests pass, no half-done migration) and fits a
-~120k-token session.
+~120k-token session. Phases 4–5 change API shapes the club app adopts in phases 6–7; the branch is
+not released between them.
 
-### Phase 1 — Group kinds carry act kind and tools (backend)
-Goal: kinds store and serve their act kind and tools; the rules on change hold; nothing reads them
-yet beyond the kind endpoints.
-- [ ] `GroupTool` enum, `GroupKind.PerformedActKind`, `group_kind_tool` table + EF configuration
-- [ ] Migration with the data rule (most frequent act kind else none; Probenraum on for Tanz kinds)
-- [ ] `GET group-kinds`, `POST/PUT manage/groups/kinds` carry `performedActKind` + `tools`; validators (no `point`, known tools, no duplicates)
-- [ ] Kind act-kind change: running/coming acts of its groups take it; refusal when it becomes *Tritt nicht auf* with running/coming acts
-- [ ] Group kind change / kind removed (`PUT groups/{id}/info`, `POST groups`): same sync and refusal
-- [ ] Change feed: kind settings change marks kind, groups, acts
-- [ ] Test builders/seeds: kinds with act kind + tools (`GroupSeedBuilder`, `TestGroups`, expectations)
-- [ ] Integration tests for the kind endpoints, sync, refusals, migration rule
+### Phase 1 — Werkzeuge on group kinds (backend)
+Goal: group kinds store and serve their tools.
+- [ ] `GroupTool` enum, `group_kind_tool` table + EF configuration, `GroupTools` query helper
+- [ ] Migration: Probenraum on for every kind whose groups have a dance act
+- [ ] `GET group-kinds`, `POST/PUT manage/groups/kinds` carry `tools`; validator (known, distinct)
+- [ ] Change feed: a kind's tools mark the kind, its groups and their acts
+- [ ] Test builders/seeds: kinds with tools (`GroupSeedBuilder`, `TestGroups`, expectations)
+- [ ] Integration tests: kind endpoints, migration rule
 
-### Phase 2 — Acts and the Probenraum follow the group kind (backend)
-Goal: the server enforces derived act kinds and gates every Probenraum surface on the tool.
-- [ ] `POST/PUT acts`: group act kind from the group kind, `kind` only without a group; non-performing group refused
-- [ ] One tool query (`GroupTools`) used by every gate
-- [ ] `ActStudioGate`: studio reads/writes 404 without the tool; practice position likewise
-- [ ] `groups/{id}/dances`, `acts/mine` (Üben), `ActScope`/`ShownIn`/`WithinScope` follow the tool instead of `ActKind.Dance`
+### Phase 2 — The Probenraum follows the Werkzeug (backend)
+Goal: the server gates every Probenraum surface on the tool.
+- [ ] `ActStudioGate`: studio reads/writes and practice position 404 without the tool
+- [ ] `groups/{id}/dances`, `acts/mine`, `ActScope`/`ShownIn`/`WithinScope` follow the tool, not `ActKind.Dance`
 - [ ] `hasRehearsalRoom` on group hub, catalogue acts, studio read model
-- [ ] Seeded studio tests get a kind with the Probenraum; new tests: tool off hides and keeps, tool on brings back, Büttenrede group refused
-- [ ] Club assistant / other `ActKind.Dance` readers checked
+- [ ] Studio fixtures seed a Probenraum kind; tests: tool off hides and keeps, on brings back, group moved
 
-### Phase 3 — Gruppenart screens (club app)
-Goal: Florian configures act kind and Werkzeuge per kind.
-- [ ] Schemas + requests for `performedActKind` / `tools`
-- [ ] `GroupKindEditor`: *Auftritte* chips (required on create), *Werkzeuge* switch rows
-- [ ] `GroupKindPage`: *Auftritte* + *Werkzeuge* rows; refusal messages shown in place
-- [ ] Help sheets (`GroupKindHelp`, `GroupKindEditorHelp`)
-- [ ] Browser check on the dev DB (prod copy, never prod): set Büttenrede → Rede, Gesang → Musik
+### Phase 3 — Werkzeuge in the club app
+Goal: Florian switches the Probenraum per Gruppenart; no entry point without it.
+- [ ] Schemas + requests for `tools`; `GroupKindEditor` *Werkzeuge* switch rows; `GroupKindPage` row
+- [ ] Group hub panel (`toHubDancesAccess`), act pane/page links on `hasRehearsalRoom`
+- [ ] Rollen copy *Probenräume aller Gruppen bearbeiten*; help sheets (Gruppenart, group hub)
+- [ ] Browser check on the dev DB (prod copy, never prod): Büttenrede hub without Probenraum, switch on/off round trip
 
-### Phase 4 — The app follows the tools (club app) + docs
-Goal: no Probenraum entry point for a group without the tool; acts show their derived kind.
-- [ ] Group hub: Probenraum panel only with `hasRehearsalRoom` (`toHubDancesAccess`)
-- [ ] Sessionsauftritte editor: kind read-only for group acts, chips only without a group, non-performing groups not offered; client stops sending `kind` for group acts
-- [ ] Act pane / act page: Probenraum links only with `hasRehearsalRoom`
-- [ ] Rollen copy *Probenräume aller Gruppen bearbeiten*; group hub + Sessionsauftritte help
-- [ ] Shots (phone/desktop × light/dark) of a Tanz hub, a Büttenrede hub, the kind editor
+### Phase 4 — Act kinds become the club's list (backend)
+Goal: act kinds are records mirrored from group kinds plus own ones; acts take them by rule.
+- [ ] `ActKind` entity + `act_kind` table; `Act.ActKindId` replaces the enum; DB check session ⇔ group
+- [ ] Migration per the rulings (mirror kinds, map acts, timeless group acts get the relevant session, rules' `ActKind` → `ActKindId`)
+- [ ] `GroupKindService` keeps the mirror (create/rename/archive/restore, unique names across both)
+- [ ] `GET/POST/PUT act-kinds` + archive/restore for own kinds (planners); change feed
+- [ ] `ActService`: kind from the group on create/move, group kind change syncs running/coming acts, Ablaufpunkt rules
+- [ ] Running-order engine + DTOs on `ActKindId`; built-in speech hint removed
+- [ ] Club assistant names act kinds from the record
+- [ ] Tests: mirror, sync, Ablaufpunkt, migration, refusals; running-order suites seed act kinds
+
+### Phase 5 — *nicht hintereinander* on the act kind (backend)
+Goal: kind spreading is set once on the kind and paused per evening.
+- [ ] `spread_strength` via `PUT act-kinds/{id}`; migration converts `KindSpread` rules (strongest wins), then drops the rule kind
+- [ ] `running_order_paused_kind` + endpoints; running-order read model shows kept-apart kinds and pauses
+- [ ] Planning cost step + review findings from act-kind spread minus pauses; *Muss*/*Möglichst* weights
+- [ ] Tests: planner and review (pure, Core) + endpoints
+
+### Phase 6 — Arten and acts in Sessionsauftritte (club app)
+Goal: planners manage act kinds and file acts by the new rules.
+- [ ] Schemas for act kinds and acts (`actKind` object), requests, change-feed keys
+- [ ] *Arten* list + editor (own kinds: name, archive/restore; all: *nicht hintereinander*)
+- [ ] Act editor: kind shown for group acts, chosen for Ablaufpunkte; session only with a group
+- [ ] Catalogue: counts/filter by act kind, group tone marks instead of kind icons
+- [ ] Help sheets (Sessionsauftritte, Arten)
+
+### Phase 7 — Running order planner + wrap-up (club app)
+Goal: the evening reads kinds from the list and pauses spreading.
+- [ ] Planner line marks/facts from act kinds; *Art verteilen* out of the evening rule form
+- [ ] Evening: kept-apart kinds shown, pause/resume per evening
+- [ ] Help sheets (running order)
+- [ ] Shots (phone/desktop × light/dark): Gruppenart editor, Büttenrede hub, Arten, act editor, planner
 - [ ] Docs: CONTEXT.md/ADR check, RFC 0013 note, memory
 
 ## Risks & alternatives
-- **Test seeds**: every studio test seeds groups today without a tool; phase 1 gives seeded kinds
-  explicit settings and phase 2 must give studio fixtures a Probenraum kind, or the studio suites
-  fail wholesale.
-- **Legacy acts** of a group without a kind or with a mixed kind: the migration aligns running and
-  coming acts to the kind it picks; ended acts stay. Prod has one act, so this is theoretical.
-- **Generic tools with one tool** look like over-building; ruled explicitly (Büttenrede studio next).
-- Rejected: Probenraum = act kind Tanz; per-act kind beside the tools; refusing or deleting on
-  switch-off (ADR-0048).
+- **Size of the act-kind switch**: `ActKind` is referenced in ~35 server files and ~50 club-app
+  files; phase 4 is mostly retyping but large — split it into model+migration and engine+API if it
+  grows past the cap.
+- **Test seeds**: studio suites seed groups without a tool; phase 2 must give their fixtures a
+  Probenraum kind. Running-order suites seed enum kinds; phase 4 must seed act kinds.
+- **Legacy data** (group acts without a session, group-less acts with a kind): handled by the phase 4
+  migration; prod has one act, so this is theoretical.
+- **Guest acts** are Ablaufpunkte and timeless; a one-season guest act is archived after the season.
+- Rejected: Probenraum = act kind Tanz; fixed act kinds mapped from group kinds; per-act kind beside
+  the group; *Art verteilen* per evening; refusing or deleting on switch-off (ADR-0048).
 
 ## Out of scope
 - The Büttenrede studio or any second tool.
-- Running-order rules on group kinds instead of act kinds.
+- Placement wishes (first/second half, early/late) on act kinds — they stay on acts.
 - Folding *Verwaltungsgruppe* (`IsManagementGroup`) into the group kind.
 - Making a group kind required.

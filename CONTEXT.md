@@ -29,6 +29,7 @@ English rendering anywhere else, so two translations never drift apart.
 | group | Gruppe | `Group` |
 | group kind | Gruppenart | `GroupKind` |
 | group tool | Werkzeug | `GroupTool` |
+| act kind | Art (of an act) | `ActKind` |
 | group profile | Steckbrief | — |
 | founded year | Gründungsjahr | `FoundedYear` |
 | group tone | Gruppenfarbe | `GroupTone` (`#RRGGBB`) |
@@ -235,17 +236,9 @@ What a group *is* — dance guard, show dance, men's ballet, singing, carnival s
 sketch, organisation. A named, archivable record the club composes itself, exactly as it composes
 its roles, venues and board offices; it is never a code constant (ruled 2026-09-21, CA-P6
 shaping). One group kind per group. It groups the public website's group presentation and the
-club app's group list, and it is what a later **running order** hangs on. *Organisation* is the
-kind that does not perform — the Council of Eleven, tech, kitchen.
-A group kind names the **act kind** its groups perform — Tanz, Rede, Musik, Show — or that they
-do not perform; every **act** of its groups has that act kind and has no say of its own, and a
-group of a kind that does not perform has no acts (ruled 2026-12-01). A changed act kind — the
-kind's own, or a group moved to another kind — reaches the acts of the running and coming
-sessions; an ended session's acts keep the kind they had, frozen like their cast. A group with acts
-of the running or coming session never becomes one that does not perform — not by its kind's
-change, not by a move, not by losing its kind — until those acts are archived. A group without a
-kind does not perform and has no tools. It also switches its
-**group tools** on and off.
+club app's group list. *Organisation* gathers the groups that keep the club running — the Council
+of Eleven, tech, kitchen. Every group kind **is also an act kind** of the same name (ruled
+2026-12-01), and it switches its **group tools** on and off; a group without a kind has no tools.
 _UI copy_: Gruppenart (values: Tanzgarde, Showtanz, Männerballett, Gesang, Büttenrede, Musik,
 Sketch, Organisation)
 _Avoid_: category, type, division, treating it as an enum in code
@@ -260,6 +253,19 @@ on, it is all there again.
 _UI copy_: Werkzeuge
 _Avoid_: Funktionen (that is the calendar add-ons), feature, module, deriving a tool from the act
 kind
+
+**Act kind** (`ActKind`):
+What an **act** is, for planning the evening — one list the club composes. **Every group kind is
+an act kind** of the same name: it is renamed and archived with its group kind and never edited as
+an act kind of its own. The planners add **own act kinds** for acts without a group — *Ehrung*,
+*Begrüßung*, *Gastauftritt*. An act kind may carry *nicht hintereinander* (*Muss* or
+*Möglichst*): no two of its acts in a row, in every evening's running order; a single evening may
+pause it like an act wish (ruled 2026-12-01). An act kind decides nothing but planning — no
+training, no session.
+_UI copy_: Art; *Arten* (in Sessionsauftritte); *nicht hintereinander*
+_Avoid_: a fixed set of act kinds in code (Tanz, Rede, Musik, Show retired 2026-12-01), mapping a
+group kind to an act kind, *Art verteilen* as a rule of one evening (retired 2026-12-01), a
+built-in warning for two speeches in a row (retired 2026-12-01)
 
 **Membership application**:
 A visitor's request to become a member, submitted on the public website. It is **not** a
@@ -882,14 +888,16 @@ _Avoid_: task, phase, milestone, checklist item, *Nachbereitung* (dropped 2026-1
 
 **Act** (`Act`):
 One piece a group (or, without a group, the club itself — an *Ablaufpunkt*) puts on stage in one
-**session**: a dance, a speech, a show. Its **act kind** (dance, speech, music, show, point) only
-serves planning the evening; a group's act takes it from the **group kind**, only an act without a
-group has its own. Which training material an act gets follows its group's **group tools**, never
-the act kind (ruled 2026-12-01, reversing the 2026-10-29 ruling that the act kind decides). A piece the group keeps is continued into the
+**session**: a dance, a speech, a show. A group's act has its **group kind** as its **act kind**
+and nobody picks it; when the group moves to another kind, the acts of the running and coming
+sessions follow and an ended session's acts keep theirs, frozen like their cast. Which training
+material an act gets follows its group's **group tools**, never the act kind (ruled 2026-12-01,
+reversing the 2026-10-29 ruling that the act kind decides). A piece the group keeps is continued into the
 next session as a new act that **follows on** the previous one; the chain is the piece's lineage.
 A new act belongs to the **relevant session** unless another coming session is chosen — never an
-ended one. An *Ablaufpunkt* or an act without a kind is **timeless**: it belongs to no session and
-is reused until archived. Once its session has ended (the day after Ash Wednesday) an act is
+ended one. An act **without a group is an *Ablaufpunkt***: it may pick any act kind and is
+**timeless** — it belongs to no session and is reused until archived (ruled 2026-12-01; before,
+*Ablaufpunkt* was a kind). Once its session has ended (the day after Ash Wednesday) an act is
 **read-only** — no edit, no archiving — and its **cast is frozen** as it stood on Ash Wednesday, so
 later group changes never rewrite who danced that season (built 2026-10-29, RFC 0001 phase 1).
 An act's **cast** is always its whole group — every member, nobody else, no single additions or
@@ -900,8 +908,8 @@ act a session; an archived act stays in that history for those who manage the gr
 2026-10-31, Auftritte rework).
 _UI copy_: **Sessionsauftritt** (the act, in the planners' copy; renamed from *Auftritt*
 2026-10-31 so the per-session nature is in the name — *Auftritt* alone now means the act at one
-evening, see **Appearance**); *Sessionsauftritte* (the planners' catalogue); kinds Tanz, Rede,
-Musik, Show, Ablaufpunkt. Member-facing copy names a dance by its own name inside the
+evening, see **Appearance**); *Sessionsauftritte* (the planners' catalogue); *Ablaufpunkt* (an act
+without a group). Member-facing copy names a dance by its own name inside the
 **Probenraum** (ruled 2026-11-27)
 _Avoid_: **Nummer** (retired 2026-10-22), number, routine, piece (as an entity name); bare
 *Auftritt* for the per-session act; *Programm*, *Beitrag* (clashes with *Mitgliedsbeitrag*);
