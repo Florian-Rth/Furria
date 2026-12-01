@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
     babel({ presets: [reactCompilerPreset()] }),
     VitePWA({
       disable: mode === 'native',
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
@@ -62,8 +62,10 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
-        globIgnores: ['config.js', 'push-worker.js'],
-        importScripts: ['push-worker.js'],
+        globIgnores: ['config.js', 'push-worker.js', 'app-update-worker.js'],
+        importScripts: ['push-worker.js', 'app-update-worker.js'],
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/\.well-known\//],
         cleanupOutdatedCaches: true,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PictureSchema, PortraitPersonRefSchema } from '@/lib/api/schemas';
-import { ClubIconSchema } from '@/lib/club-icon';
+import { ReceivedClubIconSchema } from '@/lib/club-icon';
 import { GroupToneSchema } from '@/lib/group-tone';
 
 export const ACT_NAME_MAX_LENGTH = 80;
@@ -47,7 +47,7 @@ export const ActGroupSchema = z.object({
   groupId: z.number().int(),
   name: z.string(),
   tone: GroupToneSchema.nullable(),
-  icon: ClubIconSchema.nullable(),
+  icon: ReceivedClubIconSchema,
   picture: PictureSchema.nullable(),
 });
 export type ActGroup = z.infer<typeof ActGroupSchema>;

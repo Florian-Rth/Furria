@@ -11,7 +11,7 @@ import { GroupMatcherStatusSchema } from '@/features/group-matcher/schemas';
 import { AppSearchSchema } from '@/features/session/schemas';
 import { PersonRefSchema, PictureEditingSchema, PictureSchema } from '@/lib/api/schemas';
 import { CALENDAR_KIND_KEYS } from '@/lib/calendar-copy';
-import { ClubIconSchema } from '@/lib/club-icon';
+import { ClubIconSchema, ReceivedClubIconSchema } from '@/lib/club-icon';
 import { GroupToneSchema } from '@/lib/group-tone';
 import { requiredDay, requiredPerson } from '@/lib/required-fields';
 
@@ -66,7 +66,7 @@ export const GroupHubSchema = z.object({
   groupKindName: z.string().nullable(),
   foundedYear: z.number().int().nullable(),
   tone: GroupToneSchema.nullable(),
-  icon: ClubIconSchema.nullable(),
+  icon: ReceivedClubIconSchema,
   hasRehearsalRoom: z.boolean(),
   usualTrainingTimes: z.array(UsualTrainingTimeSchema),
   admins: z.array(GroupDetailAdminSchema),
