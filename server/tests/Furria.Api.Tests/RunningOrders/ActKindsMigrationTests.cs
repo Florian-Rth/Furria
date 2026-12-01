@@ -107,28 +107,21 @@ public sealed class ActKindsMigrationTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_KeepTheKindSpreadRule_When_TheActKindsArriveAgain()
+    public async Task Should_KeepTheKindApart_When_TheActKindsArriveAgain()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
         var eventId = ctx.Club.Events.IdOf(Gala);
         var tanz = await CreateActAsync(planner, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
-        await SavedAsync(
-            planner,
-            eventId,
-            null,
-            [Line(tanz, 0)],
-            [
-                new()
-                {
-                    Kind = RunningOrderRuleKind.KindSpread,
-                    Strength = RuleStrength.Prefer,
-                    ActId = null,
-                    OtherActId = null,
-                    ActKindId = ctx.Groups.ActKinds.IdOf(DanceKind),
-                },
-            ]
+        await SavedAsync(planner, eventId, null, [Line(tanz, 0)]);
+        await planner.PUTAsync<PutActKind, PutActKindRequest>(
+            new()
+            {
+                ActKindId = ctx.Groups.ActKinds.IdOf(DanceKind),
+                Name = "Tanz",
+                Spread = RuleStrength.Prefer,
+            }
         );
         await _fixture.MigrateDatabaseToAsync(BeforeActKinds, ct);
 
@@ -141,11 +134,9 @@ public sealed class ActKindsMigrationTests : IClassFixture<ApiTestFixture>
             GetRunningOrderRequest,
             GetRunningOrderResponse
         >(new() { EventId = eventId });
-        var rule = Assert.Single(order.Rules);
-        Assert.Equal(Assert.Single(kinds.ActKinds).ActKindId, rule.ActKindId);
-        Assert.Equal(
-            Assert.Single(kinds.ActKinds).ActKindId,
-            Assert.Single(order.Lines).Act.ActKind?.ActKindId
-        );
+        var kind = Assert.Single(kinds.ActKinds);
+        Assert.Equal(RuleStrength.Prefer, kind.Spread);
+        Assert.Empty(order.Rules);
+        Assert.Equal(kind.ActKindId, Assert.Single(order.Lines).Act.ActKind?.ActKindId);
     }
 }

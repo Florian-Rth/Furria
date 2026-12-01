@@ -96,7 +96,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(CalendarEntryAddOnKind)] =
             "attendance participatingGroups poll signUpList daySchedule",
         [typeof(RunningOrderRuleKind)] =
-            "first last firstHalf secondHalf early late before after apart kindSpread",
+            "first last firstHalf secondHalf early late before after apart",
         [typeof(RuleStrength)] = "must prefer",
         [typeof(FindingKind)] =
             "noChangeover tightChangeover mustRuleBroken preferRuleMissed "
@@ -104,7 +104,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(FindingSeverity)] = "conflict hint",
         [typeof(RunningOrderCostStep)] =
             "noChangeover tightChangeover mustRules preferRules unplaced changeoverRoom",
-        [typeof(RunningOrderHoldKind)] = "pin block mustRule mustWish",
+        [typeof(RunningOrderHoldKind)] = "pin block mustRule mustWish mustSpread",
         [typeof(AnchorPlacement)] = "onTimeline cutAway musicMissing",
         [typeof(VideoPlacement)] = "onTimeline cutAway musicMissing unaligned",
         [typeof(KeyframeEasing)] = "linear easeIn easeOut easeInOut jump",

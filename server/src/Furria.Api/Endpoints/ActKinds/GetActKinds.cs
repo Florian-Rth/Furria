@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Furria.Api.Authorization;
 using Furria.Application.RunningOrders;
+using Furria.Core.RunningOrders;
 using Furria.Infrastructure.RunningOrders;
 
 namespace Furria.Api.Endpoints.ActKinds;
@@ -36,6 +37,7 @@ public sealed class GetActKinds : EndpointWithoutRequest<GetActKindsResponse>
             ActKindId = kind.ActKindId,
             Name = kind.Name,
             GroupKindId = kind.GroupKindId,
+            Spread = kind.Spread,
             ArchivedOn = kind.ArchivedOn,
         };
 }
@@ -52,6 +54,8 @@ public sealed record ActKindSummaryDto
     public required string Name { get; init; }
 
     public required int? GroupKindId { get; init; }
+
+    public required RuleStrength? Spread { get; init; }
 
     public required DateOnly? ArchivedOn { get; init; }
 }

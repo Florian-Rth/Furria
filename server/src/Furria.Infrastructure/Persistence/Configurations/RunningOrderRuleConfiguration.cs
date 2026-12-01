@@ -61,15 +61,6 @@ public sealed class RunningOrderRuleConfiguration : IEntityTypeConfiguration<Run
             .HasIndex(rule => rule.OtherActId)
             .HasDatabaseName("ix_running_order_rule_other_act_id");
         builder
-            .HasOne(rule => rule.ActKind)
-            .WithMany()
-            .HasForeignKey(rule => rule.ActKindId)
-            .HasConstraintName("fk_running_order_rule_act_kind_act_kind_id")
-            .OnDelete(DeleteBehavior.Restrict);
-        builder
-            .HasIndex(rule => rule.ActKindId)
-            .HasDatabaseName("ix_running_order_rule_act_kind_id");
-        builder
             .HasIndex(rule => rule.CalendarEntryId)
             .HasDatabaseName("ix_running_order_rule_calendar_entry_id");
     }

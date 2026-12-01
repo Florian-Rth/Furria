@@ -3,6 +3,7 @@ using FluentValidation;
 using Furria.Api.Authorization;
 using Furria.Api.Results;
 using Furria.Application.RunningOrders;
+using Furria.Core.RunningOrders;
 using Furria.Infrastructure.RunningOrders;
 
 namespace Furria.Api.Endpoints.ActKinds;
@@ -35,7 +36,12 @@ public sealed class PutActKind : Endpoint<PutActKindRequest>
     }
 
     private static ActKindUpdateCommand ToCommand(PutActKindRequest req) =>
-        new() { ActKindId = req.ActKindId, Name = req.Name };
+        new()
+        {
+            ActKindId = req.ActKindId,
+            Name = req.Name,
+            Spread = req.Spread,
+        };
 }
 
 public sealed record PutActKindRequest
@@ -44,6 +50,8 @@ public sealed record PutActKindRequest
     public required int ActKindId { get; init; }
 
     public required string Name { get; init; }
+
+    public required RuleStrength? Spread { get; init; }
 }
 
 public sealed class PutActKindValidator : Validator<PutActKindRequest>
@@ -52,5 +60,6 @@ public sealed class PutActKindValidator : Validator<PutActKindRequest>
     {
         RuleFor(request => request.ActKindId).GreaterThan(0);
         RuleFor(request => request.Name).NotEmpty().MaximumLength(ActKindLimits.NameLength);
+        RuleFor(request => request.Spread).IsInEnum();
     }
 }

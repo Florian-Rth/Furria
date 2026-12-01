@@ -72,7 +72,15 @@ internal static class GroupSeedMaterializer
             )
         );
         var own = recorded.ActKinds.Select(intent =>
-            (intent.Alias, Kind: new ActKind { Name = intent.Name, ArchivedOn = intent.ArchivedOn })
+            (
+                intent.Alias,
+                Kind: new ActKind
+                {
+                    Name = intent.Name,
+                    ArchivedOn = intent.ArchivedOn,
+                    SpreadStrength = intent.Spread,
+                }
+            )
         );
         var kinds = mirrors
             .Concat(own)

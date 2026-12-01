@@ -1,5 +1,6 @@
 using FastEndpoints;
 using Furria.Api.Endpoints.ActKinds;
+using Furria.Core.RunningOrders;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -22,7 +23,14 @@ public sealed class GetActKindsTests : IClassFixture<ApiTestFixture>
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(
-            PlannerWithOwnActKinds(_fixture.Today) + SpeakersOfTheirOwnKind,
+            PlannerWithOwnActKinds(_fixture.Today)
+                + SpeakersOfTheirOwnKind
+                + (
+                    builder =>
+                        builder.Groups(groups =>
+                            groups.AddActKind("musik", "Musik", spread: RuleStrength.Must)
+                        )
+                ),
             ct
         );
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
@@ -31,13 +39,21 @@ public sealed class GetActKindsTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(
             [
-                ("Büttenrede", ctx.Groups.GroupKinds.IdOf(SpeechKind), null),
-                ("Gesang", ctx.Groups.GroupKinds.IdOf(SingingKind), null),
-                ("Tanz", ctx.Groups.GroupKinds.IdOf(DanceKind), null),
-                ("Ehrung", null, null),
-                ("Gastauftritt", (int?)null, (DateOnly?)_fixture.Today.AddDays(-10)),
+                ("Büttenrede", ctx.Groups.GroupKinds.IdOf(SpeechKind), null, null),
+                ("Gesang", ctx.Groups.GroupKinds.IdOf(SingingKind), null, null),
+                ("Tanz", ctx.Groups.GroupKinds.IdOf(DanceKind), null, null),
+                ("Ehrung", null, null, null),
+                (
+                    "Gastauftritt",
+                    (int?)null,
+                    (RuleStrength?)null,
+                    (DateOnly?)_fixture.Today.AddDays(-10)
+                ),
+                ("Musik", null, RuleStrength.Must, null),
             ],
-            result.ActKinds.Select(kind => (kind.Name, kind.GroupKindId, kind.ArchivedOn))
+            result.ActKinds.Select(kind =>
+                (kind.Name, kind.GroupKindId, kind.Spread, kind.ArchivedOn)
+            )
         );
     }
 }

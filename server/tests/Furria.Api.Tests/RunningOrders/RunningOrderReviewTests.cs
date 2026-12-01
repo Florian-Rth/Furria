@@ -48,30 +48,31 @@ public sealed class RunningOrderReviewTests
     }
 
     [Fact]
-    public void Should_FindNothing_When_TwoActsOfOneKindFollowEachOtherWithoutASpreadRule()
+    public void Should_FindNothing_When_TwoActsOfAKindThatIsNotKeptApartFollowEachOther()
     {
         var findings = FindingsOf([Speech(Rede, 0), Speech(Buett, 1)]);
 
         Assert.Empty(findings);
     }
 
-    [Fact]
-    public void Should_ReportTheSpreadRule_When_TwoActsOfItsKindFollowEachOther()
+    [Theory]
+    [InlineData(RuleStrength.Must, FindingKind.MustRuleBroken, FindingSeverity.Conflict)]
+    [InlineData(RuleStrength.Prefer, FindingKind.PreferRuleMissed, FindingSeverity.Hint)]
+    public void Should_NameTheKeptApartKind_When_TwoActsOfItFollowEachOther(
+        RuleStrength spread,
+        FindingKind kind,
+        FindingSeverity severity
+    )
     {
         var findings = FindingsOf(
-            [Speech(Rede, 0), Speech(Buett, 1)],
-            [
-                Rule(RunningOrderRuleKind.KindSpread, RuleStrength.Must, null, ruleId: 4) with
-                {
-                    ActKindId = SpeechKind,
-                },
-            ]
+            [Speech(Rede, 0), Speech(Buett, 1), Nummer(Finale, 2)],
+            spreadKinds: [new SpreadKind(SpeechKind, spread)]
         );
 
         var finding = Assert.Single(findings);
-        Assert.Equal(FindingKind.MustRuleBroken, finding.Kind);
+        Assert.Equal((kind, severity), (finding.Kind, finding.Severity));
         Assert.Equal([LineKey.OfAct(Rede), LineKey.OfAct(Buett)], finding.Lines);
-        Assert.Equal(4, finding.RuleId);
+        Assert.Equal(((int?)SpeechKind, (int?)null), (finding.ActKindId, finding.RuleId));
     }
 
     [Fact]
@@ -108,8 +109,17 @@ public sealed class RunningOrderReviewTests
 
     private static IReadOnlyList<RunningOrderFinding> FindingsOf(
         IReadOnlyList<ReviewLine> lines,
-        IReadOnlyList<ReviewRule>? rules = null
-    ) => RunningOrderReview.FindingsOf(new() { Lines = lines, Rules = rules ?? [] });
+        IReadOnlyList<ReviewRule>? rules = null,
+        IReadOnlyList<SpreadKind>? spreadKinds = null
+    ) =>
+        RunningOrderReview.FindingsOf(
+            new()
+            {
+                Lines = lines,
+                Rules = rules ?? [],
+                SpreadKinds = spreadKinds ?? [],
+            }
+        );
 
     private static ReviewLine Nummer(int actId, int? position, params int[] presentPersonIds) =>
         new()
@@ -142,7 +152,6 @@ public sealed class RunningOrderReviewTests
             Strength = strength,
             ActId = actId,
             OtherActId = otherActId,
-            ActKindId = null,
             RuleId = ruleId,
             ActWishId = null,
         };

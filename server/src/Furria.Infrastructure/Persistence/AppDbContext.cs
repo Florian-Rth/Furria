@@ -215,6 +215,8 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
     public DbSet<RunningOrderSuspendedWish> RunningOrderSuspendedWishes =>
         Set<RunningOrderSuspendedWish>();
 
+    public DbSet<RunningOrderPausedKind> RunningOrderPausedKinds => Set<RunningOrderPausedKind>();
+
     public DbSet<ActSong> ActSongs => Set<ActSong>();
 
     public DbSet<ActMusicReplacement> ActMusicReplacements => Set<ActMusicReplacement>();

@@ -104,6 +104,7 @@ public static class ChangedTables
         [typeof(RunningOrder)] = [DomainChange.RunningOrder],
         [typeof(RunningOrderRule)] = [DomainChange.RunningOrder],
         [typeof(RunningOrderSuspendedWish)] = [DomainChange.RunningOrder],
+        [typeof(RunningOrderPausedKind)] = [DomainChange.RunningOrder],
         [typeof(BeerListEnrollment)] = [DomainChange.BeerListEnrollment],
         [typeof(BeerPot)] = [DomainChange.BeerPot],
         [typeof(BeerDrink)] =

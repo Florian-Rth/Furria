@@ -1,5 +1,6 @@
 using Furria.Core.Club;
 using Furria.Core.Groups;
+using Furria.Core.RunningOrders;
 
 namespace Furria.Tests.Common.Builder;
 
@@ -34,9 +35,14 @@ public sealed class GroupSeedBuilder
         return this;
     }
 
-    public GroupSeedBuilder AddActKind(string alias, string name, DateOnly? archivedOn = null)
+    public GroupSeedBuilder AddActKind(
+        string alias,
+        string name,
+        DateOnly? archivedOn = null,
+        RuleStrength? spread = null
+    )
     {
-        _actKinds.Add(new ActKindIntent(alias, name, archivedOn));
+        _actKinds.Add(new ActKindIntent(alias, name, archivedOn, spread));
         return this;
     }
 
@@ -119,7 +125,12 @@ public sealed class GroupSeedBuilder
         IReadOnlyList<GroupTool> Tools
     );
 
-    internal sealed record ActKindIntent(string Alias, string Name, DateOnly? ArchivedOn);
+    internal sealed record ActKindIntent(
+        string Alias,
+        string Name,
+        DateOnly? ArchivedOn,
+        RuleStrength? Spread
+    );
 
     internal sealed record GroupIntent(
         string Alias,

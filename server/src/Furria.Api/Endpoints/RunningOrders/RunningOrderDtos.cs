@@ -64,8 +64,6 @@ public sealed record RunningOrderRuleDto
 
     public required int? OtherActId { get; init; }
 
-    public required int? ActKindId { get; init; }
-
     [Pure]
     public static RunningOrderRuleDto From(RunningOrderRuleDetails rule) =>
         new()
@@ -75,7 +73,6 @@ public sealed record RunningOrderRuleDto
             Strength = rule.Strength,
             ActId = rule.ActId,
             OtherActId = rule.OtherActId,
-            ActKindId = rule.ActKindId,
         };
 }
 
@@ -103,6 +100,27 @@ public sealed record RunningOrderActWishDto
         };
 }
 
+public sealed record RunningOrderSpreadKindDto
+{
+    public required int ActKindId { get; init; }
+
+    public required string Name { get; init; }
+
+    public required RuleStrength Spread { get; init; }
+
+    public required bool Paused { get; init; }
+
+    [Pure]
+    public static RunningOrderSpreadKindDto From(RunningOrderSpreadKindDetails kind) =>
+        new()
+        {
+            ActKindId = kind.ActKindId,
+            Name = kind.Name,
+            Spread = kind.Spread,
+            Paused = kind.IsPaused,
+        };
+}
+
 public sealed record RunningOrderFindingDto
 {
     public required FindingKind Kind { get; init; }
@@ -117,6 +135,8 @@ public sealed record RunningOrderFindingDto
 
     public required int? ActWishId { get; init; }
 
+    public required int? ActKindId { get; init; }
+
     [Pure]
     public static RunningOrderFindingDto From(RunningOrderFindingDetails finding) =>
         new()
@@ -127,6 +147,7 @@ public sealed record RunningOrderFindingDto
             PersonIds = finding.PersonIds,
             RuleId = finding.RuleId,
             ActWishId = finding.ActWishId,
+            ActKindId = finding.ActKindId,
         };
 }
 
@@ -161,8 +182,6 @@ public sealed record RunningOrderRuleDataDto
 
     public required int? OtherActId { get; init; }
 
-    public required int? ActKindId { get; init; }
-
     [Pure]
     public RunningOrderRuleDraft ToDraft() =>
         new()
@@ -171,6 +190,5 @@ public sealed record RunningOrderRuleDataDto
             Strength = Strength,
             ActId = ActId,
             OtherActId = OtherActId,
-            ActKindId = ActKindId,
         };
 }

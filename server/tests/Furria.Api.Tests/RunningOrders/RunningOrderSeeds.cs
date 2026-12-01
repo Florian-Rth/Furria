@@ -1,6 +1,7 @@
 using Furria.Application.Authorization;
 using Furria.Core.Club;
 using Furria.Core.Groups;
+using Furria.Core.RunningOrders;
 using Furria.Tests.Common.Builder;
 
 namespace Furria.Api.Tests.RunningOrders;
@@ -111,6 +112,9 @@ internal static class RunningOrderSeeds
                     .AddActKind(RetiredKind, "Gastauftritt", archivedOn: today.AddDays(-10))
             );
         };
+
+    internal static void HonoursKeptApart(SeedContextBuilder builder) =>
+        builder.Groups(groups => groups.AddActKind(Honour, "Ehrung", spread: RuleStrength.Must));
 
     internal static void SpeakersOfTheirOwnKind(SeedContextBuilder builder) =>
         builder.Groups(groups =>

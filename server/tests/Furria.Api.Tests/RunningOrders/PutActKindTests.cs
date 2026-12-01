@@ -1,6 +1,8 @@
 using System.Net;
 using FastEndpoints;
 using Furria.Api.Endpoints.ActKinds;
+using Furria.Api.Endpoints.RunningOrders;
+using Furria.Core.RunningOrders;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -29,11 +31,91 @@ public sealed class PutActKindTests : IClassFixture<ApiTestFixture>
     private static Task<HttpResponseMessage> SaveKindAsync(
         HttpClient client,
         int actKindId,
-        string name
+        string name,
+        RuleStrength? spread = null
     ) =>
         client.PUTAsync<PutActKind, PutActKindRequest>(
-            new PutActKindRequest { ActKindId = actKindId, Name = name }
+            new PutActKindRequest
+            {
+                ActKindId = actKindId,
+                Name = name,
+                Spread = spread,
+            }
         );
+
+    [Theory]
+    [InlineData(Honour, "Ehrung")]
+    [InlineData(DanceKind, "Tanz")]
+    public async Task Should_KeepTheKindApart_When_APlannerSetsItsSpread(string alias, string name)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithOwnActKinds(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var kind = ctx.Groups.ActKinds.IdOf(alias);
+
+        var response = await SaveKindAsync(planner, kind, name, RuleStrength.Must);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ActKind(kind)
+            .ToHaveSpread(RuleStrength.Must)
+            .ActKind(kind)
+            .ToHaveName(name)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ForgetTheEveningsPauses_When_ThePlannerClearsTheSpreadAndSetsItAgain()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithOwnActKinds(_fixture.Today)
+                + (
+                    builder =>
+                        builder.Groups(groups =>
+                            groups.AddActKind(Music, "Musik", spread: RuleStrength.Prefer)
+                        )
+                ),
+            ct
+        );
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var music = ctx.Groups.ActKinds.IdOf(Music);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        await SavedAsync(planner, gala, null, [], pausedActKindIds: [music]);
+
+        await SaveKindAsync(planner, music, "Musik");
+        await SaveKindAsync(planner, music, "Musik", RuleStrength.Prefer);
+
+        var (_, order) = await planner.GETAsync<
+            GetRunningOrder,
+            GetRunningOrderRequest,
+            GetRunningOrderResponse
+        >(new() { EventId = gala });
+        Assert.False(Assert.Single(order.SpreadKinds).Paused);
+    }
+
+    [Fact]
+    public async Task Should_LetTheKindFollowItself_When_ThePlannerClearsItsSpread()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithOwnActKinds(_fixture.Today)
+                + (
+                    builder =>
+                        builder.Groups(groups =>
+                            groups.AddActKind(Music, "Musik", spread: RuleStrength.Prefer)
+                        )
+                ),
+            ct
+        );
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var music = ctx.Groups.ActKinds.IdOf(Music);
+
+        var response = await SaveKindAsync(planner, music, "Musik");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx.Expected.ActKind(music).ToHaveSpread(null).AssertAsync(ct);
+    }
 
     [Fact]
     public async Task Should_RenameTheOwnKind_When_APlannerRenamesIt()

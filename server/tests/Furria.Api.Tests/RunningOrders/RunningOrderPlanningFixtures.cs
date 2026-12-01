@@ -49,22 +49,12 @@ internal static class RunningOrderPlanningFixtures
             Strength = strength,
             ActId = actId,
             OtherActId = otherActId,
-            ActKindId = null,
             RuleId = actId * 100 + (int)kind,
             ActWishId = null,
         };
 
-    internal static ReviewRule Spread(int actKindId, RuleStrength strength) =>
-        new()
-        {
-            Kind = RunningOrderRuleKind.KindSpread,
-            Strength = strength,
-            ActId = null,
-            OtherActId = null,
-            ActKindId = actKindId,
-            RuleId = 9000 + actKindId,
-            ActWishId = null,
-        };
+    internal static SpreadKind Spread(int actKindId, RuleStrength strength) =>
+        new(actKindId, strength);
 
     internal static IReadOnlyList<ReviewLine> RuleRichEvening() =>
         [
@@ -89,8 +79,10 @@ internal static class RunningOrderPlanningFixtures
             Rule(RunningOrderRuleKind.Before, RuleStrength.Must, 1, 2),
             Rule(RunningOrderRuleKind.After, RuleStrength.Prefer, 3, 5),
             Rule(RunningOrderRuleKind.Apart, RuleStrength.Must, 1, 3),
-            Spread(DanceKindId, RuleStrength.Prefer),
         ];
+
+    internal static IReadOnlyList<SpreadKind> RuleRichSpreadKinds() =>
+        [Spread(DanceKindId, RuleStrength.Prefer)];
 
     internal static IEnumerable<IReadOnlyList<T>> PermutationsOf<T>(IReadOnlyList<T> items)
     {

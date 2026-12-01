@@ -157,6 +157,7 @@ public static class RunningOrderSuggestion
         first.Kind == second.Kind
         && first.RuleId == second.RuleId
         && first.ActWishId == second.ActWishId
+        && first.ActKindId == second.ActKindId
         && first
             .Lines.Order(LineKeyComparer.Instance)
             .SequenceEqual(second.Lines.Order(LineKeyComparer.Instance));

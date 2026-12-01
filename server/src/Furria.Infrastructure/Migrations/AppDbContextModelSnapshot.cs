@@ -4440,6 +4440,11 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnName("name")
                         .UseCollation("de-DE-x-icu");
 
+                    b.Property<string>("SpreadStrength")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("spread_strength");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -4453,7 +4458,10 @@ namespace Furria.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_act_kind_group_kind_id");
 
-                    b.ToTable("act_kind", (string)null);
+                    b.ToTable("act_kind", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_act_kind_spread_strength", "spread_strength IS NULL OR spread_strength IN ('Must', 'Prefer')");
+                        });
                 });
 
             modelBuilder.Entity("Furria.Core.RunningOrders.ActWish", b =>
@@ -4597,6 +4605,25 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("running_order", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderPausedKind", b =>
+                {
+                    b.Property<int>("CalendarEntryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("calendar_entry_id");
+
+                    b.Property<int>("ActKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_kind_id");
+
+                    b.HasKey("CalendarEntryId", "ActKindId")
+                        .HasName("pk_running_order_paused_kind");
+
+                    b.HasIndex("ActKindId")
+                        .HasDatabaseName("ix_running_order_paused_kind_act_kind_id");
+
+                    b.ToTable("running_order_paused_kind", (string)null);
+                });
+
             modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderRule", b =>
                 {
                     b.Property<int>("Id")
@@ -4609,10 +4636,6 @@ namespace Furria.Infrastructure.Migrations
                     b.Property<int?>("ActId")
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
-
-                    b.Property<int?>("ActKindId")
-                        .HasColumnType("integer")
-                        .HasColumnName("act_kind_id");
 
                     b.Property<int>("CalendarEntryId")
                         .HasColumnType("integer")
@@ -4640,9 +4663,6 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("ActId")
                         .HasDatabaseName("ix_running_order_rule_act_id");
 
-                    b.HasIndex("ActKindId")
-                        .HasDatabaseName("ix_running_order_rule_act_kind_id");
-
                     b.HasIndex("CalendarEntryId")
                         .HasDatabaseName("ix_running_order_rule_calendar_entry_id");
 
@@ -4651,7 +4671,7 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("running_order_rule", null, t =>
                         {
-                            t.HasCheckConstraint("ck_running_order_rule_kind", "kind IN ('First', 'Last', 'FirstHalf', 'SecondHalf', 'Early', 'Late', 'Before', 'After', 'Apart', 'KindSpread')");
+                            t.HasCheckConstraint("ck_running_order_rule_kind", "kind IN ('First', 'Last', 'FirstHalf', 'SecondHalf', 'Early', 'Late', 'Before', 'After', 'Apart')");
 
                             t.HasCheckConstraint("ck_running_order_rule_strength", "strength IN ('Must', 'Prefer')");
                         });
@@ -8340,6 +8360,27 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("CalendarEntry");
                 });
 
+            modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderPausedKind", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.ActKind", "ActKind")
+                        .WithMany()
+                        .HasForeignKey("ActKindId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_running_order_paused_kind_act_kind_act_kind_id");
+
+                    b.HasOne("Furria.Core.RunningOrders.RunningOrder", "RunningOrder")
+                        .WithMany("PausedKinds")
+                        .HasForeignKey("CalendarEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_running_order_paused_kind_running_order_calendar_entry_id");
+
+                    b.Navigation("ActKind");
+
+                    b.Navigation("RunningOrder");
+                });
+
             modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrderRule", b =>
                 {
                     b.HasOne("Furria.Core.RunningOrders.Act", "Act")
@@ -8347,12 +8388,6 @@ namespace Furria.Infrastructure.Migrations
                         .HasForeignKey("ActId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_running_order_rule_act_act_id");
-
-                    b.HasOne("Furria.Core.RunningOrders.ActKind", "ActKind")
-                        .WithMany()
-                        .HasForeignKey("ActKindId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_running_order_rule_act_kind_act_kind_id");
 
                     b.HasOne("Furria.Core.RunningOrders.RunningOrder", "RunningOrder")
                         .WithMany("Rules")
@@ -8368,8 +8403,6 @@ namespace Furria.Infrastructure.Migrations
                         .HasConstraintName("fk_running_order_rule_act_other_act_id");
 
                     b.Navigation("Act");
-
-                    b.Navigation("ActKind");
 
                     b.Navigation("OtherAct");
 
@@ -9086,6 +9119,8 @@ namespace Furria.Infrastructure.Migrations
 
             modelBuilder.Entity("Furria.Core.RunningOrders.RunningOrder", b =>
                 {
+                    b.Navigation("PausedKinds");
+
                     b.Navigation("Rules");
 
                     b.Navigation("SuspendedWishes");

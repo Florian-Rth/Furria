@@ -6,4 +6,5 @@ public enum RunningOrderHoldKind
     Block = 2,
     MustRule = 3,
     MustWish = 4,
+    MustSpread = 5,
 }

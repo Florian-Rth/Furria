@@ -32,6 +32,7 @@ public sealed class RunningOrderSuggestionTests
                 Nummer(6, 5, Dora),
             ],
             Rules = [],
+            SpreadKinds = [],
         },
         ["blockAndHalves"] = new()
         {
@@ -56,6 +57,7 @@ public sealed class RunningOrderSuggestionTests
                 Rule(RunningOrderRuleKind.FirstHalf, RuleStrength.Prefer, 6),
                 Rule(RunningOrderRuleKind.Late, RuleStrength.Must, 5),
             ],
+            SpreadKinds = [],
         },
         ["thirdsAndTray"] = new()
         {
@@ -77,8 +79,14 @@ public sealed class RunningOrderSuggestionTests
                 Rule(RunningOrderRuleKind.Before, RuleStrength.Prefer, 5, 2),
                 Rule(RunningOrderRuleKind.Last, RuleStrength.Must, 6),
             ],
+            SpreadKinds = [],
         },
-        ["ruleRich"] = new() { Lines = RuleRichEvening(), Rules = RuleRichRules() },
+        ["ruleRich"] = new()
+        {
+            Lines = RuleRichEvening(),
+            Rules = RuleRichRules(),
+            SpreadKinds = RuleRichSpreadKinds(),
+        },
         ["crowded"] = new()
         {
             Lines =
@@ -96,6 +104,7 @@ public sealed class RunningOrderSuggestionTests
                 Nummer(8, null, Carl, Dora),
             ],
             Rules = [Rule(RunningOrderRuleKind.Late, RuleStrength.Prefer, 2)],
+            SpreadKinds = [],
         },
     };
 
@@ -263,6 +272,36 @@ public sealed class RunningOrderSuggestionTests
     }
 
     [Fact]
+    public void Should_PutAnotherActBetween_When_TwoActsOfAKeptApartKindFollowEachOther()
+    {
+        var proposal = ProposalFor(
+            [Speech(Rede, 0), Speech(Buett, 1), Nummer(Finale, 2)],
+            spreadKinds: [Spread(SpeechKindId, RuleStrength.Must)]
+        );
+
+        Assert.Equal((1, 0), (proposal.ConflictsBefore, proposal.ConflictsAfter));
+        Assert.Equal([Act(Rede), Act(Finale), Act(Buett)], proposal.Order);
+        Assert.True(proposal.Proven);
+    }
+
+    [Fact]
+    public void Should_OfferToPauseTheKind_When_OnlyActsOfItAreLeftToFollowEachOther()
+    {
+        var proposal = ProposalFor(
+            [Speech(Rede, 0), Speech(Buett, 1)],
+            spreadKinds: [Spread(SpeechKindId, RuleStrength.Must)]
+        );
+
+        Assert.Equal(1, proposal.ConflictsAfter);
+        var hold = Assert.Single(proposal.Holds);
+        Assert.Equal(
+            (RunningOrderHoldKind.MustSpread, (int?)SpeechKindId, 0),
+            (hold.Kind, hold.ActKindId, hold.ConflictsWithout)
+        );
+        Assert.False(proposal.HoldsUnavoidable);
+    }
+
+    [Fact]
     public void Should_NamePinsThatHoldAConflict_When_UnpinningThemWouldResolveIt()
     {
         var proposal = ProposalFor([
@@ -308,7 +347,12 @@ public sealed class RunningOrderSuggestionTests
     public void Should_ReturnTheBestOrderFoundUnproven_When_TheSearchBudgetRunsOut()
     {
         var proposal = RunningOrderSuggestion.ProposalFor(
-            new() { Lines = MessyEvening(), Rules = [] },
+            new()
+            {
+                Lines = MessyEvening(),
+                Rules = [],
+                SpreadKinds = [],
+            },
             nodeBudget: 5
         );
 
@@ -319,8 +363,17 @@ public sealed class RunningOrderSuggestionTests
 
     private static RunningOrderProposal ProposalFor(
         IReadOnlyList<ReviewLine> lines,
-        IReadOnlyList<ReviewRule>? rules = null
-    ) => RunningOrderSuggestion.ProposalFor(new() { Lines = lines, Rules = rules ?? [] });
+        IReadOnlyList<ReviewRule>? rules = null,
+        IReadOnlyList<SpreadKind>? spreadKinds = null
+    ) =>
+        RunningOrderSuggestion.ProposalFor(
+            new()
+            {
+                Lines = lines,
+                Rules = rules ?? [],
+                SpreadKinds = spreadKinds ?? [],
+            }
+        );
 
     private static IReadOnlyList<LineKey> CanonicalCheapestByBruteForce(
         RunningOrderReviewInput input

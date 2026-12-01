@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: in progress — phases 1–4b done, phase 5 next
+status: in progress — phases 1–5 done, phase 6 next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -101,10 +101,12 @@ Decided in the session (Florian may veto):
   running and coming sessions). DB check: `session_year IS NULL` ⇔ `group_id IS NULL`.
 - `running_order_paused_kind (calendar_entry_id, act_kind_id)` — an evening's pauses, beside
   `running_order_suspended_wish`. `RunningOrderRuleKind.KindSpread` and
-  `RunningOrderRule.ActKind` are removed.
+  `RunningOrderRule.ActKindId` are removed.
 - Planning engine: `ReviewLine.ActKindId`; the cost step and review findings for adjacent acts of
-  one kind read the spread kinds (`PlanFacts.SpreadKinds`: act kind → strength, minus the evening's
-  pauses); *Muss* weighs like a broken must-rule, *Möglichst* like a preference.
+  one kind read the spread kinds (`RunningOrderReviewInput.SpreadKinds`: act kind + strength, minus
+  the evening's pauses); *Muss* weighs like a broken must-rule, *Möglichst* like a preference. A
+  finding about a kept-apart kind carries its `actKindId`; a *Muss* kind is a planner hold
+  (`mustSpread`, relaxed like a must-wish), which the club app offers as "pause for this evening".
 
 ### API
 - `GET manage/groups` (its kinds — the Gruppenart page and editor read them) and
@@ -112,13 +114,16 @@ Decided in the session (Florian may veto):
   pickers) stays without tools until a caller needs them.
 - `GET act-kinds` → `{ actKindId, name, groupKindId|null, spread: 'must'|'prefer'|null, archivedOn }`
   (`spread` from phase 5), from group kinds first, then own, each by name;
-  `POST act-kinds`, `PUT act-kinds/{id}` (name only for own kinds, spread for all),
+  `POST act-kinds` (name, spread), `PUT act-kinds/{id}` (name only for own kinds, spread for all),
   archive/restore for own kinds — running-order planners only. Archiving an own kind used by a
   running/coming act is refused.
 - `POST/PUT acts`: `actKindId` is read only for acts without a group; a group act takes its group
   kind's; `sessionYear` only with a group.
-- Running order: evening pauses `PUT/DELETE running-orders/{entryId}/paused-kinds/{actKindId}`;
-  findings name the act kind; `KindSpread` rule drafts refused as unknown.
+- Running order: the evening's pauses ride the running-order state like suspended wishes —
+  `pausedActKindIds` in `PUT events/{id}/running-order` and the suggestion draft (unknown kinds
+  refused, *Diese Art gibt es nicht.*); the read model lists `spreadKinds`
+  (`{ actKindId, name, spread, paused }`, every kind with a spread); findings name the act kind;
+  rule drafts lose `actKindId`, `kindSpread` is no longer a rule kind.
 - Probenraum gate: every studio endpoint and `groups/{id}/dances` answer 404 "Diesen Probenraum gibt
   es nicht." when the act's group lacks the tool; `GET acts/mine` (Üben) leaves those acts out;
   `ActScope.EveryGroupsDances` covers acts whose group has the tool. Group hub, catalogue acts and
@@ -210,12 +215,19 @@ Goal: planners add, rename and archive their own act kinds.
   an archived Ablaufpunkt can't come back on an archived own kind (*Stelle sie zuerst wieder her.*)
 - [x] Tests per endpoint
 
-### Phase 5 — *nicht hintereinander* on the act kind (backend)
+### Phase 5 — *nicht hintereinander* on the act kind (backend) ✅
 Goal: kind spreading is set once on the kind and paused per evening.
-- [ ] `spread_strength` via `PUT act-kinds/{id}`; migration converts `KindSpread` rules (strongest wins), then drops the rule kind
-- [ ] `running_order_paused_kind` + endpoints; running-order read model shows kept-apart kinds and pauses
-- [ ] Planning cost step + review findings from act-kind spread minus pauses; *Muss*/*Möglichst* weights
-- [ ] Tests: planner and review (pure, Core) + endpoints
+- [x] `spread_strength` via `POST act-kinds` / `PUT act-kinds/{id}` (mirrored kinds too), on
+  `GET act-kinds`; migration converts `KindSpread` rules (strongest wins) and pauses the kind on
+  every evening that had no such rule (so no evening changes), then drops the rule kind and
+  `running_order_rule.act_kind_id` (Down recreates exactly the rules per evening from the pauses)
+- [x] `running_order_paused_kind`; pauses ride the running-order state (`pausedActKindIds` in the
+  PUT and the suggestion draft, like suspended wishes — no own endpoints, so the planner's draft,
+  undo and suggestions see them); read model `spreadKinds` with `paused`; only kept-apart kinds
+  can be paused (others are left out on save), clearing a kind's spread forgets its pauses
+- [x] Planning cost step + review findings from act-kind spread minus pauses; *Muss*/*Möglichst*
+  weights; findings carry `actKindId`; *Muss* kinds are holds (`mustSpread`)
+- [x] Tests: planner and review (pure, Core) + endpoints + migration (rules → kinds, round trip)
 
 ### Phase 6 — Arten and acts in Sessionsauftritte (club app)
 Goal: planners manage act kinds and file acts by the new rules.
@@ -228,7 +240,8 @@ Goal: planners manage act kinds and file acts by the new rules.
 ### Phase 7 — Running order planner + wrap-up (club app)
 Goal: the evening reads kinds from the list and pauses spreading.
 - [ ] Planner line marks/facts from act kinds; *Art verteilen* out of the evening rule form
-- [ ] Evening: kept-apart kinds shown, pause/resume per evening
+- [ ] Evening: kept-apart kinds shown (`spreadKinds`), pause/resume per evening (the draft carries
+  `pausedActKindIds`; the `mustSpread` hold relaxes to a pause; findings with `actKindId`)
 - [ ] Help sheets (running order)
 - [ ] Shots (phone/desktop × light/dark): Gruppenart editor, Büttenrede hub, Arten, act editor, planner
 - [ ] Docs: CONTEXT.md/ADR check, RFC 0013 note, memory

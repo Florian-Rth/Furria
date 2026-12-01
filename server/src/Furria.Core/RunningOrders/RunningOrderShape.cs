@@ -48,17 +48,9 @@ public static class RunningOrderShape
 
     [Pure]
     private static bool IsWellFormed(RunningOrderRuleDraft rule) =>
-        rule.Kind switch
-        {
-            RunningOrderRuleKind.KindSpread => rule.ActKindId is not null
-                && rule.ActId is null
-                && rule.OtherActId is null,
-            _ when RunningOrderRuleKinds.IsAboutTwoActs(rule.Kind) => rule.ActId is not null
-                && rule.OtherActId is not null
-                && rule.ActId != rule.OtherActId
-                && rule.ActKindId is null,
-            _ => rule.ActId is not null && rule.OtherActId is null && rule.ActKindId is null,
-        };
+        RunningOrderRuleKinds.IsAboutTwoActs(rule.Kind)
+            ? rule.ActId is not null && rule.OtherActId is not null && rule.ActId != rule.OtherActId
+            : rule.ActId is not null && rule.OtherActId is null;
 
     [Pure]
     private static bool AreRuleSubjectsPresent(

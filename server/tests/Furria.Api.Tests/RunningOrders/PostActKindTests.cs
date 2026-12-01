@@ -1,6 +1,7 @@
 using System.Net;
 using FastEndpoints;
 using Furria.Api.Endpoints.ActKinds;
+using Furria.Core.RunningOrders;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -24,10 +25,11 @@ public sealed class PostActKindTests : IClassFixture<ApiTestFixture>
 
     private static Task<TestResult<PostActKindResponse>> AddKindAsync(
         HttpClient client,
-        string name
+        string name,
+        RuleStrength? spread = null
     ) =>
         client.POSTAsync<PostActKind, PostActKindRequest, PostActKindResponse>(
-            new PostActKindRequest { Name = name }
+            new PostActKindRequest { Name = name, Spread = spread }
         );
 
     [Fact]
@@ -37,7 +39,7 @@ public sealed class PostActKindTests : IClassFixture<ApiTestFixture>
         var ctx = await _fixture.BuildAsync(PlannerWithOwnActKinds(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
 
-        var (response, result) = await AddKindAsync(planner, "Musikbeitrag");
+        var (response, result) = await AddKindAsync(planner, "Musikbeitrag", RuleStrength.Prefer);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         await ctx
@@ -45,6 +47,8 @@ public sealed class PostActKindTests : IClassFixture<ApiTestFixture>
             .ToHaveName("Musikbeitrag")
             .ActKind(result.ActKindId)
             .ToBeOwn()
+            .ActKind(result.ActKindId)
+            .ToHaveSpread(RuleStrength.Prefer)
             .AssertAsync(ct);
     }
 

@@ -10,8 +10,6 @@ public sealed record ReviewRule
 
     public required int? OtherActId { get; init; }
 
-    public required int? ActKindId { get; init; }
-
     public required int? RuleId { get; init; }
 
     public required int? ActWishId { get; init; }

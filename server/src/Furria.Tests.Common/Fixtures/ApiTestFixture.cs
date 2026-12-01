@@ -727,6 +727,21 @@ public sealed class ApiTestFixture : IAsyncLifetime
         return ids.Single();
     }
 
+    public async Task InsertKindSpreadRuleBeforeSpreadKindsAsync(
+        int eventId,
+        int actKindId,
+        string strength,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.ExecuteSqlAsync(
+            $"INSERT INTO running_order_rule (calendar_entry_id, kind, strength, act_kind_id) VALUES ({eventId}, 'KindSpread', {strength}, {actKindId})",
+            ct
+        );
+    }
+
     public Task RunDatabaseMigratorAsync(CancellationToken ct = default) =>
         Services.GetServices<IHostedService>().OfType<DatabaseMigrator>().Single().StartAsync(ct);
 

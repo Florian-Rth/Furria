@@ -11,7 +11,8 @@ public static class RunningOrderReview
         IEnumerable<RunningOrderFinding> findings =
         [
             .. ChangeoverFindingsOf(evening),
-            .. RuleFindingsOf(evening, input.Rules),
+            .. input.Rules.SelectMany(rule => RuleFindingsOf(evening, rule)),
+            .. input.SpreadKinds.SelectMany(spread => SpreadFindingsOf(evening, spread)),
             .. CastFindingsOf(input.Lines),
             .. UnplacedFindingsOf(input.Lines),
         ];
@@ -27,7 +28,7 @@ public static class RunningOrderReview
         {
             var shared = SharedPresentPersons(sequence[index], sequence[index + 1]);
             if (shared.Count > 0)
-                yield return CastFinding(
+                yield return FindingOf(
                     FindingKind.NoChangeover,
                     FindingSeverity.Conflict,
                     [sequence[index].Key, sequence[index + 1].Key],
@@ -42,7 +43,7 @@ public static class RunningOrderReview
                 .Except(PresentPersonsOf(between))
                 .ToList();
             if (tight.Count > 0)
-                yield return CastFinding(
+                yield return FindingOf(
                     FindingKind.TightChangeover,
                     FindingSeverity.Hint,
                     [sequence[index].Key, sequence[index + 2].Key],
@@ -52,21 +53,7 @@ public static class RunningOrderReview
     }
 
     [Pure]
-    private static IEnumerable<RunningOrderFinding> RuleFindingsOf(
-        Evening evening,
-        IReadOnlyList<ReviewRule> rules
-    ) =>
-        rules.SelectMany(rule =>
-            rule.Kind == RunningOrderRuleKind.KindSpread
-                ? KindSpreadFindingsOf(evening, rule)
-                : SubjectRuleFindingsOf(evening, rule)
-        );
-
-    [Pure]
-    private static IEnumerable<RunningOrderFinding> SubjectRuleFindingsOf(
-        Evening evening,
-        ReviewRule rule
-    )
+    private static IEnumerable<RunningOrderFinding> RuleFindingsOf(Evening evening, ReviewRule rule)
     {
         if (rule.ActId is not { } actId || !evening.Places(actId))
             return [];
@@ -107,14 +94,12 @@ public static class RunningOrderReview
     }
 
     [Pure]
-    private static IEnumerable<RunningOrderFinding> KindSpreadFindingsOf(
+    private static IEnumerable<RunningOrderFinding> SpreadFindingsOf(
         Evening evening,
-        ReviewRule rule
+        SpreadKind spread
     ) =>
-        rule.ActKindId is { } actKindId
-            ? AdjacentPairsOfKind(evening, actKindId)
-                .Select(pair => BrokenRuleFinding([pair.First.Key, pair.Second.Key], rule))
-            : [];
+        AdjacentPairsOfKind(evening, spread.ActKindId)
+            .Select(pair => BrokenSpreadFinding([pair.First.Key, pair.Second.Key], spread));
 
     [Pure]
     private static IEnumerable<(ReviewLine First, ReviewLine Second)> AdjacentPairsOfKind(
@@ -139,8 +124,8 @@ public static class RunningOrderReview
                 continue;
 
             yield return line.HasGroup && absent.Count == line.Cast.Count
-                ? CastFinding(FindingKind.NobodyThere, FindingSeverity.Conflict, [line.Key], absent)
-                : CastFinding(FindingKind.Absences, FindingSeverity.Hint, [line.Key], absent);
+                ? FindingOf(FindingKind.NobodyThere, FindingSeverity.Conflict, [line.Key], absent)
+                : FindingOf(FindingKind.Absences, FindingSeverity.Hint, [line.Key], absent);
         }
     }
 
@@ -150,9 +135,7 @@ public static class RunningOrderReview
     ) =>
         lines
             .Where(line => line.Position is null)
-            .Select(line =>
-                CastFinding(FindingKind.Unplaced, FindingSeverity.Hint, [line.Key], [])
-            );
+            .Select(line => FindingOf(FindingKind.Unplaced, FindingSeverity.Hint, [line.Key], []));
 
     [Pure]
     private static IReadOnlyList<RunningOrderFinding> InReadingOrder(
@@ -169,6 +152,7 @@ public static class RunningOrderReview
                 .ThenBy(ranked => ranked.Ranks, RankListComparer.Instance)
                 .ThenBy(ranked => ranked.Finding.RuleId ?? 0)
                 .ThenBy(ranked => ranked.Finding.ActWishId ?? 0)
+                .ThenBy(ranked => ranked.Finding.ActKindId ?? 0)
                 .Select(ranked => ranked.Finding),
         ];
 
@@ -185,35 +169,29 @@ public static class RunningOrderReview
         IReadOnlyList<LineKey> lines,
         ReviewRule rule
     ) =>
-        RuleFinding(
-            rule.Strength == RuleStrength.Must
-                ? FindingKind.MustRuleBroken
-                : FindingKind.PreferRuleMissed,
-            lines,
-            rule
-        );
-
-    [Pure]
-    private static RunningOrderFinding RuleFinding(
-        FindingKind kind,
-        IReadOnlyList<LineKey> lines,
-        ReviewRule rule
-    ) =>
-        new()
+        BrokenFinding(rule.Strength, lines) with
         {
-            Kind = kind,
-            Severity =
-                kind == FindingKind.MustRuleBroken
-                    ? FindingSeverity.Conflict
-                    : FindingSeverity.Hint,
-            Lines = lines,
-            PersonIds = [],
             RuleId = rule.RuleId,
             ActWishId = rule.ActWishId,
         };
 
     [Pure]
-    private static RunningOrderFinding CastFinding(
+    private static RunningOrderFinding BrokenSpreadFinding(
+        IReadOnlyList<LineKey> lines,
+        SpreadKind spread
+    ) => BrokenFinding(spread.Strength, lines) with { ActKindId = spread.ActKindId };
+
+    [Pure]
+    private static RunningOrderFinding BrokenFinding(
+        RuleStrength strength,
+        IReadOnlyList<LineKey> lines
+    ) =>
+        strength == RuleStrength.Must
+            ? FindingOf(FindingKind.MustRuleBroken, FindingSeverity.Conflict, lines, [])
+            : FindingOf(FindingKind.PreferRuleMissed, FindingSeverity.Hint, lines, []);
+
+    [Pure]
+    private static RunningOrderFinding FindingOf(
         FindingKind kind,
         FindingSeverity severity,
         IReadOnlyList<LineKey> lines,
@@ -227,6 +205,7 @@ public static class RunningOrderReview
             PersonIds = personIds,
             RuleId = null,
             ActWishId = null,
+            ActKindId = null,
         };
 
     private sealed class RankListComparer : IComparer<List<int>>

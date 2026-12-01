@@ -46,16 +46,21 @@ public sealed class ActKindService
                 ActKindId = kind.Id,
                 Name = kind.Name,
                 GroupKindId = kind.GroupKindId,
+                Spread = kind.SpreadStrength,
                 ArchivedOn = kind.ArchivedOn,
             })
             .ToListAsync(ct);
 
-    public async Task<Result<int>> CreateAsync(string name, CancellationToken ct)
+    public async Task<Result<int>> CreateAsync(
+        string name,
+        RuleStrength? spread,
+        CancellationToken ct
+    )
     {
         if (await NameRefusalAsync(name, NoActKindId, ct) is { } refusal)
             return Result<int>.Conflict(refusal);
 
-        var kind = new ActKind { Name = name };
+        var kind = new ActKind { Name = name, SpreadStrength = spread };
         _dbContext.ActKinds.Add(kind);
 
         var saved = await _dbContext.SaveOrConflictAsync(ct);
@@ -79,6 +84,9 @@ public sealed class ActKindService
             return Result.Conflict(refusal);
 
         kind.Name = command.Name;
+        kind.SpreadStrength = command.Spread;
+        if (command.Spread is null)
+            await ForgetPausesAsync(kind.Id, ct);
 
         return await _dbContext.SaveOrConflictAsync(ct);
     }
@@ -150,6 +158,13 @@ public sealed class ActKindService
         foreach (var act in acts)
             act.ActKindId = actKindId;
     }
+
+    private async Task ForgetPausesAsync(int actKindId, CancellationToken ct) =>
+        _dbContext.RunningOrderPausedKinds.RemoveRange(
+            await _dbContext
+                .RunningOrderPausedKinds.Where(paused => paused.ActKindId == actKindId)
+                .ToListAsync(ct)
+        );
 
     private Task<ActKind?> TrackedKindAsync(int actKindId, CancellationToken ct) =>
         _dbContext.ActKinds.SingleOrDefaultAsync(row => row.Id == actKindId, ct);

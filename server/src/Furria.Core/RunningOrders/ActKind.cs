@@ -11,6 +11,8 @@ public sealed class ActKind : ITimestamped
 
     public int? GroupKindId { get; set; }
 
+    public RuleStrength? SpreadStrength { get; set; }
+
     public DateOnly? ArchivedOn { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

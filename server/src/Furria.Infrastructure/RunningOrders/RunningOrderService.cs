@@ -177,11 +177,16 @@ public sealed class RunningOrderService
             )
             .Include(order => order.Rules)
             .Include(order => order.SuspendedWishes)
+            .Include(order => order.PausedKinds)
             .AsSplitQuery()
             .ToListAsync(ct);
         var settled = new HashSet<int>();
+        if (candidates.Count == 0)
+            return settled;
+
+        var spreadKinds = await SpreadKindsAsync(ct);
         foreach (var order in candidates)
-            if (!HasConflicts(await FindingsOfAsync(order, ct)))
+            if (!HasConflicts(await FindingsOfAsync(order, spreadKinds, ct)))
                 settled.Add(order.CalendarEntryId);
 
         return settled;
@@ -205,7 +210,7 @@ public sealed class RunningOrderService
             return Result<RunningOrderDetails>.Validation(refused);
 
         order ??= Created(command.EventId);
-        Apply(order, command.State);
+        Apply(order, command.State, KeptApartIdsOf(await SpreadKindsAsync(ct)));
         var kept = SyncAppearances(command.EventId, appearances, command.State.Lines);
         await _dbContext.SaveChangesAsync(ct);
 
@@ -278,15 +283,19 @@ public sealed class RunningOrderService
                 Strength = draft.Strength,
                 ActId = draft.ActId,
                 OtherActId = draft.OtherActId,
-                ActKindId = draft.ActKindId,
             })
             .ToList();
         var acts = await ActsOnEveningAsync(command.EventId, lines, ct);
+        var spreadKinds = SpreadKindsOf(
+            await SpreadKindsAsync(ct),
+            command.State.PausedActKindIds.ToHashSet()
+        );
         var input = ReviewInputOf(
             acts,
             lines,
             rules,
-            command.State.SuspendedActWishIds.ToHashSet()
+            command.State.SuspendedActWishIds.ToHashSet(),
+            spreadKinds
         );
 
         using var searchTime = new CancellationTokenSource(command.SearchTime, _timeProvider);
@@ -390,6 +399,7 @@ public sealed class RunningOrderService
         return orders
             .Include(order => order.Rules)
             .Include(order => order.SuspendedWishes)
+            .Include(order => order.PausedKinds)
             .AsSplitQuery()
             .SingleOrDefaultAsync(order => order.CalendarEntryId == eventId, ct);
     }
@@ -440,8 +450,8 @@ public sealed class RunningOrderService
         if (await SessionRefusalOfAsync(eventId, newcomerSessions, ct) is { } refusedSession)
             return refusedSession;
 
-        var actKindIds = state.Rules.Select(rule => rule.ActKindId).OfType<int>().ToHashSet();
-        if (actKindIds.Count > 0 && await CountActKindsAsync(actKindIds, ct) != actKindIds.Count)
+        var pausedIds = state.PausedActKindIds.ToHashSet();
+        if (pausedIds.Count > 0 && await CountActKindsAsync(pausedIds, ct) != pausedIds.Count)
             return UnknownActKindMessage;
 
         var suspendedIds = state.SuspendedActWishIds.ToHashSet();
@@ -532,7 +542,11 @@ public sealed class RunningOrderService
         order.ChangedSinceConfirmed = order.ConfirmedAt is not null;
     }
 
-    private static void Apply(RunningOrder order, RunningOrderStateCommand state)
+    private static void Apply(
+        RunningOrder order,
+        RunningOrderStateCommand state,
+        IReadOnlySet<int> keptApartIds
+    )
     {
         MarkChanged(order);
         order.Rules.Clear();
@@ -544,10 +558,10 @@ public sealed class RunningOrderService
                     Strength = draft.Strength,
                     ActId = draft.ActId,
                     OtherActId = draft.OtherActId,
-                    ActKindId = draft.ActKindId,
                 }
             );
         SyncSuspendedWishes(order, state.SuspendedActWishIds.ToHashSet());
+        SyncPausedKinds(order, state.PausedActKindIds.Where(keptApartIds.Contains).ToHashSet());
     }
 
     private static void SyncSuspendedWishes(RunningOrder order, IReadOnlySet<int> actWishIds)
@@ -564,18 +578,48 @@ public sealed class RunningOrderService
             order.SuspendedWishes.Add(new RunningOrderSuspendedWish { ActWishId = actWishId });
     }
 
+    private static void SyncPausedKinds(RunningOrder order, IReadOnlySet<int> actKindIds)
+    {
+        foreach (
+            var stale in order
+                .PausedKinds.Where(paused => !actKindIds.Contains(paused.ActKindId))
+                .ToList()
+        )
+            order.PausedKinds.Remove(stale);
+
+        var kept = order.PausedKinds.Select(paused => paused.ActKindId).ToHashSet();
+        foreach (var actKindId in actKindIds.Where(id => !kept.Contains(id)))
+            order.PausedKinds.Add(new RunningOrderPausedKind { ActKindId = actKindId });
+    }
+
     private async Task<IReadOnlyList<RunningOrderFinding>> FindingsOfAsync(
         RunningOrder order,
+        IReadOnlyList<SpreadKindRow> spreadKinds,
         CancellationToken ct
     )
     {
         var lines = InOrder(await AppearancesOfAsync(order.CalendarEntryId, ct, tracked: false));
         var acts = await ActsOnEveningAsync(order.CalendarEntryId, lines, ct);
-
-        return RunningOrderReview.FindingsOf(
-            ReviewInputOf(acts, lines, [.. order.Rules], SuspendedOf(order))
+        var input = ReviewInputOf(
+            acts,
+            lines,
+            [.. order.Rules],
+            SuspendedOf(order),
+            SpreadKindsOf(spreadKinds, PausedOf(order))
         );
+
+        return RunningOrderReview.FindingsOf(input);
     }
+
+    private async Task<IReadOnlyList<SpreadKindRow>> SpreadKindsAsync(CancellationToken ct) =>
+        await _dbContext
+            .ActKinds.AsNoTracking()
+            .Where(kind => kind.SpreadStrength != null)
+            .OrderBy(kind => kind.GroupKindId == null)
+            .ThenBy(kind => EF.Functions.Collate(kind.Name, GermanCollation.Name))
+            .ThenBy(kind => kind.Id)
+            .Select(kind => new SpreadKindRow(kind.Id, kind.Name, kind.SpreadStrength!.Value))
+            .ToListAsync(ct);
 
     private async Task<RunningOrderDetails> DetailsOfAsync(
         RunningOrder order,
@@ -586,7 +630,15 @@ public sealed class RunningOrderService
         var lines = InOrder(appearances);
         var acts = await ActsOnEveningAsync(order.CalendarEntryId, lines, ct);
         var suspended = SuspendedOf(order);
-        var input = ReviewInputOf(acts, lines, [.. order.Rules], suspended);
+        var paused = PausedOf(order);
+        var spreadKinds = await SpreadKindsAsync(ct);
+        var input = ReviewInputOf(
+            acts,
+            lines,
+            [.. order.Rules],
+            suspended,
+            SpreadKindsOf(spreadKinds, paused)
+        );
         var lineIds = lines.ToDictionary(KeyOf, line => line.Id);
 
         return new RunningOrderDetails
@@ -608,6 +660,7 @@ public sealed class RunningOrderService
                         IsSuspended = suspended.Contains(wish.ActWishId),
                     }),
             ],
+            SpreadKinds = SpreadKindDetailsOf(spreadKinds, paused),
             Findings =
             [
                 .. RunningOrderReview
@@ -655,6 +708,40 @@ public sealed class RunningOrderService
         order.SuspendedWishes.Select(wish => wish.ActWishId).ToHashSet();
 
     [Pure]
+    private static IReadOnlySet<int> PausedOf(RunningOrder order) =>
+        order.PausedKinds.Select(paused => paused.ActKindId).ToHashSet();
+
+    [Pure]
+    private static IReadOnlySet<int> KeptApartIdsOf(IReadOnlyList<SpreadKindRow> spreadKinds) =>
+        spreadKinds.Select(kind => kind.ActKindId).ToHashSet();
+
+    [Pure]
+    private static IReadOnlyList<SpreadKind> SpreadKindsOf(
+        IReadOnlyList<SpreadKindRow> spreadKinds,
+        IReadOnlySet<int> paused
+    ) =>
+        [
+            .. spreadKinds
+                .Where(kind => !paused.Contains(kind.ActKindId))
+                .Select(kind => new SpreadKind(kind.ActKindId, kind.Spread)),
+        ];
+
+    [Pure]
+    private static IReadOnlyList<RunningOrderSpreadKindDetails> SpreadKindDetailsOf(
+        IReadOnlyList<SpreadKindRow> spreadKinds,
+        IReadOnlySet<int> paused
+    ) =>
+        [
+            .. spreadKinds.Select(kind => new RunningOrderSpreadKindDetails
+            {
+                ActKindId = kind.ActKindId,
+                Name = kind.Name,
+                Spread = kind.Spread,
+                IsPaused = paused.Contains(kind.ActKindId),
+            }),
+        ];
+
+    [Pure]
     private static bool HasConflicts(IEnumerable<RunningOrderFinding> findings) =>
         findings.Any(finding => finding.Severity == FindingSeverity.Conflict);
 
@@ -678,11 +765,13 @@ public sealed class RunningOrderService
         IReadOnlyDictionary<int, ActSummary> acts,
         IReadOnlyList<Appearance> lines,
         IReadOnlyList<RunningOrderRule> rules,
-        IReadOnlySet<int> suspended
+        IReadOnlySet<int> suspended,
+        IReadOnlyList<SpreadKind> spreadKinds
     ) =>
         new()
         {
             Lines = [.. lines.Select(line => ReviewLineOf(line, acts))],
+            SpreadKinds = spreadKinds,
             Rules =
             [
                 .. rules.Select(rule => new ReviewRule
@@ -691,7 +780,6 @@ public sealed class RunningOrderService
                     Strength = rule.Strength,
                     ActId = rule.ActId,
                     OtherActId = rule.OtherActId,
-                    ActKindId = rule.ActKindId,
                     RuleId = rule.Id == 0 ? null : rule.Id,
                     ActWishId = null,
                 }),
@@ -704,7 +792,6 @@ public sealed class RunningOrderService
                         Strength = wish.Strength,
                         ActId = wish.ActId,
                         OtherActId = null,
-                        ActKindId = null,
                         RuleId = null,
                         ActWishId = wish.ActWishId,
                     }),
@@ -799,7 +886,6 @@ public sealed class RunningOrderService
             Strength = rule.Strength,
             ActId = rule.ActId,
             OtherActId = rule.OtherActId,
-            ActKindId = rule.ActKindId,
         };
 
     [Pure]
@@ -815,5 +901,8 @@ public sealed class RunningOrderService
             PersonIds = finding.PersonIds,
             RuleId = finding.RuleId,
             ActWishId = finding.ActWishId,
+            ActKindId = finding.ActKindId,
         };
+
+    private sealed record SpreadKindRow(int ActKindId, string Name, RuleStrength Spread);
 }

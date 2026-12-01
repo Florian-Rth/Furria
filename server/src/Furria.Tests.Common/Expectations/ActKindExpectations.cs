@@ -21,6 +21,12 @@ public sealed class ActKindExpectations
             async (dbContext, ct) => Assert.Equal(name, (await SingleAsync(dbContext, ct)).Name)
         );
 
+    public Expected ToHaveSpread(RuleStrength? spread) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(spread, (await SingleAsync(dbContext, ct)).SpreadStrength)
+        );
+
     public Expected ToBeOwn() =>
         _expected.Enqueue(
             async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).GroupKindId)

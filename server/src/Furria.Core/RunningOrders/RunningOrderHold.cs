@@ -12,5 +12,7 @@ public sealed record RunningOrderHold
 
     public required int? ActWishId { get; init; }
 
+    public required int? ActKindId { get; init; }
+
     public required int ConflictsWithout { get; init; }
 }
