@@ -13,6 +13,7 @@ import {
   pickActs,
   removeRule,
   toggleActWish,
+  toggleKindPause,
   togglePin,
   unplace,
   unplacedLinesOf,
@@ -124,6 +125,7 @@ export interface RunningOrderPlanner {
   applyFix: (fix: PlannerFix) => void;
   removeRuleOf: (ruleKey: RuleKey) => void;
   toggleWish: (actWishId: number) => void;
+  togglePause: (actKindId: number) => void;
 }
 
 export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => {
@@ -344,6 +346,9 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
     },
     toggleWish: (actWishId) => {
       apply(toggleActWish(draft, actWishId));
+    },
+    togglePause: (actKindId) => {
+      apply(toggleKindPause(draft, actKindId));
     },
   };
 };

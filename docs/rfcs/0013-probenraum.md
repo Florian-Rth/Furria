@@ -23,6 +23,12 @@ Design: canvas https://claude.ai/artifact/ALcwaPM5nyNTC4zM64AciQ · page plan
 [ADR-0046](../adr/0046-a-dance-s-music-is-a-chain-of-songs-replaced-in-place.md) · glossary
 `CONTEXT.md` (Act, Probenraum, Appearance, Music, Step, Trainer video, Edit page, Spot).
 
+> **Later (2026-12-01, [RFC 0015](0015-group-tools.md), [ADR-0048](../adr/0048-group-kinds-carry-tools-and-are-act-kinds.md)):**
+> the Probenraum no longer hangs on the act kind *Tanz*. It is a **Werkzeug** switched on per
+> Gruppenart; a group whose kind has it gets a Probenraum for every act with a session, and
+> `acts.edit_dances` covers every such group. Where this RFC says "dance acts" or "kind Dance",
+> read "acts of a group with the Probenraum".
+
 ## Motivation
 The studio grew phase by phase (RFC 0001–0003) into ~45k lines across 17 routes: a score desk,
 a one-job-at-a-time editor, a step-setup wizard, music and video pages with a waiting final file,

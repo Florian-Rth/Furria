@@ -19,6 +19,13 @@ export interface LineWish {
   actWishId: number | null;
 }
 
+export interface SpreadWish {
+  actKindId: number;
+  name: string;
+  strength: Strength;
+  state: WishState;
+}
+
 export interface WishChoice {
   kind: RuleKind;
   strength: Strength;
@@ -114,6 +121,19 @@ export const lineWishesOf = (
   return [...structural, ...actWishes, ...rules];
 };
 
+export const spreadWishesOf = (
+  draft: RunningOrderDraft,
+  findings: readonly ReviewFinding[],
+): SpreadWish[] =>
+  draft.spreadKinds.map(({ actKindId, name, spread }) => ({
+    actKindId,
+    name,
+    strength: spread,
+    state: draft.pausedActKindIds.includes(actKindId)
+      ? 'off'
+      : stateOfFindings(findings.filter((finding) => finding.actKindId === actKindId)),
+  }));
+
 export const wishCountOf = (draft: RunningOrderDraft): number => {
   const placed = draft.lines.filter((line) => line.placed);
   const pins = placed.filter((line) => line.pinned).length;
@@ -123,7 +143,11 @@ export const wishCountOf = (draft: RunningOrderDraft): number => {
     (wish) => !draft.suspendedActWishIds.includes(wish.actWishId),
   ).length;
 
-  return pins + blocks + actWishes + draft.rules.length;
+  const spreads = draft.spreadKinds.filter(
+    (kind) => !draft.pausedActKindIds.includes(kind.actKindId),
+  ).length;
+
+  return pins + blocks + actWishes + spreads + draft.rules.length;
 };
 
 export const ruleOfChoice = (actId: number, choice: WishChoice): RuleBody | null => {

@@ -27,8 +27,10 @@ export const RUNNING_ORDER_HELP_COPY = {
   },
   wishes: {
     title: 'Wünsche',
-    text: 'Unter „Wünsche“ hältst du fest, was gelten soll – für einen Auftritt, etwa ganz am Anfang oder nach einem anderen, oder für den ganzen Abend.',
+    text: 'Unter „Wünsche“ hältst du fest, was für einen Auftritt gelten soll – etwa ganz am Anfang oder nach einem anderen.',
     strength: '„Muss“ ist fest, „Möglichst“ nur ein Wunsch.',
+    evening:
+      '„Für den ganzen Abend“ zeigt, welche Arten nicht hintereinander kommen. Das stellst du unter Sessionsauftritte › Arten für alle Abende ein; „Heute aus“ setzt es nur für diesen Abend aus.',
   },
   autoOrder: {
     title: 'Automatisch ordnen',
@@ -42,7 +44,7 @@ export const RUNNING_ORDER_HELP_COPY = {
     title: 'Was die Zeichen heißen',
     conflict:
       'Rot ist ein Konflikt: Jemand steht in zwei Auftritten direkt nacheinander und kann sich nicht umziehen, oder ein Muss‑Wunsch ist verletzt.',
-    hint: 'Gold ist ein Hinweis: Nur ein Auftritt liegt zum Umziehen dazwischen, ein Wunsch ist verfehlt oder zwei Reden folgen aufeinander.',
+    hint: 'Gold ist ein Hinweis: Nur ein Auftritt liegt zum Umziehen dazwischen, oder ein Möglichst‑Wunsch ist verfehlt.',
     fix: 'Was nicht passt, steht direkt zwischen den Auftritten – oft mit einem Knopf, der es behebt.',
   },
   confirm: {

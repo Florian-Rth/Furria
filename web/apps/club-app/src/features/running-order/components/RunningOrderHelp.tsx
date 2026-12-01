@@ -37,6 +37,7 @@ export const RunningOrderHelp: FC = () => (
       <KkHelp.Title>{RUNNING_ORDER_HELP_COPY.wishes.title}</KkHelp.Title>
       <KkHelp.Text>{RUNNING_ORDER_HELP_COPY.wishes.text}</KkHelp.Text>
       <KkHelp.Text>{RUNNING_ORDER_HELP_COPY.wishes.strength}</KkHelp.Text>
+      <KkHelp.Text>{RUNNING_ORDER_HELP_COPY.wishes.evening}</KkHelp.Text>
     </KkHelp.Hint>
     <KkHelp.Hint>
       <KkHelp.Title>{RUNNING_ORDER_HELP_COPY.autoOrder.title}</KkHelp.Title>

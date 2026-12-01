@@ -489,6 +489,16 @@ export const toggleActWish = (draft: RunningOrderDraft, actWishId: number): Runn
     : [...draft.suspendedActWishIds, actWishId],
 });
 
+export const toggleKindPause = (
+  draft: RunningOrderDraft,
+  actKindId: number,
+): RunningOrderDraft => ({
+  ...draft,
+  pausedActKindIds: draft.pausedActKindIds.includes(actKindId)
+    ? draft.pausedActKindIds.filter((candidate) => candidate !== actKindId)
+    : [...draft.pausedActKindIds, actKindId],
+});
+
 const keepsPinsAndBlocks = (before: readonly DraftLine[], after: readonly DraftLine[]): boolean => {
   const pinsKept = before.every((line, index) => !line.pinned || after[index]?.key === line.key);
   const blocksContiguous = after.every((line, index) => {

@@ -5,6 +5,7 @@ import { useWishBoard } from '../hooks/use-wish-board';
 import { usePlanner } from '../planner-context';
 import { ACTS_WISHES_TITLE } from '../planner-copy';
 import { PlannerDetailSection } from './PlannerDetailSection';
+import { PlannerSpreadWishes } from './PlannerSpreadWishes';
 import { PlannerWishGroup } from './PlannerWishGroup';
 
 export const PlannerWishBoard: FC = () => {
@@ -29,10 +30,13 @@ export const PlannerWishBoard: FC = () => {
   });
 
   return (
-    <PlannerDetailSection title={ACTS_WISHES_TITLE}>
-      <Stack component="ul" sx={{ listStyle: 'none', m: 0, p: 0, minWidth: 0 }}>
-        {groups}
-      </Stack>
-    </PlannerDetailSection>
+    <Stack sx={{ gap: 2.5, minWidth: 0 }}>
+      <PlannerSpreadWishes />
+      <PlannerDetailSection title={ACTS_WISHES_TITLE}>
+        <Stack component="ul" sx={{ listStyle: 'none', m: 0, p: 0, minWidth: 0 }}>
+          {groups}
+        </Stack>
+      </PlannerDetailSection>
+    </Stack>
   );
 };

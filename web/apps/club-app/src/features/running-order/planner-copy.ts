@@ -148,6 +148,7 @@ export const toNextModeLabel = (mode: PlannerMode): string => `Weiter: ${MODE_LA
 export const BACK_LABEL = 'Zurück';
 export const WISHES_PANE_LABEL = 'Ansicht der Seitenleiste';
 export const ACTS_WISHES_TITLE = 'Pro Auftritt';
+export const EVENING_WISHES_TITLE = 'Für den ganzen Abend';
 
 export const toAddActWishLabel = (name: string): string => `Wunsch für ${name}`;
 
@@ -282,6 +283,9 @@ const WISH_STATE_LABELS: Record<WishState, string> = {
 };
 
 export const toWishStateLabel = (state: WishState): string => WISH_STATE_LABELS[state];
+
+export const toTodaySwitchLabel = (state: WishState): string =>
+  state === 'off' ? TODAY_SWITCH_ON : TODAY_SWITCH_OFF;
 
 const INVERTED: Partial<Record<RuleKind, RuleKind>> = { before: 'after', after: 'before' };
 
@@ -502,7 +506,7 @@ const HOLD_ACTIONS: Record<HoldKind, string> = {
   block: 'Trennen',
   mustRule: 'Nur möglichst',
   mustWish: 'Heute aus',
-  mustSpread: 'Heute pausieren',
+  mustSpread: 'Heute aus',
 };
 
 export const toHoldActionLabel = (kind: HoldKind): string => HOLD_ACTIONS[kind];
@@ -512,7 +516,7 @@ const HOLD_RELAXED: Record<HoldKind, string> = {
   block: 'Getrennt – neuer Vorschlag kommt.',
   mustRule: 'Nur noch möglichst – neuer Vorschlag kommt.',
   mustWish: 'Heute aus – neuer Vorschlag kommt.',
-  mustSpread: 'Heute pausiert – neuer Vorschlag kommt.',
+  mustSpread: 'Heute aus – neuer Vorschlag kommt.',
 };
 
 export const toHoldRelaxedMessage = (kind: HoldKind): string => HOLD_RELAXED[kind];

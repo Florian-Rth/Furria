@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: in progress — phases 1–6 done, phase 7 next
+status: done — all phases complete
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -251,14 +251,21 @@ line facts and the end of *Art verteilen* moved here from phase 7.)
   facts
 - [x] Help sheets (Sessionsauftritte, Arten list and editor)
 
-### Phase 7 — Running order planner + wrap-up (club app)
+### Phase 7 — Running order planner + wrap-up (club app) ✅
 Goal: the evening shows kept-apart kinds and pauses spreading.
-- [ ] Evening: kept-apart kinds shown (`spreadKinds`) where *Für den ganzen Abend* stood,
-  pause/resume per evening (the draft's `pausedActKindIds`); the `mustSpread` hold relaxes to a
-  pause
-- [ ] Help sheets (running order)
-- [ ] Shots (phone/desktop × light/dark): Gruppenart editor, Büttenrede hub, Arten, act editor, planner
-- [ ] Docs: CONTEXT.md/ADR check, RFC 0013 note, memory
+- [x] Evening: kept-apart kinds shown (`spreadKinds`) in *Für den ganzen Abend* above *Pro
+  Auftritt*, each with its state (erfüllt / verfehlt / heute aus) and *Heute aus* / *Heute an*
+  like an act wish (the draft's `pausedActKindIds`, counted in *Wünsche N* while on); the
+  `mustSpread` hold of a running *Muss* kind relaxes to that pause (*Heute aus*)
+- [x] Help sheets (running order: *Für den ganzen Abend* and where kinds are kept apart; the gold
+  hint no longer names two speeches)
+- [x] Shots (phone 420×740 DPR 3 / desktop × light/dark) on the dev DB (prod copy, migrated to
+  phase 5; test acts 2–8 on *1. Prunksitzung*, Tanz *Muss*, Büttenrede *Möglichst*): Gruppenart
+  editor, Büttenrede hub (no Probenraum), Arten list + Tanz editor, group act and Ablaufpunkt
+  editor, planner order/wishes/pause/resume, proposal with the *Tanz* hold relaxed to a pause
+- [x] Docs: CONTEXT.md and ADR-0048 already match; RFC 0013 notes the Probenraum follows the
+  Werkzeug; `plan/club-app/running-order.md` marks `KindSpread` / `SameKindAdjacent` retired;
+  memory
 
 ## Risks & alternatives
 - **Size of the act-kind switch**: `ActKind` is referenced in ~35 server files and ~50 club-app

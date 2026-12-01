@@ -154,7 +154,7 @@ picture is a later slice ("kommt noch").
 | `Early` / `Late` | act | within the first / last third of placed Nummern (ceil) |
 | `Before` / `After` | act + other | anywhere before / after the other |
 | `Apart` | act + other | at least one Nummer between them |
-| `KindSpread` | actKind | no two Nummern of this kind back to back (evening-wide) |
+| ~~`KindSpread`~~ | ~~actKind~~ | retired 2026-12-01 (RFC 0015): *nicht hintereinander* is a setting on the act kind for every evening; an evening pauses it (`pausedActKindIds`) |
 
 Act wishes allow `First Last FirstHalf SecondHalf Early Late`.
 Pins (`IsPinned`) and blocks (`BlockKey`) are line properties, shown in the UI as wishes
@@ -172,7 +172,7 @@ ruleId?, actWishId? }`, severity `Conflict` (▲ gold-filled) or `Hint` (△ gol
 | `TightChangeover` | Hint | a present person has exactly **one** Nummer between two of theirs (and is not in it) |
 | `MustRuleBroken` | Conflict | a `Must` rule / act wish not met |
 | `PreferRuleMissed` | Hint | a `Prefer` rule / act wish not met |
-| `SameKindAdjacent` | Hint | two `Speech` Nummern back to back (built in, even without a rule) — suppressed if a `KindSpread` rule for Speech exists (then that rule reports) |
+| ~~`SameKindAdjacent`~~ | — | retired 2026-12-01 (RFC 0015); two acts of a kind kept apart report as `MustRuleBroken` / `PreferRuleMissed` with `actKindId` |
 | `NobodyThere` | Conflict | a group Nummer whose whole cast answered No (cast > 0) |
 | `Absences` | Hint | a Nummer with ≥ 1 present-cast person missing (answered No) — lists them |
 | `Unplaced` | Hint | lines with Position null |
