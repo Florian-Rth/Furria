@@ -65,7 +65,6 @@ export const PlannerWishForm: FC<PlannerWishFormProps> = ({ line }) => {
       : toRulePhrase({
           kind: builder.kind,
           otherActName: planner.nameOf(builder.otherActId),
-          actKind: null,
         });
   const sentence = toWishSentence(act.name, builder.strength, phrase);
   const stateText = toBuilderStateText(builder.duplicate, builder.outcome, builder.needsOther);

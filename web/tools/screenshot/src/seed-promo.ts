@@ -69,7 +69,6 @@ import type { IsoDay, Moment } from './seed-time.ts';
 import { addDays, berlinInstant, daysAfter, momentOf, nextWeekday } from './seed-time.ts';
 
 type GroupName = 'Elferrat' | 'Männerballett' | 'Tanzgarde' | 'Showtanzgruppe' | 'Kindergarde';
-type ActKind = 'dance' | 'speech' | 'music' | 'show' | 'point';
 type Answer = 'yes' | 'no' | 'maybe';
 type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 type TicketAvailability = 'available' | 'fewLeft' | 'soldOut';
@@ -134,7 +133,6 @@ interface EventSpec {
 interface ActSpec {
   readonly name: string;
   readonly group: string | null;
-  readonly kind: ActKind;
   readonly wish: 'first' | 'last' | null;
 }
 
@@ -452,20 +450,20 @@ const MAENNERBALLETT = 'Männerballett: Schwanensee mal anders';
 const FINALE = 'Großes Finale mit allen Aktiven';
 
 const ACTS: readonly ActSpec[] = [
-  { name: EINMARSCH, group: 'Elferrat', kind: 'show', wish: 'first' },
-  { name: BEGRUESSUNG, group: null, kind: 'point', wish: null },
-  { name: MARSCHTANZ, group: 'Tanzgarde', kind: 'dance', wish: null },
-  { name: HAUSMEISTER, group: 'Ralf Köhler', kind: 'speech', wish: null },
-  { name: KINDERGARDE, group: 'Kindergarde', kind: 'dance', wish: null },
-  { name: BAUAMT, group: 'Heike Martin & Dieter Beyer', kind: 'speech', wish: null },
-  { name: MARIECHEN, group: 'Mia Schubert', kind: 'dance', wish: null },
-  { name: ORDEN, group: null, kind: 'point', wish: null },
-  { name: SHOWTANZ, group: 'Showtanzgruppe', kind: 'dance', wish: null },
-  { name: PUTZFRAU, group: 'Gabriele Hahn', kind: 'speech', wish: null },
-  { name: SESSIONSLIED, group: 'Jörg Sommer & Silke Brückner', kind: 'music', wish: null },
-  { name: TOMBOLA, group: null, kind: 'point', wish: null },
-  { name: MAENNERBALLETT, group: 'Männerballett', kind: 'dance', wish: null },
-  { name: FINALE, group: null, kind: 'point', wish: 'last' },
+  { name: EINMARSCH, group: 'Elferrat', wish: 'first' },
+  { name: BEGRUESSUNG, group: null, wish: null },
+  { name: MARSCHTANZ, group: 'Tanzgarde', wish: null },
+  { name: HAUSMEISTER, group: 'Ralf Köhler', wish: null },
+  { name: KINDERGARDE, group: 'Kindergarde', wish: null },
+  { name: BAUAMT, group: 'Heike Martin & Dieter Beyer', wish: null },
+  { name: MARIECHEN, group: 'Mia Schubert', wish: null },
+  { name: ORDEN, group: null, wish: null },
+  { name: SHOWTANZ, group: 'Showtanzgruppe', wish: null },
+  { name: PUTZFRAU, group: 'Gabriele Hahn', wish: null },
+  { name: SESSIONSLIED, group: 'Jörg Sommer & Silke Brückner', wish: null },
+  { name: TOMBOLA, group: null, wish: null },
+  { name: MAENNERBALLETT, group: 'Männerballett', wish: null },
+  { name: FINALE, group: null, wish: 'last' },
 ];
 
 const SPEAKER_GROUPS: readonly SpeakerGroupSpec[] = [
@@ -1435,8 +1433,8 @@ const ensureActs = async (ctx: Context): Promise<Map<string, number>> => {
     const body = {
       name: spec.name,
       groupId: spec.group === null ? null : lookUp(ctx.groupIds, spec.group, 'group'),
-      kind: spec.kind,
-      sessionYear: spec.kind === 'point' ? null : ctx.sessionYear,
+      actKindId: null,
+      sessionYear: spec.group === null ? null : ctx.sessionYear,
       wishes: spec.wish === null ? [] : [{ kind: spec.wish, strength: 'must' }],
     };
     const actId = actIds.get(spec.name);
@@ -1482,7 +1480,13 @@ const ensureRunningOrders = async (
       : await putJson(
           route,
           ctx.admin,
-          { version: current?.version ?? null, lines, rules: [], suspendedActWishIds: [] },
+          {
+            version: current?.version ?? null,
+            lines,
+            rules: [],
+            suspendedActWishIds: [],
+            pausedActKindIds: [],
+          },
           RunningOrderSchema,
         );
     const confirmed =

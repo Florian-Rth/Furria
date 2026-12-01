@@ -23,6 +23,11 @@ export const ActsHelp: FC = () => (
       <KkHelp.Text>{ACTS_HELP_COPY.row.open}</KkHelp.Text>
     </KkHelp.Hint>
     <KkHelp.Hint>
+      <KkHelp.Title>{ACTS_HELP_COPY.kinds.title}</KkHelp.Title>
+      <KkHelp.Text>{ACTS_HELP_COPY.kinds.text}</KkHelp.Text>
+      <ScreenHelpShow spot={ACTS_HELP_SPOTS.kinds} />
+    </KkHelp.Hint>
+    <KkHelp.Hint>
       <KkHelp.Title>{ACTS_HELP_COPY.create.title}</KkHelp.Title>
       <KkHelp.Text>{ACTS_HELP_COPY.create.text}</KkHelp.Text>
       <KkHelp.Text>{ACTS_HELP_COPY.create.wishes}</KkHelp.Text>

@@ -6,7 +6,7 @@ import { relaxHold } from './planner-holds';
 const line = (actId: number, options: Partial<DraftLine> = {}): DraftLine => ({
   key: `act:${actId}`,
   lineId: null,
-  act: { actId, name: `Auftritt ${actId}`, kind: 'dance', group: null, cast: [] },
+  act: { actId, name: `Auftritt ${actId}`, actKind: null, group: null, cast: [] },
   placed: true,
   pinned: false,
   blockKey: null,
@@ -30,7 +30,6 @@ const draft: RunningOrderDraft = {
       strength: 'must',
       actId: 4,
       otherActId: 1,
-      actKind: null,
     },
     {
       ruleKey: 'rule:10',
@@ -39,7 +38,6 @@ const draft: RunningOrderDraft = {
       strength: 'prefer',
       actId: 4,
       otherActId: null,
-      actKind: null,
     },
   ],
   actWishes: [
@@ -47,6 +45,8 @@ const draft: RunningOrderDraft = {
     { actWishId: 22, actId: 3, kind: 'last', strength: 'must' },
   ],
   suspendedActWishIds: [22],
+  spreadKinds: [],
+  pausedActKindIds: [],
 };
 
 const row = (options: Partial<HoldRow>): HoldRow => ({
@@ -56,6 +56,7 @@ const row = (options: Partial<HoldRow>): HoldRow => ({
   blockKeys: [],
   ruleKey: null,
   actWishId: null,
+  actKindId: null,
   held: 1,
   without: 0,
   ...options,

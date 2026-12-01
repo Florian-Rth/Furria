@@ -73,7 +73,7 @@ export const useCreateGroupKindMutation = (): UseMutationResult<
 > =>
   useApiMutation({
     request: requestGroupKindCreation,
-    changes: ['groupKind'],
+    changes: ['groupKind', 'actKind'],
     notice: { success: (form) => toGroupKindCreatedMessage(form.name) },
   });
 
@@ -85,7 +85,7 @@ export const useUpdateGroupKindMutation = (): UseMutationResult<
   useApiMutation({
     request: (input: UpdateGroupKindInput, accessToken) =>
       requestGroupKindUpdate(input.groupKindId, input.form, accessToken),
-    changes: ['groupKind', 'group', 'act'],
+    changes: ['groupKind', 'actKind', 'group', 'act'],
     notice: { success: (input) => toGroupKindSavedMessage(input.form.name) },
   });
 
@@ -95,7 +95,7 @@ export const useArchiveGroupKindMutation = (
   useApiMutation({
     request: (_input: GroupKindNameInput, accessToken) =>
       requestGroupKindArchival(groupKindId, accessToken),
-    changes: ['groupKind'],
+    changes: ['groupKind', 'actKind'],
     notice: { success: (input) => toGroupKindArchivedMessage(input.kindName) },
   });
 
@@ -105,6 +105,6 @@ export const useRestoreGroupKindMutation = (
   useApiMutation({
     request: (_input: GroupKindNameInput, accessToken) =>
       requestGroupKindRestoration(groupKindId, accessToken),
-    changes: ['groupKind'],
+    changes: ['groupKind', 'actKind'],
     notice: { success: (input) => toGroupKindRestoredMessage(input.kindName) },
   });

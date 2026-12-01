@@ -12,7 +12,7 @@ const person = (personId: number, firstName: string) => ({
 const act = (actId: number, name: string, castIds: number[], archived = false): CatalogueAct => ({
   actId,
   name,
-  kind: 'dance',
+  actKind: null,
   group: null,
   sessionYear: null,
   closed: false,

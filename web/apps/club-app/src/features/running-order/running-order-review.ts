@@ -1,20 +1,19 @@
-import type {
-  ActKind,
-  FindingKind,
-  LineKey,
-  RuleKind,
-  RunningOrderResponse,
-  Strength,
-} from './schemas';
+import type { FindingKind, LineKey, RuleKind, RunningOrderResponse, Strength } from './schemas';
 import { FINDING_KINDS } from './schemas';
-import type { DraftLine, FindingTally, ReviewFinding, RuleKey, RunningOrderDraft } from './types';
+import type {
+  DraftLine,
+  DraftSpreadKind,
+  FindingTally,
+  ReviewFinding,
+  RuleKey,
+  RunningOrderDraft,
+} from './types';
 
 interface CheckedRule {
   kind: RuleKind;
   strength: Strength;
   actId: number | null;
   otherActId: number | null;
-  actKind: ActKind | null;
   ruleKey: RuleKey | null;
   actWishId: number | null;
 }
@@ -44,7 +43,6 @@ const absentIdsOf = (line: DraftLine): number[] =>
 const HALVES = 2;
 const THIRDS = 3;
 const MIN_ACTS_BETWEEN_APART = 1;
-const BUILT_IN_SPREAD_KIND: ActKind = 'speech';
 
 export const firstHalfLengthOf = (count: number): number => Math.ceil(count / HALVES);
 
@@ -64,7 +62,15 @@ const finding = (
   severity: ReviewFinding['severity'],
   lineKeys: LineKey[],
   personIds: number[] = [],
-): ReviewFinding => ({ kind, severity, lineKeys, personIds, ruleKey: null, actWishId: null });
+): ReviewFinding => ({
+  kind,
+  severity,
+  lineKeys,
+  personIds,
+  ruleKey: null,
+  actWishId: null,
+  actKindId: null,
+});
 
 const sharedIdsOf = (first: DraftLine, second: DraftLine): number[] => {
   const secondIds = presentIdsOf(second);
@@ -108,23 +114,29 @@ const changeoverFindingsOf = (evening: Evening): ReviewFinding[] => {
   return [...adjacent, ...tight];
 };
 
-const isSpreadRuleFor = (rules: readonly CheckedRule[], kind: ActKind): boolean =>
-  rules.some((rule) => rule.kind === 'kindSpread' && rule.actKind === kind);
+const isOfKind = (line: DraftLine, actKindId: number): boolean =>
+  line.act.actKind?.actKindId === actKindId;
 
-const sameKindPairsOf = (evening: Evening, kind: ActKind): LinePair[] =>
-  adjacentPairsOf(evening).filter(
-    ([first, second]) => first.act.kind === kind && second.act.kind === kind,
-  );
+const brokenSpreadFindingOf = (spread: DraftSpreadKind, lineKeys: LineKey[]): ReviewFinding => ({
+  ...finding(
+    spread.spread === 'must' ? 'mustRuleBroken' : 'preferRuleMissed',
+    spread.spread === 'must' ? 'conflict' : 'hint',
+    lineKeys,
+  ),
+  actKindId: spread.actKindId,
+});
 
-const builtInSpreadFindingsOf = (
-  evening: Evening,
-  rules: readonly CheckedRule[],
-): ReviewFinding[] =>
-  isSpreadRuleFor(rules, BUILT_IN_SPREAD_KIND)
-    ? []
-    : sameKindPairsOf(evening, BUILT_IN_SPREAD_KIND).map(([first, second]) =>
-        finding('sameKindAdjacent', 'hint', [first.key, second.key]),
-      );
+const spreadFindingsOf = (evening: Evening, draft: RunningOrderDraft): ReviewFinding[] =>
+  draft.spreadKinds
+    .filter((spread) => !draft.pausedActKindIds.includes(spread.actKindId))
+    .flatMap((spread) =>
+      adjacentPairsOf(evening)
+        .filter(
+          ([first, second]) =>
+            isOfKind(first, spread.actKindId) && isOfKind(second, spread.actKindId),
+        )
+        .map(([first, second]) => brokenSpreadFindingOf(spread, [first.key, second.key])),
+    );
 
 const singleOutcomeOf = (evening: Evening, kind: RuleKind, key: LineKey): RuleOutcome => {
   const index = evening.indexOf.get(key);
@@ -192,13 +204,6 @@ const missedFinding = (rule: CheckedRule, lineKeys: LineKey[]): ReviewFinding =>
 const PAIR_KINDS: readonly RuleKind[] = ['before', 'after', 'apart'];
 
 const ruleFindingsOf = (evening: Evening, rule: CheckedRule): ReviewFinding[] => {
-  if (rule.kind === 'kindSpread') {
-    return rule.actKind === null
-      ? []
-      : sameKindPairsOf(evening, rule.actKind).map(([first, second]) =>
-          missedFinding(rule, [first.key, second.key]),
-        );
-  }
   if (rule.actId === null) {
     return [];
   }
@@ -226,7 +231,6 @@ const checkedRulesOf = (draft: RunningOrderDraft): CheckedRule[] => [
     strength: rule.strength,
     actId: rule.actId,
     otherActId: rule.otherActId,
-    actKind: rule.actKind,
     ruleKey: rule.ruleKey,
     actWishId: null,
   })),
@@ -237,7 +241,6 @@ const checkedRulesOf = (draft: RunningOrderDraft): CheckedRule[] => [
       strength: wish.strength,
       actId: wish.actId,
       otherActId: null,
-      actKind: null,
       ruleKey: null,
       actWishId: wish.actWishId,
     })),
@@ -282,7 +285,7 @@ export const reviewRunningOrder = (draft: RunningOrderDraft): ReviewFinding[] =>
   const found = [
     ...changeoverFindingsOf(evening),
     ...rules.flatMap((rule) => ruleFindingsOf(evening, rule)),
-    ...builtInSpreadFindingsOf(evening, rules),
+    ...spreadFindingsOf(evening, draft),
     ...[...evening.placed, ...evening.unplaced].flatMap(castFindingsOf),
     ...unplacedFindingsOf(evening),
   ];
@@ -316,6 +319,7 @@ export const reviewFindingsOf = (response: RunningOrderResponse): ReviewFinding[
     personIds: entry.personIds,
     ruleKey: entry.ruleId === null ? null : ruleKeyOf(entry.ruleId),
     actWishId: entry.actWishId,
+    actKindId: entry.actKindId,
   }));
 };
 

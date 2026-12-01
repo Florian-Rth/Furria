@@ -2,8 +2,6 @@ import { ACT_PRACTICE_PATH, actScreenPathOf } from '@/features/acts/act-screens'
 import { META_SEPARATOR } from '@/features/acts/acts-copy';
 import type { ActPageLink } from '@/features/acts/acts-origin';
 import type { MyAct } from '@/features/acts/schemas';
-import { toActKindLabel } from '@/features/running-order/running-order-copy';
-import type { ActKind } from '@/features/running-order/schemas';
 import type { BoardPanel, StartPanel, StartPracticePanel } from './schemas';
 import { toShownCount } from './start-board';
 
@@ -20,7 +18,7 @@ export interface PracticeTarget {
 
 export interface PracticeMeta {
   group: string | null;
-  kind: ActKind | null;
+  kind: string | null;
 }
 
 export const practisableActsOf = (acts: readonly MyAct[]): MyAct[] =>
@@ -69,14 +67,12 @@ const sameName = (left: string, right: string): boolean =>
 
 export const practiceMetaOf = (act: MyAct): PracticeMeta => ({
   group: act.group === null || sameName(act.group.name, act.name) ? null : act.group.name,
-  kind: act.kind,
+  kind: act.actKind?.name ?? null,
 });
 
 export const toPracticeMeta = (act: MyAct): string | undefined => {
   const meta = practiceMetaOf(act);
-  const parts = [meta.group, meta.kind === null ? null : toActKindLabel(meta.kind)].filter(
-    (part): part is string => part !== null,
-  );
+  const parts = [meta.group, meta.kind].filter((part): part is string => part !== null);
 
   return parts.length === 0 ? undefined : parts.join(META_SEPARATOR);
 };

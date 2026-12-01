@@ -7,7 +7,7 @@ import { proposedDraftOf } from './planner-suggestion';
 const act = (actId: number, options: Partial<DraftLine> = {}): DraftLine => ({
   key: `act:${actId}`,
   lineId: null,
-  act: { actId, name: `Auftritt ${actId}`, kind: 'dance', group: null, cast: [] },
+  act: { actId, name: `Auftritt ${actId}`, actKind: null, group: null, cast: [] },
   placed: true,
   pinned: false,
   blockKey: null,
@@ -20,6 +20,8 @@ const draft: RunningOrderDraft = {
   rules: [],
   actWishes: [],
   suspendedActWishIds: [],
+  spreadKinds: [],
+  pausedActKindIds: [],
 };
 
 const suggestion: Suggestion = {

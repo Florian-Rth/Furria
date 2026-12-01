@@ -5,9 +5,8 @@ import { GroupToneSchema } from '@/lib/group-tone';
 
 export const ACT_NAME_MAX_LENGTH = 80;
 
-export const ACT_KINDS = ['dance', 'speech', 'music', 'show', 'point'] as const;
-export const ActKindSchema = z.enum(ACT_KINDS);
-export type ActKind = z.infer<typeof ActKindSchema>;
+export const ActKindRefSchema = z.object({ actKindId: z.number().int(), name: z.string() });
+export type ActKindRef = z.infer<typeof ActKindRefSchema>;
 
 export const STRENGTHS = ['must', 'prefer'] as const;
 export const StrengthSchema = z.enum(STRENGTHS);
@@ -24,7 +23,7 @@ export const ACT_WISH_KINDS = [
 export const ActWishKindSchema = z.enum(ACT_WISH_KINDS);
 export type ActWishKind = z.infer<typeof ActWishKindSchema>;
 
-export const RULE_KINDS = [...ACT_WISH_KINDS, 'before', 'after', 'apart', 'kindSpread'] as const;
+export const RULE_KINDS = [...ACT_WISH_KINDS, 'before', 'after', 'apart'] as const;
 export const RuleKindSchema = z.enum(RULE_KINDS);
 export type RuleKind = z.infer<typeof RuleKindSchema>;
 
@@ -33,7 +32,6 @@ export const FINDING_KINDS = [
   'tightChangeover',
   'mustRuleBroken',
   'preferRuleMissed',
-  'sameKindAdjacent',
   'nobodyThere',
   'absences',
   'unplaced',
@@ -57,7 +55,7 @@ export type ActGroup = z.infer<typeof ActGroupSchema>;
 export const ActRefSchema = z.object({
   actId: z.number().int(),
   name: z.string(),
-  kind: ActKindSchema.nullable(),
+  actKind: ActKindRefSchema.nullable(),
   group: ActGroupSchema.nullable(),
 });
 export type ActRef = z.infer<typeof ActRefSchema>;
@@ -92,7 +90,6 @@ export const RuleSchema = z.object({
   strength: StrengthSchema,
   actId: z.number().int().nullable(),
   otherActId: z.number().int().nullable(),
-  actKind: ActKindSchema.nullable(),
 });
 export type Rule = z.infer<typeof RuleSchema>;
 
@@ -103,6 +100,7 @@ export const FindingSchema = z.object({
   personIds: z.array(z.number().int()),
   ruleId: z.number().int().nullable(),
   actWishId: z.number().int().nullable(),
+  actKindId: z.number().int().nullable(),
 });
 export type Finding = z.infer<typeof FindingSchema>;
 
@@ -128,7 +126,7 @@ export type ActWishBody = z.infer<typeof ActWishBodySchema>;
 export const ActFormSchema = z.object({
   name: z.string().trim().min(1).max(ACT_NAME_MAX_LENGTH),
   groupId: z.number().int().nullable(),
-  kind: ActKindSchema.nullable(),
+  actKindId: z.number().int().nullable(),
   sessionYear: z.number().int().nullable(),
   wishes: z.array(ActWishBodySchema),
 });
@@ -157,6 +155,14 @@ export type RunningOrderLine = z.infer<typeof RunningOrderLineSchema>;
 export const EveningActWishSchema = ActWishSchema.extend({ suspended: z.boolean() });
 export type EveningActWish = z.infer<typeof EveningActWishSchema>;
 
+export const SpreadKindSchema = z.object({
+  actKindId: z.number().int(),
+  name: z.string(),
+  spread: StrengthSchema,
+  paused: z.boolean(),
+});
+export type SpreadKind = z.infer<typeof SpreadKindSchema>;
+
 export const RunningOrderResponseSchema = z.object({
   eventId: z.number().int(),
   version: z.number().int(),
@@ -165,6 +171,7 @@ export const RunningOrderResponseSchema = z.object({
   lines: z.array(RunningOrderLineSchema),
   rules: z.array(RuleSchema),
   actWishes: z.array(EveningActWishSchema),
+  spreadKinds: z.array(SpreadKindSchema),
   findings: z.array(FindingSchema),
 });
 export type RunningOrderResponse = z.infer<typeof RunningOrderResponseSchema>;
@@ -185,6 +192,7 @@ export const RunningOrderBodySchema = z.object({
   lines: z.array(LineBodySchema),
   rules: z.array(RuleBodySchema),
   suspendedActWishIds: z.array(z.number().int()),
+  pausedActKindIds: z.array(z.number().int()),
 });
 export type RunningOrderBody = z.infer<typeof RunningOrderBodySchema>;
 
@@ -211,7 +219,6 @@ export const CostStepSchema = z.enum([
   'tightChangeover',
   'mustRules',
   'preferRules',
-  'sameKind',
   'unplaced',
   'changeoverRoom',
 ]);
@@ -224,7 +231,7 @@ export const SuggestionStepCostSchema = z.object({
 });
 export type SuggestionStepCost = z.infer<typeof SuggestionStepCostSchema>;
 
-export const HOLD_KINDS = ['pin', 'block', 'mustRule', 'mustWish'] as const;
+export const HOLD_KINDS = ['pin', 'block', 'mustRule', 'mustWish', 'mustSpread'] as const;
 export const HoldKindSchema = z.enum(HOLD_KINDS);
 export type HoldKind = z.infer<typeof HoldKindSchema>;
 
@@ -234,6 +241,7 @@ export const SuggestionHoldSchema = z.object({
   blockKey: z.number().int().nullable(),
   ruleIndex: z.number().int().nonnegative().nullable(),
   actWishId: z.number().int().nullable(),
+  actKindId: z.number().int().nullable(),
   conflictsWithout: z.number().int().nonnegative(),
 });
 export type SuggestionHold = z.infer<typeof SuggestionHoldSchema>;

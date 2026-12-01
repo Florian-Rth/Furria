@@ -49,6 +49,7 @@ export const DOMAIN_CHANGES = [
   'groupMatcher',
   'intake',
   'whatsApp',
+  'actKind',
 ] as const;
 export type DomainChange = (typeof DOMAIN_CHANGES)[number];
 
@@ -114,6 +115,7 @@ export const READ_NAMES = [
   'systemLogs',
   'systemLogHead',
   'acts',
+  'actKinds',
   'actStudio',
   'choreographyVersions',
   'audioPeaks',
@@ -211,6 +213,7 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   systemLogs: ['system', 'logs'],
   systemLogHead: ['system', 'log-head'],
   acts: ['running-order', 'acts'],
+  actKinds: ['running-order', 'act-kinds'],
   actStudio: ['acts', 'studio'],
   choreographyVersions: ['acts', 'choreography-versions'],
   audioPeaks: ['media', 'audio-peaks'],
@@ -497,9 +500,11 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   systemStatus: [],
   systemLogs: [],
   systemLogHead: [],
-  acts: ['act', 'group', 'groupMembership', 'person', 'picture'],
+  acts: ['act', 'actKind', 'group', 'groupMembership', 'person', 'picture'],
+  actKinds: ['actKind'],
   actStudio: [
     'act',
+    'actKind',
     'actCoEditor',
     'actMusic',
     'actChoreography',
@@ -531,6 +536,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   ],
   myActs: [
     'act',
+    'actKind',
     'actCoEditor',
     'actMusic',
     'attendanceResponse',
@@ -547,6 +553,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   ],
   runningOrder: [
     'act',
+    'actKind',
     'group',
     'groupMembership',
     'person',
@@ -559,6 +566,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   eveningRunningOrder: [
     'runningOrder',
     'act',
+    'actKind',
     'actMusic',
     'event',
     'calendarEntry',
@@ -684,6 +692,7 @@ export const queryKeys = {
   systemLogs: (filter: object): QueryKey => keyOf('systemLogs', filter),
   systemLogHead: (filter: object): QueryKey => keyOf('systemLogHead', filter),
   acts: (sessionYear: number | null): QueryKey => keyOf('acts', sessionYear),
+  actKinds: READ_ROOTS.actKinds,
   actStudio: (actId: number | null): QueryKey => keyOf('actStudio', actId),
   choreographyVersions: (actId: number): QueryKey => keyOf('choreographyVersions', actId),
   audioPeaks: (mediaItemId: number): QueryKey => keyOf('audioPeaks', mediaItemId),

@@ -1,6 +1,6 @@
 import type {
   ActForm,
-  ActKind,
+  ActKindRef,
   ActWishBody,
   ActWishKind,
   CatalogueAct,
@@ -11,7 +11,7 @@ import { ACT_NAME_MAX_LENGTH, ACT_WISH_KINDS } from '@/features/running-order/sc
 export interface ActDraft {
   name: string;
   groupId: number | null;
-  kind: ActKind | null;
+  actKindId: number | null;
   sessionYear: number | null;
   wishes: ActWishBody[];
 }
@@ -32,16 +32,16 @@ const sortedWishes = (wishes: readonly ActWishBody[]): ActWishBody[] =>
 export const draftOfAct = (act: CatalogueAct): ActDraft => ({
   name: act.name,
   groupId: act.group?.groupId ?? null,
-  kind: act.kind,
+  actKindId: act.group === null ? (act.actKind?.actKindId ?? null) : null,
   sessionYear: act.sessionYear,
   wishes: sortedWishes(act.wishes.map(({ kind, strength }) => ({ kind, strength }))),
 });
 
-export const newActDraft = (groupId: number | null): ActDraft => ({
+export const newActDraft = (groupId: number | null, relevantYear: number): ActDraft => ({
   name: '',
   groupId,
-  kind: null,
-  sessionYear: null,
+  actKindId: null,
+  sessionYear: groupId === null ? null : relevantYear,
   wishes: [],
 });
 
@@ -55,11 +55,14 @@ export const nameIssueOf = (name: string): NameIssue | null => {
   return trimmed.length > ACT_NAME_MAX_LENGTH ? 'tooLong' : null;
 };
 
+const chosenActKindIdOf = (draft: ActDraft): number | null =>
+  draft.groupId === null ? draft.actKindId : null;
+
 const fingerprintOf = (draft: ActDraft): string =>
   JSON.stringify({
     name: draft.name.trim(),
     groupId: draft.groupId,
-    kind: draft.kind,
+    actKindId: chosenActKindIdOf(draft),
     sessionYear: draft.sessionYear,
     wishes: sortedWishes(draft.wishes),
   });
@@ -76,17 +79,30 @@ export const editorStateOf = (
   return { dirty, nameIssue, canSave: !closed && nameIssue === null && (dirty || isNew) };
 };
 
-export const isTimelessKind = (kind: ActKind | null): boolean => kind === null || kind === 'point';
+export const isTimeless = (draft: ActDraft): boolean => draft.groupId === null;
 
-export const withKind = (draft: ActDraft, kind: ActKind, relevantYear: number): ActDraft => {
-  const next = draft.kind === kind ? null : kind;
+export const withGroup = (
+  draft: ActDraft,
+  groupId: number | null,
+  relevantYear: number,
+): ActDraft => ({
+  ...draft,
+  groupId,
+  sessionYear: groupId === null ? null : (draft.sessionYear ?? relevantYear),
+});
 
-  return {
-    ...draft,
-    kind: next,
-    sessionYear: isTimelessKind(next) ? null : (draft.sessionYear ?? relevantYear),
-  };
-};
+export const withActKind = (draft: ActDraft, actKindId: number): ActDraft => ({
+  ...draft,
+  actKindId: draft.actKindId === actKindId ? null : actKindId,
+});
+
+export const actKindsToChooseOf = (
+  running: readonly ActKindRef[],
+  current: ActKindRef | null,
+): ActKindRef[] =>
+  current === null || running.some((kind) => kind.actKindId === current.actKindId)
+    ? [...running]
+    : [...running, current];
 
 export const sessionYearsToChoose = (relevantYear: number, chosen: number | null): number[] => {
   const offered = [relevantYear, relevantYear + 1];
@@ -109,7 +125,7 @@ export const withoutWish = (draft: ActDraft, kind: ActWishKind): ActDraft => ({
 export const actBodyOf = (draft: ActDraft): ActForm => ({
   name: draft.name.trim(),
   groupId: draft.groupId,
-  kind: draft.kind,
-  sessionYear: draft.sessionYear,
+  actKindId: chosenActKindIdOf(draft),
+  sessionYear: draft.groupId === null ? null : draft.sessionYear,
   wishes: sortedWishes(draft.wishes),
 });

@@ -1,35 +1,37 @@
 import { KkHealthStrip } from '@furria/ui/KkHealthStrip';
 import type { FC } from 'react';
-import { FILTER_ICONS, toFilterAriaLabel, toFilterLabel } from '../acts-copy';
+import type { ActsFilterEntry } from '../acts-catalogue';
+import { toFilterAriaLabel, toFilterIcon, toFilterLabel } from '../acts-copy';
 import type { ActsFilter } from '../schemas';
 
 interface ActsFilterChipProps {
-  filter: ActsFilter;
-  count: number;
+  entry: ActsFilterEntry;
   selected: boolean;
   quietNote: string;
   onChoose: (filter: ActsFilter) => void;
 }
 
 export const ActsFilterChip: FC<ActsFilterChipProps> = ({
-  filter,
-  count,
+  entry,
   selected,
   quietNote,
   onChoose,
 }) => {
   const choose = (): void => {
-    onChoose(filter);
+    onChoose(entry.filter);
   };
-  const shown = count === 0 ? null : String(count);
+  const label = toFilterLabel(entry.filter, entry.kindName);
+  const icon = toFilterIcon(entry.filter);
+  const ariaLabel = toFilterAriaLabel(label, entry.count);
+  const shown = entry.count === 0 ? null : String(entry.count);
 
   return (
     <KkHealthStrip.Filter
-      icon={FILTER_ICONS[filter]}
-      label={toFilterLabel(filter)}
+      icon={icon}
+      label={label}
       count={shown}
       quietNote={quietNote}
-      ariaLabel={toFilterAriaLabel(filter, count)}
+      ariaLabel={ariaLabel}
       selected={selected}
       onSelect={choose}
     />

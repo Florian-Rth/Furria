@@ -1,7 +1,7 @@
-import type { ActKind, FindingKind, RuleKind, Severity, Strength } from './schemas';
+import type { KkIconName } from '@furria/ui/KkIcon';
+import type { ActRef, FindingKind, RuleKind, Severity, Strength } from './schemas';
 
 export const ACT_LABEL = 'Auftritt';
-export const ACTS_LABEL = 'Auftritte';
 export const UNPLACED_LABEL = 'Noch nicht eingeplant';
 export const PINNED_LABEL = 'Fester Platz';
 export const BLOCK_LABEL = 'Bleiben zusammen';
@@ -16,41 +16,13 @@ export const CONFIRM_WITH_CONFLICTS_MESSAGE =
   'Im Ablauf gibt es noch Probleme. Trotzdem als fertig markieren?';
 export const RUNNING_ORDER_DELETED_MESSAGE = 'Ablauf gelöscht.';
 
-const ACT_KIND_LABELS: Record<ActKind, string> = {
-  dance: 'Tanz',
-  speech: 'Rede',
-  music: 'Musik',
-  show: 'Show',
-  point: 'Ablaufpunkt',
-};
+const GROUP_ACT_GLYPH: KkIconName = 'group';
+const POINT_GLYPH: KkIconName = 'flag';
 
-const ACT_KIND_PLURALS: Record<ActKind, string> = {
-  dance: 'Tänze',
-  speech: 'Reden',
-  music: 'Musikstücke',
-  show: 'Shows',
-  point: 'Ablaufpunkte',
-};
+export const toActGlyph = (act: Pick<ActRef, 'group'>): KkIconName =>
+  act.group === null ? POINT_GLYPH : GROUP_ACT_GLYPH;
 
-export const toActKindLabel = (kind: ActKind): string => ACT_KIND_LABELS[kind];
-
-export const toActKindPlural = (kind: ActKind): string => ACT_KIND_PLURALS[kind];
-
-const STRENGTH_LABELS: Record<Strength, string> = {
-  must: 'Muss',
-  prefer: 'Möglichst',
-};
-
-const STRENGTH_WORDS: Record<Strength, string> = {
-  must: 'muss',
-  prefer: 'möglichst',
-};
-
-export const toStrengthLabel = (strength: Strength): string => STRENGTH_LABELS[strength];
-
-export const toStrengthWord = (strength: Strength): string => STRENGTH_WORDS[strength];
-
-type PlacePhraseKind = Exclude<RuleKind, 'before' | 'after' | 'apart' | 'kindSpread'>;
+type PlacePhraseKind = Exclude<RuleKind, 'before' | 'after' | 'apart'>;
 
 const PLACE_PHRASES: Record<PlacePhraseKind, string> = {
   first: 'ganz am Anfang',
@@ -67,27 +39,11 @@ const RELATION_PHRASES: Record<'before' | 'after' | 'apart', (other: string) => 
   apart: (other) => `mit Abstand zu ${other}`,
 };
 
-const RULE_KIND_LABELS: Record<RuleKind, string> = {
-  first: 'Ganz am Anfang',
-  last: 'Ganz am Ende',
-  firstHalf: 'In der ersten Hälfte',
-  secondHalf: 'In der zweiten Hälfte',
-  early: 'Früh am Abend',
-  late: 'Spät am Abend',
-  before: 'Vor einem anderen Auftritt',
-  after: 'Nach einem anderen Auftritt',
-  apart: 'Mit Abstand zu einem anderen Auftritt',
-  kindSpread: 'Nicht direkt hintereinander',
-};
-
-export const toRuleKindLabel = (kind: RuleKind): string => RULE_KIND_LABELS[kind];
-
 export interface RuleSentenceParts {
   kind: RuleKind;
   strength: Strength;
   actName: string | null;
   otherActName: string | null;
-  actKind: ActKind | null;
 }
 
 const UNKNOWN_ACT = 'einem anderen Auftritt';
@@ -95,27 +51,24 @@ const UNKNOWN_ACT = 'einem anderen Auftritt';
 export const toRulePhrase = ({
   kind,
   otherActName,
-  actKind,
 }: Omit<RuleSentenceParts, 'strength' | 'actName'>): string => {
   switch (kind) {
     case 'before':
     case 'after':
     case 'apart':
       return RELATION_PHRASES[kind](otherActName ?? UNKNOWN_ACT);
-    case 'kindSpread':
-      return `zwei ${actKind === null ? ACTS_LABEL : toActKindPlural(actKind)} direkt hintereinander`;
     default:
       return PLACE_PHRASES[kind];
   }
 };
 
+export const toSpreadSentence = (kindName: string, strength: Strength): string =>
+  strength === 'must'
+    ? `Nie zwei Auftritte „${kindName}“ hintereinander`
+    : `Möglichst keine zwei Auftritte „${kindName}“ hintereinander`;
+
 export const toRuleSentence = (parts: RuleSentenceParts): string => {
   const phrase = toRulePhrase(parts);
-
-  if (parts.kind === 'kindSpread') {
-    return parts.strength === 'must' ? `Nie ${phrase}` : `Möglichst nicht ${phrase}`;
-  }
-
   const subject = parts.actName ?? ACT_LABEL;
 
   return parts.strength === 'must'
@@ -135,7 +88,6 @@ const FINDING_TITLES: Record<FindingKind, string> = {
   tightChangeover: 'Knapper Wechsel',
   mustRuleBroken: 'Fester Wunsch nicht erfüllt',
   preferRuleMissed: 'Wunsch nicht erfüllt',
-  sameKindAdjacent: 'Zwei Reden hintereinander',
   nobodyThere: 'Alle haben abgesagt',
   absences: 'Absagen',
   unplaced: 'Noch nicht eingeplant',
@@ -174,8 +126,6 @@ export const toFindingSentence = ({
     case 'mustRuleBroken':
     case 'preferRuleMissed':
       return ruleSentence === null ? FINDING_TITLES[kind] : `${ruleSentence}.`;
-    case 'sameKindAdjacent':
-      return `${first} und ${second} sind zwei Reden direkt hintereinander.`;
     case 'nobodyThere':
       return `Bei ${first} haben alle abgesagt.`;
     case 'absences':

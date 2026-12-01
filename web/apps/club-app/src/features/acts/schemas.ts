@@ -3,21 +3,16 @@ import { z } from 'zod';
 import { AttendanceAnswerSchema } from '@/features/attendance/schemas';
 import {
   ActGroupSchema,
-  ActKindSchema,
+  ActKindRefSchema,
   CatalogueActSchema,
 } from '@/features/running-order/schemas';
 import { MediaUrlSchema, PictureSchema } from '@/lib/api/schemas';
 
-export const ACTS_FILTERS = [
-  'all',
-  'dance',
-  'speech',
-  'music',
-  'show',
-  'points',
-  'archive',
-] as const;
-export const ActsFilterSchema = z.enum(ACTS_FILTERS);
+export const ACTS_SET_FILTERS = ['all', 'points', 'archive'] as const;
+export const ActsSetFilterSchema = z.enum(ACTS_SET_FILTERS);
+export type ActsSetFilter = z.infer<typeof ActsSetFilterSchema>;
+
+export const ActsFilterSchema = z.union([ActsSetFilterSchema, z.number().int().positive()]);
 export type ActsFilter = z.infer<typeof ActsFilterSchema>;
 
 export const ActsSearchSchema = z.object({
@@ -92,7 +87,7 @@ export type MyActTraining = z.infer<typeof MyActTrainingSchema>;
 export const MyActSchema = z.object({
   actId: z.int(),
   name: z.string(),
-  kind: ActKindSchema.nullable(),
+  actKind: ActKindRefSchema.nullable(),
   sessionYear: z.int(),
   group: ActGroupSchema.nullable(),
   viewerInCast: z.boolean(),

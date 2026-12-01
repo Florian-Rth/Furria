@@ -51,8 +51,7 @@ import { personTimelineOf } from '../planner-person';
 import type { PlannerEntry, RailView } from '../planner-rows';
 import { placeNumberOf, plannerEntriesOf, visibleEntriesOf } from '../planner-rows';
 import { actsSessionOfEvening } from '../planner-session';
-import type { LineWish } from '../planner-wishes';
-import { eveningWishesOf, wishCountOf } from '../planner-wishes';
+import { wishCountOf } from '../planner-wishes';
 import type { PlannerMode } from '../schemas';
 import type { PlannerBracket } from './use-planner-bracket';
 import { usePlannerBracket } from './use-planner-bracket';
@@ -95,7 +94,6 @@ export interface RunningOrderPlanner {
   previous: PreviousEvening[];
   rowStateOf: (actId: number) => CatalogueRowState;
   isArchived: (actId: number) => boolean;
-  eveningWishes: LineWish[];
   selectedKey: LineKey | null;
   person: PersonTimeline | null;
   wishesOpen: boolean;
@@ -227,7 +225,6 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
     ),
     rowStateOf: (actId) => catalogueRowStateOf(draft, actId),
     isArchived: (actId) => archivedActIds.has(actId),
-    eveningWishes: eveningWishesOf(draft, store.findings),
     selectedKey,
     person,
     wishesOpen,

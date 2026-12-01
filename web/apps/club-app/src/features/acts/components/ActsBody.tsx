@@ -10,6 +10,7 @@ import { ACTS_ERROR_MESSAGES } from '../acts-messages';
 import type { ActsHub } from '../hooks/use-acts-hub';
 import { ActsCarriers } from './ActsCarriers';
 import { ActsHealthStrip } from './ActsHealthStrip';
+import { ActsKindsLink } from './ActsKindsLink';
 import { ActsList } from './ActsList';
 import { ActsSessionChoice } from './ActsSessionChoice';
 import { ActsSide } from './ActsSide';
@@ -45,6 +46,7 @@ export const ActsBody: FC<ActsBodyProps> = ({ hub }) => {
       <KkMasterDetail>
         <KkMasterDetail.Master span={masterSpan}>
           <Stack sx={{ gap: 2, minWidth: 0 }}>
+            <ActsKindsLink hub={hub} />
             <ActsCarriers hub={hub} />
             {list}
           </Stack>

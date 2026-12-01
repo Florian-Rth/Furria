@@ -4,11 +4,11 @@ import { outcomeOfRule } from './planner-wishes';
 
 const act = (
   actId: number,
-  options: { pinned?: boolean; blockKey?: number | null; kind?: 'dance' | 'speech' } = {},
+  options: { pinned?: boolean; blockKey?: number | null } = {},
 ): DraftLine => ({
   key: `act:${actId}`,
   lineId: null,
-  act: { actId, name: `Auftritt ${actId}`, kind: options.kind ?? 'dance', group: null, cast: [] },
+  act: { actId, name: `Auftritt ${actId}`, actKind: null, group: null, cast: [] },
   placed: true,
   pinned: options.pinned ?? false,
   blockKey: options.blockKey ?? null,
@@ -16,11 +16,7 @@ const act = (
 
 const draft: RunningOrderDraft = {
   version: 1,
-  lines: [
-    act(1, { pinned: true }),
-    act(2, { blockKey: 1, kind: 'speech' }),
-    act(3, { blockKey: 1, kind: 'speech' }),
-  ],
+  lines: [act(1, { pinned: true }), act(2, { blockKey: 1 }), act(3, { blockKey: 1 })],
   rules: [
     {
       ruleKey: 'rule:5',
@@ -29,16 +25,6 @@ const draft: RunningOrderDraft = {
       strength: 'prefer',
       actId: 3,
       otherActId: 1,
-      actKind: null,
-    },
-    {
-      ruleKey: 'rule:6',
-      ruleId: 6,
-      kind: 'kindSpread',
-      strength: 'must',
-      actId: null,
-      otherActId: null,
-      actKind: 'speech',
     },
   ],
   actWishes: [
@@ -47,6 +33,8 @@ const draft: RunningOrderDraft = {
     { actWishId: 10, actId: 3, kind: 'early', strength: 'prefer' },
   ],
   suspendedActWishIds: [10],
+  spreadKinds: [],
+  pausedActKindIds: [],
 };
 
 describe('outcomeOfRule', () => {
@@ -54,8 +42,6 @@ describe('outcomeOfRule', () => {
     ['last', 'must', 'conflict'],
     ['last', 'prefer', 'hint'],
   ] as const)('a %s %s wish for act 1 is %s today', (kind, strength, state) => {
-    expect(
-      outcomeOfRule(draft, { kind, strength, actId: 1, otherActId: null, actKind: null }),
-    ).toBe(state);
+    expect(outcomeOfRule(draft, { kind, strength, actId: 1, otherActId: null })).toBe(state);
   });
 });

@@ -11,7 +11,6 @@ import {
 } from '../acts-copy';
 import { ACTS_HELP_SPOTS } from '../acts-help-copy';
 import type { ActsHub } from '../hooks/use-acts-hub';
-import { ACTS_FILTERS } from '../schemas';
 import { ActsFilterChip } from './ActsFilterChip';
 
 interface ActsHealthStripProps {
@@ -29,12 +28,11 @@ export const ActsHealthStrip: FC<ActsHealthStripProps> = ({ hub }) => {
     { state: 'current', text: toCarriersLegend(carriers) },
     { state: 'open', text: toSinglesLegend(singles) },
   ] as const;
-  const filters = ACTS_FILTERS.map((filter) => (
+  const filters = hub.filters.map((entry) => (
     <ActsFilterChip
-      key={filter}
-      filter={filter}
-      count={hub.counts[filter]}
-      selected={filter === hub.filter}
+      key={entry.filter}
+      entry={entry}
+      selected={entry.filter === hub.filter}
       quietNote={NONE}
       onChoose={hub.chooseFilter}
     />

@@ -1,49 +1,46 @@
 import type { KkChoiceChip } from '@furria/ui/KkChoiceChips';
 import { useState } from 'react';
+import { runningActKindsOf } from '@/features/act-kinds/act-kinds-list';
+import { useActKindsQuery } from '@/features/act-kinds/api';
 import { useGroupHubQuery } from '@/features/group-hub/api';
 import { useGroupsQuery } from '@/features/groups/api';
 import { useActMutations, useRunningOrdersQuery } from '@/features/running-order/api';
 import { usePlansRunningOrder } from '@/features/running-order/hooks/use-plans-running-order';
-import { toActKindLabel } from '@/features/running-order/running-order-copy';
 import type {
   ActGroup,
-  ActKind,
+  ActKindRef,
   ActRef,
   ActWishKind,
   CatalogueAct,
   Strength,
 } from '@/features/running-order/schemas';
-import { ACT_KINDS } from '@/features/running-order/schemas';
 import type { PortraitPersonRef } from '@/lib/api/schemas';
 import { relevantSessionYear } from '@/lib/club';
 import { useNow } from '@/lib/use-now';
 import type { ActDraft, EditorState } from '../act-editor';
 import {
   actBodyOf,
+  actKindsToChooseOf,
   draftOfAct,
   editorStateOf,
-  isTimelessKind,
+  isTimeless,
   newActDraft,
   sessionYearsToChoose,
-  withKind,
+  withActKind,
+  withGroup,
   withoutWish,
   withWish,
 } from '../act-editor';
 import { knownGroupsOf } from '../acts-catalogue';
-import { KIND_ICONS, NO_GROUP_OPTION, toSessionLabel } from '../acts-copy';
+import { NO_GROUP_OPTION, toSessionLabel } from '../acts-copy';
 import type { SharedAct } from '../acts-overlap';
 import { sharedActsOf } from '../acts-overlap';
 import { upcomingRunsOf } from '../acts-runs';
 
 const NO_MEMBERS: readonly PortraitPersonRef[] = [];
 
-const kindChoicesOf = (closed: boolean): KkChoiceChip[] =>
-  ACT_KINDS.map((kind) => ({
-    id: kind,
-    label: toActKindLabel(kind),
-    icon: KIND_ICONS[kind],
-    disabled: closed,
-  }));
+const kindChoicesOf = (kinds: readonly ActKindRef[], closed: boolean): KkChoiceChip[] =>
+  kinds.map((kind) => ({ id: String(kind.actKindId), label: kind.name, disabled: closed }));
 const CLOCK_MS = 60_000;
 const DEFAULT_WISH_STRENGTH: Strength = 'must';
 
@@ -58,7 +55,10 @@ export interface ActEditor {
   headerAct: ActRef;
   canChooseGroup: boolean;
   groupChoices: KkChoiceChip[];
+  choosesKind: boolean;
   kindChoices: KkChoiceChip[];
+  kindValue: string | null;
+  kindName: string | null;
   showsSession: boolean;
   sessionChoices: KkChoiceChip[];
   shared: SharedAct[];
@@ -66,7 +66,7 @@ export interface ActEditor {
   isSaving: boolean;
   isArchiving: boolean;
   rename: (name: string) => void;
-  chooseKind: (kind: ActKind) => void;
+  chooseKind: (value: string) => void;
   chooseSession: (value: string) => void;
   chooseGroup: (value: string) => void;
   chooseWishStrength: (strength: Strength) => void;
@@ -102,6 +102,22 @@ const groupOf = (
   return listed.find((group) => group.groupId === groupId) ?? null;
 };
 
+const shownKindNameOf = (
+  draft: ActDraft,
+  act: CatalogueAct | null,
+  choices: readonly ActKindRef[],
+  hubKindName: string | null | undefined,
+): string | null => {
+  if (draft.groupId === null) {
+    return choices.find((kind) => kind.actKindId === draft.actKindId)?.name ?? null;
+  }
+  if (act?.group?.groupId === draft.groupId) {
+    return act.actKind?.name ?? null;
+  }
+
+  return hubKindName ?? null;
+};
+
 const membersOf = (
   act: CatalogueAct | null,
   groupId: number | null,
@@ -124,7 +140,7 @@ export const useActEditor = ({
   const closed = act?.closed === true;
   const now = useNow(CLOCK_MS);
   const relevantYear = relevantSessionYear(now);
-  const initial = act === null ? newActDraft(fixedGroupId) : draftOfAct(act);
+  const initial = act === null ? newActDraft(fixedGroupId, relevantYear) : draftOfAct(act);
   const [draft, setDraft] = useState<ActDraft>(initial);
   const [touched, setTouched] = useState(false);
   const [wishStrength, setWishStrength] = useState<Strength | null>(null);
@@ -133,6 +149,7 @@ export const useActEditor = ({
   const hub = useGroupHubQuery(draft.groupId);
   const mutations = useActMutations();
   const plans = usePlansRunningOrder();
+  const actKinds = useActKindsQuery(plans);
   const runningOrders = useRunningOrdersQuery(plans);
   const hubData = hub.data?.groupId === draft.groupId ? hub.data : undefined;
   const members = membersOf(act, draft.groupId, hubData?.members);
@@ -165,6 +182,12 @@ export const useActEditor = ({
   const sessionChoices: KkChoiceChip[] = sessionYearsToChoose(relevantYear, draft.sessionYear).map(
     (year) => ({ id: String(year), label: toSessionLabel(year), disabled: closed }),
   );
+  const currentKind = act?.group === null ? act.actKind : null;
+  const kindsToChoose = actKindsToChooseOf(
+    runningActKindsOf(actKinds.data?.actKinds ?? []),
+    currentKind,
+  );
+  const kindName = shownKindNameOf(draft, act, kindsToChoose, hubData?.groupKindName);
   const state = editorStateOf(initial, draft, isNew, closed);
   const update = (next: (current: ActDraft) => ActDraft): void => {
     if (closed) {
@@ -185,13 +208,16 @@ export const useActEditor = ({
     headerAct: {
       actId: act?.actId ?? 0,
       name: draft.name,
-      kind: draft.kind,
+      actKind: act?.actKind ?? null,
       group: groupOf(draft.groupId, act, hubGroup, listedGroups),
     },
     canChooseGroup,
     groupChoices,
-    kindChoices: kindChoicesOf(closed),
-    showsSession: !isTimelessKind(draft.kind),
+    choosesKind: isTimeless(draft),
+    kindChoices: kindChoicesOf(kindsToChoose, closed),
+    kindValue: draft.actKindId === null ? null : String(draft.actKindId),
+    kindName,
+    showsSession: !isTimeless(draft),
     sessionChoices,
     shared: sharedActsOf(act?.actId ?? null, members ?? NO_MEMBERS, acts),
     wishStrength,
@@ -201,8 +227,8 @@ export const useActEditor = ({
       setTouched(true);
       update((current) => ({ ...current, name }));
     },
-    chooseKind: (kind) => {
-      update((current) => withKind(current, kind, relevantYear));
+    chooseKind: (value) => {
+      update((current) => withActKind(current, Number(value)));
     },
     chooseSession: (value) => {
       update((current) => ({ ...current, sessionYear: Number(value) }));
@@ -210,7 +236,7 @@ export const useActEditor = ({
     chooseGroup: (value) => {
       const groupId = value === '' ? null : Number(value);
 
-      update((current) => ({ ...current, groupId }));
+      update((current) => withGroup(current, groupId, relevantYear));
     },
     chooseWishStrength: (strength) => {
       setWishStrength(strength);

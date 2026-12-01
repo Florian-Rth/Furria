@@ -42,6 +42,8 @@ export const EMPTY_DRAFT: RunningOrderDraft = {
   rules: [],
   actWishes: [],
   suspendedActWishIds: [],
+  spreadKinds: [],
+  pausedActKindIds: [],
 };
 
 export const placedLinesOf = (draft: RunningOrderDraft): DraftLine[] =>
@@ -367,7 +369,7 @@ const effectiveWishKindsOf = (draft: RunningOrderDraft, actId: number): ActWishK
 const lineOfAct = (act: CatalogueAct): DraftLine => ({
   key: actLineKeyOf(act.actId),
   lineId: null,
-  act: { actId: act.actId, name: act.name, kind: act.kind, group: act.group, cast: act.cast },
+  act: { actId: act.actId, name: act.name, actKind: act.actKind, group: act.group, cast: act.cast },
   placed: true,
   pinned: false,
   blockKey: null,
@@ -557,6 +559,14 @@ export const draftOf = (response: RunningOrderResponse): RunningOrderDraft => {
     suspendedActWishIds: response.actWishes
       .filter((wish) => wish.suspended)
       .map((wish) => wish.actWishId),
+    spreadKinds: response.spreadKinds.map(({ actKindId, name, spread }) => ({
+      actKindId,
+      name,
+      spread,
+    })),
+    pausedActKindIds: response.spreadKinds
+      .filter((kind) => kind.paused)
+      .map((kind) => kind.actKindId),
   };
 };
 
@@ -571,13 +581,13 @@ export const bodyOf = (draft: RunningOrderDraft): RunningOrderBody => {
       pinned: line.placed && line.pinned,
       blockKey: line.placed ? line.blockKey : null,
     })),
-    rules: draft.rules.map(({ kind, strength, actId, otherActId, actKind }) => ({
+    rules: draft.rules.map(({ kind, strength, actId, otherActId }) => ({
       kind,
       strength,
       actId,
       otherActId,
-      actKind,
     })),
     suspendedActWishIds: draft.suspendedActWishIds,
+    pausedActKindIds: draft.pausedActKindIds,
   };
 };

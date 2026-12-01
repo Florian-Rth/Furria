@@ -27,7 +27,7 @@ const act = (actId: number, options: LineOptions = {}): DraftLine => ({
   act: {
     actId,
     name: `Auftritt ${actId}`,
-    kind: 'dance',
+    actKind: null,
     group: null,
     cast: (options.cast ?? []).map((personId) => ({
       personId,
@@ -48,12 +48,14 @@ const evening = (lines: DraftLine[], actWishes: ActWish[] = []): RunningOrderDra
   rules: [],
   actWishes,
   suspendedActWishIds: [],
+  spreadKinds: [],
+  pausedActKindIds: [],
 });
 
 const catalogueAct = (actId: number, wishes: ActWish[] = []): CatalogueAct => ({
   actId,
   name: `Auftritt ${actId}`,
-  kind: 'dance',
+  actKind: null,
   group: null,
   sessionYear: null,
   closed: false,
@@ -76,21 +78,21 @@ describe('draftOf and bodyOf', () => {
     lines: [
       {
         lineId: 11,
-        act: { actId: 2, name: 'B', kind: null, group: null, cast: [] },
+        act: { actId: 2, name: 'B', actKind: null, group: null, cast: [] },
         position: 1,
         pinned: true,
         blockKey: null,
       },
       {
         lineId: 13,
-        act: { actId: 1, name: 'A', kind: null, group: null, cast: [] },
+        act: { actId: 1, name: 'A', actKind: null, group: null, cast: [] },
         position: 0,
         pinned: false,
         blockKey: null,
       },
       {
         lineId: 14,
-        act: { actId: 3, name: 'C', kind: null, group: null, cast: [] },
+        act: { actId: 3, name: 'C', actKind: null, group: null, cast: [] },
         position: null,
         pinned: false,
         blockKey: null,
@@ -103,12 +105,15 @@ describe('draftOf and bodyOf', () => {
         strength: 'must',
         actId: 1,
         otherActId: 2,
-        actKind: null,
       },
     ],
     actWishes: [
       { actWishId: 6, actId: 1, kind: 'first', strength: 'prefer', suspended: true },
       { actWishId: 7, actId: 2, kind: 'last', strength: 'must', suspended: false },
+    ],
+    spreadKinds: [
+      { actKindId: 3, name: 'Tanz', spread: 'must', paused: true },
+      { actKindId: 4, name: 'Büttenrede', spread: 'prefer', paused: false },
     ],
     findings: [],
   };
@@ -121,8 +126,9 @@ describe('draftOf and bodyOf', () => {
         { actId: 2, position: 1, pinned: true, blockKey: null },
         { actId: 3, position: null, pinned: false, blockKey: null },
       ],
-      rules: [{ kind: 'before', strength: 'must', actId: 1, otherActId: 2, actKind: null }],
+      rules: [{ kind: 'before', strength: 'must', actId: 1, otherActId: 2 }],
       suspendedActWishIds: [6],
+      pausedActKindIds: [3],
     });
   });
 });
@@ -277,7 +283,6 @@ describe('dropAct', () => {
           strength: 'must',
           actId: 2,
           otherActId: 1,
-          actKind: null,
         },
       ],
       suspendedActWishIds: [5],

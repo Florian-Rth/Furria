@@ -35,7 +35,7 @@ export const useNewDance = (groupId: number, sessionYear: number | null): NewDan
       {
         name: trimmed,
         groupId,
-        kind: 'dance',
+        actKindId: null,
         sessionYear,
         wishes: [],
         spotHolderIds: [...spotHolderIds],

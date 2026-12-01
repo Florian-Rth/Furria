@@ -14,7 +14,7 @@ const person = (personId: number, absent = false): CastPerson => ({
 const line = (actId: number, cast: CastPerson[], placed = true): DraftLine => ({
   key: `act:${actId}`,
   lineId: null,
-  act: { actId, name: `Auftritt ${actId}`, kind: 'dance', group: null, cast },
+  act: { actId, name: `Auftritt ${actId}`, actKind: null, group: null, cast },
   placed,
   pinned: false,
   blockKey: null,
@@ -26,6 +26,8 @@ const draftOf = (lines: DraftLine[]): RunningOrderDraft => ({
   rules: [],
   actWishes: [],
   suspendedActWishIds: [],
+  spreadKinds: [],
+  pausedActKindIds: [],
 });
 
 describe('personTimelineOf', () => {

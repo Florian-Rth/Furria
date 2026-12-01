@@ -1,15 +1,9 @@
 import { useState } from 'react';
 import { addRule } from '@/features/running-order/running-order-ops';
-import type { ActKind, RuleKind, Strength } from '@/features/running-order/schemas';
+import type { RuleKind, Strength } from '@/features/running-order/schemas';
 import type { RunningOrderDraft } from '@/features/running-order/types';
 import type { WishChoice, WishState } from '../planner-wishes';
-import {
-  hasSameRule,
-  outcomeOfRule,
-  PAIR_WISH_KINDS,
-  ruleOfChoice,
-  spreadRuleOf,
-} from '../planner-wishes';
+import { hasSameRule, outcomeOfRule, PAIR_WISH_KINDS, ruleOfChoice } from '../planner-wishes';
 
 export interface WishBuilder {
   kind: RuleKind | null;
@@ -69,48 +63,6 @@ export const useLineWishBuilder = (
       apply(addRule(draft, rule));
       setKind(null);
       setOtherActId(null);
-    },
-  };
-};
-
-export interface EveningWishBuilder {
-  actKind: ActKind | null;
-  strength: Strength;
-  outcome: WishState | null;
-  duplicate: boolean;
-  canAdd: boolean;
-  chooseKind: (kind: ActKind) => void;
-  chooseStrength: (strength: Strength) => void;
-  add: () => void;
-}
-
-export const useEveningWishBuilder = (
-  draft: RunningOrderDraft,
-  apply: (next: RunningOrderDraft) => void,
-): EveningWishBuilder => {
-  const [actKind, setActKind] = useState<ActKind | null>(null);
-  const [strength, setStrength] = useState<Strength>('must');
-  const rule = actKind === null ? null : spreadRuleOf(actKind, strength);
-  const duplicate = rule !== null && hasSameRule(draft, rule);
-
-  return {
-    actKind,
-    strength,
-    outcome: rule === null ? null : outcomeOfRule(draft, rule),
-    duplicate,
-    canAdd: rule !== null && !duplicate,
-    chooseKind: (next) => {
-      setActKind(next);
-    },
-    chooseStrength: (next) => {
-      setStrength(next);
-    },
-    add: () => {
-      if (rule === null || duplicate) {
-        return;
-      }
-      apply(addRule(draft, rule));
-      setActKind(null);
     },
   };
 };

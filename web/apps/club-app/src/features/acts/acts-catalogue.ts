@@ -1,6 +1,12 @@
-import type { ActGroup, CatalogueAct } from '@/features/running-order/schemas';
+import type { ActGroup, ActKindRef, CatalogueAct } from '@/features/running-order/schemas';
 import { normalizeForSearch } from '@/lib/text';
 import type { ActsFilter } from './schemas';
+
+export interface ActsFilterEntry {
+  filter: ActsFilter;
+  kindName: string | null;
+  count: number;
+}
 
 export interface ActSection {
   id: string;
@@ -25,23 +31,55 @@ export const matchesFilter = (act: CatalogueAct, filter: ActsFilter): boolean =>
     case 'points':
       return act.group === null;
     default:
-      return act.kind === filter;
+      return act.actKind?.actKindId === filter;
   }
 };
 
-export const filterCountsOf = (acts: readonly CatalogueAct[]): Record<ActsFilter, number> => {
-  const countOf = (filter: ActsFilter): number =>
-    acts.filter((act) => matchesFilter(act, filter)).length;
+const kindsCarriedBy = (acts: readonly CatalogueAct[]): ActKindRef[] =>
+  acts.flatMap((act) => (act.archived || act.actKind === null ? [] : [act.actKind]));
 
-  return {
-    all: countOf('all'),
-    dance: countOf('dance'),
-    speech: countOf('speech'),
-    music: countOf('music'),
-    show: countOf('show'),
-    points: countOf('points'),
-    archive: countOf('archive'),
-  };
+export const filterKindsOf = (
+  clubKinds: readonly ActKindRef[],
+  acts: readonly CatalogueAct[],
+): ActKindRef[] => {
+  const kinds = new Map<number, ActKindRef>();
+
+  for (const kind of [...clubKinds, ...kindsCarriedBy(acts)]) {
+    if (!kinds.has(kind.actKindId)) {
+      kinds.set(kind.actKindId, kind);
+    }
+  }
+
+  return [...kinds.values()];
+};
+
+export const knownFilterOf = (
+  requested: ActsFilter,
+  entries: readonly ActsFilterEntry[],
+  kindsKnown: boolean,
+): ActsFilter =>
+  typeof requested === 'number' &&
+  kindsKnown &&
+  !entries.some((entry) => entry.filter === requested)
+    ? 'all'
+    : requested;
+
+export const filterEntriesOf = (
+  acts: readonly CatalogueAct[],
+  kinds: readonly ActKindRef[],
+): ActsFilterEntry[] => {
+  const entryOf = (filter: ActsFilter, kindName: string | null): ActsFilterEntry => ({
+    filter,
+    kindName,
+    count: acts.filter((act) => matchesFilter(act, filter)).length,
+  });
+
+  return [
+    entryOf('all', null),
+    ...kinds.map((kind) => entryOf(kind.actKindId, kind.name)),
+    entryOf('points', null),
+    entryOf('archive', null),
+  ];
 };
 
 const searchTermOf = (query: string | null): string | null => {

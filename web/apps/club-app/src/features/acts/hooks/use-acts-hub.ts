@@ -2,6 +2,9 @@ import type { KkChoiceChip } from '@furria/ui/KkChoiceChips';
 import { useIsWideScreen } from '@furria/ui/use-is-wide-screen';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useChildMatches, useNavigate, useRouter } from '@tanstack/react-router';
+import { runningActKindsOf } from '@/features/act-kinds/act-kinds-list';
+import { useActKindsQuery } from '@/features/act-kinds/api';
+import type { ActKind } from '@/features/act-kinds/schemas';
 import { useActsQuery, useRunningOrdersQuery } from '@/features/running-order/api';
 import { usePlansRunningOrder } from '@/features/running-order/hooks/use-plans-running-order';
 import type { ActsResponse, CatalogueAct } from '@/features/running-order/schemas';
@@ -11,9 +14,15 @@ import { relevantSessionYear } from '@/lib/club';
 import { useCloseOnEscape } from '@/lib/use-close-on-escape';
 import { useNow } from '@/lib/use-now';
 import { useSpotBehind } from '@/lib/use-spot-behind';
-import type { ActSection } from '../acts-catalogue';
-import { filterCountsOf, matchesQuery, visibleSectionsOf } from '../acts-catalogue';
-import { toClosedSessionNote, toSessionLabel } from '../acts-copy';
+import type { ActSection, ActsFilterEntry } from '../acts-catalogue';
+import {
+  filterEntriesOf,
+  filterKindsOf,
+  knownFilterOf,
+  matchesQuery,
+  visibleSectionsOf,
+} from '../acts-catalogue';
+import { toClosedSessionNote, toKindsLinkMeta, toSessionLabel } from '../acts-copy';
 import { ACT_PANE_PATH, NEW_ACT_PANE_PATH, PLANNER_PATH } from '../acts-origin';
 import type { ActOverlap, PersonLoad } from '../acts-overlap';
 import { carriersAmongOf, overlapsOf, personInActsOf, personLoadsOf } from '../acts-overlap';
@@ -24,6 +33,7 @@ import { isSessionClosed, sessionSearchOf } from '../acts-session';
 import type { ActsFilter, ActsSearch } from '../schemas';
 
 const NO_ACTS: readonly CatalogueAct[] = [];
+const NO_KINDS: readonly ActKind[] = [];
 const CLOCK_MS = 60_000;
 
 export interface ActsHub {
@@ -39,7 +49,8 @@ export interface ActsHub {
   selectedActId: number | null;
   acts: readonly CatalogueAct[];
   filter: ActsFilter;
-  counts: Record<ActsFilter, number>;
+  filters: ActsFilterEntry[];
+  kindsLine: string | null;
   sections: ActSection[];
   overlaps: Map<number, ActOverlap>;
   runs: Map<number, number>;
@@ -61,6 +72,7 @@ export interface ActsHub {
 export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
   const plans = usePlansRunningOrder();
   const query = useActsQuery(search.session ?? null, mayRead);
+  const actKinds = useActKindsQuery(mayRead);
   const runningOrders = useRunningOrdersQuery(mayRead && plans);
   const { q } = appRouteApi.useSearch();
   const navigate = useNavigate();
@@ -73,7 +85,11 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
   const requestedPane = actsPaneOf(childMatch);
   const pane = openActsPaneOf(requestedPane, acts);
   const searched = acts.filter((act) => matchesQuery(act, q ?? null));
-  const filter = search.filter ?? 'all';
+  const requestedFilter = search.filter ?? 'all';
+  const clubKinds = runningActKindsOf(actKinds.data?.actKinds ?? NO_KINDS);
+  const filters = filterEntriesOf(searched, filterKindsOf(clubKinds, acts));
+  const filter = knownFilterOf(requestedFilter, filters, actKinds.data !== undefined);
+  const spreadKindCount = clubKinds.filter((kind) => kind.spread !== null).length;
   const spotlightId = search.person ?? null;
   const sessionYear = query.data?.sessionYear ?? null;
   const relevantYear = relevantSessionYear(now);
@@ -127,7 +143,9 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
     selectedActId: pane?.kind === 'act' ? pane.act.actId : null,
     acts,
     filter,
-    counts: filterCountsOf(searched),
+    filters,
+    kindsLine:
+      actKinds.data === undefined ? null : toKindsLinkMeta(clubKinds.length, spreadKindCount),
     sections: visibleSectionsOf(acts, filter, q ?? null),
     overlaps: overlapsOf(acts),
     runs: upcomingRunsOf(runningOrders.data?.runningOrders ?? [], now),

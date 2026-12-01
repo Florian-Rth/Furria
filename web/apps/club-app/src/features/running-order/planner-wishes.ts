@@ -1,12 +1,6 @@
 import { addRule } from '@/features/running-order/running-order-ops';
 import { reviewRunningOrder } from '@/features/running-order/running-order-review';
-import type {
-  ActKind,
-  LineKey,
-  RuleBody,
-  RuleKind,
-  Strength,
-} from '@/features/running-order/schemas';
+import type { LineKey, RuleBody, RuleKind, Strength } from '@/features/running-order/schemas';
 import type { ReviewFinding, RuleKey, RunningOrderDraft } from '@/features/running-order/types';
 
 export type WishSource = 'pin' | 'block' | 'actWish' | 'rule';
@@ -20,7 +14,6 @@ export interface LineWish {
   strength: Strength;
   actId: number | null;
   otherActId: number | null;
-  actKind: ActKind | null;
   state: WishState;
   ruleKey: RuleKey | null;
   actWishId: number | null;
@@ -67,7 +60,6 @@ const ruleWishOf = (
   strength: rule.strength,
   actId: rule.actId,
   otherActId: rule.otherActId,
-  actKind: rule.actKind,
   state: stateOfFindings(findings.filter((finding) => finding.ruleKey === rule.ruleKey)),
   ruleKey: rule.ruleKey,
   actWishId: null,
@@ -96,7 +88,6 @@ export const lineWishesOf = (
     strength: 'must',
     actId,
     otherActId: null,
-    actKind: null,
     state: 'met',
     ruleKey: null,
     actWishId: null,
@@ -110,7 +101,6 @@ export const lineWishesOf = (
       strength: wish.strength,
       actId,
       otherActId: null,
-      actKind: null,
       state: draft.suspendedActWishIds.includes(wish.actWishId)
         ? 'off'
         : stateOfFindings(findings.filter((finding) => finding.actWishId === wish.actWishId)),
@@ -118,20 +108,11 @@ export const lineWishesOf = (
       actWishId: wish.actWishId,
     }));
   const rules = draft.rules
-    .filter((rule) => rule.kind !== 'kindSpread')
     .filter((rule) => rule.actId === actId || rule.otherActId === actId)
     .map((rule) => ruleWishOf(rule, findings));
 
   return [...structural, ...actWishes, ...rules];
 };
-
-export const eveningWishesOf = (
-  draft: RunningOrderDraft,
-  findings: readonly ReviewFinding[],
-): LineWish[] =>
-  draft.rules
-    .filter((rule) => rule.kind === 'kindSpread')
-    .map((rule) => ruleWishOf(rule, findings));
 
 export const wishCountOf = (draft: RunningOrderDraft): number => {
   const placed = draft.lines.filter((line) => line.placed);
@@ -148,7 +129,7 @@ export const wishCountOf = (draft: RunningOrderDraft): number => {
 export const ruleOfChoice = (actId: number, choice: WishChoice): RuleBody | null => {
   const isPair = PAIR_WISH_KINDS.includes(choice.kind);
 
-  if (choice.kind === 'kindSpread' || (isPair && choice.otherActId === null)) {
+  if (isPair && choice.otherActId === null) {
     return null;
   }
 
@@ -157,17 +138,8 @@ export const ruleOfChoice = (actId: number, choice: WishChoice): RuleBody | null
     strength: choice.strength,
     actId,
     otherActId: isPair ? choice.otherActId : null,
-    actKind: null,
   };
 };
-
-export const spreadRuleOf = (actKind: ActKind, strength: Strength): RuleBody => ({
-  kind: 'kindSpread',
-  strength,
-  actId: null,
-  otherActId: null,
-  actKind,
-});
 
 export const outcomeOfRule = (draft: RunningOrderDraft, rule: RuleBody): WishState => {
   const withRule = addRule(draft, rule);
@@ -187,6 +159,5 @@ export const hasSameRule = (draft: RunningOrderDraft, rule: RuleBody): boolean =
     (existing) =>
       existing.kind === rule.kind &&
       existing.actId === rule.actId &&
-      existing.otherActId === rule.otherActId &&
-      existing.actKind === rule.actKind,
+      existing.otherActId === rule.otherActId,
   );

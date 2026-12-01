@@ -1,8 +1,8 @@
 import type { KkIconName } from '@furria/ui/KkIcon';
-import type { ActKind, ActWishKind, Strength } from '@/features/running-order/schemas';
+import type { ActWishKind, Strength } from '@/features/running-order/schemas';
 import { sessionYearsLabelOf } from '@/lib/club';
 import type { NameIssue } from './act-editor';
-import type { ActsFilter } from './schemas';
+import type { ActsFilter, ActsSetFilter } from './schemas';
 
 export const ACTS_TITLE = 'Sessionsauftritte';
 export const NEW_ACT_LABEL = 'Neuer Sessionsauftritt';
@@ -25,7 +25,8 @@ export const SPOTLIGHT_PRESS_LABEL = 'Sessionsauftritte hervorheben von';
 export const SPOTLIGHT_CLEAR_LABEL = 'Aufheben';
 export const NAME_LABEL = 'Name des Sessionsauftritts';
 export const NAME_PLACEHOLDER = 'z. B. Gardemarsch';
-export const KIND_CHOICE_LABEL = 'Art des Sessionsauftritts';
+export const KIND_CHOICE_LABEL = 'Art des Ablaufpunkts';
+export const KINDS_LINK_LABEL = 'Arten';
 export const SESSION_CHOICE_LABEL = 'Session des Sessionsauftritts';
 export const SESSIONS_LABEL = 'Session wählen';
 
@@ -55,38 +56,33 @@ export const ARCHIVE_LABEL = 'Archivieren';
 export const RESTORE_LABEL = 'Wiederherstellen';
 export const ARCHIVED_NOTE = 'Archiviert.';
 
-const FILTER_LABELS: Record<ActsFilter, string> = {
+const SET_FILTER_LABELS: Record<ActsSetFilter, string> = {
   all: 'Alle',
-  dance: 'Tänze',
-  speech: 'Reden',
-  music: 'Musik',
-  show: 'Shows',
   points: 'Ablaufpunkte',
   archive: 'Archiv',
 };
 
-export const FILTER_ICONS: Record<ActsFilter, KkIconName> = {
+const SET_FILTER_ICONS: Record<ActsSetFilter, KkIconName> = {
   all: 'list',
-  dance: 'stage',
-  speech: 'campaign',
-  music: 'music',
-  show: 'sparkle',
   points: 'flag',
   archive: 'archive',
 };
 
-export const toFilterLabel = (filter: ActsFilter): string => FILTER_LABELS[filter];
+export const KIND_FILTER_ICON: KkIconName = 'shapes';
 
-export const toFilterAriaLabel = (filter: ActsFilter, count: number): string =>
-  `${FILTER_LABELS[filter]}: ${count === 0 ? NONE : count}`;
+export const toFilterLabel = (filter: ActsFilter, kindName: string | null): string =>
+  typeof filter === 'number' ? (kindName ?? '') : SET_FILTER_LABELS[filter];
 
-export const KIND_ICONS: Record<ActKind, KkIconName> = {
-  dance: 'stage',
-  speech: 'campaign',
-  music: 'music',
-  show: 'sparkle',
-  point: 'flag',
-};
+export const toFilterIcon = (filter: ActsFilter): KkIconName =>
+  typeof filter === 'number' ? KIND_FILTER_ICON : SET_FILTER_ICONS[filter];
+
+export const toFilterAriaLabel = (label: string, count: number): string =>
+  `${label}: ${count === 0 ? NONE : count}`;
+
+export const toKindsLinkMeta = (kinds: number, spread: number): string =>
+  spread === 0
+    ? countOf(kinds, 'Art', 'Arten')
+    : `${countOf(kinds, 'Art', 'Arten')} · ${spread} nicht hintereinander`;
 
 export const META_SEPARATOR = ' · ';
 
@@ -148,7 +144,15 @@ const STRENGTH_STATE_LABELS: Record<Strength, string> = {
 
 export const toStrengthStateLabel = (strength: Strength): string => STRENGTH_STATE_LABELS[strength];
 
-export const toPaneTitle = (isNew: boolean): string => (isNew ? NEW_ACT_TITLE : 'Sessionsauftritt');
+export const toPaneContext = (
+  isNew: boolean,
+  groupName: string | null,
+  kindName: string | null,
+): string => {
+  const head = isNew ? NEW_ACT_TITLE : (groupName ?? POINT_CONTEXT);
+
+  return kindName === null ? head : `${head}${META_SEPARATOR}${kindName}`;
+};
 
 export const toShortName = (firstName: string, lastName: string): string => {
   const [initial] = lastName.trim();

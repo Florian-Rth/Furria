@@ -5,7 +5,7 @@ import { draftOfAct, editorStateOf } from './act-editor';
 const act: CatalogueAct = {
   actId: 4,
   name: 'Showtanz',
-  kind: 'dance',
+  actKind: { actKindId: 2, name: 'Tanz' },
   group: { groupId: 1, name: 'Garde', tone: null, icon: null, picture: null },
   sessionYear: 2026,
   closed: false,

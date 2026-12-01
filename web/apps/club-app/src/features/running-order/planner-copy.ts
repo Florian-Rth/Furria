@@ -1,15 +1,14 @@
 import type { KkIconName } from '@furria/ui/KkIcon';
 import type { KkSeverity } from '@furria/ui/KkSeverityGlyph';
 import {
-  toActKindLabel,
-  toActKindPlural,
   toFindingTitle,
   toNameList,
   toRulePhrase,
   toRuleSentence,
+  toSpreadSentence,
 } from '@/features/running-order/running-order-copy';
 import type {
-  ActKind,
+  ActRef,
   FindingKind,
   HoldKind,
   LineKey,
@@ -69,9 +68,6 @@ export const SUGGEST_LABEL = 'Vorschlag';
 export const CONFIRM_LABEL = 'Ablauf steht';
 export const REOPEN_LABEL = 'Wieder öffnen';
 export const CONFIRM_HINT = 'Halten, um den Ablauf festzuhalten';
-export const EVENING_WISH_LABEL = 'Wunsch';
-export const EVENING_WISH_ARIA_LABEL = 'Wunsch für den ganzen Abend';
-export const EVENING_WISHES_TITLE = 'Für den ganzen Abend';
 export const CAST_TITLE = 'Wer steht drin';
 export const CAST_EMPTY = 'Niemand eingetragen.';
 export const ABSENT_LABEL = 'abgesagt';
@@ -81,7 +77,6 @@ export const NEW_WISH_TITLE = 'Neuer Wunsch';
 export const WHAT_LABEL = 'Was?';
 export const HOW_LABEL = 'Wie fest?';
 export const OTHER_LABEL = 'Welcher Auftritt?';
-export const KIND_LABEL = 'Welche Art?';
 export const ADD_WISH_LABEL = 'Wunsch hinzufügen';
 export const DUPLICATE_WISH = 'Diesen Wunsch gibt es schon.';
 export const PICK_A_WISH = 'Wähle, was passieren soll.';
@@ -153,7 +148,6 @@ export const toNextModeLabel = (mode: PlannerMode): string => `Weiter: ${MODE_LA
 export const BACK_LABEL = 'Zurück';
 export const WISHES_PANE_LABEL = 'Ansicht der Seitenleiste';
 export const ACTS_WISHES_TITLE = 'Pro Auftritt';
-export const CANCEL_LABEL = 'Abbrechen';
 
 export const toAddActWishLabel = (name: string): string => `Wunsch für ${name}`;
 
@@ -178,8 +172,10 @@ export const toActsLabel = (count: number): string =>
 export const toCastFact = (present: number, absent: number): string =>
   absent === 0 ? `${present} dabei` : `${present} dabei${FACT_SEPARATOR}${absent} abgesagt`;
 
-export const toKindFact = (kind: ActKind | null): string | null =>
-  kind === null ? null : toActKindLabel(kind);
+const POINT_FACT = 'Ablaufpunkt';
+
+export const toKindFact = (act: Pick<ActRef, 'actKind' | 'group'>): string | null =>
+  act.actKind?.name ?? (act.group === null ? POINT_FACT : null);
 
 export const NEW_IN_EVENING = 'neu';
 
@@ -265,7 +261,6 @@ const SHIFT_LABELS: Record<FindingKind, string> = {
   tightChangeover: 'knapper Wechsel',
   mustRuleBroken: 'feste Wünsche',
   preferRuleMissed: 'Wünsche',
-  sameKindAdjacent: 'Reden hintereinander',
   nobodyThere: 'alle abgesagt',
   absences: 'Absagen',
   unplaced: 'nicht eingeplant',
@@ -278,8 +273,6 @@ export const toFixLabel = (name: string, fix: PlannerFix): string =>
 
 export const toSeverity = (finding: ReviewFinding): KkSeverity =>
   finding.severity === 'conflict' ? 'conflict' : 'hint';
-
-export const toWishSeverity = (state: WishState): KkSeverity => state;
 
 const WISH_STATE_LABELS: Record<WishState, string> = {
   met: 'heute erfüllt',
@@ -318,17 +311,9 @@ export const toWishLabel = (
   const mirrored = wish.otherActId === actId && wish.actId !== actId;
   const kind = mirrored ? (INVERTED[wish.kind] ?? wish.kind) : wish.kind;
   const other = mirrored ? wish.actId : wish.otherActId;
-  const phrase = toRulePhrase({ kind, otherActName: nameOf(other), actKind: wish.actKind });
+  const phrase = toRulePhrase({ kind, otherActName: nameOf(other) });
 
   return wish.strength === 'prefer' ? `möglichst ${phrase}` : phrase;
-};
-
-export const toEveningWishLabel = (actKind: ActKind | null, strength: Strength): string => {
-  const kinds = actKind === null ? 'Auftritte' : toActKindPlural(actKind);
-
-  return strength === 'must'
-    ? `Nie zwei ${kinds} hintereinander`
-    : `Möglichst keine zwei ${kinds} hintereinander`;
 };
 
 export const NAMED_RAIL_KINDS: readonly FindingKind[] = [
@@ -421,8 +406,6 @@ export const toRailText = (
       return `${toNameList(personNames)}${FACT_SEPARATOR}Keine Umziehzeit`;
     case 'tightChangeover':
       return `${toNameList(personNames)}${FACT_SEPARATOR}nur ein Auftritt zum Umziehen`;
-    case 'sameKindAdjacent':
-      return 'Zwei Reden direkt hintereinander';
     case 'absences':
       return `${toNameList(personNames)} ${personNames.length === 1 ? 'hat' : 'haben'} abgesagt`;
     case 'nobodyThere':
@@ -440,7 +423,6 @@ const REASON_LABELS: Partial<Record<FindingKind, string>> = {
   tightChangeover: 'mehr Luft',
   mustRuleBroken: 'fester Wunsch erfüllt',
   preferRuleMissed: 'Wunsch erfüllt',
-  sameKindAdjacent: 'Reden getrennt',
 };
 
 export const toReasonLabel = (kind: FindingKind): string =>
@@ -485,16 +467,12 @@ export const toHoldTitle = (
       if (rule === undefined) {
         return toFindingTitle('mustRuleBroken');
       }
-      if (rule.kind === 'kindSpread') {
-        return toEveningWishLabel(rule.actKind, rule.strength);
-      }
 
       return toRuleSentence({
         kind: rule.kind,
         strength: rule.strength,
         actName: nameOf(rule.actId),
         otherActName: nameOf(rule.otherActId),
-        actKind: rule.actKind,
       });
     }
     case 'mustWish': {
@@ -507,8 +485,14 @@ export const toHoldTitle = (
             strength: wish.strength,
             actName: nameOf(wish.actId),
             otherActName: null,
-            actKind: null,
           });
+    }
+    case 'mustSpread': {
+      const spread = draft.spreadKinds.find((kind) => kind.actKindId === hold.actKindId);
+
+      return spread === undefined
+        ? toFindingTitle('mustRuleBroken')
+        : toSpreadSentence(spread.name, 'must');
     }
   }
 };
@@ -518,6 +502,7 @@ const HOLD_ACTIONS: Record<HoldKind, string> = {
   block: 'Trennen',
   mustRule: 'Nur möglichst',
   mustWish: 'Heute aus',
+  mustSpread: 'Heute pausieren',
 };
 
 export const toHoldActionLabel = (kind: HoldKind): string => HOLD_ACTIONS[kind];
@@ -527,6 +512,7 @@ const HOLD_RELAXED: Record<HoldKind, string> = {
   block: 'Getrennt – neuer Vorschlag kommt.',
   mustRule: 'Nur noch möglichst – neuer Vorschlag kommt.',
   mustWish: 'Heute aus – neuer Vorschlag kommt.',
+  mustSpread: 'Heute pausiert – neuer Vorschlag kommt.',
 };
 
 export const toHoldRelaxedMessage = (kind: HoldKind): string => HOLD_RELAXED[kind];
@@ -546,7 +532,6 @@ const KIND_CHOICE_LABELS: Record<RuleKind, string> = {
   before: 'Vor …',
   after: 'Nach …',
   apart: 'Abstand zu …',
-  kindSpread: 'Nicht hintereinander',
 };
 
 export const toKindChoiceLabel = (kind: RuleKind): string => KIND_CHOICE_LABELS[kind];
@@ -582,6 +567,12 @@ export const toFindingRuleLabel = (
   finding: ReviewFinding,
   nameOf: (actId: number | null) => string | null,
 ): string | null => {
+  const spread = draft.spreadKinds.find((kind) => kind.actKindId === finding.actKindId);
+
+  if (spread !== undefined) {
+    return toSpreadSentence(spread.name, spread.spread);
+  }
+
   const rule = draft.rules.find((candidate) => candidate.ruleKey === finding.ruleKey);
   const wish = draft.actWishes.find((candidate) => candidate.actWishId === finding.actWishId);
   const source = rule ?? wish;
@@ -590,19 +581,11 @@ export const toFindingRuleLabel = (
     return null;
   }
 
-  const otherActId = rule?.otherActId ?? null;
-  const actKind = rule?.actKind ?? null;
-
-  if (source.kind === 'kindSpread') {
-    return toEveningWishLabel(actKind, source.strength);
-  }
-
   return toRuleSentence({
     kind: source.kind,
     strength: source.strength,
     actName: nameOf(source.actId),
-    otherActName: nameOf(otherActId),
-    actKind,
+    otherActName: nameOf(rule?.otherActId ?? null),
   });
 };
 

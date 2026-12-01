@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: in progress — phases 1–5 done, phase 6 next
+status: in progress — phases 1–6 done, phase 7 next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -229,19 +229,33 @@ Goal: kind spreading is set once on the kind and paused per evening.
   weights; findings carry `actKindId`; *Muss* kinds are holds (`mustSpread`)
 - [x] Tests: planner and review (pure, Core) + endpoints + migration (rules → kinds, round trip)
 
-### Phase 6 — Arten and acts in Sessionsauftritte (club app)
+### Phase 6 — Arten and acts in Sessionsauftritte (club app) ✅
 Goal: planners manage act kinds and file acts by the new rules.
-- [ ] Schemas for act kinds and acts (`actKind` object), requests, change-feed keys
-- [ ] *Arten* list + editor (own kinds: name, archive/restore; all: *nicht hintereinander*)
-- [ ] Act editor: kind shown for group acts, chosen for Ablaufpunkte; session only with a group
-- [ ] Catalogue: counts/filter by act kind, group tone marks instead of kind icons
-- [ ] Help sheets (Sessionsauftritte, Arten)
+(The planner had to take the new wire shapes in this phase to keep working, so its kind marks,
+line facts and the end of *Art verteilen* moved here from phase 7.)
+- [x] Schemas for act kinds and acts (`actKind` object), requests, change-feed key `actKind` (a
+  Gruppenart save marks act kinds too); the planner takes the wire shapes: `kindSpread`, rule
+  `actKind`, `sameKindAdjacent` and the `sameKind` cost step gone, findings carry `actKindId`, the
+  draft carries `spreadKinds` and round-trips `pausedActKindIds`, the `mustSpread` hold is read;
+  the planner's own review mirrors the server (kept-apart kinds minus pauses, findings named
+  by kind, no speech hint); *Art verteilen* and its *Für den ganzen Abend* section are gone
+- [x] *Arten* list + editor at `/events/acts/kinds` (from Gruppenarten with a locked name, own
+  kinds with archive and *Zurückholen*, *nicht hintereinander* chips *Aus* · *Möglichst* · *Muss*
+  on every kind); the catalogue links there with a count line
+- [x] Act editor: kind shown for group acts (in the pane's context line), chosen for
+  Ablaufpunkte from the running kinds (a kept archived kind stays choosable); session only with a
+  group
+- [x] Catalogue: filter chips per act kind (the club's running kinds plus kinds the shown acts
+  carry, counts quiet at zero), Ablaufpunkte say their kind; group marks (picture, club icon, tone)
+  instead of kind icons, the point glyph for Ablaufpunkte — also in the planner's line marks and
+  facts
+- [x] Help sheets (Sessionsauftritte, Arten list and editor)
 
 ### Phase 7 — Running order planner + wrap-up (club app)
-Goal: the evening reads kinds from the list and pauses spreading.
-- [ ] Planner line marks/facts from act kinds; *Art verteilen* out of the evening rule form
-- [ ] Evening: kept-apart kinds shown (`spreadKinds`), pause/resume per evening (the draft carries
-  `pausedActKindIds`; the `mustSpread` hold relaxes to a pause; findings with `actKindId`)
+Goal: the evening shows kept-apart kinds and pauses spreading.
+- [ ] Evening: kept-apart kinds shown (`spreadKinds`) where *Für den ganzen Abend* stood,
+  pause/resume per evening (the draft's `pausedActKindIds`); the `mustSpread` hold relaxes to a
+  pause
 - [ ] Help sheets (running order)
 - [ ] Shots (phone/desktop × light/dark): Gruppenart editor, Büttenrede hub, Arten, act editor, planner
 - [ ] Docs: CONTEXT.md/ADR check, RFC 0013 note, memory

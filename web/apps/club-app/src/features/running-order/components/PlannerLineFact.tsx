@@ -23,10 +23,7 @@ export const PlannerLineFact: FC<PlannerLineFactProps> = ({
   const absent = cast.filter((person) => person.absent).length;
   const present = cast.length - absent;
   const showsGroup = withGroup && !compact && act.group !== null;
-  const kind =
-    act.group !== null && (act.kind === null || act.kind === 'point')
-      ? null
-      : toKindFact(act.kind ?? 'point');
+  const kind = toKindFact(act);
   const kindPart = kind === null ? null : <span>{kind}</span>;
   const castPart =
     cast.length === 0 || !withCast ? null : <span>{toCastFact(present, absent)}</span>;
