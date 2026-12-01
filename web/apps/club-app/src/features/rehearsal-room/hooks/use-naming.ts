@@ -2,14 +2,7 @@ import { useKkSheet } from '@furria/ui/sheet-store';
 import { useState } from 'react';
 import { useEditor } from '../edit-context';
 import {
-  NAME_SAVE,
   NAME_SHEET_ID,
-  newPartOf,
-  newPartTitleOf,
-  PART_CREATE,
-  PART_NAME_TITLE,
-  PART_RENAMED,
-  partFactOf,
   SONG_NAME_TITLE,
   SONG_RENAMED,
   STEP_NAME_TITLE,
@@ -22,15 +15,11 @@ import type { EditorScreen } from './use-editor-screen';
 
 export type NamingTarget =
   | { kind: 'step'; stepId: number; number: number; name: string }
-  | { kind: 'part'; partId: number; name: string; firstStepId: number; lastStepId: number }
-  | { kind: 'newPart'; stepId: number; number: number }
   | { kind: 'song'; songId: number; name: string | null; title: string }
   | { kind: 'video'; videoId: number; name: string | null };
 
 interface NamingRule {
   title: string;
-  saveLabel: string;
-  mayBeEmpty: boolean;
   current: string;
   save: (name: string, editor: EditorScreen) => void;
 }
@@ -39,8 +28,6 @@ const nameOrNull = (name: string): string | null => (name === '' ? null : name);
 
 const songRuleOf = (songId: number, name: string | null, title: string): NamingRule => ({
   title: SONG_NAME_TITLE,
-  saveLabel: NAME_SAVE,
-  mayBeEmpty: true,
   current: title,
   save: (next, { writes, undo }) => {
     void writes.rename.mutateAsync({ songId, name: nameOrNull(next) }).then(() => {
@@ -58,8 +45,6 @@ const ruleOf = (target: NamingTarget): NamingRule => {
     case 'step':
       return {
         title: STEP_NAME_TITLE,
-        saveLabel: NAME_SAVE,
-        mayBeEmpty: true,
         current: target.name,
         save: (name, { edits }) => {
           edits.change(
@@ -68,47 +53,11 @@ const ruleOf = (target: NamingTarget): NamingRule => {
           );
         },
       };
-    case 'part':
-      return {
-        title: PART_NAME_TITLE,
-        saveLabel: NAME_SAVE,
-        mayBeEmpty: false,
-        current: target.name,
-        save: (name, { edits }) => {
-          edits.change(
-            {
-              kind: 'partSettings',
-              partId: target.partId,
-              name,
-              firstStepId: target.firstStepId,
-              lastStepId: target.lastStepId,
-            },
-            PART_RENAMED,
-            partFactOf(name),
-          );
-        },
-      };
-    case 'newPart':
-      return {
-        title: newPartTitleOf(target.number),
-        saveLabel: PART_CREATE,
-        mayBeEmpty: false,
-        current: '',
-        save: (name, { edits }) => {
-          edits.change(
-            { kind: 'partStart', partId: edits.newLocalId(), stepId: target.stepId, name },
-            newPartOf(target.number),
-            partFactOf(name),
-          );
-        },
-      };
     case 'song':
       return songRuleOf(target.songId, target.name, target.title);
     case 'video':
       return {
         title: VIDEO_NAME_TITLE,
-        saveLabel: NAME_SAVE,
-        mayBeEmpty: true,
         current: target.name ?? '',
         save: (name, { edits }) => {
           edits.change(
@@ -123,7 +72,6 @@ const ruleOf = (target: NamingTarget): NamingRule => {
 
 export interface Naming {
   title: string;
-  saveLabel: string;
   draft: string;
   canSave: boolean;
   editing: boolean;
@@ -134,10 +82,7 @@ export interface Naming {
 }
 
 const canSaveOf = (rule: NamingRule | null, trimmed: string): boolean =>
-  rule !== null &&
-  trimmed.length <= NAME_MAX_LENGTH &&
-  (rule.mayBeEmpty || trimmed !== '') &&
-  trimmed !== rule.current;
+  rule !== null && trimmed.length <= NAME_MAX_LENGTH && trimmed !== rule.current;
 
 export const useNaming = (): Naming => {
   const editor = useEditor();
@@ -150,7 +95,6 @@ export const useNaming = (): Naming => {
 
   return {
     title: rule?.title ?? STEP_NAME_TITLE,
-    saveLabel: rule?.saveLabel ?? NAME_SAVE,
     draft,
     canSave,
     editing: sheets.openSheetId === NAME_SHEET_ID,

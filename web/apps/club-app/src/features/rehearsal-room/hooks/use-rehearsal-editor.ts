@@ -1,4 +1,3 @@
-import type { KkGroupTone } from '@furria/ui/group-tone';
 import type { KkRehearsalPracticeLink } from '@furria/ui/KkRehearsalPractice';
 import type { KkQuietScreenAction, KkScreenOrigin } from '@furria/ui/screen-declaration';
 import { useCanGoBack, useMatch, useRouter } from '@tanstack/react-router';
@@ -70,7 +69,6 @@ export interface EditorSource {
   viewerId: number | null;
   startStepId: number | null;
   title: string;
-  tone: KkGroupTone | null;
 }
 
 export interface EditorMenu {
@@ -216,7 +214,6 @@ export const useRehearsalEditor = (rawActId: string, search: ActEditSearch): Reh
             viewerId: load.viewerId,
             startStepId: search.stepId ?? null,
             title: load.name,
-            tone: load.act?.group?.tone ?? null,
           },
     redirectPath: away && actId !== null ? actPagePathOf(actId) : null,
     originSearch: origin,

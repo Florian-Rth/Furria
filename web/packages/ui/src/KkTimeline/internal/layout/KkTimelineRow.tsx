@@ -10,7 +10,7 @@ import {
   waveTop,
 } from '../timeline-paint';
 
-export type KkTimelineRowPlace = Exclude<KkTimelineRowKind, 'ruler' | 'parts'> | 'wave';
+export type KkTimelineRowPlace = Exclude<KkTimelineRowKind, 'ruler'> | 'wave';
 
 const PLACES: Record<KkTimelineRowPlace, { top: string; height: string }> = {
   wave: { top: waveTop, height: `calc(100% - ${waveTop} - ${waveBottom})` },

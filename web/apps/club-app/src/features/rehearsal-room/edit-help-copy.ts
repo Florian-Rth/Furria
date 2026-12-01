@@ -19,10 +19,6 @@ export const EDIT_HELP = {
     title: 'Tauschen',
     text: 'Unter „Mehr“ startet „Tauschen“. Ziehe einen zweiten Schritt unter die Linie und tippe „Tauschen“: Name und Aufstellung der beiden Schritte tauschen, die Musik bleibt, wo sie ist. Die Wege passen sich der Länge des neuen Platzes an.',
   },
-  parts: {
-    title: 'Teile',
-    text: 'Unter „Mehr“ beginnt mit „Teil beginnt hier“ ein Teil am Schritt an der Linie. Er reicht bis zum nächsten Teil oder bis zum letzten Schritt; liegt der Schritt schon in einem Teil, wird dieser dort geteilt. „Teil endet hier“ kürzt einen Teil oder verlängert den Teil davor bis hierher. Dort benennst du den Teil auch oder löst ihn auf, die Schritte bleiben.',
-  },
   formation: {
     title: 'Aufstellung',
     text: '„Aufstellung“ zeigt, wo alle stehen, wenn der Schritt beginnt. Tippe einen Platz an, um ihn zu wählen, und ziehe ihn an seinen Platz; gewählte Plätze ziehen zusammen. Mit „Auswählen“ nimmt jedes Antippen einen Platz dazu oder wieder heraus, „Alle“ wählt alle. Ein geänderter Platz wechselt, wenn der Schritt beginnt – niemand läuft von selbst. Beim Abspielen tanzt die Bühne mit der Musik, und die kleinen Bilder springen zum Schritt an der Linie; hältst du an, stellst du diesen Schritt. Die kleinen Bilder darunter wechseln zu den anderen Schritten und zum „Schluss“, wo alle am Ende des Tanzes stehen. Ein Schritt ohne eigene Aufstellung behält die davor. Wer noch keinen Platz auf der Bühne hat, wartet blass vorne; ziehe ihn an seinen Platz.',

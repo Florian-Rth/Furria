@@ -3,13 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { Keyframe } from '../models/studio-schemas';
 import type { StudioChange } from './studio-changes';
 import { applyChange, mergeKeyOf } from './studio-changes';
-import type { DocumentPart, DocumentSong, DocumentStep, StudioDocument } from './studio-document';
+import type { DocumentSong, DocumentStep, StudioDocument } from './studio-document';
 
 const document = (patch: Partial<StudioDocument>): StudioDocument => ({
   songOrder: [],
   songs: {},
   steps: {},
-  parts: {},
   spotOrder: [],
   spots: {},
   tracks: {},
@@ -265,21 +264,6 @@ describe('steps made at the line', () => {
   });
 });
 
-const part = (
-  name: string,
-  firstStepId: number | null,
-  lastStepId: number | null,
-): DocumentPart => ({
-  name,
-  firstStepId,
-  lastStepId,
-});
-
-const rangesOf = (result: StudioDocument): Record<string, [number | null, number | null]> =>
-  Object.fromEntries(
-    Object.entries(result.parts).map(([id, shown]) => [id, [shown.firstStepId, shown.lastStepId]]),
-  );
-
 describe('borders to check', () => {
   const unchecked = document({
     steps: {
@@ -345,61 +329,6 @@ describe('borders to check', () => {
   ])('$name', ({ change, checks }) => {
     expect(checksOf(changed(unchecked, change))).toEqual(checks);
   });
-});
-
-describe('stepSplit in a part', () => {
-  it('keeps the new step in the part when it splits its last step', () => {
-    const base = { ...threeSteps, parts: { 10: part('A', 1, 2) } };
-
-    const result = changed(base, { kind: 'stepSplit', stepId: 2, newStepId: -1, atSeconds: 12 });
-
-    expect(rangesOf(result)).toEqual({ 10: [1, -1] });
-  });
-});
-
-describe('stepDelete in a part', () => {
-  it.each([
-    { name: 'hands the part start to the next step', removed: 1, parts: { 10: [2, 3] } },
-    { name: 'hands the part end to the previous step', removed: 3, parts: { 10: [1, 2] } },
-  ])('$name', ({ removed, parts }) => {
-    const base = { ...threeSteps, parts: { 10: part('A', 1, 3) } };
-
-    expect(rangesOf(changed(base, { kind: 'stepDelete', stepId: removed }))).toEqual(parts);
-  });
-
-  it('drops a part whose only step goes', () => {
-    const base = { ...threeSteps, parts: { 10: part('A', 2, 2), 11: part('B', 3, 3) } };
-
-    expect(Object.keys(changed(base, { kind: 'stepDelete', stepId: 2 }).parts)).toEqual(['11']);
-  });
-});
-
-describe('partSettings', () => {
-  const withPart = { ...threeSteps, parts: { 10: part('A', 2, 2) } };
-
-  it.each([
-    { firstStepId: 1, lastStepId: 2, range: [1, 2] },
-    { firstStepId: 2, lastStepId: 3, range: [2, 2] },
-  ])(
-    'moves the range to $firstStepId–$lastStepId only without overlap',
-    ({ firstStepId, lastStepId, range }) => {
-      const base = { ...withPart, parts: { ...withPart.parts, 11: part('B', 3, 3) } };
-
-      const result = changed(base, {
-        kind: 'partSettings',
-        partId: 10,
-        name: 'Neu',
-        firstStepId,
-        lastStepId,
-      });
-
-      expect(result.parts[10]).toEqual({
-        name: 'Neu',
-        firstStepId: range[0],
-        lastStepId: range[1],
-      });
-    },
-  );
 });
 
 describe('stepSwap', () => {
@@ -540,93 +469,6 @@ describe('step borders carry the dance', () => {
     });
 
     expect(result.tracks).toEqual(threeStepDance.tracks);
-  });
-});
-
-describe('parts at the line', () => {
-  const fiveSteps = document({
-    steps: Object.fromEntries(
-      [1, 2, 3, 4, 5].map((stepId) => [
-        stepId,
-        {
-          startSeconds: (stepId - 1) * 8,
-          endSeconds: stepId * 8,
-          name: '',
-          startNeedsCheck: false,
-          endNeedsCheck: false,
-        },
-      ]),
-    ),
-  });
-
-  it.each<{ name: string; parts: Record<number, DocumentPart>; stepId: number; ranges: object }>([
-    { name: 'runs to the last step without parts', parts: {}, stepId: 3, ranges: { '-1': [3, 5] } },
-    {
-      name: 'splits the part it starts in',
-      parts: { 10: part('A', 1, 5) },
-      stepId: 3,
-      ranges: { 10: [1, 2], '-1': [3, 5] },
-    },
-    {
-      name: 'stops before the next part',
-      parts: { 10: part('A', 1, 2), 11: part('C', 4, 5) },
-      stepId: 3,
-      ranges: { 10: [1, 2], 11: [4, 5], '-1': [3, 3] },
-    },
-    {
-      name: 'fills the steps before the first part',
-      parts: { 10: part('A', 3, 4) },
-      stepId: 1,
-      ranges: { 10: [3, 4], '-1': [1, 2] },
-    },
-    {
-      name: 'refuses the first step of a part',
-      parts: { 10: part('A', 3, 5) },
-      stepId: 3,
-      ranges: { 10: [3, 5] },
-    },
-  ])('partStart $name', ({ parts, stepId, ranges }) => {
-    const result = changed(
-      { ...fiveSteps, parts },
-      { kind: 'partStart', partId: -1, stepId, name: 'B' },
-    );
-
-    expect(rangesOf(result)).toEqual(ranges);
-  });
-
-  it('refuses a part without a name', () => {
-    const result = changed(fiveSteps, { kind: 'partStart', partId: -1, stepId: 2, name: '  ' });
-
-    expect(result.parts).toEqual({});
-  });
-
-  it.each<{ name: string; parts: Record<number, DocumentPart>; stepId: number; ranges: object }>([
-    {
-      name: 'shortens the part it ends in',
-      parts: { 10: part('A', 1, 5) },
-      stepId: 3,
-      ranges: { 10: [1, 3] },
-    },
-    {
-      name: 'stretches the part before over steps without a part',
-      parts: { 10: part('A', 1, 2) },
-      stepId: 4,
-      ranges: { 10: [1, 4] },
-    },
-    {
-      name: 'stretches the nearest part before',
-      parts: { 10: part('A', 1, 1), 11: part('B', 2, 2), 12: part('C', 5, 5) },
-      stepId: 3,
-      ranges: { 10: [1, 1], 11: [2, 3], 12: [5, 5] },
-    },
-    {
-      name: 'leaves steps before every part alone',
-      parts: { 10: part('A', 3, 4) },
-      stepId: 2,
-      ranges: { 10: [3, 4] },
-    },
-  ])('partEnd $name', ({ parts, stepId, ranges }) => {
-    expect(rangesOf(changed({ ...fiveSteps, parts }, { kind: 'partEnd', stepId }))).toEqual(ranges);
   });
 });
 

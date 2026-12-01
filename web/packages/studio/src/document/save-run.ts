@@ -1,7 +1,7 @@
 import type { Draft } from 'immer';
 import { produce } from 'immer';
 import { splitsTheTailOf } from '../models/step-borders';
-import type { CreatedCollection, IdMap } from './id-map';
+import type { IdMap } from './id-map';
 import { serverIdOf, withLearnedId } from './id-map';
 import type { SaveWrite } from './save-plan';
 import type { SaveOutcome, ServerWrite } from './save-port';
@@ -9,47 +9,20 @@ import { dropStep } from './studio-changes';
 import type { StudioDocument } from './studio-document';
 import { idsOf, itemOf, stepBetween } from './studio-document';
 
-const resolvedOf = (
-  ids: IdMap,
-  collection: CreatedCollection,
-  id: number,
-  build: (serverId: number) => ServerWrite,
-): ServerWrite | null => {
-  const serverId = serverIdOf(ids, collection, id);
-
-  return serverId === null ? null : build(serverId);
-};
-
 export const serverWriteOf = (
   write: SaveWrite,
   ids: IdMap,
   choreographyVersion: number | null,
 ): ServerWrite | null => {
   switch (write.kind) {
-    case 'partRemove':
-      return resolvedOf(ids, 'parts', write.partId, (partId) => ({ ...write, partId }));
-    case 'partSettings': {
-      const partId = serverIdOf(ids, 'parts', write.partId);
-      const firstStepId = serverIdOf(ids, 'steps', write.firstStepId);
-      const lastStepId = serverIdOf(ids, 'steps', write.lastStepId);
-
-      return partId === null || firstStepId === null || lastStepId === null
-        ? null
-        : { ...write, partId, firstStepId, lastStepId };
-    }
-    case 'partAdd': {
-      const firstStepId = serverIdOf(ids, 'steps', write.firstStepId);
-      const lastStepId = serverIdOf(ids, 'steps', write.lastStepId);
-
-      return firstStepId === null || lastStepId === null
-        ? null
-        : { ...write, firstStepId, lastStepId };
-    }
     case 'stepRemove':
     case 'stepStart':
     case 'stepEnd':
-    case 'stepName':
-      return resolvedOf(ids, 'steps', write.stepId, (stepId) => ({ ...write, stepId }));
+    case 'stepName': {
+      const stepId = serverIdOf(ids, write.stepId);
+
+      return stepId === null ? null : { ...write, stepId };
+    }
     case 'tracks':
       return write.tracks.length === 0
         ? null
@@ -65,14 +38,7 @@ export const idsLearnedFrom = (write: SaveWrite, outcome: SaveOutcome, ids: IdMa
     return ids;
   }
 
-  switch (write.kind) {
-    case 'partAdd':
-      return withLearnedId(ids, 'parts', write.partId, first);
-    case 'stepAdd':
-      return withLearnedId(ids, 'steps', write.stepId, first);
-    default:
-      return ids;
-  }
+  return write.kind === 'stepAdd' ? withLearnedId(ids, write.stepId, first) : ids;
 };
 
 const splitOwnerIdOf = (
@@ -105,12 +71,6 @@ const stepAdded = (
   if (owner !== null) {
     owner.endSeconds = write.startSeconds;
     owner.endNeedsCheck = false;
-    for (const partId of idsOf(draft.parts)) {
-      const part = itemOf(draft.parts, partId);
-      if (part !== null && part.lastStepId === ownerId) {
-        part.lastStepId = write.stepId;
-      }
-    }
   }
   draft.steps[write.stepId] = stepBetween(
     write.startSeconds,
@@ -126,10 +86,6 @@ const recorded = (draft: Draft<StudioDocument>, target: StudioDocument, write: S
       return;
     case 'songSettings': {
       draft.songs[write.songId] = { ...write.settings };
-      return;
-    }
-    case 'partRemove': {
-      delete draft.parts[write.partId];
       return;
     }
     case 'stepRemove':
@@ -159,22 +115,6 @@ const recorded = (draft: Draft<StudioDocument>, target: StudioDocument, write: S
       if (step !== null) {
         step.name = write.name;
       }
-      return;
-    }
-    case 'partAdd': {
-      draft.parts[write.partId] = {
-        name: write.name,
-        firstStepId: write.firstStepId,
-        lastStepId: write.lastStepId,
-      };
-      return;
-    }
-    case 'partSettings': {
-      draft.parts[write.partId] = {
-        name: write.name,
-        firstStepId: write.firstStepId,
-        lastStepId: write.lastStepId,
-      };
       return;
     }
     case 'videoName': {

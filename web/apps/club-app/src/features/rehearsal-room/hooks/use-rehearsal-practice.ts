@@ -1,5 +1,4 @@
 import { canPractise } from '@furria/studio/music-timeline';
-import type { KkGroupTone } from '@furria/ui/group-tone';
 import type { KkRehearsalPracticeLink } from '@furria/ui/KkRehearsalPractice';
 import type { KkQuietScreenAction, KkScreenOrigin } from '@furria/ui/screen-declaration';
 import { useState } from 'react';
@@ -29,7 +28,6 @@ export interface RehearsalPractice {
   load: ActLoad;
   origin: KkScreenOrigin;
   source: PracticeSource | null;
-  tone: KkGroupTone | null;
   redirectPath: string | null;
   originSearch: ActOriginSearch;
   actions: readonly [KkQuietScreenAction];
@@ -63,7 +61,6 @@ export const useRehearsalPractice = (
       settled && practisable && actId !== null && data !== undefined
         ? { actId, studio, viewerId: load.viewerId, resumeStepId: data.viewer.practiceStepId }
         : null,
-    tone: load.act?.group?.tone ?? null,
     redirectPath: away ? page.hubPath : null,
     originSearch: page.originSearch,
     actions: [

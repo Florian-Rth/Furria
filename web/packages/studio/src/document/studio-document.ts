@@ -19,12 +19,6 @@ export interface DocumentStep {
   endNeedsCheck: boolean;
 }
 
-export interface DocumentPart {
-  name: string;
-  firstStepId: number | null;
-  lastStepId: number | null;
-}
-
 export interface DocumentSpot {
   person: StudioPerson | null;
 }
@@ -39,7 +33,6 @@ export interface StudioDocument {
   songOrder: number[];
   songs: Record<number, DocumentSong>;
   steps: Record<number, DocumentStep>;
-  parts: Record<number, DocumentPart>;
   spotOrder: number[];
   spots: Record<number, DocumentSpot>;
   tracks: Record<number, Keyframe[]>;

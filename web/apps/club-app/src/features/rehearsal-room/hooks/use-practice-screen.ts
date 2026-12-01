@@ -35,7 +35,7 @@ export const usePracticeScreen = ({
   const playback = useStudioPlayback(studio, viewerId, peaksByItem);
   const practice = usePractice(playback);
   const video = usePracticeVideo(studio, playback, (seconds) =>
-    practiceVideoOf(studio.videos, playback.parts, playback.steps, seconds),
+    practiceVideoOf(studio.videos, playback.steps, seconds),
   );
   const fullscreen = useKkFullscreen();
   const savePosition = usePracticePosition(actId, viewerId);

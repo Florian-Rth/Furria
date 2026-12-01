@@ -1,6 +1,6 @@
 export const STEPS_HELP = {
   list: {
-    title: 'Schritte nach Teilen',
+    title: 'Schritte',
     text: 'Jede Zeile zeigt, wo alle stehen, wenn der Schritt beginnt, und wie viele Zählzeiten er dauert. „Du läufst“ heißt: Zum nächsten Schritt läufst du auf einen neuen Platz; die gepunktete Linie zeigt deinen Weg. „Du wechselst“ heißt: Im nächsten Schritt stehst du woanders, ohne festen Weg dorthin. „Zuletzt“ markiert, wo du zuletzt geübt hast.',
   },
   gaps: {

@@ -1,7 +1,7 @@
 ---
 rfc: 0016
 title: No dance parts in v1
-status: draft
+status: in progress — phase 1 done
 github_issue: 113
 branch: feat/rfc-113-remove-parts (on top of feat/rfc-112-group-tools)
 created: 2026-12-01
@@ -55,21 +55,30 @@ Each phase leaves the system intact (builds, tests pass, no half-done migration)
 ~120k-token session. Phase 1 makes the clients ignore parts while the server still serves them;
 phase 2 removes them from the server.
 
-### Phase 1 — The club app and the packages forget parts
+### Phase 1 — The club app and the packages forget parts ✅
 Goal: no part anywhere in the web workspace; the client parses the studio read without `parts` and
 never calls the part endpoints.
-- [ ] `@furria/studio`: drop `StudioPart` and `parts` from the studio schema (the server's extra
+- [x] `@furria/studio`: drop `StudioPart` and `parts` from the studio schema (the server's extra
   field is stripped), part change kinds and their edits in `studio-changes` (incl. shrinking on step
   removal/split), `DocumentPart`, id-map `parts`, save-plan/save-run part writes, `partOfStep`/
   `partRangeOf`, `loopPart` (playback + practice), part entries in the rehearsal model, the timeline
   parts layer/row/facts/copy; tests updated
-- [ ] `@furria/ui`: `KkTimeline` parts row, bands and lane key; `KkRehearsalSteps` part heading;
+- [x] `@furria/ui`: `KkTimeline` parts row, bands and lane key; `KkRehearsalSteps` part heading;
   `partStart`/`partEnd` icons if unused
-- [ ] Club app: part requests/schemas/save port/undo copy, `RehearsalEditPartRows`, `use-step-parts`,
+- [x] Club app: part requests/schemas/save port/undo copy, `RehearsalEditPartRows`, `use-step-parts`,
   part naming, step menu rows, edit/practice strips, Schritte page as one list ("Schritte"), copy
   and help sheets (editor *Teile*, landing, Schritte)
-- [ ] Screenshot seeds stop creating parts (`seed-promo`, its schemas, README)
-- [ ] Browser check on the dev DB: editor step menu, timelines, Schritte, Üben (phone light/dark)
+- [x] Screenshot seeds stop creating parts (`seed-promo`, its schemas, README)
+- [x] Browser check on the dev DB: editor step menu, timelines, Schritte, Üben (phone light/dark)
+
+Done: the id map is a plain map of local to server step ids (no collections, no editor
+`serverIdOf`); `LoopKind` is gone —
+`Practice.looping` drives *Wiederholen*, and a running loop moves to the step you land on. The
+name sheet always saves with *Speichern* and accepts an empty name (only parts needed a name).
+The group tone no longer reaches the editor and *Üben* (it only coloured the part bands), and
+`score-paint` lost its part shade helpers along with the unused `parts` lane glyph. The dev DB has
+no steps, so the browser check ran on a copy of `furria_promo` (22 steps in 6 stored parts): no
+part row, one flat Schritte list, step menu without part rows.
 
 ### Phase 2 — The server drops parts, docs
 Goal: no part in the backend or the database; the glossary and decisions say why.

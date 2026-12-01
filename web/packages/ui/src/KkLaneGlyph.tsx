@@ -34,7 +34,6 @@ import SegmentRounded from '@mui/icons-material/SegmentRounded';
 import SelectAllRounded from '@mui/icons-material/SelectAllRounded';
 import SkipNextRounded from '@mui/icons-material/SkipNextRounded';
 import SkipPreviousRounded from '@mui/icons-material/SkipPreviousRounded';
-import SplitscreenRounded from '@mui/icons-material/SplitscreenRounded';
 import StraightRounded from '@mui/icons-material/StraightRounded';
 import UndoRounded from '@mui/icons-material/UndoRounded';
 import UnfoldLessRounded from '@mui/icons-material/UnfoldLessRounded';
@@ -58,7 +57,6 @@ export type KkLaneGlyphName =
   | 'music'
   | 'video'
   | 'steps'
-  | 'parts'
   | 'spots'
   | 'formation'
   | 'paths'
@@ -107,7 +105,6 @@ const GLYPHS: Record<KkLaneGlyphName, typeof AddRounded> = {
   music: MusicNoteRounded,
   video: VideocamRounded,
   steps: ViewWeekRounded,
-  parts: SplitscreenRounded,
   spots: PersonAddRounded,
   formation: GroupsRounded,
   paths: RouteRounded,

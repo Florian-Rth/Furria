@@ -16,8 +16,8 @@ import {
   savedUpTo,
   undone,
 } from './edit-history';
-import type { CreatedCollection, IdMap } from './id-map';
-import { localStudioOf, NO_IDS, serverIdOf, serverStudioOf } from './id-map';
+import type { IdMap } from './id-map';
+import { localStudioOf, NO_IDS, serverStudioOf } from './id-map';
 import { sameValue } from './same-value';
 import type { SaveWrite } from './save-plan';
 import { savePlanOf } from './save-plan';
@@ -50,7 +50,6 @@ export interface StudioEditor<TStudio extends Studio = Studio> {
   savedStudio: () => TStudio;
   subscribe: (listener: () => void) => () => void;
   newLocalId: () => number;
-  serverIdOf: (collection: CreatedCollection, id: number) => number | null;
   change: (change: StudioChange) => boolean;
   startGesture: () => void;
   endGesture: () => void;
@@ -337,7 +336,6 @@ export const createStudioEditor = <TStudio extends Studio>(
 
       return lastLocalId;
     },
-    serverIdOf: (collection, id) => serverIdOf(session.ids, collection, id),
     change: (change) => {
       const edit = edited(session.edit, change, clock.now());
       if (edit === session.edit) {

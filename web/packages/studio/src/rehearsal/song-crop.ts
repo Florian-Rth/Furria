@@ -103,7 +103,6 @@ export const songCropOf = <TStudio extends Studio>(
       music: { ...studio.music, lengthSeconds: length },
       songs: [{ ...song, position: 0, startSeconds: 0, endSeconds: length }],
       steps: wholeFileSteps,
-      parts: [],
       videos: [],
     },
   };

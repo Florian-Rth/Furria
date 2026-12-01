@@ -1,4 +1,4 @@
-import type { MusicAnchor, Studio, StudioPart, StudioSong, StudioStep } from './studio-schemas';
+import type { MusicAnchor, Studio, StudioSong, StudioStep } from './studio-schemas';
 
 const SECONDS_PER_MINUTE = 60;
 const COUNTS_PER_EIGHT = 8;
@@ -308,25 +308,3 @@ export const isStepOnTimeline = (step: StudioStep): step is TimedStudioStep =>
 
 export const stepRangeOf = (step: StudioStep): TimelineRange | null =>
   isStepOnTimeline(step) ? { start: step.startSeconds, end: step.endSeconds } : null;
-
-export const partOfStep = (parts: readonly StudioPart[], stepId: number): StudioPart | null =>
-  parts.find((part) => part.stepIds.includes(stepId)) ?? null;
-
-export const partRangeOf = (
-  part: StudioPart,
-  steps: readonly StudioStep[],
-): TimelineRange | null => {
-  const ranges = steps
-    .filter((step) => part.stepIds.includes(step.stepId))
-    .map(stepRangeOf)
-    .filter((range) => range !== null);
-
-  if (ranges.length === 0) {
-    return null;
-  }
-
-  return {
-    start: Math.min(...ranges.map((range) => range.start)),
-    end: Math.max(...ranges.map((range) => range.end)),
-  };
-};

@@ -13,7 +13,7 @@ export const LANDING_HELP = {
   },
   steps: {
     title: 'Schritte',
-    text: 'Alle Schritte nach Teilen, mit Aufstellung, Zählzeiten und Trainervideo.',
+    text: 'Alle Schritte der Reihe nach, mit Aufstellung, Zählzeiten und Trainervideo.',
   },
   edit: {
     title: 'Bearbeiten',

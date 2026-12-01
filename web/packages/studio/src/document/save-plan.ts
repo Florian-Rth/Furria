@@ -16,20 +16,11 @@ export interface SavedTrack {
 export type SaveWrite =
   | { kind: 'songOrder'; songIds: readonly number[] }
   | { kind: 'songSettings'; songId: number; settings: DocumentSong }
-  | { kind: 'partRemove'; partId: number }
   | { kind: 'stepRemove'; stepId: number }
   | { kind: 'stepStart'; stepId: number; atSeconds: number }
   | { kind: 'stepEnd'; stepId: number; atSeconds: number }
   | { kind: 'stepAdd'; stepId: number; startSeconds: number; endSeconds: number }
   | { kind: 'stepName'; stepId: number; name: string }
-  | { kind: 'partAdd'; partId: number; firstStepId: number; lastStepId: number; name: string }
-  | {
-      kind: 'partSettings';
-      partId: number;
-      name: string;
-      firstStepId: number;
-      lastStepId: number;
-    }
   | { kind: 'videoName'; videoId: number; name: string | null }
   | { kind: 'videoStart'; videoId: number; startSeconds: number }
   | { kind: 'tracks'; tracks: readonly SavedTrack[] };
@@ -295,76 +286,6 @@ const stepNamesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[
       : [{ kind: 'stepName', stepId, name: step.name }];
   });
 
-type PartSettingsWrite = Extract<SaveWrite, { kind: 'partSettings' }>;
-
-const partWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] =>
-  idsOf(current.parts).flatMap((partId): SaveWrite[] => {
-    const part = itemOf(current.parts, partId);
-    const before = itemOf(saved.parts, partId);
-    if (part === null || part.firstStepId === null || part.lastStepId === null) {
-      return [];
-    }
-
-    const settings: SaveWrite = {
-      kind: 'partSettings',
-      partId,
-      name: part.name,
-      firstStepId: part.firstStepId,
-      lastStepId: part.lastStepId,
-    };
-    if (before === null) {
-      return [
-        {
-          kind: 'partAdd',
-          partId,
-          firstStepId: part.firstStepId,
-          lastStepId: part.lastStepId,
-          name: part.name,
-        },
-      ];
-    }
-
-    return sameValue(before, part) ? [] : [settings];
-  });
-
-const shrinksOf = (
-  saved: StudioDocument,
-  order: readonly number[],
-  write: PartSettingsWrite,
-): boolean => {
-  const before = itemOf(saved.parts, write.partId);
-  const from = order.indexOf(before?.firstStepId ?? -1);
-  const until = order.indexOf(before?.lastStepId ?? -1);
-
-  return (
-    from >= 0 &&
-    until >= 0 &&
-    order.indexOf(write.firstStepId) >= from &&
-    order.indexOf(write.lastStepId) <= until
-  );
-};
-
-const orderedPartWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] => {
-  const writes = partWritesOf(saved, current);
-  const order = timelineStepsOf(current).map((step) => step.stepId);
-  const added = new Set(
-    writes.flatMap((write) => (write.kind === 'partAdd' ? [write.partId] : [])),
-  );
-  const settings = writes.filter(
-    (write): write is PartSettingsWrite =>
-      write.kind === 'partSettings' && !added.has(write.partId),
-  );
-
-  return [
-    ...settings.filter((write) => shrinksOf(saved, order, write)),
-    ...writes.filter(
-      (write) =>
-        write.kind === 'partAdd' || (write.kind === 'partSettings' && added.has(write.partId)),
-    ),
-    ...settings.filter((write) => !shrinksOf(saved, order, write)),
-  ];
-};
-
 const videoWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] =>
   keptIdsOf(saved.videos, current.videos).flatMap((videoId): SaveWrite[] => {
     const before = itemOf(saved.videos, videoId);
@@ -397,16 +318,12 @@ const trackWritesOf = (saved: StudioDocument, current: StudioDocument): SaveWrit
 
 export const savePlanOf = (saved: StudioDocument, current: StudioDocument): SaveWrite[] => [
   ...musicWritesOf(saved, current),
-  ...removedIdsOf(saved.parts, current.parts).map(
-    (partId): SaveWrite => ({ kind: 'partRemove', partId }),
-  ),
   ...removedIdsOf(saved.steps, current.steps).map(
     (stepId): SaveWrite => ({ kind: 'stepRemove', stepId }),
   ),
   ...stepSpanWritesOf(saved, current),
   ...checkedBorderWritesOf(saved, current),
   ...stepNamesOf(saved, current),
-  ...orderedPartWritesOf(saved, current),
   ...videoWritesOf(saved, current),
   ...trackWritesOf(saved, current),
 ];

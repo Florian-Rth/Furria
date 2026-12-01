@@ -1,7 +1,7 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import { KkTextField } from '@furria/ui/KkTextField';
 import type { ChangeEvent, FC } from 'react';
-import { NAME_CANCEL, NAME_LABEL } from '../edit-copy';
+import { NAME_CANCEL, NAME_LABEL, NAME_SAVE } from '../edit-copy';
 import { NAME_MAX_LENGTH } from '../edit-view';
 import type { Naming } from '../hooks/use-naming';
 
@@ -30,7 +30,7 @@ export const RehearsalEditNameField: FC<RehearsalEditNameFieldProps> = ({ flow }
         <KkRehearsalEditor.Tile icon="close" text={NAME_CANCEL} onPress={flow.cancel} />
         <KkRehearsalEditor.Tile
           icon="check"
-          text={flow.saveLabel}
+          text={NAME_SAVE}
           emphasis="main"
           disabled={saveLocked}
           onPress={flow.save}

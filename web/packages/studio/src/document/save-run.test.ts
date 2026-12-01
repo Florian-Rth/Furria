@@ -33,14 +33,13 @@ const saved: StudioDocument = {
     2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: false, endNeedsCheck: false },
     3: { startSeconds: 16, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: { 10: { name: 'A', firstStepId: 2, lastStepId: 2 } },
   spotOrder: [31, 32],
   spots: { 31: { person: lena }, 32: { person: null } },
   tracks: { 31: [keyframe] },
   videos: { 5: { name: null, startSeconds: null, needsCheck: false } },
 };
 
-const known: IdMap = withLearnedId(NO_IDS, 'steps', -1, 77);
+const known: IdMap = withLearnedId(NO_IDS, -1, 77);
 
 describe('serverWriteOf', () => {
   it.each<{ write: SaveWrite; sent: ServerWrite | null }>([
@@ -73,7 +72,7 @@ describe('idsLearnedFrom', () => {
   ])('learns $name', ({ write, steps }) => {
     const learned = idsLearnedFrom(write, { kind: 'created', ids: [70] }, NO_IDS);
 
-    expect([...learned.steps]).toEqual(steps);
+    expect([...learned]).toEqual(steps);
   });
 });
 
@@ -146,7 +145,6 @@ describe('savedAfter', () => {
       { kind: 'stepEnd', stepId: 1, atSeconds: 16 },
       { kind: 'stepSplit', stepId: 1, newStepId: -1, atSeconds: 12 },
       { kind: 'stepName', stepId: -1, name: 'Sprung' },
-      { kind: 'partStart', partId: -3, stepId: -1, name: 'B' },
       { kind: 'tracks', tracks: { 32: [keyframe] } },
       { kind: 'videoStart', videoId: 5, startSeconds: 3 },
     ];

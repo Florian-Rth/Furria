@@ -22,5 +22,5 @@ export const usePracticeStrip = (
     seek: practice.seekTo,
   });
 
-  return { rows: timelineRowsOf(studio, playback.paths, practice.step?.stepId ?? null), centre };
+  return { rows: timelineRowsOf(studio, playback.paths), centre };
 };

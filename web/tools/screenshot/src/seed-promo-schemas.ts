@@ -47,7 +47,6 @@ export const StudioSchema = z.object({
           endSeconds: z.number().nullable(),
         }),
       ),
-      parts: z.array(z.object({ partId: z.number().int(), name: z.string() })),
       spots: z.array(
         z.object({
           spotId: z.number().int(),
@@ -78,7 +77,6 @@ export type Studio = NonNullable<z.infer<typeof StudioSchema>['studio']>;
 
 export const CreatedSongSchema = z.object({ songId: z.number().int() });
 export const CreatedStepSchema = z.object({ stepId: z.number().int() });
-export const CreatedPartSchema = z.object({ partId: z.number().int() });
 export const ChoreographyVersionSchema = z.object({ version: z.number().int() });
 
 export const RunningOrderSchema = z.object({

@@ -2,7 +2,7 @@ import { percentOf } from '../../internal/score-paint';
 
 export const stepBlockInset = '3px 1px 3px 1px';
 
-export type KkTimelineRowKind = 'ruler' | 'parts' | 'steps' | 'videos';
+export type KkTimelineRowKind = 'ruler' | 'steps' | 'videos';
 
 export type KkTimelineRows = Readonly<Record<KkTimelineRowKind, boolean>>;
 
@@ -20,7 +20,6 @@ export const scaleOf = (density: KkTimelineDensity): KkTimelineScale =>
 
 export const LANE_VARS = {
   ruler: '--kk-timeline-ruler',
-  parts: '--kk-timeline-parts',
   steps: '--kk-timeline-steps',
   videos: '--kk-timeline-videos',
 } as const satisfies Record<KkTimelineRowKind, string>;
@@ -28,19 +27,17 @@ export const LANE_VARS = {
 const ROW_SIZES: Record<KkTimelineScale, Record<KkTimelineRowKind, string>> = {
   compact: {
     ruler: '1rem',
-    parts: '1.125rem',
     steps: '0.625rem',
     videos: '1.25rem',
   },
   regular: {
     ruler: '1.375rem',
-    parts: '1.5rem',
     steps: '2.75rem',
     videos: '2rem',
   },
 };
 
-const ROW_KINDS: readonly KkTimelineRowKind[] = ['ruler', 'parts', 'steps', 'videos'];
+const ROW_KINDS: readonly KkTimelineRowKind[] = ['ruler', 'steps', 'videos'];
 
 export const rowVarsOf = (
   density: KkTimelineDensity,
@@ -71,7 +68,7 @@ export const timelineHeightOf = (density: KkTimelineDensity): string => {
   return `max(${height}, calc(${lanes} + ${songBand} + ${wave}))`;
 };
 
-export const waveTop = below('ruler', 'parts');
+export const waveTop = below('ruler');
 export const waveBottom = below('steps', 'videos');
 export const stepsTop = `calc(100% - ${waveBottom})`;
 export const stepsBottom = below('videos');
@@ -81,17 +78,10 @@ export type KkTimelineLaneKind = KkTimelineRowKind | 'wave';
 
 export type KkTimelineLaneLabels = Readonly<Record<KkTimelineLaneKind, string>>;
 
-export const LANE_KINDS: readonly KkTimelineLaneKind[] = [
-  'ruler',
-  'parts',
-  'wave',
-  'steps',
-  'videos',
-];
+export const LANE_KINDS: readonly KkTimelineLaneKind[] = ['ruler', 'wave', 'steps', 'videos'];
 
 export const LANE_PLACES: Readonly<Record<KkTimelineLaneKind, { top: string; height: string }>> = {
   ruler: { top: '0rem', height: `var(${LANE_VARS.ruler})` },
-  parts: { top: `var(${LANE_VARS.ruler})`, height: `var(${LANE_VARS.parts})` },
   wave: { top: waveTop, height: `calc(100% - ${waveTop} - ${waveBottom})` },
   steps: { top: stepsTop, height: `var(${LANE_VARS.steps})` },
   videos: { top: videosTop, height: `var(${LANE_VARS.videos})` },

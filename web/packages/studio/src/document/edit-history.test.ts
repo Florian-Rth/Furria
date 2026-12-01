@@ -29,7 +29,6 @@ const document = (patch: Partial<StudioDocument>): StudioDocument => ({
     2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: false, endNeedsCheck: false },
     3: { startSeconds: 16, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: {},
   spotOrder: [],
   spots: {},
   tracks: {},

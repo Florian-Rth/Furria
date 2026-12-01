@@ -6,7 +6,6 @@ import type { KkRehearsalStepPlace, KkRehearsalStepYouState } from '@furria/ui/K
 import {
   eightsTextOf,
   gapTextOf,
-  LOOSE_PART,
   OWN_MOVES,
   OWN_SWITCHES,
   stepContextOf,
@@ -30,12 +29,6 @@ export interface StepRowView {
 
 export type StepsItemView = StepRowView | { kind: 'gap'; key: string; text: string };
 
-export interface StepsSectionView {
-  key: string;
-  title: string | null;
-  items: StepsItemView[];
-}
-
 export interface StepYouView {
   text: string;
   state: KkRehearsalStepYouState;
@@ -57,11 +50,6 @@ export interface StepPlaces {
   video: KkRehearsalStepPlace;
   stage: KkRehearsalStepPlace;
 }
-
-const OPENING_KEY = 'opening';
-
-const partTitleOf = (name: string | null): string =>
-  name === null || name.trim() === '' ? LOOSE_PART : name;
 
 const exitWayOf = (exit: RehearsalExit | null): FormationWay | null => {
   if (exit === null) {
@@ -114,35 +102,15 @@ const stepRowOf = (step: RehearsalStep, link: RehearsalLink): StepRowView => ({
   link,
 });
 
-export const stepsSectionsOf = (
+export const stepsItemsOf = (
   model: RehearsalModel,
   linkOf: (stepId: number) => RehearsalLink,
-): StepsSectionView[] => {
-  const sections: StepsSectionView[] = [];
-  let current: StepsSectionView = { key: OPENING_KEY, title: null, items: [] };
-
-  for (const entry of model.entries) {
-    if (entry.kind === 'part') {
-      sections.push(current);
-      current = {
-        key: `part-${entry.partId ?? 'loose'}-${sections.length}`,
-        title: partTitleOf(entry.name),
-        items: [],
-      };
-    } else if (entry.kind === 'gap') {
-      current.items.push({
-        kind: 'gap',
-        key: `gap-${entry.range.start}`,
-        text: gapTextOf(entry.range),
-      });
-    } else {
-      current.items.push(stepRowOf(entry.step, linkOf(entry.step.stepId)));
-    }
-  }
-  sections.push(current);
-
-  return sections.filter((section) => section.items.length > 0);
-};
+): StepsItemView[] =>
+  model.entries.map((entry) =>
+    entry.kind === 'gap'
+      ? { kind: 'gap', key: `gap-${entry.range.start}`, text: gapTextOf(entry.range) }
+      : stepRowOf(entry.step, linkOf(entry.step.stepId)),
+  );
 
 export const stepSheetOf = (model: RehearsalModel, stepId: number | null): StepSheetView | null => {
   const index = model.steps.findIndex((step) => step.stepId === stepId);
@@ -155,7 +123,7 @@ export const stepSheetOf = (model: RehearsalModel, stepId: number | null): StepS
   return {
     step,
     title: stepTitleOf(step.number, step.name),
-    context: stepContextOf(step.partName, step.eights, step.range),
+    context: stepContextOf(step.eights, step.range),
     way: exitWayOf(step.ownExit),
     previousId: model.steps[index - 1]?.stepId ?? null,
     nextId: model.steps[index + 1]?.stepId ?? null,

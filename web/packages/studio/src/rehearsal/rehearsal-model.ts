@@ -50,8 +50,6 @@ export interface RehearsalStep {
   number: number;
   name: string;
   range: TimelineRange;
-  partId: number | null;
-  partName: string | null;
   eights: StepEights | null;
   dots: readonly FormationDot[];
   next: RehearsalNext;
@@ -60,7 +58,6 @@ export interface RehearsalStep {
 }
 
 export type RehearsalEntry =
-  | { kind: 'part'; partId: number | null; name: string | null }
   | { kind: 'step'; step: RehearsalStep }
   | { kind: 'gap'; range: TimelineRange };
 
@@ -213,16 +210,12 @@ const rehearsalStepsOf = (
       return [];
     }
 
-    const part = studio.parts.find((candidate) => candidate.stepIds.includes(step.stepId));
-
     return [
       {
         stepId: step.stepId,
         number: stepNumberOf(studio.steps, step.stepId),
         name: step.name,
         range,
-        partId: part?.partId ?? null,
-        partName: part?.name ?? null,
         eights: stepEightsOf(marks, range),
         dots: current.dots,
         next: nextOf(studio, next.picture),
@@ -235,16 +228,12 @@ const rehearsalStepsOf = (
 
 const entriesOf = (steps: readonly RehearsalStep[]): RehearsalEntry[] => {
   const gaps = danceGapsOf(steps.map((step) => step.range));
-  let partId: number | null = null;
 
   return steps.flatMap((step): RehearsalEntry[] => {
     const gap = gaps.find((candidate) => candidate.end === step.range.start);
     const gapEntry: RehearsalEntry[] = gap === undefined ? [] : [{ kind: 'gap', range: gap }];
-    const partEntry: RehearsalEntry[] =
-      step.partId === partId ? [] : [{ kind: 'part', partId: step.partId, name: step.partName }];
-    partId = step.partId;
 
-    return [...gapEntry, ...partEntry, { kind: 'step', step }];
+    return [...gapEntry, { kind: 'step', step }];
   });
 };
 

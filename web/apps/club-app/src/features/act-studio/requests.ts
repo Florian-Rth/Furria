@@ -2,18 +2,11 @@ import type { SongSettings } from '@furria/studio/studio-document';
 import type { SongSplitInput } from '@furria/studio/studio-music';
 import type { Choreography, VideoAlignment } from '@furria/studio/studio-schemas';
 import { VideoAlignmentSchema } from '@furria/studio/studio-schemas';
-import type {
-  PartOpening,
-  PartSettingsInput,
-  StepBorderInput,
-  StepNameInput,
-  StepSpanInput,
-} from '@furria/studio/studio-steps';
+import type { StepBorderInput, StepNameInput, StepSpanInput } from '@furria/studio/studio-steps';
 import type { VideoNameInput, VideoStartInput } from '@furria/studio/studio-videos';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
 import type {
-  AddedPart,
   AddedSong,
   AddedStep,
   AddedVideo,
@@ -22,7 +15,6 @@ import type {
   SplitSong,
 } from './schemas';
 import {
-  AddedPartSchema,
   AddedSongSchema,
   AddedStepSchema,
   AddedVideoSchema,
@@ -33,7 +25,6 @@ import {
 
 const songsPathOf = (actId: number): string => `/api/acts/${actId}/songs`;
 const stepsPathOf = (actId: number): string => `/api/acts/${actId}/steps`;
-const partsPathOf = (actId: number): string => `/api/acts/${actId}/parts`;
 const videosPathOf = (actId: number): string => `/api/acts/${actId}/videos`;
 
 export const requestSongAdd = (
@@ -168,45 +159,6 @@ export const requestStepRemoval = (
   accessToken: string,
 ): Promise<void> =>
   apiFetch(`${stepsPathOf(actId)}/${stepId}`, {
-    method: 'DELETE',
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestPartAdd = (
-  actId: number,
-  { firstStepId, lastStepId, name }: PartOpening,
-  accessToken: string,
-): Promise<AddedPart> =>
-  apiFetch(partsPathOf(actId), {
-    method: 'POST',
-    body: { firstStepId, lastStepId, name },
-    schema: AddedPartSchema,
-    accessToken,
-  });
-
-export const requestPartSettings = (
-  actId: number,
-  { partId, settings }: PartSettingsInput,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${partsPathOf(actId)}/${partId}`, {
-    method: 'PUT',
-    body: {
-      name: settings.name,
-      firstStepId: settings.firstStepId,
-      lastStepId: settings.lastStepId,
-    },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestPartRemoval = (
-  actId: number,
-  partId: number,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`${partsPathOf(actId)}/${partId}`, {
     method: 'DELETE',
     schema: NoContentSchema,
     accessToken,

@@ -6,7 +6,6 @@ import type {
 import { KkTimeline } from '@furria/ui/KkTimeline';
 import type { FC } from 'react';
 import { TimelineRoot } from './internal/layout/TimelineRoot';
-import { TimelineParts } from './internal/ui/TimelineParts';
 import { TimelinePlayheadTag } from './internal/ui/TimelinePlayheadTag';
 import { TimelineRuler } from './internal/ui/TimelineRuler';
 import { TimelineStepsRow } from './internal/ui/TimelineStepsRow';
@@ -14,7 +13,6 @@ import { TimelineVideosRow } from './internal/ui/TimelineVideosRow';
 import { TimelineWaveRow } from './internal/ui/TimelineWaveRow';
 import type {
   TimelineLaneList,
-  TimelinePartsLayer,
   TimelinePlayheadTag as TimelinePlayheadTagLayer,
   TimelineStepsLayer,
   TimelineVideosLayer,
@@ -38,7 +36,6 @@ interface StudioTimelineProps {
   centre: CentreScrub;
   wave: TimelineWaveLayer;
   ruler?: boolean;
-  parts: TimelinePartsLayer | null;
   steps: TimelineStepsLayer;
   videos?: TimelineVideosLayer | null;
   songList?: TimelineLaneList | null;
@@ -53,7 +50,6 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
   centre,
   wave,
   ruler = false,
-  parts,
   steps,
   videos = null,
   songList = null,
@@ -62,11 +58,9 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
 }) => {
   const rows: KkTimelineRows = {
     ruler,
-    parts: parts !== null,
     steps: true,
     videos: videos !== null,
   };
-  const partBands = parts === null ? null : <TimelineParts parts={parts.parts} tone={parts.tone} />;
   const times = ruler ? <TimelineRuler /> : null;
   const videoRow = videos === null ? null : <TimelineVideosRow videos={videos} />;
   const tag = playheadTag === null ? null : <TimelinePlayheadTag name={playheadTag.name} />;
@@ -87,7 +81,6 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
       overlay={tag}
       keys={laneKeys}
     >
-      {partBands}
       {times}
       <TimelineWaveRow wave={wave} />
       <TimelineStepsRow steps={steps} density={density} />

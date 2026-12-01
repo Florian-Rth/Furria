@@ -1,9 +1,7 @@
-import type { KkGroupTone } from '@furria/ui/group-tone';
 import type { ReactNode } from 'react';
 import type { CountMark, MusicSegment, TimelineRange } from '../models/music-timeline';
 import type { AudioPeaks } from '../models/studio-schemas';
 import type { TimelineBlock } from './internal/ui/TimelineBlocks';
-import type { TimelinePart } from './internal/ui/TimelineParts';
 import type { TimelineRegion } from './internal/ui/TimelineRegions';
 import type { TimelineStep } from './internal/ui/TimelineSteps';
 import type { TimelineWalk } from './internal/ui/TimelineWalks';
@@ -13,11 +11,6 @@ export const TIMELINE_LANE = {
   steps: 'steps',
   videos: 'videos',
 } as const;
-
-export interface TimelinePartsLayer {
-  parts: readonly TimelinePart[];
-  tone: KkGroupTone | null;
-}
 
 export interface TimelineWaveLayer {
   segments: readonly MusicSegment[];

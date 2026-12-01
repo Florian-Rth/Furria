@@ -9,7 +9,6 @@ import { KkTimelineFlash } from './internal/ui/KkTimelineFlash';
 import { KkTimelineLaneKeys } from './internal/ui/KkTimelineLaneKeys';
 import { KkTimelineLoose } from './internal/ui/KkTimelineLoose';
 import { KkTimelineOpenStep } from './internal/ui/KkTimelineOpenStep';
-import { KkTimelineParts } from './internal/ui/KkTimelineParts';
 import { KkTimelinePlayed } from './internal/ui/KkTimelinePlayed';
 import { KkTimelinePlayheadTag } from './internal/ui/KkTimelinePlayheadTag';
 import { KkTimelineRegion } from './internal/ui/KkTimelineRegion';
@@ -34,7 +33,6 @@ export type {
 } from './internal/timeline-paint';
 export type { KkTimelineCountTick } from './internal/ui/KkTimelineCounts';
 export type { KkTimelineLaneAction } from './internal/ui/KkTimelineLaneKeys';
-export type { KkTimelinePart } from './internal/ui/KkTimelinePartBand';
 export type { KkTimelineTick } from './internal/ui/KkTimelineRuler';
 export type { KkTimelineStepBlock } from './internal/ui/KkTimelineStep';
 export type { KkTimelineTickMark } from './internal/ui/KkTimelineTick';
@@ -48,7 +46,6 @@ export const KkTimeline = Object.assign(KkTimelineRoot, {
   Block: KkTimelineBlock,
   Half: KkTimelineHalf,
   Ruler: KkTimelineRuler,
-  Parts: KkTimelineParts,
   Region: KkTimelineRegion,
   Wave: KkTimelineWave,
   Counts: KkTimelineCounts,

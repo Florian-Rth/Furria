@@ -54,7 +54,7 @@ export const RehearsalPracticeDock: FC<RehearsalPracticeDockProps> = ({
       <KkRehearsalPractice.Repeat
         text={REPEAT_TEXT}
         label={REPEAT_TEXT}
-        pressed={practice.loopKind === 'step'}
+        pressed={practice.looping}
         disabled={!practice.canLoop}
         onToggle={repeat}
       />

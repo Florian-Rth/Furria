@@ -25,7 +25,6 @@ export const RehearsalPracticePage: FC<RehearsalPracticePageProps> = ({ actId, s
         key={source.actId}
         source={source}
         title={load.name}
-        tone={practice.tone}
         menu={practice.menu}
       />
     );

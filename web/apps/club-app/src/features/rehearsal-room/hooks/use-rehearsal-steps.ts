@@ -8,8 +8,8 @@ import type { ActScreenSearch } from '@/features/acts/schemas';
 import { parsePositiveId } from '@/lib/positive-id';
 import type { RehearsalLink } from '../rehearsal-links';
 import { editActionOf, editorLinkOf, stepLinkOf, stepsLinkOf } from '../rehearsal-links';
-import type { StepPicture, StepSheetView, StepsSectionView } from '../steps-view';
-import { stepSheetOf, stepsSectionsOf } from '../steps-view';
+import type { StepPicture, StepSheetView, StepsItemView } from '../steps-view';
+import { stepSheetOf, stepsItemsOf } from '../steps-view';
 import { useRehearsalAct } from './use-rehearsal-act';
 
 const STEP_ROUTE_ID = '/_app/acts_/$actId_/steps/$stepId';
@@ -18,7 +18,7 @@ export interface RehearsalSteps {
   load: ActLoad;
   origin: KkScreenOrigin;
   model: RehearsalModel | null;
-  sections: readonly StepsSectionView[];
+  items: readonly StepsItemView[];
   latestStepId: number | null;
   sheet: StepSheetView | null;
   picture: StepPicture;
@@ -55,10 +55,10 @@ export const useRehearsalSteps = (rawActId: string, search: ActScreenSearch): Re
     load,
     origin: actId === null ? load.away : landingOriginOf(actId, search, load.name),
     model,
-    sections:
+    items:
       model === null || actId === null
         ? []
-        : stepsSectionsOf(model, (stepId) => stepLinkOf(actId, stepId, origin)),
+        : stepsItemsOf(model, (stepId) => stepLinkOf(actId, stepId, origin)),
     latestStepId: load.query.data?.viewer.practiceStepId ?? null,
     sheet,
     picture,

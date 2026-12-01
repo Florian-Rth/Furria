@@ -30,16 +30,6 @@ export type StudioChange =
   | { kind: 'stepName'; stepId: number; name: string }
   | { kind: 'stepDelete'; stepId: number }
   | { kind: 'stepSwap'; stepId: number; otherStepId: number }
-  | {
-      kind: 'partSettings';
-      partId: number;
-      name: string;
-      firstStepId: number;
-      lastStepId: number;
-    }
-  | { kind: 'partRemove'; partId: number }
-  | { kind: 'partStart'; partId: number; stepId: number; name: string }
-  | { kind: 'partEnd'; stepId: number }
   | { kind: 'videoName'; videoId: number; name: string | null }
   | { kind: 'videoStart'; videoId: number; startSeconds: number }
   | { kind: 'tracks'; tracks: Readonly<Record<number, readonly Keyframe[]>> };
@@ -96,12 +86,6 @@ const splitInto = (
   draft.steps[stepId] = stepBetween(atSeconds, holding.endSeconds, owner.endNeedsCheck);
   owner.endSeconds = atSeconds;
   owner.endNeedsCheck = false;
-  for (const partId of idsOf(draft.parts)) {
-    const part = itemOf(draft.parts, partId);
-    if (part !== null && part.lastStepId === holding.stepId) {
-      part.lastStepId = stepId;
-    }
-  }
 };
 
 const stepMoved: Edit<'stepMove'> = (draft, { stepId, atSeconds }) => {
@@ -142,67 +126,7 @@ const stepRenamed: Edit<'stepName'> = (draft, { stepId, name }) => {
   }
 };
 
-const orderOf = (document: StudioDocument): number[] =>
-  timelineStepsOf(document).map((step) => step.stepId);
-
-interface StepRange {
-  first: number;
-  last: number;
-}
-
-const rangeOf = (
-  order: readonly number[],
-  firstStepId: number | null,
-  lastStepId: number | null,
-): StepRange | null => {
-  const first = firstStepId === null ? -1 : order.indexOf(firstStepId);
-  const last = lastStepId === null ? -1 : order.indexOf(lastStepId);
-
-  return first < 0 || last < first ? null : { first, last };
-};
-
-const overlaps = (left: StepRange, right: StepRange): boolean =>
-  left.first <= right.last && right.first <= left.last;
-
-const rangeFits = (
-  document: StudioDocument,
-  partId: number,
-  firstStepId: number,
-  lastStepId: number,
-): boolean => {
-  const order = orderOf(document);
-  const wanted = rangeOf(order, firstStepId, lastStepId);
-
-  return (
-    wanted !== null &&
-    idsOf(document.parts).every((otherId) => {
-      const other = itemOf(document.parts, otherId);
-      const range = other === null ? null : rangeOf(order, other.firstStepId, other.lastStepId);
-      return otherId === partId || range === null || !overlaps(range, wanted);
-    })
-  );
-};
-
 export const dropStep = (draft: Draft<StudioDocument>, stepId: number): void => {
-  if (itemOf(draft.steps, stepId) === null) {
-    return;
-  }
-
-  const order = orderOf(draft);
-  const index = order.indexOf(stepId);
-  const previous = index < 0 ? undefined : order[index - 1];
-  const next = index < 0 ? undefined : order[index + 1];
-
-  for (const partId of idsOf(draft.parts)) {
-    const part = itemOf(draft.parts, partId);
-    if (part !== null && part.firstStepId === stepId && part.lastStepId === stepId) {
-      delete draft.parts[partId];
-    } else if (part !== null && part.firstStepId === stepId) {
-      part.firstStepId = next ?? null;
-    } else if (part !== null && part.lastStepId === stepId) {
-      part.lastStepId = previous ?? null;
-    }
-  }
   delete draft.steps[stepId];
 };
 
@@ -331,78 +255,6 @@ const stepsSwapped: Edit<'stepSwap'> = (draft, { stepId, otherStepId }) => {
   tracksStored(draft, tracks);
 };
 
-interface PartSpan {
-  partId: number;
-  range: StepRange;
-}
-
-const partSpansOf = (document: StudioDocument, order: readonly number[]): PartSpan[] =>
-  idsOf(document.parts).flatMap((partId) => {
-    const part = itemOf(document.parts, partId);
-    const range = part === null ? null : rangeOf(order, part.firstStepId, part.lastStepId);
-
-    return range === null ? [] : [{ partId, range }];
-  });
-
-const holdingSpanOf = (spans: readonly PartSpan[], index: number): PartSpan | null =>
-  spans.find(({ range }) => range.first <= index && index <= range.last) ?? null;
-
-const freeEndOf = (spans: readonly PartSpan[], index: number, lastIndex: number): number =>
-  spans
-    .filter(({ range }) => range.first > index)
-    .reduce((end, { range }) => Math.min(end, range.first - 1), lastIndex);
-
-const partStarted: Edit<'partStart'> = (draft, { partId, stepId, name }) => {
-  const order = orderOf(draft);
-  const index = order.indexOf(stepId);
-  if (index < 0 || name.trim() === '' || itemOf(draft.parts, partId) !== null) {
-    return;
-  }
-
-  const spans = partSpansOf(draft, order);
-  const holding = holdingSpanOf(spans, index);
-  const split = holding === null ? null : itemOf(draft.parts, holding.partId);
-  if (holding !== null && (split === null || holding.range.first === index)) {
-    return;
-  }
-
-  const lastIndex =
-    holding === null ? freeEndOf(spans, index, order.length - 1) : holding.range.last;
-  draft.parts[partId] = { name, firstStepId: stepId, lastStepId: order[lastIndex] ?? stepId };
-  if (split !== null) {
-    split.lastStepId = order[index - 1] ?? null;
-  }
-};
-
-const partEnded: Edit<'partEnd'> = (draft, { stepId }) => {
-  const order = orderOf(draft);
-  const index = order.indexOf(stepId);
-  const spans = partSpansOf(draft, order);
-  const before = spans
-    .filter(({ range }) => range.last < index)
-    .sort((left, right) => right.range.last - left.range.last);
-  const ending = holdingSpanOf(spans, index) ?? before[0] ?? null;
-  const part = ending === null ? null : itemOf(draft.parts, ending.partId);
-  if (index < 0 || ending === null || part === null || ending.range.last === index) {
-    return;
-  }
-
-  part.lastStepId = stepId;
-};
-
-const partSet: Edit<'partSettings'> = (draft, { partId, name, firstStepId, lastStepId }) => {
-  const part = itemOf(draft.parts, partId);
-  if (part === null) {
-    return;
-  }
-
-  part.name = name;
-  if (rangeFits(draft, partId, firstStepId, lastStepId)) {
-    part.firstStepId = firstStepId;
-    part.lastStepId = lastStepId;
-  }
-};
-
 const tracksSet: Edit<'tracks'> = (draft, { tracks }) => {
   for (const spotId of idsOf(tracks)) {
     const keyframes = itemOf(tracks, spotId);
@@ -470,19 +322,6 @@ const editApplied = (draft: Draft<StudioDocument>, change: StudioChange): void =
     case 'stepSwap':
       stepsSwapped(draft, change);
       return;
-    case 'partSettings':
-      partSet(draft, change);
-      return;
-    case 'partRemove': {
-      delete draft.parts[change.partId];
-      return;
-    }
-    case 'partStart':
-      partStarted(draft, change);
-      return;
-    case 'partEnd':
-      partEnded(draft, change);
-      return;
     case 'videoName': {
       const video = itemOf(draft.videos, change.videoId);
       if (video !== null) {
@@ -533,8 +372,6 @@ export const mergeKeyOf = (change: StudioChange): string | null => {
       return `stepEnd:${change.stepId}`;
     case 'stepName':
       return `stepName:${change.stepId}`;
-    case 'partSettings':
-      return `partSettings:${change.partId}`;
     case 'videoName':
       return `videoName:${change.videoId}`;
     case 'videoStart':

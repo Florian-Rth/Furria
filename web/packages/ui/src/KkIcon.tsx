@@ -9,7 +9,6 @@ import ArrowUpwardOutlinedIcon from '@mui/icons-material/ArrowUpwardOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import AutoFixHighOutlinedIcon from '@mui/icons-material/AutoFixHighOutlined';
 import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
-import BookmarkAddOutlinedIcon from '@mui/icons-material/BookmarkAddOutlined';
 import BorderOuterOutlinedIcon from '@mui/icons-material/BorderOuterOutlined';
 import BrokenImageOutlinedIcon from '@mui/icons-material/BrokenImageOutlined';
 import CakeOutlinedIcon from '@mui/icons-material/CakeOutlined';
@@ -76,7 +75,6 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import InstallMobileOutlinedIcon from '@mui/icons-material/InstallMobileOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import IosShareIcon from '@mui/icons-material/IosShare';
-import KeyboardTabOutlinedIcon from '@mui/icons-material/KeyboardTabOutlined';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
 import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 import LayersClearOutlinedIcon from '@mui/icons-material/LayersClearOutlined';
@@ -294,8 +292,6 @@ export type KkIconName =
   | 'merge'
   | 'stepStart'
   | 'swap'
-  | 'partStart'
-  | 'partEnd'
   | 'formation'
   | 'shapes'
   | 'shapeLine'
@@ -465,8 +461,6 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   merge: MergeOutlinedIcon,
   stepStart: StartOutlinedIcon,
   swap: SwapHorizOutlinedIcon,
-  partStart: BookmarkAddOutlinedIcon,
-  partEnd: KeyboardTabOutlinedIcon,
   formation: ScatterPlotOutlinedIcon,
   shapes: CategoryOutlinedIcon,
   shapeLine: HorizontalRuleOutlinedIcon,

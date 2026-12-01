@@ -31,31 +31,18 @@ const local: Studio = {
       endNeedsCheck: false,
     },
   ],
-  parts: [
-    {
-      partId: -2,
-      name: 'A',
-      firstStepId: 11,
-      lastStepId: -1,
-      stepIds: [11, -1],
-      adrift: false,
-    },
-  ],
   spots: [{ spotId: 31, number: 1, person: null }],
   videos: [],
   choreography: { version: 4, tracks: [{ spotId: 31, keyframes: [] }] },
   stage: null,
 };
 
-const ids = withLearnedId(withLearnedId(NO_IDS, 'steps', -1, 77), 'parts', -2, 88);
+const ids = withLearnedId(NO_IDS, -1, 77);
 
 describe('serverStudioOf', () => {
   it('names every learned item by its server id', () => {
     const server = serverStudioOf(local, ids);
 
-    expect({
-      steps: server.steps.map((step) => step.stepId),
-      parts: server.parts.map((part) => [part.partId, ...part.stepIds]),
-    }).toEqual({ steps: [11, 77], parts: [[88, 11, 77]] });
+    expect(server.steps.map((step) => step.stepId)).toEqual([11, 77]);
   });
 });

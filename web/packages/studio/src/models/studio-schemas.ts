@@ -43,16 +43,6 @@ export const StudioStepSchema = z.object({
 });
 export type StudioStep = z.infer<typeof StudioStepSchema>;
 
-export const StudioPartSchema = z.object({
-  partId: z.int(),
-  name: z.string(),
-  firstStepId: z.int(),
-  lastStepId: z.int(),
-  stepIds: z.array(z.int()),
-  adrift: z.boolean(),
-});
-export type StudioPart = z.infer<typeof StudioPartSchema>;
-
 const StagePointSchema = z.object({ rightMetres: z.number(), backMetres: z.number() });
 
 export const KeyframeSchema = z.object({
@@ -141,7 +131,6 @@ type StudioSchema = z.ZodObject<{
   music: typeof StudioMusicSchema;
   songs: z.ZodArray<StudioSongSchema>;
   steps: z.ZodArray<typeof StudioStepSchema>;
-  parts: z.ZodArray<typeof StudioPartSchema>;
   spots: z.ZodArray<StudioSpotSchema>;
   videos: z.ZodArray<StudioVideoSchema>;
   choreography: z.ZodNullable<typeof ChoreographySchema>;
@@ -214,7 +203,6 @@ export const createStudioSchemas = ({
       music: StudioMusicSchema,
       songs: z.array(StudioSongSchema),
       steps: z.array(StudioStepSchema),
-      parts: z.array(StudioPartSchema),
       spots: z.array(StudioSpotSchema),
       videos: z.array(StudioVideoSchema),
       choreography: ChoreographySchema.nullable(),

@@ -9,7 +9,6 @@ const document: StudioDocument = {
   steps: {
     2: { startSeconds: 8, endSeconds: 16, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: {},
   spotOrder: [],
   spots: {},
   tracks: {},

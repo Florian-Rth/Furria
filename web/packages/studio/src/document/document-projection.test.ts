@@ -41,24 +41,6 @@ const base: Studio = {
   music: { lengthSeconds: 30 },
   songs: [song(1, 0, 10, 30), song(2, 1, 0, 10)],
   steps: [step(11, 0, 8), step(12, 8, 16), step(13, 16, 30)],
-  parts: [
-    {
-      partId: 21,
-      name: 'A',
-      firstStepId: 11,
-      lastStepId: 11,
-      stepIds: [11],
-      adrift: false,
-    },
-    {
-      partId: 22,
-      name: 'B',
-      firstStepId: 12,
-      lastStepId: 13,
-      stepIds: [12, 13],
-      adrift: false,
-    },
-  ],
   spots: [
     { spotId: 31, number: 1, person: null },
     { spotId: 32, number: 2, person: null },
@@ -83,20 +65,16 @@ describe('studioOf', () => {
     expect(projected()).toEqual(base);
   });
 
-  it('lets a split step join the part it splits', () => {
+  it('places a split step right after the step it splits', () => {
     const studio = projected({ kind: 'stepSplit', stepId: 13, newStepId: -1, atSeconds: 20 });
 
-    expect([
+    expect(
       studio.steps.map((known) => [known.stepId, known.startSeconds, known.endSeconds]),
-      studio.parts.map((part) => part.stepIds),
-    ]).toEqual([
-      [
-        [11, 0, 8],
-        [12, 8, 16],
-        [13, 16, 20],
-        [-1, 20, 30],
-      ],
-      [[11], [12, 13, -1]],
+    ).toEqual([
+      [11, 0, 8],
+      [12, 8, 16],
+      [13, 16, 20],
+      [-1, 20, 30],
     ]);
   });
 

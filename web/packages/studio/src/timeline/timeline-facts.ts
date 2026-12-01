@@ -3,7 +3,7 @@ import { SWITCH_EASING } from '@furria/studio/choreography-motion';
 import type { TimelineRange } from '@furria/studio/music-timeline';
 import { stepRangeOf } from '@furria/studio/music-timeline';
 import { stepNumberOf } from '@furria/studio/step-names';
-import type { Studio, StudioPart, StudioStep } from '@furria/studio/studio-schemas';
+import type { Studio, StudioStep } from '@furria/studio/studio-schemas';
 import { videoForStepOf } from '@furria/studio/studio-videos';
 
 const SAME_PLACE_METRES = 0.05;
@@ -15,14 +15,6 @@ export interface StepFacts {
   range: TimelineRange | null;
   movement: boolean;
   video: boolean;
-}
-
-export interface PartFacts {
-  partId: number;
-  index: number;
-  name: string;
-  range: TimelineRange | null;
-  stepIds: readonly number[];
 }
 
 interface StagePlace {
@@ -48,41 +40,6 @@ const movesWithin = (paths: readonly SpotPath[], range: TimelineRange): boolean 
       );
     }),
   );
-
-const rangesOf = (part: StudioPart, steps: readonly StudioStep[]): TimelineRange[] =>
-  steps
-    .filter((step) => part.stepIds.includes(step.stepId))
-    .map(stepRangeOf)
-    .filter((range) => range !== null);
-
-const partStartOf = (part: StudioPart, steps: readonly StudioStep[]): number => {
-  const starts = rangesOf(part, steps).map((range) => range.start);
-
-  return starts.length === 0 ? Number.POSITIVE_INFINITY : Math.min(...starts);
-};
-
-export const partFactsOf = (studio: Studio): PartFacts[] =>
-  studio.parts
-    .filter((part) => !part.adrift)
-    .map((part) => ({ part, start: partStartOf(part, studio.steps) }))
-    .sort((left, right) => left.start - right.start)
-    .map(({ part }, index) => {
-      const ranges = rangesOf(part, studio.steps);
-
-      return {
-        partId: part.partId,
-        index,
-        name: part.name,
-        range:
-          ranges.length === 0
-            ? null
-            : {
-                start: Math.min(...ranges.map((range) => range.start)),
-                end: Math.max(...ranges.map((range) => range.end)),
-              },
-        stepIds: part.stepIds,
-      };
-    });
 
 const stepOrder = (left: StudioStep, right: StudioStep): number =>
   (stepRangeOf(left)?.start ?? Number.POSITIVE_INFINITY) -

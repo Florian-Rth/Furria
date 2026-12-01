@@ -10,9 +10,6 @@ export type SavedChoreography = z.infer<typeof SavedChoreographySchema>;
 export const AddedStepSchema = z.object({ stepId: z.int() });
 export type AddedStep = z.infer<typeof AddedStepSchema>;
 
-export const AddedPartSchema = z.object({ partId: z.int() });
-export type AddedPart = z.infer<typeof AddedPartSchema>;
-
 export const AddedVideoSchema = z.object({ videoId: z.int() });
 export type AddedVideo = z.infer<typeof AddedVideoSchema>;
 

@@ -32,7 +32,6 @@ import {
   CreatedEventSchema,
   CreatedHallSchema,
   CreatedNewsPostSchema,
-  CreatedPartSchema,
   CreatedSessionRecordSchema,
   CreatedSongSchema,
   CreatedStepSchema,
@@ -758,22 +757,29 @@ const USUAL_TRAINING_TIMES: Record<
   Kindergarde: [{ weekday: 'friday', startsAt: '16:30', durationMinutes: 60 }],
 };
 
-const MARCH_STEPS: readonly { readonly part: string; readonly names: readonly string[] }[] = [
-  { part: 'Einmarsch', names: ['Aufmarsch im Block'] },
-  { part: 'Marsch', names: ['Grundschritt', 'Kick-Reihe', 'Drehung links', 'Fächer'] },
-  { part: 'Refrain', names: ['Spagat-Welle', 'Radschlag', 'Hebung', 'Pyramide'] },
-  {
-    part: 'Trio',
-    names: ['Pose halten', 'Kreis', 'Gasse', 'Wechselschritt', 'Diagonale'],
-  },
-  {
-    part: 'Zweiter Marsch',
-    names: ['Grundschritt hoch', 'Kick-Reihe hoch', 'Sternformation', 'Tor'],
-  },
-  {
-    part: 'Finale',
-    names: ['Schlusslinie', 'Große Hebung', 'Kicks zum Publikum', 'Abgang mit Gruß'],
-  },
+const MARCH_STEP_NAMES: readonly string[] = [
+  'Aufmarsch im Block',
+  'Grundschritt',
+  'Kick-Reihe',
+  'Drehung links',
+  'Fächer',
+  'Spagat-Welle',
+  'Radschlag',
+  'Hebung',
+  'Pyramide',
+  'Pose halten',
+  'Kreis',
+  'Gasse',
+  'Wechselschritt',
+  'Diagonale',
+  'Grundschritt hoch',
+  'Kick-Reihe hoch',
+  'Sternformation',
+  'Tor',
+  'Schlusslinie',
+  'Große Hebung',
+  'Kicks zum Publikum',
+  'Abgang mit Gruß',
 ];
 
 const newsSpecsOf = (): NewsSpec[] => [
@@ -1729,7 +1735,7 @@ const ensureStudio = async (ctx: Context, actId: number): Promise<void> => {
       tempoBpm: MARCH_BPM,
     });
   }
-  const stepCount = MARCH_STEPS.reduce((count, part) => count + part.names.length, 0);
+  const stepCount = MARCH_STEP_NAMES.length;
   const stepSeconds = march.barSeconds * STEP_BARS;
   const musicSeconds = song.durationSeconds;
   if (studio.steps.length === 0) {
@@ -1745,32 +1751,15 @@ const ensureStudio = async (ctx: Context, actId: number): Promise<void> => {
   }
   studio = await studioOf(trainer, actId);
   const steps = placedStepsOf(studio);
-  const names = MARCH_STEPS.flatMap((part) => part.names);
   for (const [index, step] of steps.entries()) {
-    const name = names[index] ?? '';
+    const name = MARCH_STEP_NAMES[index] ?? '';
     if (step.name !== name) {
       await send('PUT', `acts/${actId}/steps/${step.stepId}`, trainer, { name });
     }
   }
-  if (studio.parts.length === 0) {
-    let first = 0;
-    for (const part of MARCH_STEPS) {
-      const firstStep = steps[first];
-      const lastStep = steps[first + part.names.length - 1];
-      if (firstStep !== undefined && lastStep !== undefined) {
-        await postJson(
-          `acts/${actId}/parts`,
-          trainer,
-          { firstStepId: firstStep.stepId, lastStepId: lastStep.stepId, name: part.part },
-          CreatedPartSchema,
-        );
-      }
-      first += part.names.length;
-    }
-  }
   await ensureSpotsAndChoreography(ctx, trainer, actId, song.mediaItemId, march.barSeconds);
   log(
-    `studio: ${MARSCHTANZ} with music, ${steps.length} steps, ${MARCH_STEPS.length} parts, ${MARSCH_SPOT_HOLDERS.length} spots`,
+    `studio: ${MARSCHTANZ} with music, ${steps.length} steps, ${MARSCH_SPOT_HOLDERS.length} spots`,
   );
 };
 

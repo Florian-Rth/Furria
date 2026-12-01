@@ -1,7 +1,6 @@
 import type { TimelinePlayheadTag } from '@furria/studio/studio-timeline-layers';
 import type { TimelineLooseChip } from '@furria/studio/TimelineLoose';
 import { currentStepNameOf } from '@furria/studio/timeline-geometry';
-import type { TimelineRows } from '@furria/studio/timeline-rows';
 import { timelineRowsOf } from '@furria/studio/timeline-rows';
 import type {
   TimelineBlock,
@@ -34,7 +33,6 @@ import type { TapDraft } from './use-step-taps';
 
 export interface EditorStripView {
   centre: CentreScrub;
-  rows: TimelineRows;
   steps: readonly TimelineStep[];
   walks: readonly TimelineWalk[];
   activeKey: number | null;
@@ -85,7 +83,7 @@ export const useEditorStrip = (
   const [pxPerSecond, setPxPerSecond] = useState(0);
   const looseChips = loose?.chips ?? NO_LOOSE;
   const { length } = playback;
-  const rows = timelineRowsOf(studio, playback.paths, practice.step?.stepId ?? null);
+  const rows = timelineRowsOf(studio, playback.paths);
   const shownWalks = draft === null ? rows.walks : NO_WALKS;
   const centre = useCentreScrub({
     player: playback.player,
@@ -128,7 +126,6 @@ export const useEditorStrip = (
 
   return {
     centre,
-    rows,
     steps: draft === null ? checked : draftRowsOf(checked, draft.spans),
     walks: shownWalks,
     activeKey,

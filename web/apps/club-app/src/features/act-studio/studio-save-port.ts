@@ -8,9 +8,6 @@ import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import { queryKeys } from '@/lib/query/reads';
 import {
   requestChoreographySave,
-  requestPartAdd,
-  requestPartRemoval,
-  requestPartSettings,
   requestSongOrder,
   requestSongSettings,
   requestStepAdd,
@@ -56,8 +53,6 @@ const performed = async (
       return sent(requestSongOrder(actId, write.songIds, accessToken));
     case 'songSettings':
       return sent(requestSongSettings(actId, write.songId, write.settings, accessToken));
-    case 'partRemove':
-      return sent(requestPartRemoval(actId, write.partId, accessToken));
     case 'stepRemove':
       return sent(requestStepRemoval(actId, write.stepId, accessToken));
     case 'stepStart':
@@ -68,23 +63,6 @@ const performed = async (
       return { kind: 'created', ids: [(await requestStepAdd(actId, write, accessToken)).stepId] };
     case 'stepName':
       return sent(requestStepName(actId, write, accessToken));
-    case 'partAdd':
-      return { kind: 'created', ids: [(await requestPartAdd(actId, write, accessToken)).partId] };
-    case 'partSettings':
-      return sent(
-        requestPartSettings(
-          actId,
-          {
-            partId: write.partId,
-            settings: {
-              name: write.name,
-              firstStepId: write.firstStepId,
-              lastStepId: write.lastStepId,
-            },
-          },
-          accessToken,
-        ),
-      );
     case 'videoName':
       return sent(requestVideoName(actId, write, accessToken));
     case 'videoStart':

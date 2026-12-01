@@ -2,7 +2,7 @@ import { KkSheet } from '@furria/ui/KkSheet';
 import { KkTextField } from '@furria/ui/KkTextField';
 import type { KkSheetAction } from '@furria/ui/sheet-actions';
 import type { ChangeEvent, FC } from 'react';
-import { NAME_LABEL, NAME_SHEET_ID } from '../edit-copy';
+import { NAME_LABEL, NAME_SAVE, NAME_SHEET_ID } from '../edit-copy';
 import { NAME_MAX_LENGTH } from '../edit-view';
 import type { Naming } from '../hooks/use-naming';
 import { CLOSE_LABEL } from '../rehearsal-copy';
@@ -13,7 +13,7 @@ interface RehearsalEditNameSheetProps {
 
 export const RehearsalEditNameSheet: FC<RehearsalEditNameSheetProps> = ({ flow }) => {
   const save: KkSheetAction = {
-    label: flow.saveLabel,
+    label: NAME_SAVE,
     onClick: flow.save,
     disabled: !flow.canSave,
   };

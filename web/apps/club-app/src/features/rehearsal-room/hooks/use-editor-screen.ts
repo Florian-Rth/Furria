@@ -15,7 +15,6 @@ import { useStartAtStep } from '@furria/studio/use-start-at-step';
 import { useStudioKeys } from '@furria/studio/use-studio-keys';
 import type { StudioPlayback } from '@furria/studio/use-studio-playback';
 import { useStudioPlayback } from '@furria/studio/use-studio-playback';
-import type { KkGroupTone } from '@furria/ui/group-tone';
 import { useIsWideLandscape } from '@furria/ui/use-is-wide-landscape';
 import { useStudioDeveloping } from '@/features/act-studio/hooks/use-studio-developing';
 import { useStudioDocument } from '@/features/act-studio/hooks/use-studio-document';
@@ -63,7 +62,6 @@ const pausingOnCount = (
 export interface EditorScreen {
   actId: number;
   title: string;
-  tone: KkGroupTone | null;
   full: ActStudio;
   crop: SongCrop<ActStudio> | null;
   studio: ActStudio;
@@ -84,7 +82,7 @@ export interface EditorScreen {
 }
 
 export const useEditorScreen = (
-  { actId, studio: source, cast, viewerId, startStepId, title, tone }: EditorSource,
+  { actId, studio: source, cast, viewerId, startStepId, title }: EditorSource,
   routes: EditorRoutes,
   uploads: VideoUploads,
 ): EditorScreen => {
@@ -119,7 +117,6 @@ export const useEditorScreen = (
   return {
     actId,
     title,
-    tone,
     full,
     crop,
     studio,

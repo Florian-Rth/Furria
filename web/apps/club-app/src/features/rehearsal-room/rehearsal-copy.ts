@@ -38,11 +38,9 @@ export const ADD_MUSIC_LABEL = 'Musik hinzufügen';
 export const TRAINING_EYEBROW = 'Training';
 export const APPEARANCE_EYEBROW = 'Auftritt';
 export const STEPS_TITLE = 'Schritte';
-export const STEPS_LABEL = 'Schritte nach Teilen';
 export const LOOP_LABEL = 'Aufstellung';
 export const LOOP_TOGGLE = 'Aufstellungen abspielen';
 export const NO_FORMATION = 'Noch keine Aufstellung';
-export const LOOSE_PART = 'Ohne Teil';
 export const LATEST_TAG = 'Zuletzt';
 export const OWN_MOVES = 'du läufst';
 export const OWN_SWITCHES = 'du wechselst';
@@ -114,14 +112,8 @@ export const eightsTextOf = (counts: StepEights | null): string => {
 export const gapTextOf = (range: TimelineRange): string =>
   `${rangeTextOf(range)} · noch ohne Schritt`;
 
-export const stepContextOf = (
-  partName: string | null,
-  counts: StepEights | null,
-  range: TimelineRange,
-): string =>
-  [partName, eightsTextOf(counts), rangeTextOf(range)]
-    .filter((piece) => piece !== null && piece !== '')
-    .join(' · ');
+export const stepContextOf = (counts: StepEights | null, range: TimelineRange): string =>
+  [eightsTextOf(counts), rangeTextOf(range)].filter((piece) => piece !== '').join(' · ');
 
 const lastCountsTextOf = (count: number): string =>
   count === 1 ? 'in der letzten Zählzeit' : `in den letzten ${count} Zählzeiten`;

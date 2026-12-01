@@ -113,17 +113,11 @@ export const NAME_SHEET_ID = 'rehearsal-name';
 export const SWAP = 'Tauschen';
 export const SWAP_CANCEL = 'Tauschen abbrechen';
 export const SWAP_PICK = 'Mit welchem Schritt?';
-export const PART_STARTS_HERE = 'Teil beginnt hier';
-export const PART_ENDS_HERE = 'Teil endet hier';
-export const PART_NAME = 'Name des Teils';
-export const PART_DISSOLVE = 'Teil auflösen';
-export const PART_NAME_TITLE = 'Teil benennen';
 export const SONG_NAME_TITLE = 'Song benennen';
 export const VIDEO_NAME_TITLE = 'Video benennen';
 export const SONG_RENAMED = 'Song umbenannt';
 export const VIDEO_RENAMED = 'Video umbenannt';
 export const RENAME = 'Name';
-export const PART_CREATE = 'Anlegen';
 export const STEP_DELETE = 'Löschen';
 export const BORDER_FITS = 'Passt';
 const END_SHIFT = 'Ende';
@@ -312,20 +306,6 @@ export const STEPS_SWAPPED = 'Getauscht';
 
 export const swappedStepsOf = (number: number, otherNumber: number): string =>
   `Schritt ${Math.min(number, otherNumber)} und ${Math.max(number, otherNumber)}`;
-
-export const newPartTitleOf = (number: number): string => `Neuer Teil ab Schritt ${number}`;
-
-const quotedOf = (name: string): string => `„${name}“`;
-
-export const newPartOf = (number: number): string => `Neuer Teil ab Schritt ${number}`;
-
-export const partEndedOf = (number: number): string => `Teil endet bei Schritt ${number}`;
-
-export const PART_RENAMED = 'Teil umbenannt';
-
-export const PART_DISSOLVED = 'Teil aufgelöst';
-
-export const partFactOf = (name: string): string => quotedOf(name);
 
 export const BRING_BACK = 'Zurückholen';
 export const ONE_BY_ONE = 'Einzeln …';

@@ -23,8 +23,6 @@ import {
 import { lineStepsOf } from '../edit-view';
 import { eightsTextOf } from '../rehearsal-copy';
 import type { NamingTarget } from './use-naming';
-import type { PartMenu } from './use-step-parts';
-import { useStepParts } from './use-step-parts';
 
 export interface BorderShift {
   border: StepBorderSide;
@@ -36,7 +34,6 @@ export interface StepMenu {
   open: boolean;
   title: string;
   mergeNumber: number | null;
-  part: PartMenu;
   close: () => void;
   rename: () => void;
   swap: (() => void) | null;
@@ -101,7 +98,6 @@ export const useStepTools = (
       action();
     };
   const number = stepNumberOf(steps, step.stepId);
-  const part = useStepParts(step, number, startNaming, closeMenu);
   const title = stepTitleOf(number, step.name);
   const check = checkOf(step);
   const border: StepBorderSide = check ?? 'end';
@@ -153,7 +149,6 @@ export const useStepTools = (
       open: menuOpen,
       title,
       mergeNumber: hasNext ? number + 1 : null,
-      part,
       close: closeMenu,
       rename: closingMenu(() => {
         startNaming({ kind: 'step', stepId: step.stepId, number, name: step.name });

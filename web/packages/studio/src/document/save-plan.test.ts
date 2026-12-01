@@ -29,14 +29,13 @@ const saved: StudioDocument = {
     3: { startSeconds: 16, endSeconds: 24, name: '', startNeedsCheck: false, endNeedsCheck: false },
     4: { startSeconds: 24, endSeconds: 40, name: '', startNeedsCheck: false, endNeedsCheck: false },
   },
-  parts: { 10: { name: 'A', firstStepId: 1, lastStepId: 1 } },
   spotOrder: [31, 32],
   spots: { 31: { person: lena }, 32: { person: tom } },
   tracks: { 31: [keyframe] },
   videos: { 5: { name: null, startSeconds: null, needsCheck: false } },
 };
 
-const empty: StudioDocument = { ...saved, steps: {}, parts: {} };
+const empty: StudioDocument = { ...saved, steps: {} };
 
 const halves: StudioDocument = {
   ...empty,
@@ -184,7 +183,7 @@ describe('savePlanOf', () => {
         { kind: 'stepDelete', stepId: 1 },
         { kind: 'stepsAdd', steps: [{ stepId: -1, startSeconds: 2, endSeconds: 8 }] },
       ],
-      writes: ['partRemove', 'stepRemove', 'stepAdd -1 2–8'],
+      writes: ['stepRemove', 'stepAdd -1 2–8'],
     },
   ])('$name', ({ changes, writes }) => {
     expect(planned(saved, ...changes)).toEqual(writes);
@@ -231,7 +230,6 @@ describe('savePlanOf', () => {
           endNeedsCheck: false,
         },
       },
-      parts: {},
     };
 
     expect(
@@ -254,31 +252,6 @@ describe('savePlanOf', () => {
         ],
       }),
     ).toEqual(['stepAdd -2 0–8', 'stepAdd -1 8–16', 'stepAdd -3 16–40']);
-  });
-
-  it('shrinks parts before others grow into the freed steps', () => {
-    const withParts: StudioDocument = {
-      ...saved,
-      parts: {
-        10: { name: 'A', firstStepId: 1, lastStepId: 1 },
-        11: { name: 'B', firstStepId: 2, lastStepId: 3 },
-      },
-    };
-
-    expect(
-      savePlanOf(withParts, {
-        ...withParts,
-        parts: {
-          10: { name: 'A', firstStepId: 1, lastStepId: 2 },
-          11: { name: 'B', firstStepId: 3, lastStepId: 3 },
-          12: { name: 'C', firstStepId: 4, lastStepId: 4 },
-        },
-      }).map((write) =>
-        write.kind === 'partSettings' || write.kind === 'partAdd'
-          ? `${write.kind} ${write.partId}`
-          : null,
-      ),
-    ).toEqual(['partSettings 11', 'partAdd 12', 'partSettings 10']);
   });
 
   it('sends nothing for edits undone before saving', () => {

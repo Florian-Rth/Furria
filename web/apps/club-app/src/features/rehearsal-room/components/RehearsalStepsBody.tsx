@@ -1,9 +1,8 @@
 import { KkButton } from '@furria/ui/KkButton';
 import { KkRehearsalSteps } from '@furria/ui/KkRehearsalSteps';
 import type { FC } from 'react';
-import { Fragment } from 'react';
 import type { RehearsalSteps } from '../hooks/use-rehearsal-steps';
-import { MAKE_STEPS, NO_STEPS, STEPS_LABEL } from '../rehearsal-copy';
+import { MAKE_STEPS, NO_STEPS, STEPS_TITLE } from '../rehearsal-copy';
 import { linkPropsOf } from '../rehearsal-link-props';
 import { RehearsalStepRow } from './RehearsalStepRow';
 import { RehearsalStepSheet } from './RehearsalStepSheet';
@@ -15,39 +14,29 @@ interface RehearsalStepsBodyProps {
 export const RehearsalStepsBody: FC<RehearsalStepsBodyProps> = ({ steps }) => {
   const { model, sheet } = steps;
 
-  if (model === null || steps.sections.length === 0) {
+  if (model === null || steps.items.length === 0) {
     const editorLink = steps.editorLink === null ? null : linkPropsOf(steps.editorLink);
     const action = editorLink === null ? null : <KkButton {...editorLink}>{MAKE_STEPS}</KkButton>;
 
     return (
-      <KkRehearsalSteps label={STEPS_LABEL}>
+      <KkRehearsalSteps label={STEPS_TITLE}>
         <KkRehearsalSteps.Empty title={NO_STEPS}>{action}</KkRehearsalSteps.Empty>
       </KkRehearsalSteps>
     );
   }
 
-  const sections = steps.sections.map((section) => {
-    const title = section.title === null ? null : <KkRehearsalSteps.Part title={section.title} />;
-    const items = section.items.map((item) =>
-      item.kind === 'gap' ? (
-        <KkRehearsalSteps.Gap key={item.key} text={item.text} />
-      ) : (
-        <RehearsalStepRow
-          key={item.key}
-          row={item}
-          stage={model.stage}
-          latest={item.step.stepId === steps.latestStepId}
-        />
-      ),
-    );
-
-    return (
-      <Fragment key={section.key}>
-        {title}
-        <KkRehearsalSteps.Group>{items}</KkRehearsalSteps.Group>
-      </Fragment>
-    );
-  });
+  const items = steps.items.map((item) =>
+    item.kind === 'gap' ? (
+      <KkRehearsalSteps.Gap key={item.key} text={item.text} />
+    ) : (
+      <RehearsalStepRow
+        key={item.key}
+        row={item}
+        stage={model.stage}
+        latest={item.step.stepId === steps.latestStepId}
+      />
+    ),
+  );
   const sheetView =
     sheet === null ? null : (
       <RehearsalStepSheet
@@ -62,8 +51,8 @@ export const RehearsalStepsBody: FC<RehearsalStepsBodyProps> = ({ steps }) => {
     );
 
   return (
-    <KkRehearsalSteps label={STEPS_LABEL}>
-      {sections}
+    <KkRehearsalSteps label={STEPS_TITLE}>
+      <KkRehearsalSteps.Group>{items}</KkRehearsalSteps.Group>
       {sheetView}
     </KkRehearsalSteps>
   );

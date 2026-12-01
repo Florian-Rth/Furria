@@ -1,4 +1,3 @@
-import BookmarkBorderRoundedIcon from '@mui/icons-material/BookmarkBorderRounded';
 import DirectionsWalkRoundedIcon from '@mui/icons-material/DirectionsWalkRounded';
 import MusicNoteRoundedIcon from '@mui/icons-material/MusicNoteRounded';
 import VideocamRoundedIcon from '@mui/icons-material/VideocamRounded';
@@ -16,7 +15,6 @@ import { LANE_PLACES, shownLanesOf } from '../timeline-paint';
 
 const LANE_ICONS: Readonly<Record<KkTimelineLaneKind, ComponentType<SvgIconProps> | null>> = {
   ruler: null,
-  parts: BookmarkBorderRoundedIcon,
   wave: MusicNoteRoundedIcon,
   steps: DirectionsWalkRoundedIcon,
   videos: VideocamRoundedIcon,

@@ -6,13 +6,12 @@ import {
   beatSecondsOf,
   countMarksOf,
   musicSegmentsOf,
-  partRangeOf,
   segmentAt,
   tempoScaledOf,
   tempoThroughOf,
   timelineSecondsOf,
 } from './music-timeline';
-import type { Studio, StudioPart, StudioStep } from './studio-schemas';
+import type { Studio } from './studio-schemas';
 
 const urls = { normalised: '/n', preview: '/p', peaks: '/k' };
 
@@ -43,7 +42,6 @@ const studio = (patch: Partial<Studio>): Studio => ({
   music: { lengthSeconds: 0 },
   songs: [],
   steps: [],
-  parts: [],
   spots: [],
   videos: [],
   choreography: null,
@@ -80,23 +78,6 @@ const mix = [
     beats: gridOf(1, 60),
   }),
 ];
-
-const step = (
-  stepId: number,
-  startSeconds: number | null,
-  endSeconds: number | null,
-): StudioStep => ({
-  stepId,
-  name: `Schritt ${stepId}`,
-  startSeconds,
-  endSeconds,
-  placement: startSeconds === null ? 'cutAway' : 'onTimeline',
-  endPlacement: endSeconds === null ? 'cutAway' : 'onTimeline',
-  startAnchor: null,
-  endAnchor: null,
-  startNeedsCheck: false,
-  endNeedsCheck: false,
-});
 
 describe('musicSegmentsOf', () => {
   it('plays the songs in their order, each from its own cut, the halves of one file apart', () => {
@@ -190,25 +171,6 @@ describe('beatSecondsOf', () => {
     ]).map((mark) => mark.seconds);
 
     expect({ beats, counted }).toEqual({ beats: [0, 0.5, 1, 1.5], counted: [1, 1.5] });
-  });
-});
-
-describe('partRangeOf', () => {
-  const part = (stepIds: number[]): StudioPart => ({
-    partId: 1,
-    name: 'Marsch',
-    firstStepId: stepIds[0] ?? 0,
-    lastStepId: stepIds.at(-1) ?? 0,
-    stepIds,
-    adrift: false,
-  });
-  const steps = [step(1, 0, 8), step(2, 8, 16), step(3, null, null)];
-
-  it.each([
-    [[2, 3], { start: 8, end: 16 }],
-    [[3], null],
-  ])('spans steps %o as %o', (stepIds, expected) => {
-    expect(partRangeOf(part(stepIds), steps)).toEqual(expected);
   });
 });
 

@@ -2,7 +2,6 @@ import { KkRehearsalPractice } from '@furria/ui/KkRehearsalPractice';
 import type { FC } from 'react';
 import { mergeWithOf, STEP_DELETE, STEP_NAME, SWAP } from '../edit-copy';
 import type { StepMenu } from '../hooks/use-step-tools';
-import { RehearsalEditPartRows } from './RehearsalEditPartRows';
 
 interface RehearsalEditStepMenuRowsProps {
   menu: StepMenu;
@@ -32,7 +31,6 @@ export const RehearsalEditStepMenuRows: FC<RehearsalEditStepMenuRowsProps> = ({ 
       />
       {swap}
       {merge}
-      <RehearsalEditPartRows part={menu.part} />
       <KkRehearsalPractice.MenuRow
         label={STEP_DELETE}
         icon="delete"
