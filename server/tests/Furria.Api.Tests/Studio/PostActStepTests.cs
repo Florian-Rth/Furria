@@ -106,24 +106,6 @@ public sealed class PostActStepTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_KeepBothHalvesInThePart_When_ItsLastStepIsSplit()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var (admin, actId) = await MusicAsync(ct);
-        var stepIds = await StepsBetweenAsync(admin, actId, 30, 90);
-        await AddPartAsync(admin, actId, stepIds[0], stepIds[1], "Einmarsch");
-
-        var newStepId = await SplitAsync(admin, actId, 60);
-
-        Assert.Equal(
-            [
-                [stepIds[0], stepIds[1], newStepId],
-            ],
-            await PartStepsOfAsync(admin, actId)
-        );
-    }
-
-    [Fact]
     public async Task Should_RefuseTheStep_When_TheActHasNoMusic()
     {
         var ct = TestContext.Current.CancellationToken;

@@ -95,7 +95,6 @@ public static class ChangedTables
         [typeof(ActCoEditor)] = [DomainChange.ActCoEditor],
         [typeof(ActSong)] = [DomainChange.ActMusic],
         [typeof(ActStep)] = [DomainChange.ActSteps],
-        [typeof(ActPart)] = [DomainChange.ActSteps],
         [typeof(ActVideo)] = [DomainChange.ActVideos],
         [typeof(Spot)] = [DomainChange.ActChoreography],
         [typeof(Choreography)] = [DomainChange.ActChoreography],

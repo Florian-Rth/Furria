@@ -28,6 +28,9 @@ Design: canvas https://claude.ai/artifact/ALcwaPM5nyNTC4zM64AciQ · page plan
 > Gruppenart; a group whose kind has it gets a Probenraum for every act with a session, and
 > `acts.edit_dances` covers every such group. Where this RFC says "dance acts" or "kind Dance",
 > read "acts of a group with the Probenraum".
+>
+> **Later (2026-12-01, [RFC 0016](0016-no-parts-in-v1.md)):** dance parts (*Teile*, phase 13b) are
+> removed completely ([ADR-0049](../adr/0049-a-dance-has-no-parts-in-v1.md)).
 
 ## Motivation
 The studio grew phase by phase (RFC 0001–0003) into ~45k lines across 17 routes: a score desk,
@@ -391,6 +394,10 @@ Decided while building (2026-11-29):
 - Browser-checked at 420×740 (light) and 390×664 (light, dark) on dev dance 3 with a flagged border: Passt (both flags cleared on the server), menu, rename, Teilen + Rückgängig, Zusammenlegen + Rückgängig, tap flow in the gap with flash/tag, auto-stop at the next step, Fertig (three steps saved, snapped to counts, the last ending at the next step). Test data restored. Accepted: undoing a merge or delete after it was saved brings the step back under a new server id (keyframes are time-anchored, nothing else references it).
 
 ### Phase 13b — Editor: Tauschen and parts
+> **Later (2026-12-01, [RFC 0016](0016-no-parts-in-v1.md), [ADR-0049](../adr/0049-a-dance-has-no-parts-in-v1.md)):**
+> parts are gone completely — no part rows in the step menu, no part band, no part headings, no
+> part loop, no `act_part`. Where this RFC mentions parts, read it as history.
+
 Goal: step contents are swapped and parts are made at the line.
 - [x] Tauschen mode ("3 Gruß ↔ 7 Spagatreihe"): name and formation of two steps swap, the music stays
 - [x] Parts: "Teil beginnt hier" (splits a part), part name, part end, dissolve

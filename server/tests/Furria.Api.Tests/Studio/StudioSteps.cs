@@ -363,39 +363,6 @@ internal static class StudioSteps
         return stepIds;
     }
 
-    internal static async Task<int> AddPartAsync(
-        HttpClient client,
-        int actId,
-        int firstStepId,
-        int lastStepId,
-        string name
-    )
-    {
-        var (response, result) = await client.POSTAsync<
-            PostActPart,
-            PostActPartRequest,
-            PostActPartResponse
-        >(
-            new()
-            {
-                ActId = actId,
-                FirstStepId = firstStepId,
-                LastStepId = lastStepId,
-                Name = name,
-            }
-        );
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        return result.PartId;
-    }
-
-    internal static async Task<int[][]> PartStepsOfAsync(HttpClient client, int actId) =>
-        [
-            .. (await StudioOfAsync(client, actId)).Studio!.Parts.Select(part =>
-                part.StepIds.ToArray()
-            ),
-        ];
-
     internal static async Task<(double? Start, double? End)[]> StepSpansOfAsync(
         HttpClient client,
         int actId
@@ -575,14 +542,8 @@ internal static class StudioSteps
         return (response, response.IsSuccessStatusCode ? result.Version : 0);
     }
 
-    internal static Task<CroppedDance> CroppedDanceAsync(
-        ApiTestFixture fixture,
-        CancellationToken ct
-    ) => CroppedDanceAsync(fixture, [(0, 2, "Einmarsch")], ct);
-
     internal static async Task<CroppedDance> CroppedDanceAsync(
         ApiTestFixture fixture,
-        IReadOnlyList<(int First, int Last, string Name)> parts,
         CancellationToken ct
     )
     {
@@ -591,8 +552,6 @@ internal static class StudioSteps
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
         await SongOfAsync(fixture, admin, actId, 180, ct);
         var stepIds = await StepsBetweenAsync(admin, actId, 30, 90);
-        foreach (var (first, last, name) in parts)
-            await AddPartAsync(admin, actId, stepIds[first], stepIds[last], name);
         var songId = (await StudioOfAsync(admin, actId)).Studio!.Songs[0].SongId;
         await CutSongAsync(admin, actId, songId, 0, 60);
 

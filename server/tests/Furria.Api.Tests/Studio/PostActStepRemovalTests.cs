@@ -36,18 +36,6 @@ public sealed class PostActStepRemovalTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_ShrinkThePartsTheyEnded_When_StepsAreRemoved()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var dance = await CroppedDanceAsync(_fixture, ct);
-
-        await RemoveStepsAsync(dance.Admin, dance.ActId, dance.StepIds[1..]);
-
-        var part = Assert.Single((await StudioOfAsync(dance.Admin, dance.ActId)).Studio!.Parts);
-        Assert.Equal((dance.StepIds[0], dance.StepIds[0]), (part.FirstStepId, part.LastStepId));
-    }
-
-    [Fact]
     public async Task Should_KeepEveryStep_When_OneOfTheStepsIsNotTheActs()
     {
         var ct = TestContext.Current.CancellationToken;

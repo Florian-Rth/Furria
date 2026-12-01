@@ -10,8 +10,6 @@ public sealed record ActStudioContent
 
     public required IReadOnlyList<StudioStepDetails> Steps { get; init; }
 
-    public required IReadOnlyList<StudioPartDetails> Parts { get; init; }
-
     public required IReadOnlyList<StudioSpotDetails> Spots { get; init; }
 
     public required IReadOnlyList<StudioVideoDetails> Videos { get; init; }

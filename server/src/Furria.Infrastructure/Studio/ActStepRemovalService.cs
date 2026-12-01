@@ -16,17 +16,11 @@ public sealed class ActStepRemovalService
 
     private readonly AppDbContext _dbContext;
     private readonly ActStudioGate _gate;
-    private readonly ActTimelineReader _timelines;
 
-    public ActStepRemovalService(
-        AppDbContext dbContext,
-        ActStudioGate gate,
-        ActTimelineReader timelines
-    )
+    public ActStepRemovalService(AppDbContext dbContext, ActStudioGate gate)
     {
         _dbContext = dbContext;
         _gate = gate;
-        _timelines = timelines;
     }
 
     public async Task<Result<int>> RemoveAsync(
@@ -48,18 +42,11 @@ public sealed class ActStepRemovalService
         if (steps.Count != stepIds.Count)
             return Result<int>.NotFound(UnknownStepMessage);
 
-        var timeline = await _timelines.TimelineOfAsync(command.ActId, ct);
-        var parts = await _dbContext.ShrinkPartsEndingOnAsync(
-            command.ActId,
-            timeline.Parts,
-            stepIds.ToHashSet(),
-            ct
-        );
         _dbContext.ActSteps.RemoveRange(steps);
         await _dbContext.SaveChangesAsync(ct);
         var removalId = await KeepUndoAsync(
             command.ActId,
-            new StepsBeforeRemoval([.. steps.Select(SnapshotOf)], parts),
+            new StepsBeforeRemoval([.. steps.Select(SnapshotOf)]),
             ct
         );
         await transaction.CommitAsync(ct);
@@ -92,7 +79,7 @@ public sealed class ActStepRemovalService
         )
             return Result.Conflict(ChangedSinceMessage);
 
-        await RestoreAsync(actId, removal.Before, ct);
+        _dbContext.ActSteps.AddRange(removal.Before.Steps.Select(step => StepOf(actId, step)));
         _dbContext.ActStepRemovals.Remove(removal);
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -119,46 +106,15 @@ public sealed class ActStepRemovalService
         return removal.Id;
     }
 
-    private async Task RestoreAsync(int actId, StepsBeforeRemoval before, CancellationToken ct)
-    {
-        _dbContext.ActSteps.AddRange(before.Steps.Select(step => StepOf(actId, step)));
-        await _dbContext.SaveChangesAsync(ct);
-
-        var partIds = before.Parts.Select(part => part.PartId).ToList();
-        var kept = await _dbContext
-            .ActParts.Where(part => partIds.Contains(part.Id))
-            .ToDictionaryAsync(part => part.Id, ct);
-        foreach (var snapshot in before.Parts)
-            if (kept.TryGetValue(snapshot.PartId, out var part))
-            {
-                part.FirstStepId = snapshot.FirstStepId;
-                part.LastStepId = snapshot.LastStepId;
-            }
-            else
-                _dbContext.ActParts.Add(PartOf(actId, snapshot));
-    }
-
     private async Task<ActStepsState> StateOfAsync(int actId, CancellationToken ct) =>
-        new(
-            [
-                .. (
-                    await _dbContext
-                        .ActSteps.AsNoTracking()
-                        .Where(step => step.ActId == actId)
-                        .ToListAsync(ct)
-                ).Select(step => step.Borders()),
-            ],
-            await _dbContext
-                .ActParts.AsNoTracking()
-                .Where(part => part.ActId == actId)
-                .Select(part => new PartSnapshot(
-                    part.Id,
-                    part.Name,
-                    part.FirstStepId,
-                    part.LastStepId
-                ))
-                .ToListAsync(ct)
-        );
+        new([
+            .. (
+                await _dbContext
+                    .ActSteps.AsNoTracking()
+                    .Where(step => step.ActId == actId)
+                    .ToListAsync(ct)
+            ).Select(step => step.Borders()),
+        ]);
 
     private async Task<bool> AllFilesRemainAsync(
         int actId,
@@ -190,15 +146,4 @@ public sealed class ActStepRemovalService
 
         return step;
     }
-
-    [Pure]
-    private static ActPart PartOf(int actId, PartSnapshot snapshot) =>
-        new()
-        {
-            Id = snapshot.PartId,
-            ActId = actId,
-            Name = snapshot.Name,
-            FirstStepId = snapshot.FirstStepId,
-            LastStepId = snapshot.LastStepId,
-        };
 }

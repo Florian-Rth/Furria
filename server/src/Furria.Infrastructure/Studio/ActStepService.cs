@@ -53,12 +53,7 @@ public sealed class ActStepService
 
         var step = creation switch
         {
-            { Split: { } split, Start: { } start } => await SplitAsync(
-                timeline.Parts,
-                split,
-                start,
-                ct
-            ),
+            { Split: { } split, Start: { } start } => await SplitAsync(split, start, ct),
             { Start: { } start, End: { } end } => await AddedAsync(command.ActId, start, end, ct),
             _ => throw new UnreachableException(),
         };
@@ -118,13 +113,6 @@ public sealed class ActStepService
         if (step is null)
             return Result.NotFound(UnknownStepMessage);
 
-        var timeline = await _timelines.TimelineOfAsync(command.ActId, ct);
-        await _dbContext.ShrinkPartsEndingOnAsync(
-            command.ActId,
-            timeline.Parts,
-            new HashSet<int> { step.Id },
-            ct
-        );
         _dbContext.ActSteps.Remove(step);
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -179,12 +167,7 @@ public sealed class ActStepService
         return step;
     }
 
-    private async Task<ActStep> SplitAsync(
-        PartTiling parts,
-        StepSplit split,
-        MusicAnchor start,
-        CancellationToken ct
-    )
+    private async Task<ActStep> SplitAsync(StepSplit split, MusicAnchor start, CancellationToken ct)
     {
         var head = await _dbContext.ActSteps.SingleAsync(step => step.Id == split.StepId, ct);
         var tail = StepBetween(
@@ -196,35 +179,8 @@ public sealed class ActStepService
         EndTo(head, split.NewEnd);
         _dbContext.ActSteps.Add(tail);
         await _dbContext.SaveChangesAsync(ct);
-        await KeepSplitHalvesInTheirPartAsync(parts, split.StepId, tail.Id, ct);
 
         return tail;
-    }
-
-    private async Task KeepSplitHalvesInTheirPartAsync(
-        PartTiling parts,
-        int splitStepId,
-        int newStepId,
-        CancellationToken ct
-    )
-    {
-        var reaching = ActParts.ReachingInto(parts, splitStepId, newStepId);
-        if (reaching.Count == 0)
-            return;
-
-        var partIds = reaching.Select(range => range.PartId).ToList();
-        var stored = await _dbContext
-            .ActParts.Where(part => partIds.Contains(part.Id))
-            .ToDictionaryAsync(part => part.Id, ct);
-        foreach (var range in reaching)
-            Reach(stored[range.PartId], range);
-        await _dbContext.SaveChangesAsync(ct);
-    }
-
-    private static void Reach(ActPart part, PartRange range)
-    {
-        part.FirstStepId = range.FirstStepId;
-        part.LastStepId = range.LastStepId;
     }
 
     private static void StartTo(ActStep step, MusicAnchor start)

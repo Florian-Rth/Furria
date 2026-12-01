@@ -19,7 +19,7 @@ public sealed class DeleteActStepRemovalByIdTests : IClassFixture<ApiTestFixture
     }
 
     [Fact]
-    public async Task Should_BringBackTheStepsWithTheirParts_When_TheRemovalIsUndone()
+    public async Task Should_BringBackTheSteps_When_TheRemovalIsUndone()
     {
         var ct = TestContext.Current.CancellationToken;
         var dance = await CroppedDanceAsync(_fixture, ct);
@@ -31,23 +31,6 @@ public sealed class DeleteActStepRemovalByIdTests : IClassFixture<ApiTestFixture
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var after = (await StudioOfAsync(dance.Admin, dance.ActId)).Studio!;
         Assert.Equal(before.Steps, after.Steps);
-        Assert.Equal(PartRangesOf(before), PartRangesOf(after));
-    }
-
-    [Fact]
-    public async Task Should_BringBackAPartUnderItsOwnId_When_AllItsStepsWereRemoved()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var dance = await CroppedDanceAsync(_fixture, [(0, 0, "Auftakt"), (1, 2, "Finale")], ct);
-        var before = (await StudioOfAsync(dance.Admin, dance.ActId)).Studio!;
-        var (_, removalId) = await RemoveStepsAsync(dance.Admin, dance.ActId, dance.StepIds[1..]);
-
-        await UndoRemovalAsync(dance.Admin, dance.ActId, removalId);
-
-        Assert.Equal(
-            PartRangesOf(before),
-            PartRangesOf((await StudioOfAsync(dance.Admin, dance.ActId)).Studio!)
-        );
     }
 
     [Fact]
@@ -121,18 +104,4 @@ public sealed class DeleteActStepRemovalByIdTests : IClassFixture<ApiTestFixture
         client.DELETEAsync<DeleteActStepRemovalById, DeleteActStepRemovalByIdRequest>(
             new() { ActId = actId, RemovalId = removalId }
         );
-
-    private static (int, string, int, int, bool, string)[] PartRangesOf(StudioDto studio) =>
-        [
-            .. studio.Parts.Select(part =>
-                (
-                    part.PartId,
-                    part.Name,
-                    part.FirstStepId,
-                    part.LastStepId,
-                    part.Adrift,
-                    string.Join(',', part.StepIds)
-                )
-            ),
-        ];
 }

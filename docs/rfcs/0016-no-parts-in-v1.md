@@ -1,7 +1,7 @@
 ---
 rfc: 0016
 title: No dance parts in v1
-status: in progress — phase 1 done
+status: done
 github_issue: 113
 branch: feat/rfc-113-remove-parts (on top of feat/rfc-112-group-tools)
 created: 2026-12-01
@@ -47,8 +47,9 @@ act glance, Start tile). The only stored data that embeds parts is the step-remo
 - **UI kit:** `KkTimeline` loses its parts row/bands, `KkRehearsalSteps` its part heading, `KkIcon`
   the `partStart`/`partEnd` glyphs (unless still used elsewhere).
 - **Existing data:** the drop needs no manual step. A pending step-removal undo recorded before the
-  release becomes stale (its fingerprint included parts) and is refused like any other stale undo;
-  old `before` JSON with a `Parts` member still deserializes (unknown members are ignored).
+  release for a dance that had parts becomes stale (its fingerprint included them) and is refused
+  like any other stale undo; for a dance without parts the fingerprint is unchanged. Old `before`
+  JSON with a `Parts` member still deserializes (unknown members are ignored).
 
 ## Phases
 Each phase leaves the system intact (builds, tests pass, no half-done migration) and fits a
@@ -80,19 +81,24 @@ The group tone no longer reaches the editor and *Üben* (it only coloured the pa
 no steps, so the browser check ran on a copy of `furria_promo` (22 steps in 6 stored parts): no
 part row, one flat Schritte list, step menu without part rows.
 
-### Phase 2 — The server drops parts, docs
+### Phase 2 — The server drops parts, docs ✅
 Goal: no part in the backend or the database; the glossary and decisions say why.
-- [ ] Delete the part endpoints, commands, details, Core part types, `ActPartService`,
+- [x] Delete the part endpoints, commands, details, Core part types, `ActPartService`,
   `ActPartShrinking`, `ActPartConfiguration`, the `ActParts` DbSet and DI registration
-- [ ] `ActStepService` (split), `ActStepRemovalService` (shrink, snapshots, restore, fingerprint),
+- [x] `ActStepService` (split), `ActStepRemovalService` (shrink, snapshots, restore, fingerprint),
   `StepsBeforeRemoval`, `ActStepsState`, `ActTimeline(Reader)`, `ActStudioReader`, `GetActStudio`,
   `ChangedTables` without parts
-- [ ] Migration: stop notifying changes of `act_part`, drop the table; Down recreates the empty
+- [x] Migration: stop notifying changes of `act_part`, drop the table; Down recreates the empty
   table and its trigger
-- [ ] Tests: remove the part test classes and part cases, `CroppedDanceAsync` without a default
+- [x] Tests: remove the part test classes and part cases, `CroppedDanceAsync` without a default
   part, `EndpointGateTests` route list; targeted studio test classes green
-- [ ] Docs: CONTEXT.md (*Step* entry: no parts, *Teil* under _Avoid_), ADR-0049 (no parts in v1),
+- [x] Docs: CONTEXT.md (*Step* entry: no parts, *Teil* under _Avoid_), ADR-0049 (no parts in v1),
   note in RFC 0013 (phase 13b parts are gone), memory
+
+Done: migration `NoDanceParts`. `ActTimeline` is music and steps only, and the step-removal service
+no longer reads the timeline at all; an undo restores its steps in one save. The fingerprint lines
+are unchanged for steps, so an undo recorded before the release for a dance without parts still
+matches — only a dance that had parts sees its pending undo refused once (prod has none).
 
 ## Risks & alternatives
 - **A group wanted parts after all:** they come back as a fresh feature with its own design; the

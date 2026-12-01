@@ -1,9 +1,6 @@
 namespace Furria.Core.Studio;
 
-public sealed record StepsBeforeRemoval(
-    IReadOnlyList<StepSnapshot> Steps,
-    IReadOnlyList<PartSnapshot> Parts
-)
+public sealed record StepsBeforeRemoval(IReadOnlyList<StepSnapshot> Steps)
 {
-    public static readonly StepsBeforeRemoval Empty = new([], []);
+    public static readonly StepsBeforeRemoval Empty = new([]);
 }

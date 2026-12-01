@@ -78,7 +78,6 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
             Music = new StudioMusicDto { LengthSeconds = content.Music.LengthSeconds },
             Songs = [.. content.Songs.Select(ToDto)],
             Steps = [.. content.Steps.Select(ToDto)],
-            Parts = [.. content.Parts.Select(ToDto)],
             Spots = [.. content.Spots.Select(ToDto)],
             Videos = [.. content.Videos.Select(ToDto)],
             Choreography = content.Choreography is { } choreography ? ToDto(choreography) : null,
@@ -137,17 +136,6 @@ public sealed class GetActStudio : Endpoint<GetActStudioRequest, GetActStudioRes
 
     private static MusicAnchorDto ToDto(MusicAnchor anchor) =>
         new() { SourceMediaItemId = anchor.SourceMediaItemId, Seconds = anchor.Seconds };
-
-    private static StudioPartDto ToDto(StudioPartDetails part) =>
-        new()
-        {
-            PartId = part.PartId,
-            Name = part.Name,
-            FirstStepId = part.FirstStepId,
-            LastStepId = part.LastStepId,
-            StepIds = part.StepIds,
-            Adrift = part.IsAdrift,
-        };
 
     private static StudioSpotDto ToDto(StudioSpotDetails spot) =>
         new()
@@ -267,8 +255,6 @@ public sealed record StudioDto
 
     public required IReadOnlyList<StudioStepDto> Steps { get; init; }
 
-    public required IReadOnlyList<StudioPartDto> Parts { get; init; }
-
     public required IReadOnlyList<StudioSpotDto> Spots { get; init; }
 
     public required IReadOnlyList<StudioVideoDto> Videos { get; init; }
@@ -360,21 +346,6 @@ public sealed record MusicAnchorDto
     public required int SourceMediaItemId { get; init; }
 
     public required double Seconds { get; init; }
-}
-
-public sealed record StudioPartDto
-{
-    public required int PartId { get; init; }
-
-    public required string Name { get; init; }
-
-    public required int FirstStepId { get; init; }
-
-    public required int LastStepId { get; init; }
-
-    public required IReadOnlyList<int> StepIds { get; init; }
-
-    public required bool Adrift { get; init; }
 }
 
 public sealed record StudioSpotDto

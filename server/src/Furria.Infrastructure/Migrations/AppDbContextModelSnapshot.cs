@@ -4773,48 +4773,6 @@ namespace Furria.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Furria.Core.Studio.ActPart", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ActId")
-                        .HasColumnType("integer")
-                        .HasColumnName("act_id");
-
-                    b.Property<int>("FirstStepId")
-                        .HasColumnType("integer")
-                        .HasColumnName("first_step_id");
-
-                    b.Property<int>("LastStepId")
-                        .HasColumnType("integer")
-                        .HasColumnName("last_step_id");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id")
-                        .HasName("pk_act_part");
-
-                    b.HasIndex("ActId")
-                        .HasDatabaseName("ix_act_part_act_id");
-
-                    b.HasIndex("FirstStepId")
-                        .HasDatabaseName("ix_act_part_first_step_id");
-
-                    b.HasIndex("LastStepId")
-                        .HasDatabaseName("ix_act_part_last_step_id");
-
-                    b.ToTable("act_part", (string)null);
-                });
-
             modelBuilder.Entity("Furria.Core.Studio.ActSong", b =>
                 {
                     b.Property<int>("Id")
@@ -8478,36 +8436,6 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Act");
 
                     b.Navigation("Song");
-                });
-
-            modelBuilder.Entity("Furria.Core.Studio.ActPart", b =>
-                {
-                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
-                        .WithMany()
-                        .HasForeignKey("ActId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_part_act_act_id");
-
-                    b.HasOne("Furria.Core.Studio.ActStep", "FirstStep")
-                        .WithMany()
-                        .HasForeignKey("FirstStepId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_part_act_step_first_step_id");
-
-                    b.HasOne("Furria.Core.Studio.ActStep", "LastStep")
-                        .WithMany()
-                        .HasForeignKey("LastStepId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_act_part_act_step_last_step_id");
-
-                    b.Navigation("Act");
-
-                    b.Navigation("FirstStep");
-
-                    b.Navigation("LastStep");
                 });
 
             modelBuilder.Entity("Furria.Core.Studio.ActSong", b =>

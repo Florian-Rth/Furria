@@ -987,19 +987,16 @@ is flagged, never moved or deleted (RFC 0001 phase 4).
 _UI copy_: — (invisible)
 _Avoid_: timestamp, mix position
 
-**Step**, **part** (act):
+**Step** (act):
 The manual of a dance laid over its music. **Steps** follow each other on the music and never
 overlap; each has its own start and end, so music may stay **without steps** — before the first
 step, between two steps (a trainer may begin the second song before the first is finished) and
 after the last one. A dance grows step by step during the season; members see it up to its last
-step (ruled 2026-11-28, Probenraum rework). **Parts** are optional: a part is a named range of
-consecutive steps from its first to its last step, parts never overlap, and steps may belong to no
-part. A removed step shrinks its part (an emptied part goes) and a split of a part's last step
-keeps both halves in it. A step has a **name only** — no description (ruled 2026-11-07); an
-unnamed step reads *Schritt n*.
-_UI copy_: Schritt, Teil
-_Avoid_: section, scene, figure, sequence; step description; a part's main video (retired
-2026-11-28)
+step (ruled 2026-11-28, Probenraum rework). A dance is its steps in order — there is **no grouping
+of steps** (parts were removed 2026-12-01, [ADR-0049](docs/adr/0049-a-dance-has-no-parts-in-v1.md)).
+A step has a **name only** — no description (ruled 2026-11-07); an unnamed step reads *Schritt n*.
+_UI copy_: Schritt
+_Avoid_: section, scene, figure, sequence; step description; part / *Teil* (removed 2026-12-01)
 
 **Trainer video** (act):
 A video of the dance filmed during training, usually covering only the steps that exist so far,

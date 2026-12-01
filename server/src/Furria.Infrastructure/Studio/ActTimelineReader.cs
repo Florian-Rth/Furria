@@ -24,13 +24,8 @@ public sealed class ActTimelineReader
                 new MusicAnchor(step.EndSourceMediaItemId, step.EndSeconds)
             ))
             .ToListAsync(ct);
-        var steps = ActSteps.Tile(stepAnchors, music);
-        var partRanges = await _dbContext
-            .ActParts.Where(part => part.ActId == actId)
-            .Select(part => new PartRange(part.Id, part.FirstStepId, part.LastStepId))
-            .ToListAsync(ct);
 
-        return new ActTimeline(music, steps, ActParts.Group(steps, partRanges));
+        return new ActTimeline(music, ActSteps.Tile(stepAnchors, music));
     }
 
     public async Task<ActMusic> PlayedMusicOfAsync(int actId, CancellationToken ct) =>

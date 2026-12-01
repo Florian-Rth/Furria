@@ -44,7 +44,6 @@ public sealed class ActStudioReader
             Music = new StudioMusicDetails { LengthSeconds = music.LengthSeconds },
             Songs = songs,
             Steps = StepsOf(steps, music, stepTiling),
-            Parts = await PartsOfAsync(actId, stepTiling, ct),
             Spots = await SpotsOfAsync(act, ct),
             Videos = await VideosOfAsync(actId, owner, music, ct),
             Choreography = await ChoreographyOfAsync(actId, ct),
@@ -138,28 +137,6 @@ public sealed class ActStudioReader
             StartSeconds = null,
             EndSeconds = null,
         };
-    }
-
-    private async Task<IReadOnlyList<StudioPartDetails>> PartsOfAsync(
-        int actId,
-        StepTiling steps,
-        CancellationToken ct
-    )
-    {
-        var parts = await _dbContext
-            .ActParts.AsNoTracking()
-            .Where(part => part.ActId == actId)
-            .ToDictionaryAsync(part => part.Id, ct);
-        var tiling = ActParts.Group(
-            steps,
-            parts.Values.Select(part => new PartRange(part.Id, part.FirstStepId, part.LastStepId))
-        );
-
-        return
-        [
-            .. tiling.Spans.Select(span => PartOf(parts[span.PartId], span.StepIds, false)),
-            .. tiling.AdriftPartIds.Order().Select(partId => PartOf(parts[partId], [], true)),
-        ];
     }
 
     private async Task<IReadOnlyList<StudioSpotDetails>> SpotsOfAsync(
@@ -303,22 +280,6 @@ public sealed class ActStudioReader
             EndPlacement = end.Placement,
             StartNeedsCheck = step.StartNeedsCheck,
             EndNeedsCheck = step.EndNeedsCheck,
-        };
-
-    [Pure]
-    private static StudioPartDetails PartOf(
-        ActPart part,
-        IReadOnlyList<int> stepIds,
-        bool adrift
-    ) =>
-        new()
-        {
-            PartId = part.Id,
-            Name = part.Name,
-            FirstStepId = part.FirstStepId,
-            LastStepId = part.LastStepId,
-            StepIds = stepIds,
-            IsAdrift = adrift,
         };
 
     [Pure]
