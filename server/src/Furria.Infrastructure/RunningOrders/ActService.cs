@@ -32,6 +32,9 @@ public sealed class ActService
     private const string PlannersWishesMessage =
         "Die Wünsche eines Auftritts legt die Ablaufplanung fest.";
     private const string RepeatedWishMessage = "Jeder Wunsch steht nur einmal an einem Auftritt.";
+    private const string UnknownActKindMessage = "Diese Art gibt es nicht.";
+    private const string ArchivedActKindMessage =
+        "Eine archivierte Art lässt sich keinem Auftritt zuordnen.";
     private const string ClosedSessionMessage =
         "Die Session dieses Auftritts ist vorbei, er bleibt so, wie er war.";
 
@@ -44,18 +47,21 @@ public sealed class ActService
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
+    private readonly ActKindService _actKinds;
     private readonly GroupTools _groupTools;
     private readonly TimeProvider _timeProvider;
 
     public ActService(
         AppDbContext dbContext,
         ActCatalogue catalogue,
+        ActKindService actKinds,
         GroupTools groupTools,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _catalogue = catalogue;
+        _actKinds = actKinds;
         _groupTools = groupTools;
         _timeProvider = timeProvider;
     }
@@ -129,13 +135,13 @@ public sealed class ActService
 
         var today = ClubClock.Today(_timeProvider);
         var refusal =
-            await RefusalOfAsync(facts, null, today, ct)
+            await RefusalOfAsync(facts, new Act(), today, ct)
             ?? await SpotHolderRefusalOfAsync(facts.GroupId, command.SpotHolderIds, today, ct);
         if (refusal is { } refused)
             return Result<int>.Validation(refused);
 
         var act = new Act();
-        Apply(act, facts, today);
+        Apply(act, facts, await ActKindIdOfAsync(facts, ct), today);
         _dbContext.Acts.Add(act);
         _dbContext.Spots.AddRange(SpotsOf(act, command.SpotHolderIds));
         await _dbContext.SaveChangesAsync(ct);
@@ -170,7 +176,7 @@ public sealed class ActService
         if (ActSession.IsClosed(act.SessionYear, today))
             return Result.Conflict(ClosedSessionMessage);
 
-        var refusal = await RefusalOfAsync(command.Facts, act.GroupId, today, ct);
+        var refusal = await RefusalOfAsync(command.Facts, act, today, ct);
         if (refusal is { } refused)
             return Result.Validation(refused);
 
@@ -180,6 +186,7 @@ public sealed class ActService
             {
                 SessionYear = command.Facts.SessionYear ?? act.SessionYear,
             },
+            await ActKindIdOfAsync(command.Facts, ct),
             today
         );
         await _dbContext.SaveChangesAsync(ct);
@@ -218,13 +225,39 @@ public sealed class ActService
 
     private async Task<string?> RefusalOfAsync(
         ActFactsCommand facts,
-        int? currentGroupId,
+        Act current,
         DateOnly today,
         CancellationToken ct
     ) =>
         WishRefusalOf(facts.Wishes)
         ?? SessionRefusalOf(facts, today)
-        ?? await GroupRefusalOfAsync(facts.GroupId, currentGroupId, ct);
+        ?? await GroupRefusalOfAsync(facts.GroupId, current.GroupId, ct)
+        ?? await ActKindRefusalOfAsync(facts, current.ActKindId, ct);
+
+    private async Task<string?> ActKindRefusalOfAsync(
+        ActFactsCommand facts,
+        int? currentActKindId,
+        CancellationToken ct
+    )
+    {
+        if (facts.GroupId is not null || facts.ActKindId is not { } actKindId)
+            return null;
+        if (actKindId == currentActKindId)
+            return null;
+
+        var kind = await _dbContext
+            .ActKinds.AsNoTracking()
+            .Where(row => row.Id == actKindId)
+            .Select(row => new { row.ArchivedOn })
+            .SingleOrDefaultAsync(ct);
+
+        return kind is null ? UnknownActKindMessage
+            : kind.ArchivedOn is not null ? ArchivedActKindMessage
+            : null;
+    }
+
+    private async Task<int?> ActKindIdOfAsync(ActFactsCommand facts, CancellationToken ct) =>
+        facts.GroupId is { } groupId ? await _actKinds.OfGroupAsync(groupId, ct) : facts.ActKindId;
 
     private async Task<string?> SpotHolderRefusalOfAsync(
         int? groupId,
@@ -316,7 +349,7 @@ public sealed class ActService
 
     [Pure]
     private static string? SessionRefusalOf(ActFactsCommand facts, DateOnly today) =>
-        ActSession.ProblemOf(facts.Kind, facts.SessionYear, today) is { } problem
+        ActSession.ProblemOf(facts.GroupId, facts.SessionYear, today) is { } problem
             ? SessionMessages[problem]
             : null;
 
@@ -367,12 +400,12 @@ public sealed class ActService
             : null;
     }
 
-    private static void Apply(Act act, ActFactsCommand facts, DateOnly today)
+    private static void Apply(Act act, ActFactsCommand facts, int? actKindId, DateOnly today)
     {
         act.Name = facts.Name.Trim();
         act.GroupId = facts.GroupId;
-        act.Kind = facts.Kind;
-        act.SessionYear = ActSession.YearFor(facts.Kind, facts.SessionYear, today);
+        act.ActKindId = actKindId;
+        act.SessionYear = ActSession.YearFor(facts.GroupId, facts.SessionYear, today);
         SyncWishes(act, facts.Wishes);
     }
 

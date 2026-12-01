@@ -27,6 +27,30 @@ public sealed class ActExpectations
                 Assert.Equal(groupId, (await SingleAsync(dbContext, ct)).GroupId)
         );
 
+    public Expected ToHaveActKind(int? actKindId) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(actKindId, (await SingleAsync(dbContext, ct)).ActKindId)
+        );
+
+    public Expected ToHaveActKindNamed(string? name) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    name,
+                    await dbContext
+                        .Acts.AsNoTracking()
+                        .Where(row => row.Id == _actId)
+                        .Select(row => row.ActKind == null ? null : row.ActKind.Name)
+                        .SingleAsync(ct)
+                )
+        );
+
+    public Expected ToBelongToASession() =>
+        _expected.Enqueue(
+            async (dbContext, ct) => Assert.NotNull((await SingleAsync(dbContext, ct)).SessionYear)
+        );
+
     public Expected ToBelongToSession(int? sessionYear) =>
         _expected.Enqueue(
             async (dbContext, ct) =>
@@ -103,6 +127,11 @@ public sealed class ActExpectations
                         .Select(row => row.Version)
                         .ToListAsync(ct)
                 )
+        );
+
+    public Expected ToBeArchived() =>
+        _expected.Enqueue(
+            async (dbContext, ct) => Assert.NotNull((await SingleAsync(dbContext, ct)).ArchivedAt)
         );
 
     public Expected ToBeInUse() =>

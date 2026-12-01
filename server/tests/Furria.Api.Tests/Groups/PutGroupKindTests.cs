@@ -61,7 +61,31 @@ public sealed class PutGroupKindTests : IClassFixture<ApiTestFixture>
             .ToHaveName("Tanzgruppen")
             .GroupKind(tanz)
             .ToHaveTools()
+            .GroupKind(tanz)
+            .ToHaveActKind("Tanzgruppen")
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_RenamedOntoAnOwnActKind()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                builder.Groups(groups =>
+                    groups.AddGroupKind("rede", "Büttenrede").AddActKind("ehrung", "Ehrung")
+                ),
+            ct
+        );
+        var rede = ctx.Groups.GroupKinds.IdOf("rede");
+
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var response = await RenameKindAsync(client, rede, "Ehrung");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var failures = await ReadFailuresAsync(response, ct);
+        Assert.Equal(["Eine Art der Sessionsauftritte heißt schon so."], failures[ConflictField]);
+        await ctx.Expected.GroupKind(rede).ToHaveActKind("Büttenrede").AssertAsync(ct);
     }
 
     [Fact]

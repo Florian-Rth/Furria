@@ -8,12 +8,6 @@ namespace Furria.Infrastructure.Persistence.Configurations;
 public sealed class ActConfiguration : IEntityTypeConfiguration<Act>
 {
     private const int NameLength = 80;
-    private const int EnumLength = 32;
-
-    private static readonly string KnownKinds = string.Join(
-        ", ",
-        Enum.GetNames<ActKind>().Select(name => $"'{name}'")
-    );
 
     public void Configure(EntityTypeBuilder<Act> builder)
     {
@@ -21,7 +15,6 @@ public sealed class ActConfiguration : IEntityTypeConfiguration<Act>
             "act",
             table =>
             {
-                table.HasCheckConstraint("ck_act_kind", $"kind IS NULL OR kind IN ({KnownKinds})");
                 table.HasCheckConstraint(
                     "ck_act_session_year",
                     $"session_year IS NULL OR session_year >= {ClubSession.EarliestSessionYear}"
@@ -35,8 +28,8 @@ public sealed class ActConfiguration : IEntityTypeConfiguration<Act>
                     "follows_act_id IS NULL OR follows_act_id <> id"
                 );
                 table.HasCheckConstraint(
-                    "ck_act_timeless_kind",
-                    $"session_year IS NULL OR (kind IS NOT NULL AND kind <> '{ActKind.Point}')"
+                    "ck_act_session_with_group",
+                    "(session_year IS NULL) = (group_id IS NULL)"
                 );
             }
         );
@@ -47,15 +40,22 @@ public sealed class ActConfiguration : IEntityTypeConfiguration<Act>
             .HasMaxLength(NameLength)
             .IsRequired()
             .UseCollation(GermanCollation.Name);
-        builder.Property(act => act.Kind).HasConversion<string>().HasMaxLength(EnumLength);
 
         builder
             .HasOne(act => act.Group)
             .WithMany()
             .HasForeignKey(act => act.GroupId)
             .HasConstraintName("fk_act_group_group_id")
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(act => act.GroupId).HasDatabaseName("ix_act_group_id");
+
+        builder
+            .HasOne(act => act.ActKind)
+            .WithMany()
+            .HasForeignKey(act => act.ActKindId)
+            .HasConstraintName("fk_act_act_kind_act_kind_id")
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(act => act.ActKindId).HasDatabaseName("ix_act_act_kind_id");
 
         builder
             .HasOne(act => act.FollowsAct)

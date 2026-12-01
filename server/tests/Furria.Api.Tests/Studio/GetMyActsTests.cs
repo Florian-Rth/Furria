@@ -39,7 +39,7 @@ public sealed class GetMyActsTests : IClassFixture<ApiTestFixture>
         var gala = ctx.Club.Events.IdOf(Gala);
         var training = ctx.Club.CalendarEntries.IdOf(GardeTraining);
         var actId = await GardetanzAsync(ctx, ct);
-        var rede = await CreateActAsync(planner, "Büttenrede", kind: ActKind.Speech);
+        var rede = await CreateActAsync(planner, "Büttenrede");
         await SavedAsync(planner, gala, null, [Line(rede, 0), Line(actId, 1)]);
         await AddedSongAsync(admin, actId, ct);
         var anna = await ctx.Identity.ClientForAsync(Anna, ct);
@@ -105,12 +105,7 @@ public sealed class GetMyActsTests : IClassFixture<ApiTestFixture>
         );
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
         await GardetanzAsync(ctx, ct);
-        await CreateActAsync(
-            planner,
-            "Elferratstanz",
-            ctx.Groups.Groups.IdOf(Elferrat),
-            ActKind.Dance
-        );
+        await CreateActAsync(planner, "Elferratstanz", ctx.Groups.Groups.IdOf(Elferrat));
         var anna = await ctx.Identity.ClientForAsync(Anna, ct);
 
         var (_, result) = await anna.GETAsync<GetMyActs, GetMyActsResponse>();

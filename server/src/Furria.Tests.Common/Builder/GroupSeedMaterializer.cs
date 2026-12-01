@@ -1,4 +1,5 @@
 using Furria.Core.Groups;
+using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,11 +15,12 @@ internal static class GroupSeedMaterializer
     )
     {
         var groupKinds = await InsertGroupKindsAsync(dbContext, recorded, ct);
+        var actKinds = await InsertActKindsAsync(dbContext, recorded, groupKinds, ct);
         var groups = await InsertGroupsAsync(dbContext, recorded, groupKinds, ct);
         var memberships = await InsertMembershipsAsync(dbContext, recorded, groups, personIds, ct);
         var admins = await InsertAdminsAsync(dbContext, recorded, groups, personIds, ct);
 
-        return new SeededGroups(groupKinds, groups, memberships, admins);
+        return new SeededGroups(groupKinds, actKinds, groups, memberships, admins);
     }
 
     private static async Task<Dictionary<string, int>> InsertGroupKindsAsync(
@@ -41,6 +43,44 @@ internal static class GroupSeedMaterializer
         if (kinds.Count > 0)
         {
             dbContext.GroupKinds.AddRange(kinds.Values);
+            await dbContext.SaveChangesAsync(ct);
+        }
+
+        return kinds.ToDictionary(
+            entry => entry.Key,
+            entry => entry.Value.Id,
+            StringComparer.Ordinal
+        );
+    }
+
+    private static async Task<Dictionary<string, int>> InsertActKindsAsync(
+        AppDbContext dbContext,
+        GroupSeedBuilder recorded,
+        IReadOnlyDictionary<string, int> groupKindIds,
+        CancellationToken ct
+    )
+    {
+        var mirrors = recorded.GroupKinds.Select(intent =>
+            (
+                intent.Alias,
+                Kind: new ActKind
+                {
+                    Name = intent.Name,
+                    GroupKindId = groupKindIds[intent.Alias],
+                    ArchivedOn = intent.ArchivedOn,
+                }
+            )
+        );
+        var own = recorded.ActKinds.Select(intent =>
+            (intent.Alias, Kind: new ActKind { Name = intent.Name, ArchivedOn = intent.ArchivedOn })
+        );
+        var kinds = mirrors
+            .Concat(own)
+            .ToDictionary(entry => entry.Alias, entry => entry.Kind, StringComparer.Ordinal);
+
+        if (kinds.Count > 0)
+        {
+            dbContext.ActKinds.AddRange(kinds.Values);
             await dbContext.SaveChangesAsync(ct);
         }
 

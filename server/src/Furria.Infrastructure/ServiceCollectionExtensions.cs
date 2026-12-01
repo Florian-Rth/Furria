@@ -134,6 +134,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<EventService>();
         services.AddScoped<ActCatalogue>();
         services.AddScoped<ActService>();
+        services.AddScoped<ActKindService>();
         services.AddScoped<ActAccess>();
         services.AddScoped<ActStudioReader>();
         services.AddScoped<ActGlanceReader>();

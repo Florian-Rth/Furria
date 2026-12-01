@@ -32,8 +32,7 @@ public sealed class GetActStudioTests : IClassFixture<ApiTestFixture>
         var actId = await CreateActAsync(
             planner,
             "Elferratstanz",
-            ctx.Groups.Groups.IdOf(Elferrat),
-            ActKind.Dance
+            ctx.Groups.Groups.IdOf(Elferrat)
         );
 
         var response = await StudioResponseOfAsync(planner, actId);

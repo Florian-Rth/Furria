@@ -28,7 +28,7 @@ internal static class StudioSteps
     {
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
 
-        return await CreateActAsync(admin, name, ctx.Groups.Groups.IdOf(Garde), ActKind.Dance);
+        return await CreateActAsync(admin, name, ctx.Groups.Groups.IdOf(Garde));
     }
 
     internal static async Task<HttpResponseMessage> StudioResponseOfAsync(

@@ -10,6 +10,7 @@ public sealed class RunningOrderReviewTests
     private const int Showtanz = 3;
     private const int Buett = 4;
     private const int Finale = 5;
+    private const int SpeechKind = 902;
 
     private const int Anna = 101;
     private const int Clara = 103;
@@ -47,23 +48,22 @@ public sealed class RunningOrderReviewTests
     }
 
     [Fact]
-    public void Should_ReportTheRuleInstead_When_KindSpreadRuleReplacesBuiltIn()
+    public void Should_FindNothing_When_TwoActsOfOneKindFollowEachOtherWithoutASpreadRule()
+    {
+        var findings = FindingsOf([Speech(Rede, 0), Speech(Buett, 1)]);
+
+        Assert.Empty(findings);
+    }
+
+    [Fact]
+    public void Should_ReportTheSpreadRule_When_TwoActsOfItsKindFollowEachOther()
     {
         var findings = FindingsOf(
-            [
-                Nummer(Rede, 0) with
-                {
-                    ActKind = ActKind.Speech,
-                },
-                Nummer(Buett, 1) with
-                {
-                    ActKind = ActKind.Speech,
-                },
-            ],
+            [Speech(Rede, 0), Speech(Buett, 1)],
             [
                 Rule(RunningOrderRuleKind.KindSpread, RuleStrength.Must, null, ruleId: 4) with
                 {
-                    ActKind = ActKind.Speech,
+                    ActKindId = SpeechKind,
                 },
             ]
         );
@@ -115,12 +115,18 @@ public sealed class RunningOrderReviewTests
         new()
         {
             Key = LineKey.OfAct(actId),
-            ActKind = null,
+            ActKindId = null,
             HasGroup = false,
             Position = position,
             IsPinned = false,
             BlockKey = null,
             Cast = [.. presentPersonIds.Select(personId => new ReviewCastMember(personId, false))],
+        };
+
+    private static ReviewLine Speech(int actId, int position) =>
+        Nummer(actId, position) with
+        {
+            ActKindId = SpeechKind,
         };
 
     private static ReviewRule Rule(
@@ -136,7 +142,7 @@ public sealed class RunningOrderReviewTests
             Strength = strength,
             ActId = actId,
             OtherActId = otherActId,
-            ActKind = null,
+            ActKindId = null,
             RuleId = ruleId,
             ActWishId = null,
         };

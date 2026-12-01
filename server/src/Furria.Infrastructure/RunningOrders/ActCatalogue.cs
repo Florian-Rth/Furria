@@ -47,7 +47,8 @@ public sealed class ActCatalogue
             .Select(act => new ActRow(
                 act.Id,
                 act.Name,
-                act.Kind,
+                act.ActKindId,
+                act.ActKind == null ? null : act.ActKind.Name,
                 act.SessionYear,
                 act.ArchivedAt != null,
                 act.GroupId,
@@ -107,7 +108,9 @@ public sealed class ActCatalogue
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = act.ActKindId is { } actKindId
+                ? new ActKindReference { ActKindId = actKindId, Name = act.ActKindName! }
+                : null,
             SessionYear = act.SessionYear,
             IsClosed = ActSession.IsClosed(act.SessionYear, today),
             IsArchived = act.IsArchived,
@@ -221,7 +224,8 @@ public sealed class ActCatalogue
     private sealed record ActRow(
         int ActId,
         string Name,
-        ActKind? Kind,
+        int? ActKindId,
+        string? ActKindName,
         int? SessionYear,
         bool IsArchived,
         int? GroupId,

@@ -43,7 +43,7 @@ public sealed class GetRunningOrderTests : IClassFixture<ApiTestFixture>
                 ActId = lied,
                 Name = "Lied",
                 GroupId = claraSolo,
-                Kind = ActKind.Music,
+                ActKindId = null,
                 SessionYear = null,
                 Wishes = [],
             }

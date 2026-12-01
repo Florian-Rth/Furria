@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Furria.Api.Tests.RunningOrders;
+using Furria.Core.Groups;
 using Furria.Core.Media;
 using Furria.Core.RunningOrders;
 using Furria.Core.Sound;
@@ -107,7 +108,8 @@ public sealed class AudioRenditionTests : IClassFixture<ApiTestFixture>
                     .Identity(identity => identity.AddAccount("gerda"))
                     .Groups(groups =>
                         groups
-                            .AddGroup("tanzgarde", "Tanzgarde")
+                            .AddGroupKind("tanz", "Tanz", tools: [GroupTool.RehearsalRoom])
+                            .AddGroup("tanzgarde", "Tanzgarde", groupKindAlias: "tanz")
                             .AddGroupAdmin("gerda-tanzgarde", "tanzgarde", "gerda")
                     ),
             ct
@@ -115,8 +117,7 @@ public sealed class AudioRenditionTests : IClassFixture<ApiTestFixture>
         var actId = await RunningOrderSteps.CreateActAsync(
             await ctx.Identity.ClientForAsync("gerda", ct),
             "Gardetanz",
-            ctx.Groups.Groups.IdOf("tanzgarde"),
-            ActKind.Dance
+            ctx.Groups.Groups.IdOf("tanzgarde")
         );
         return (ctx, actId);
     }

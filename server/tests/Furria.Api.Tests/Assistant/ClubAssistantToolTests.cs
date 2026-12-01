@@ -202,9 +202,9 @@ public sealed partial class ClubAssistantToolTests : IClassFixture<ApiTestFixtur
         var ctx = await _fixture.BuildAsync(PaulaOnWhatsApp(), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
         var eventId = ctx.Club.Events.IdOf(Gala);
-        var rede = await CreateActAsync(planner, "Büttenrede", kind: ActKind.Speech);
-        var lied = await CreateActAsync(planner, "Schunkellied", kind: ActKind.Music);
-        await SavedAsync(planner, eventId, null, [Line(rede, 0), Line(lied, 1)]);
+        var rede = await CreateActAsync(planner, "Büttenrede");
+        var tanz = await CreateActAsync(planner, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
+        await SavedAsync(planner, eventId, null, [Line(rede, 0), Line(tanz, 1)]);
 
         var order = await ToolResultAsync(
             ctx,
@@ -215,6 +215,7 @@ public sealed partial class ClubAssistantToolTests : IClassFixture<ApiTestFixtur
         );
 
         Assert.Contains("Büttenrede", order);
+        Assert.Contains("\"kind\":\"Tanz\"", order);
         Assert.Contains("\"number\":2", order);
         Assert.Contains("\"mayStillChange\":true", order);
         Assert.DoesNotMatch(ClockTime(), order);

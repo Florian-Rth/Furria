@@ -39,8 +39,7 @@ public sealed class PostActStepTests : IClassFixture<ApiTestFixture>
         var actId = await CreateActAsync(
             planner,
             "Elferratstanz",
-            ctx.Groups.Groups.IdOf(Elferrat),
-            ActKind.Dance
+            ctx.Groups.Groups.IdOf(Elferrat)
         );
         var clara = await ctx.Identity.ClientForAsync(Clara, ct);
 

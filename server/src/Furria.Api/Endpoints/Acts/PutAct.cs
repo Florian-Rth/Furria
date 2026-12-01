@@ -4,7 +4,6 @@ using Furria.Api.Authorization;
 using Furria.Api.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
-using Furria.Core.RunningOrders;
 using Furria.Infrastructure.RunningOrders;
 
 namespace Furria.Api.Endpoints.Acts;
@@ -59,7 +58,7 @@ public sealed class PutAct : Endpoint<PutActRequest>
             {
                 Name = req.Name,
                 GroupId = req.GroupId,
-                Kind = req.Kind,
+                ActKindId = req.ActKindId,
                 SessionYear = req.SessionYear,
                 Wishes = [.. req.Wishes.Select(wish => wish.ToInput())],
             },
@@ -75,7 +74,7 @@ public sealed record PutActRequest
 
     public required int? GroupId { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required int? ActKindId { get; init; }
 
     public required int? SessionYear { get; init; }
 
@@ -94,5 +93,6 @@ public sealed class PutActValidator : Validator<PutActRequest>
         RuleFor(request => request.Wishes).NotNull();
         RuleFor(request => request.SessionYear)
             .GreaterThanOrEqualTo(ClubSession.EarliestSessionYear);
+        RuleFor(request => request.ActKindId).GreaterThan(0);
     }
 }

@@ -53,13 +53,7 @@ public sealed class GetGroupDancesTests : IClassFixture<ApiTestFixture>
                 var garde = ctx.Groups.Groups.IdOf(Garde);
                 await GardetanzAsync(ctx, ct, name: "Polka");
                 await GardetanzAsync(ctx, ct, name: "Marsch");
-                await CreateActAsync(
-                    admin,
-                    "Zugabe",
-                    garde,
-                    ActKind.Dance,
-                    sessionYear: RunningSessionYear + 1
-                );
+                await CreateActAsync(admin, "Zugabe", garde, sessionYear: RunningSessionYear + 1);
                 var anna = await ctx.Identity.SignInAgainAsync(Anna, ct);
 
                 var dances = await DancesOfAsync(anna, garde);
@@ -109,7 +103,7 @@ public sealed class GetGroupDancesTests : IClassFixture<ApiTestFixture>
         var garde = ctx.Groups.Groups.IdOf(Garde);
         var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
         await GardetanzAsync(ctx, ct);
-        await CreateActAsync(admin, "Büttenrede", garde, ActKind.Speech);
+        await CreateActAsync(admin, "Büttenrede", garde);
         var anna = await ctx.Identity.ClientForAsync(Anna, ct);
 
         var dances = await DancesOfAsync(anna, garde);

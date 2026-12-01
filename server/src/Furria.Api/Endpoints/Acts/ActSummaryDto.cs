@@ -2,7 +2,6 @@ using System.Diagnostics.Contracts;
 using Furria.Api.Endpoints.RunningOrders;
 using Furria.Api.Media;
 using Furria.Application.RunningOrders;
-using Furria.Core.RunningOrders;
 
 namespace Furria.Api.Endpoints.Acts;
 
@@ -12,7 +11,7 @@ public sealed record ActSummaryDto
 
     public required string Name { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required ActKindDto? ActKind { get; init; }
 
     public required int? SessionYear { get; init; }
 
@@ -34,7 +33,7 @@ public sealed record ActSummaryDto
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = ActKindDto.From(act.ActKind),
             SessionYear = act.SessionYear,
             Closed = act.IsClosed,
             Group = ActGroupDto.From(act.Group),

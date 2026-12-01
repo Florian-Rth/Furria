@@ -49,15 +49,10 @@ public sealed class GroupToolsMigrationTests : IClassFixture<ApiTestFixture>
             ct
         );
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
-        await CreateActAsync(planner, "Marsch", ctx.Groups.Groups.IdOf(DanceCorps), ActKind.Dance);
-        await CreateActAsync(
-            planner,
-            "Jugendtanz",
-            ctx.Groups.Groups.IdOf(YouthCorps),
-            ActKind.Dance
-        );
-        await CreateActAsync(planner, "Solo", ctx.Groups.Groups.IdOf(Kindless), ActKind.Dance);
-        await CreateActAsync(planner, "Rede", ctx.Groups.Groups.IdOf(Speakers), ActKind.Speech);
+        await CreateActAsync(planner, "Marsch", ctx.Groups.Groups.IdOf(DanceCorps));
+        await CreateActAsync(planner, "Jugendtanz", ctx.Groups.Groups.IdOf(YouthCorps));
+        await CreateActAsync(planner, "Solo", ctx.Groups.Groups.IdOf(Kindless));
+        await CreateActAsync(planner, "Rede", ctx.Groups.Groups.IdOf(Speakers));
         await _fixture.MigrateDatabaseToAsync(BeforeGroupTools, ct);
 
         await _fixture.RunDatabaseMigratorAsync(ct);

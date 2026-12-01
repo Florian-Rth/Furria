@@ -40,7 +40,7 @@ public sealed class ActGlanceReader
             {
                 ActId = act.ActId,
                 Name = act.Name,
-                Kind = act.Kind,
+                ActKind = act.ActKind,
                 SessionYear = viewer.SessionYear,
                 Group = act.Group,
                 ViewerInCast = act.Cast.Any(member => member.PersonId == viewer.PersonId),

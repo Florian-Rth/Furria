@@ -6,7 +6,7 @@ namespace Furria.Infrastructure.Persistence.Configurations;
 
 public sealed class GroupKindConfiguration : IEntityTypeConfiguration<GroupKind>
 {
-    private const int NameLength = 80;
+    internal const int NameLength = 80;
 
     public void Configure(EntityTypeBuilder<GroupKind> builder)
     {

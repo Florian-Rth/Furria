@@ -4,7 +4,7 @@ public sealed record ReviewLine
 {
     public required LineKey Key { get; init; }
 
-    public required ActKind? ActKind { get; init; }
+    public required int? ActKindId { get; init; }
 
     public required bool HasGroup { get; init; }
 

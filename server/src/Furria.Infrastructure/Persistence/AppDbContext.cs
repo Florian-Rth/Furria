@@ -200,6 +200,8 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<Act> Acts => Set<Act>();
 
+    public DbSet<ActKind> ActKinds => Set<ActKind>();
+
     public DbSet<FrozenCastMember> FrozenCastMembers => Set<FrozenCastMember>();
 
     public DbSet<ActWish> ActWishes => Set<ActWish>();

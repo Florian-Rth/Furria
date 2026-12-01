@@ -4340,6 +4340,10 @@ namespace Furria.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ActKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_kind_id");
+
                     b.Property<DateTimeOffset?>("ArchivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("archived_at");
@@ -4362,11 +4366,6 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("group_id");
 
-                    b.Property<string>("Kind")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("kind");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -4387,6 +4386,9 @@ namespace Furria.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_act");
 
+                    b.HasIndex("ActKindId")
+                        .HasDatabaseName("ix_act_act_kind_id");
+
                     b.HasIndex("FollowsActId")
                         .HasDatabaseName("ix_act_follows_act_id");
 
@@ -4402,12 +4404,56 @@ namespace Furria.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_act_frozen_cast_dated", "cast_frozen_at IS NULL OR session_year IS NOT NULL");
 
-                            t.HasCheckConstraint("ck_act_kind", "kind IS NULL OR kind IN ('Dance', 'Speech', 'Music', 'Show', 'Point')");
+                            t.HasCheckConstraint("ck_act_session_with_group", "(session_year IS NULL) = (group_id IS NULL)");
 
                             t.HasCheckConstraint("ck_act_session_year", "session_year IS NULL OR session_year >= 1971");
-
-                            t.HasCheckConstraint("ck_act_timeless_kind", "session_year IS NULL OR (kind IS NOT NULL AND kind <> 'Point')");
                         });
+                });
+
+            modelBuilder.Entity("Furria.Core.RunningOrders.ActKind", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly?>("ArchivedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("archived_on");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int?>("GroupKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("group_kind_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name")
+                        .UseCollation("de-DE-x-icu");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_act_kind");
+
+                    b.HasIndex("GroupKindId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_act_kind_group_kind_id");
+
+                    b.ToTable("act_kind", (string)null);
                 });
 
             modelBuilder.Entity("Furria.Core.RunningOrders.ActWish", b =>
@@ -4564,10 +4610,9 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
 
-                    b.Property<string>("ActKind")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("act_kind");
+                    b.Property<int?>("ActKindId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_kind_id");
 
                     b.Property<int>("CalendarEntryId")
                         .HasColumnType("integer")
@@ -4595,6 +4640,9 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("ActId")
                         .HasDatabaseName("ix_running_order_rule_act_id");
 
+                    b.HasIndex("ActKindId")
+                        .HasDatabaseName("ix_running_order_rule_act_kind_id");
+
                     b.HasIndex("CalendarEntryId")
                         .HasDatabaseName("ix_running_order_rule_calendar_entry_id");
 
@@ -4603,8 +4651,6 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("running_order_rule", null, t =>
                         {
-                            t.HasCheckConstraint("ck_running_order_rule_act_kind", "act_kind IS NULL OR act_kind IN ('Dance', 'Speech', 'Music', 'Show', 'Point')");
-
                             t.HasCheckConstraint("ck_running_order_rule_kind", "kind IN ('First', 'Last', 'FirstHalf', 'SecondHalf', 'Early', 'Late', 'Before', 'After', 'Apart', 'KindSpread')");
 
                             t.HasCheckConstraint("ck_running_order_rule_strength", "strength IN ('Must', 'Prefer')");
@@ -8192,6 +8238,12 @@ namespace Furria.Infrastructure.Migrations
 
             modelBuilder.Entity("Furria.Core.RunningOrders.Act", b =>
                 {
+                    b.HasOne("Furria.Core.RunningOrders.ActKind", "ActKind")
+                        .WithMany()
+                        .HasForeignKey("ActKindId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_act_act_kind_act_kind_id");
+
                     b.HasOne("Furria.Core.RunningOrders.Act", "FollowsAct")
                         .WithMany()
                         .HasForeignKey("FollowsActId")
@@ -8201,12 +8253,25 @@ namespace Furria.Infrastructure.Migrations
                     b.HasOne("Furria.Core.Groups.Group", "Group")
                         .WithMany()
                         .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.SetNull)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_act_group_group_id");
+
+                    b.Navigation("ActKind");
 
                     b.Navigation("FollowsAct");
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Furria.Core.RunningOrders.ActKind", b =>
+                {
+                    b.HasOne("Furria.Core.Groups.GroupKind", "GroupKind")
+                        .WithMany()
+                        .HasForeignKey("GroupKindId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_act_kind_group_kind_group_kind_id");
+
+                    b.Navigation("GroupKind");
                 });
 
             modelBuilder.Entity("Furria.Core.RunningOrders.ActWish", b =>
@@ -8283,6 +8348,12 @@ namespace Furria.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_running_order_rule_act_act_id");
 
+                    b.HasOne("Furria.Core.RunningOrders.ActKind", "ActKind")
+                        .WithMany()
+                        .HasForeignKey("ActKindId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_running_order_rule_act_kind_act_kind_id");
+
                     b.HasOne("Furria.Core.RunningOrders.RunningOrder", "RunningOrder")
                         .WithMany("Rules")
                         .HasForeignKey("CalendarEntryId")
@@ -8297,6 +8368,8 @@ namespace Furria.Infrastructure.Migrations
                         .HasConstraintName("fk_running_order_rule_act_other_act_id");
 
                     b.Navigation("Act");
+
+                    b.Navigation("ActKind");
 
                     b.Navigation("OtherAct");
 

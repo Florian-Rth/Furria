@@ -50,4 +50,5 @@ public enum DomainChange
     GroupMatcher = 47,
     Intake = 48,
     WhatsApp = 49,
+    ActKind = 50,
 }

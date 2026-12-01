@@ -8,7 +8,7 @@ internal sealed class PlanLine
 
     public LineKey Key { get; }
 
-    public ActKind? ActKind { get; }
+    public int? ActKindId { get; }
 
     public IReadOnlyList<int> PersonSlots { get; }
 
@@ -16,7 +16,7 @@ internal sealed class PlanLine
     {
         Index = index;
         Key = line.Key;
-        ActKind = line.ActKind;
+        ActKindId = line.ActKindId;
         PersonSlots =
         [
             .. line

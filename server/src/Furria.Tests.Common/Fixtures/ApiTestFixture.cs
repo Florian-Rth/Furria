@@ -708,6 +708,25 @@ public sealed class ApiTestFixture : IAsyncLifetime
         await db.GetService<IMigrator>().MigrateAsync(migration, cancellationToken: ct);
     }
 
+    public async Task<int> InsertActBeforeActKindsAsync(
+        string name,
+        int? groupId,
+        string? kind,
+        int? sessionYear,
+        CancellationToken ct = default
+    )
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var ids = await db
+            .Database.SqlQuery<int>(
+                $"INSERT INTO act (name, group_id, kind, session_year) VALUES ({name}, {groupId}, {kind}, {sessionYear}) RETURNING id AS \"Value\""
+            )
+            .ToListAsync(ct);
+
+        return ids.Single();
+    }
+
     public Task RunDatabaseMigratorAsync(CancellationToken ct = default) =>
         Services.GetServices<IHostedService>().OfType<DatabaseMigrator>().Single().StartAsync(ct);
 

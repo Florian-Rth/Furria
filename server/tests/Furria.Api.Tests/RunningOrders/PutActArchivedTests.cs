@@ -53,12 +53,7 @@ public sealed class PutActArchivedTests : IClassFixture<ApiTestFixture>
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
-        var actId = await CreateActAsync(
-            planner,
-            "Büttenrede",
-            ctx.Groups.Groups.IdOf(groupAlias),
-            ActKind.Speech
-        );
+        var actId = await CreateActAsync(planner, "Büttenrede", ctx.Groups.Groups.IdOf(groupAlias));
         var clara = await ctx.Identity.ClientForAsync(Clara, ct);
 
         var response = await SetAsync(clara, actId, archived: true);
@@ -78,7 +73,7 @@ public sealed class PutActArchivedTests : IClassFixture<ApiTestFixture>
             {
                 ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
                 var client = await ctx.Identity.ClientForAsync(Planner, ct);
-                actId = await CreateActAsync(client, "Gardetanz", kind: ActKind.Dance);
+                actId = await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
             }
         );
 

@@ -32,7 +32,6 @@ public sealed class GetActsTests : IClassFixture<ApiTestFixture>
             client,
             "Gardetanz",
             ctx.Groups.Groups.IdOf(Garde),
-            ActKind.Dance,
             wishes: [Wish(RunningOrderRuleKind.Early, RuleStrength.Prefer)]
         );
 
@@ -56,14 +55,9 @@ public sealed class GetActsTests : IClassFixture<ApiTestFixture>
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(PlannerWithGardeAdmin(_fixture.Today), ct);
         var client = await ctx.Identity.ClientForAsync(Planner, ct);
-        await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde), ActKind.Dance);
-        await CreateActAsync(
-            client,
-            "Elferratstanz",
-            ctx.Groups.Groups.IdOf(Elferrat),
-            ActKind.Dance
-        );
-        await CreateActAsync(client, "Einmarsch", kind: ActKind.Point);
+        await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
+        await CreateActAsync(client, "Elferratstanz", ctx.Groups.Groups.IdOf(Elferrat));
+        await CreateActAsync(client, "Einmarsch");
 
         var (_, result) = await client.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
 
@@ -79,14 +73,9 @@ public sealed class GetActsTests : IClassFixture<ApiTestFixture>
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(GardeWithDanceEditor(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
-        await CreateActAsync(planner, "Büttenrede", ctx.Groups.Groups.IdOf(Garde), ActKind.Speech);
-        await CreateActAsync(
-            planner,
-            "Elferratstanz",
-            ctx.Groups.Groups.IdOf(Elferrat),
-            ActKind.Dance
-        );
-        await CreateActAsync(planner, "Einmarsch", kind: ActKind.Point);
+        await CreateActAsync(planner, "Büttenrede", ctx.Groups.Groups.IdOf(Garde));
+        await CreateActAsync(planner, "Elferratstanz", ctx.Groups.Groups.IdOf(Elferrat));
+        await CreateActAsync(planner, "Einmarsch");
         var clara = await ctx.Identity.ClientForAsync(Clara, ct);
 
         var (_, result) = await clara.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
@@ -101,8 +90,8 @@ public sealed class GetActsTests : IClassFixture<ApiTestFixture>
         var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
         var client = await ctx.Identity.ClientForAsync(Planner, ct);
         var garde = ctx.Groups.Groups.IdOf(Garde);
-        await CreateActAsync(client, "Gardetanz", garde, ActKind.Dance);
-        await CreateActAsync(client, "Einmarsch", kind: ActKind.Point);
+        await CreateActAsync(client, "Gardetanz", garde);
+        await CreateActAsync(client, "Einmarsch");
         var manager = await ctx.Identity.ManagingLoginClientAsync(ct);
         var switchedOff = await manager.PUTAsync<PutGroupInfo, PutGroupInfoRequest>(
             new()

@@ -24,13 +24,11 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
     }
 
     [Theory]
-    [InlineData(ActKind.Dance, true)]
-    [InlineData(ActKind.Speech, true)]
-    [InlineData(ActKind.Point, false)]
-    [InlineData(null, false)]
-    public async Task Should_FileTheActUnderTheRelevantSession_When_ItsKindTrainsAndNoneIsNamed(
-        ActKind? kind,
-        bool belongsToASession
+    [InlineData(Garde, RunningSessionYear)]
+    [InlineData(null, null)]
+    public async Task Should_FileTheActUnderTheRelevantSession_When_ItHasAGroupAndNoneIsNamed(
+        string? groupAlias,
+        int? expectedSessionYear
     )
     {
         var ct = TestContext.Current.CancellationToken;
@@ -41,13 +39,98 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
             {
                 var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
                 var client = await ctx.Identity.ClientForAsync(Planner, ct);
+                int? groupId = groupAlias is null ? null : ctx.Groups.Groups.IdOf(groupAlias);
 
-                var actId = await CreateActAsync(client, "Auftritt", kind: kind);
+                var actId = await CreateActAsync(client, "Auftritt", groupId);
 
-                int? expected = belongsToASession ? RunningSessionYear : null;
-                await ctx.Expected.Act(actId).ToBelongToSession(expected).AssertAsync(ct);
+                await ctx
+                    .Expected.Act(actId)
+                    .ToBelongToSession(expectedSessionYear)
+                    .AssertAsync(ct);
             }
         );
+    }
+
+    [Fact]
+    public async Task Should_GiveTheActItsGroupKind_When_ItBelongsToAGroup()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithOwnActKinds(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+
+        var actId = await CreateActAsync(
+            client,
+            "Gardetanz",
+            ctx.Groups.Groups.IdOf(Garde),
+            ctx.Groups.ActKinds.IdOf(Honour)
+        );
+
+        await ctx
+            .Expected.Act(actId)
+            .ToHaveActKind(ctx.Groups.ActKinds.IdOf(DanceKind))
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_KeepTheChosenKind_When_TheActHasNoGroup()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithOwnActKinds(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var honour = ctx.Groups.ActKinds.IdOf(Honour);
+
+        var actId = await CreateActAsync(client, "Ordensverleihung", actKindId: honour);
+
+        await ctx
+            .Expected.Act(actId)
+            .ToHaveActKind(honour)
+            .Act(actId)
+            .ToBelongToSession(null)
+            .AssertAsync(ct);
+    }
+
+    [Theory]
+    [InlineData(RetiredKind, "Eine archivierte Art lässt sich keinem Auftritt zuordnen.")]
+    [InlineData(null, "Diese Art gibt es nicht.")]
+    public async Task Should_RefuseTheKind_When_TheActHasNoGroupAndTheKindIsNotRunning(
+        string? actKindAlias,
+        string message
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithOwnActKinds(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var actKindId = actKindAlias is null
+            ? int.MaxValue
+            : ctx.Groups.ActKinds.IdOf(actKindAlias);
+
+        var (response, _) = await PostAsync(client, "Ehrung", null, [], actKindId);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(message, await RefusalOfAsync(response));
+    }
+
+    [Fact]
+    public async Task Should_RefuseTheSession_When_TheActHasNoGroup()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+
+        var (response, _) = await client.POSTAsync<PostAct, PostActRequest, PostActResponse>(
+            new()
+            {
+                Name = "Einmarsch",
+                GroupId = null,
+                ActKindId = null,
+                SessionYear = RunningSessionYear,
+                Wishes = [],
+                SpotHolderIds = [],
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("Ein Ablaufpunkt gehört zu keiner Session.", await RefusalOfAsync(response));
     }
 
     [Fact]
@@ -62,7 +145,11 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
                 var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
                 var client = await ctx.Identity.ClientForAsync(Planner, ct);
 
-                var actId = await CreateActAsync(client, "Gardetanz", kind: ActKind.Dance);
+                var actId = await CreateActAsync(
+                    client,
+                    "Gardetanz",
+                    ctx.Groups.Groups.IdOf(Garde)
+                );
 
                 await ctx
                     .Expected.Act(actId)
@@ -146,13 +233,11 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
     }
 
     [Theory]
-    [InlineData(Garde, ActKind.Dance, HttpStatusCode.OK)]
-    [InlineData(Garde, ActKind.Speech, HttpStatusCode.OK)]
-    [InlineData(Elferrat, ActKind.Dance, HttpStatusCode.Forbidden)]
-    [InlineData(null, ActKind.Dance, HttpStatusCode.Forbidden)]
+    [InlineData(Garde, HttpStatusCode.OK)]
+    [InlineData(Elferrat, HttpStatusCode.Forbidden)]
+    [InlineData(null, HttpStatusCode.Forbidden)]
     public async Task Should_CreateOnlyActsOfGroupsWithARehearsalRoom_When_TheCreatorMayEditEveryGroupsDances(
         string? groupAlias,
-        ActKind kind,
         HttpStatusCode expected
     )
     {
@@ -166,7 +251,7 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
             {
                 Name = "Gardetanz",
                 GroupId = groupId,
-                Kind = kind,
+                ActKindId = null,
                 SessionYear = null,
                 Wishes = [],
                 SpotHolderIds = [],
@@ -189,7 +274,6 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
             admin,
             "Gardetanz",
             ctx.Groups.Groups.IdOf(Garde),
-            ActKind.Dance,
             spotHolderIds: [ben, anna]
         );
 
@@ -249,7 +333,7 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
             {
                 Name = "Gardetanz",
                 GroupId = groupId,
-                Kind = ActKind.Dance,
+                ActKindId = null,
                 SessionYear = null,
                 Wishes = [],
                 SpotHolderIds = spotHolderIds,
@@ -260,14 +344,15 @@ public sealed class PostActTests : IClassFixture<ApiTestFixture>
         HttpClient client,
         string name,
         int? groupId,
-        IReadOnlyList<ActWishDataDto> wishes
+        IReadOnlyList<ActWishDataDto> wishes,
+        int? actKindId = null
     ) =>
         client.POSTAsync<PostAct, PostActRequest, PostActResponse>(
             new()
             {
                 Name = name,
                 GroupId = groupId,
-                Kind = null,
+                ActKindId = actKindId,
                 SessionYear = null,
                 Wishes = wishes,
                 SpotHolderIds = [],

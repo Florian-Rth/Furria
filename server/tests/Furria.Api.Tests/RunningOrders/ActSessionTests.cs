@@ -8,18 +8,18 @@ public sealed class ActSessionTests
     private static readonly DateOnly InTheRunningSession = new(2026, 1, 10);
 
     [Theory]
-    [InlineData(ActKind.Dance, 2025, null)]
-    [InlineData(ActKind.Dance, null, null)]
-    [InlineData(ActKind.Dance, 2024, ActSessionProblem.PastSession)]
-    [InlineData(ActKind.Point, 2025, ActSessionProblem.SessionOnTimelessAct)]
+    [InlineData(7, 2025, null)]
+    [InlineData(7, null, null)]
+    [InlineData(7, 2024, ActSessionProblem.PastSession)]
     [InlineData(null, 2025, ActSessionProblem.SessionOnTimelessAct)]
+    [InlineData(null, null, null)]
     public void Should_JudgeTheNamedSession_When_TheSessionIsChosen(
-        ActKind? kind,
+        int? groupId,
         int? requested,
         ActSessionProblem? expected
     )
     {
-        Assert.Equal(expected, ActSession.ProblemOf(kind, requested, InTheRunningSession));
+        Assert.Equal(expected, ActSession.ProblemOf(groupId, requested, InTheRunningSession));
     }
 
     [Theory]

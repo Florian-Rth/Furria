@@ -1,5 +1,3 @@
-using Furria.Core.RunningOrders;
-
 namespace Furria.Application.RunningOrders;
 
 public sealed record ActSummary
@@ -8,7 +6,7 @@ public sealed record ActSummary
 
     public required string Name { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required ActKindReference? ActKind { get; init; }
 
     public required int? SessionYear { get; init; }
 

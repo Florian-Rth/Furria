@@ -4,7 +4,6 @@ using Furria.Api.Authorization;
 using Furria.Api.Endpoints.RunningOrders;
 using Furria.Api.Results;
 using Furria.Application.RunningOrders;
-using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.RunningOrders;
 
@@ -79,7 +78,7 @@ public sealed class GetCalendarEntryRunningOrder
         {
             ActId = line.ActId,
             Name = line.Name,
-            Kind = line.Kind,
+            ActKind = ActKindDto.From(line.ActKind),
             Group = ActGroupDto.From(line.Group),
             Position = line.Position,
             Own = line.IsOwn,
@@ -116,7 +115,7 @@ public sealed record EveningRunningOrderLineDto
 
     public required string Name { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required ActKindDto? ActKind { get; init; }
 
     public required ActGroupDto? Group { get; init; }
 

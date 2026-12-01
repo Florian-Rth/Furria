@@ -40,13 +40,13 @@ internal sealed class RuleStep : ICostStep
             return 0;
 
         var (previous, last) = (partial.FromEnd(2), partial.Last);
-        if (previous.ActKind is null || previous.ActKind != last.ActKind)
+        if (previous.ActKindId is null || previous.ActKindId != last.ActKindId)
             return 0;
 
         var broken = 0;
         foreach (var rule in facts.SpreadRules)
         {
-            if (rule.Strength == _strength && rule.ActKind == last.ActKind)
+            if (rule.Strength == _strength && rule.ActKindId == last.ActKindId)
                 broken++;
         }
 

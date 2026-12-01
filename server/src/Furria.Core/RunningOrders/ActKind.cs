@@ -1,10 +1,21 @@
+using Furria.Core.Club;
+using Furria.Core.Groups;
+
 namespace Furria.Core.RunningOrders;
 
-public enum ActKind
+public sealed class ActKind : ITimestamped
 {
-    Dance = 1,
-    Speech = 2,
-    Music = 3,
-    Show = 4,
-    Point = 5,
+    public int Id { get; set; }
+
+    public string Name { get; set; } = "";
+
+    public int? GroupKindId { get; set; }
+
+    public DateOnly? ArchivedOn { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset UpdatedAt { get; set; }
+
+    public GroupKind? GroupKind { get; set; }
 }

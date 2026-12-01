@@ -10,7 +10,7 @@ public sealed record RunningOrderActDto
 
     public required string Name { get; init; }
 
-    public required ActKind? Kind { get; init; }
+    public required ActKindDto? ActKind { get; init; }
 
     public required ActGroupDto? Group { get; init; }
 
@@ -22,7 +22,7 @@ public sealed record RunningOrderActDto
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = ActKindDto.From(act.ActKind),
             Group = ActGroupDto.From(act.Group),
             Cast = [.. act.Cast.Select(CastPersonDto.From)],
         };
@@ -64,7 +64,7 @@ public sealed record RunningOrderRuleDto
 
     public required int? OtherActId { get; init; }
 
-    public required ActKind? ActKind { get; init; }
+    public required int? ActKindId { get; init; }
 
     [Pure]
     public static RunningOrderRuleDto From(RunningOrderRuleDetails rule) =>
@@ -75,7 +75,7 @@ public sealed record RunningOrderRuleDto
             Strength = rule.Strength,
             ActId = rule.ActId,
             OtherActId = rule.OtherActId,
-            ActKind = rule.ActKind,
+            ActKindId = rule.ActKindId,
         };
 }
 
@@ -161,7 +161,7 @@ public sealed record RunningOrderRuleDataDto
 
     public required int? OtherActId { get; init; }
 
-    public required ActKind? ActKind { get; init; }
+    public required int? ActKindId { get; init; }
 
     [Pure]
     public RunningOrderRuleDraft ToDraft() =>
@@ -171,6 +171,6 @@ public sealed record RunningOrderRuleDataDto
             Strength = Strength,
             ActId = ActId,
             OtherActId = OtherActId,
-            ActKind = ActKind,
+            ActKindId = ActKindId,
         };
 }

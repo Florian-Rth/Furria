@@ -14,11 +14,13 @@ public sealed class RunningOrderRule
 
     public int? OtherActId { get; set; }
 
-    public ActKind? ActKind { get; set; }
+    public int? ActKindId { get; set; }
 
     public RunningOrder? RunningOrder { get; set; }
 
     public Act? Act { get; set; }
 
     public Act? OtherAct { get; set; }
+
+    public ActKind? ActKind { get; set; }
 }

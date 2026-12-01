@@ -153,7 +153,7 @@ public sealed class PutRunningOrderTests : IClassFixture<ApiTestFixture>
         var tanz = await CreateActAsync(
             client,
             "Gardetanz",
-            kind: ActKind.Dance,
+            ctx.Groups.Groups.IdOf(Garde),
             sessionYear: nextSession
         );
 
@@ -164,5 +164,35 @@ public sealed class PutRunningOrderTests : IClassFixture<ApiTestFixture>
             "Dieser Auftritt gehört zu einer anderen Session als die Veranstaltung.",
             await RefusalOfAsync(response)
         );
+    }
+
+    [Fact]
+    public async Task Should_RefuseTheRule_When_ItsActKindIsUnknown()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var eventId = ctx.Club.Events.IdOf(Gala);
+        var tanz = await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
+
+        var (response, _) = await SaveAsync(
+            client,
+            eventId,
+            null,
+            [Line(tanz, 0)],
+            [
+                new()
+                {
+                    Kind = RunningOrderRuleKind.KindSpread,
+                    Strength = RuleStrength.Must,
+                    ActId = null,
+                    OtherActId = null,
+                    ActKindId = int.MaxValue,
+                },
+            ]
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("Diese Art gibt es nicht.", await RefusalOfAsync(response));
     }
 }

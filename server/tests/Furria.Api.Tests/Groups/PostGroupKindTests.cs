@@ -12,6 +12,7 @@ public sealed class PostGroupKindTests : IClassFixture<ApiTestFixture>
 {
     private const string ConflictField = "conflict";
     private const string DuplicateNameMessage = "Diese Gruppenart gibt es schon.";
+    private const string ActKindNameMessage = "Eine Art der Sessionsauftritte heißt schon so.";
 
     private readonly ApiTestFixture _fixture;
 
@@ -44,7 +45,26 @@ public sealed class PostGroupKindTests : IClassFixture<ApiTestFixture>
             .ToHaveName("Tanz")
             .GroupKind(result.GroupKindId)
             .ToHaveTools(GroupTool.RehearsalRoom)
+            .GroupKind(result.GroupKindId)
+            .ToHaveActKind("Tanz")
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_AnOwnActKindCarriesTheName()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => builder.Groups(groups => groups.AddActKind("ehrung", "Ehrung")),
+            ct
+        );
+
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var (response, _) = await CreateKindAsync(client, "ehrung");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var failures = await ReadFailuresAsync(response, ct);
+        Assert.Equal([ActKindNameMessage], failures[ConflictField]);
     }
 
     [Fact]

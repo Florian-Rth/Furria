@@ -22,7 +22,6 @@ public sealed class RunningOrderCostPipeline
             new TightChangeoverStep(),
             RuleStep.Must(),
             RuleStep.Prefer(),
-            new SameKindStep(),
             new UnplacedStep(),
         ];
         _roomStep = new ChangeoverRoomStep();

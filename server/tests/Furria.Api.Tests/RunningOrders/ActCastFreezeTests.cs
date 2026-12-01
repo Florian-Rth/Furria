@@ -67,12 +67,7 @@ public sealed class ActCastFreezeTests : IClassFixture<ApiTestFixture>
                     ct
                 );
                 var client = await ctx.Identity.ClientForAsync(Planner, ct);
-                actId = await CreateActAsync(
-                    client,
-                    "Gardetanz",
-                    ctx.Groups.Groups.IdOf(Garde),
-                    ActKind.Dance
-                );
+                actId = await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
             }
         );
 

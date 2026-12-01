@@ -3,12 +3,16 @@ using System.Net.Http.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Groups;
 using Furria.Core.Groups;
+using Furria.Tests.Common;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
+using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
+using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
 
 namespace Furria.Api.Tests.Groups;
 
+[SeedsAliases]
 public sealed class PutGroupInfoTests : IClassFixture<ApiTestFixture>
 {
     private const string NewDescription = "Wir tanzen dienstags und donnerstags in der Turnhalle.";
@@ -292,6 +296,68 @@ public sealed class PutGroupInfoTests : IClassFixture<ApiTestFixture>
             .Group(tanzgarde)
             .ToHaveDescription(NewDescription)
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_TakeTheRunningAndComingActsAlong_When_TheGroupMovesToAnotherKind()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        SeededContext? ctx = null;
+        var (ended, coming, running) = (0, 0, 0);
+        await _fixture.AtInstantAsync(
+            InTheRunningSession,
+            async () =>
+            {
+                ctx = await _fixture.BuildAsync(
+                    PlannerWithGala(_fixture.Today) + SpeakersOfTheirOwnKind,
+                    ct
+                );
+                var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+                var garde = ctx.Groups.Groups.IdOf(Garde);
+                ended = await CreateActAsync(planner, "Alter Tanz", garde);
+            }
+        );
+
+        await _fixture.AtInstantAsync(
+            AfterItsAshWednesday,
+            async () =>
+            {
+                var planner = await ctx!.Identity.SignInAgainAsync(Planner, ct);
+                var garde = ctx.Groups.Groups.IdOf(Garde);
+                running = await CreateActAsync(planner, "Jetziger Tanz", garde);
+                coming = await CreateActAsync(
+                    planner,
+                    "Neuer Tanz",
+                    garde,
+                    sessionYear: RunningSessionYear + 2
+                );
+                var manager = await ctx.Identity.ManagingLoginClientAsync(ct);
+
+                var response = await manager.PUTAsync<PutGroupInfo, PutGroupInfoRequest>(
+                    new()
+                    {
+                        GroupId = garde,
+                        Description = "",
+                        IsRecruiting = false,
+                        GroupKindId = ctx.Groups.GroupKinds.IdOf(SpeechKind),
+                        FoundedYear = null,
+                        Tone = null,
+                        Icon = null,
+                    }
+                );
+
+                Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+                var speech = ctx.Groups.ActKinds.IdOf(SpeechKind);
+                await ctx
+                    .Expected.Act(ended)
+                    .ToHaveActKind(ctx.Groups.ActKinds.IdOf(DanceKind))
+                    .Act(running)
+                    .ToHaveActKind(speech)
+                    .Act(coming)
+                    .ToHaveActKind(speech)
+                    .AssertAsync(ct);
+            }
+        );
     }
 
     private Task<SeededContext> BuildWithTanzgardeAdminAsync(CancellationToken ct) =>

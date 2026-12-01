@@ -59,7 +59,7 @@ public sealed class GetCalendarEntryRunningOrderTests : IClassFixture<ApiTestFix
         var ctx = await _fixture.BuildAsync(EveningWithMembers(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
         var eventId = ctx.Club.Events.IdOf(Gala);
-        var rede = await CreateActAsync(planner, "Büttenrede", kind: ActKind.Speech);
+        var rede = await CreateActAsync(planner, "Büttenrede");
         await SavedAsync(planner, eventId, null, [Line(rede, 0)]);
         (await ConfirmAsync(planner, eventId, true)).Response.EnsureSuccessStatusCode();
         var member = await ctx.Identity.ClientForAsync(Mia, ct);

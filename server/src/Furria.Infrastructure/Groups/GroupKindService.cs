@@ -4,6 +4,7 @@ using Furria.Application.Groups;
 using Furria.Application.Results;
 using Furria.Core.Club;
 using Furria.Core.Groups;
+using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,7 @@ public sealed class GroupKindService
         "Eine archivierte Gruppenart kann nicht bearbeitet werden.";
     private const string AlreadyArchivedMessage = "Diese Gruppenart ist bereits archiviert.";
     private const string NotArchivedMessage = "Diese Gruppenart ist nicht archiviert.";
+    private const string ActKindNameMessage = "Eine Art der Sessionsauftritte heißt schon so.";
     private const string KindInUseMessage =
         "Diese Gruppenart ist in Benutzung. Ordne die Gruppen zuerst einer anderen Art zu.";
 
@@ -66,12 +68,13 @@ public sealed class GroupKindService
 
     public async Task<Result<int>> CreateAsync(GroupKindCreateCommand command, CancellationToken ct)
     {
-        if (await NameIsTakenAsync(command.Name, NoGroupKindId, ct))
-            return Result<int>.Conflict(DuplicateNameMessage);
+        if (await NameRefusalAsync(command.Name, NoGroupKindId, ct) is { } refusal)
+            return Result<int>.Conflict(refusal);
 
         var kind = new GroupKind { Name = command.Name, Tools = ToolRowsOf(command.Tools) };
 
         _dbContext.GroupKinds.Add(kind);
+        _dbContext.ActKinds.Add(new ActKind { Name = kind.Name, GroupKind = kind });
 
         var saved = await _dbContext.SaveOrConflictAsync(ct);
         if (!saved.IsSuccess)
@@ -90,10 +93,11 @@ public sealed class GroupKindService
         if (kind.ArchivedOn is not null)
             return Result.Conflict(ArchivedKindMessage);
 
-        if (await NameIsTakenAsync(command.Name, command.GroupKindId, ct))
-            return Result.Conflict(DuplicateNameMessage);
+        if (await NameRefusalAsync(command.Name, command.GroupKindId, ct) is { } refusal)
+            return Result.Conflict(refusal);
 
         kind.Name = command.Name;
+        (await TrackedMirrorAsync(kind.Id, ct)).Name = command.Name;
         SwitchTools(kind, command.Tools);
 
         return await _dbContext.SaveOrConflictAsync(ct);
@@ -113,6 +117,7 @@ public sealed class GroupKindService
             return Result.Conflict(KindInUseMessage);
 
         kind.ArchivedOn = ClubClock.Today(_timeProvider);
+        (await TrackedMirrorAsync(kind.Id, ct)).ArchivedOn = kind.ArchivedOn;
         await _dbContext.SaveChangesAsync(ct);
 
         return Result.Success();
@@ -128,16 +133,20 @@ public sealed class GroupKindService
         if (kind.ArchivedOn is null)
             return Result.Conflict(NotArchivedMessage);
 
-        if (await NameIsTakenAsync(kind.Name, groupKindId, ct))
-            return Result.Conflict(DuplicateNameMessage);
+        if (await NameRefusalAsync(kind.Name, groupKindId, ct) is { } refusal)
+            return Result.Conflict(refusal);
 
         kind.ArchivedOn = null;
+        (await TrackedMirrorAsync(kind.Id, ct)).ArchivedOn = null;
 
         return await _dbContext.SaveOrConflictAsync(ct);
     }
 
     private Task<GroupKind?> TrackedKindAsync(int groupKindId, CancellationToken ct) =>
         _dbContext.GroupKinds.SingleOrDefaultAsync(row => row.Id == groupKindId, ct);
+
+    private Task<ActKind> TrackedMirrorAsync(int groupKindId, CancellationToken ct) =>
+        _dbContext.ActKinds.SingleAsync(row => row.GroupKindId == groupKindId, ct);
 
     private Task<GroupKind?> TrackedKindWithToolsAsync(int groupKindId, CancellationToken ct) =>
         _dbContext
@@ -153,6 +162,15 @@ public sealed class GroupKindService
             kind.Tools.Add(switchedOn);
     }
 
+    private async Task<string?> NameRefusalAsync(
+        string name,
+        int exceptKindId,
+        CancellationToken ct
+    ) =>
+        await NameIsTakenAsync(name, exceptKindId, ct) ? DuplicateNameMessage
+        : await OwnActKindIsNamedAsync(name, ct) ? ActKindNameMessage
+        : null;
+
     private Task<bool> NameIsTakenAsync(string name, int exceptKindId, CancellationToken ct)
     {
         var lowered = name.ToLowerInvariant();
@@ -163,6 +181,21 @@ public sealed class GroupKindService
                 row =>
                     row.ArchivedOn == null
                     && row.Id != exceptKindId
+                    && row.Name.ToLower() == lowered,
+                ct
+            );
+    }
+
+    private Task<bool> OwnActKindIsNamedAsync(string name, CancellationToken ct)
+    {
+        var lowered = name.ToLowerInvariant();
+
+        return _dbContext
+            .ActKinds.AsNoTracking()
+            .AnyAsync(
+                row =>
+                    row.GroupKindId == null
+                    && row.ArchivedOn == null
                     && row.Name.ToLower() == lowered,
                 ct
             );

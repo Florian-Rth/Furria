@@ -1,6 +1,7 @@
 using System.Net;
 using Furria.Api.Tests.RunningOrders;
 using Furria.Application.Authorization;
+using Furria.Core.Groups;
 using Furria.Core.Media;
 using Furria.Core.RunningOrders;
 using Furria.Tests.Common.Builder;
@@ -267,7 +268,8 @@ public sealed class MediaUploadTests : IClassFixture<ApiTestFixture>
                     .Identity(identity => identity.AddAccount("gerda").AddAccount("bernd"))
                     .Groups(groups =>
                         groups
-                            .AddGroup("tanzgarde", "Tanzgarde")
+                            .AddGroupKind("tanz", "Tanz", tools: [GroupTool.RehearsalRoom])
+                            .AddGroup("tanzgarde", "Tanzgarde", groupKindAlias: "tanz")
                             .AddGroup("elferrat", "Elferrat")
                             .AddGroupAdmin("gerda-tanzgarde", "tanzgarde", "gerda")
                             .AddGroupAdmin("bernd-elferrat", "elferrat", "bernd")
@@ -277,8 +279,7 @@ public sealed class MediaUploadTests : IClassFixture<ApiTestFixture>
         var actId = await RunningOrderSteps.CreateActAsync(
             await ctx.Identity.ClientForAsync("gerda", ct),
             "Gardetanz",
-            ctx.Groups.Groups.IdOf("tanzgarde"),
-            ActKind.Dance
+            ctx.Groups.Groups.IdOf("tanzgarde")
         );
         return (ctx, actId);
     }

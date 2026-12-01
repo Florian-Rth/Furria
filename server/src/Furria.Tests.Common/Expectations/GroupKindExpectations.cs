@@ -42,6 +42,17 @@ public sealed class GroupKindExpectations
                 )
         );
 
+    public Expected ToHaveActKind(string name, DateOnly? archivedOn = null) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var mirror = await dbContext
+                    .ActKinds.AsNoTracking()
+                    .SingleAsync(row => row.GroupKindId == _groupKindId, ct);
+                Assert.Equal((name, archivedOn), (mirror.Name, mirror.ArchivedOn));
+            }
+        );
+
     public Expected ToBeOpen() =>
         _expected.Enqueue(
             async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).ArchivedOn)

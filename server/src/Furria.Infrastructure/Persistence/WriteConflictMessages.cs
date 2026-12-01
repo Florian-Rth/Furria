@@ -13,6 +13,7 @@ public static class WriteConflictMessages
     public const string DuplicateAttendanceResponse =
         "Für diesen Eintrag ist schon eine Antwort gespeichert.";
     public const string DuplicateGroupKind = "Diese Gruppenart gibt es schon.";
+    public const string DuplicateActKind = "Diese Art gibt es schon.";
     public const string DuplicateParticipation = "Diese Gruppe wirkt bei diesem Eintrag schon mit.";
     public const string ClubRecordWrittenMeanwhile =
         "Die Vereinsdaten wurden gerade anderweitig gespeichert. Bitte erneut versuchen.";

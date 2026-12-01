@@ -11,6 +11,7 @@ using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Furria.Infrastructure.Public;
 using Furria.Infrastructure.Registry;
+using Furria.Infrastructure.RunningOrders;
 using Microsoft.EntityFrameworkCore;
 
 namespace Furria.Infrastructure.Groups;
@@ -128,6 +129,7 @@ public sealed class GroupService
     private readonly PictureLookup _pictures;
     private readonly PublicFace _publicFace;
     private readonly GroupTools _groupTools;
+    private readonly ActKindService _actKinds;
     private readonly TimeProvider _timeProvider;
 
     public GroupService(
@@ -136,6 +138,7 @@ public sealed class GroupService
         PictureLookup pictures,
         PublicFace publicFace,
         GroupTools groupTools,
+        ActKindService actKinds,
         TimeProvider timeProvider
     )
     {
@@ -144,6 +147,7 @@ public sealed class GroupService
         _pictures = pictures;
         _publicFace = publicFace;
         _groupTools = groupTools;
+        _actKinds = actKinds;
         _timeProvider = timeProvider;
     }
 
@@ -542,6 +546,9 @@ public sealed class GroupService
         group.Description = command.Description;
         group.IsRecruiting = command.IsRecruiting;
         group.IsManagementGroup = command.IsManagementGroup ?? group.IsManagementGroup;
+        if (group.GroupKindId != command.GroupKindId)
+            await _actKinds.CarryAlongAsync(group.Id, command.GroupKindId, ct);
+
         group.GroupKindId = command.GroupKindId;
         group.FoundedYear = command.FoundedYear;
         group.Tone = command.Tone;

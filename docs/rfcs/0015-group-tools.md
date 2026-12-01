@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: in progress — phases 1–3 done, phase 4 next
+status: in progress — phases 1–4a done, phase 4b next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -110,7 +110,8 @@ Decided in the session (Florian may veto):
 - `GET manage/groups` (its kinds — the Gruppenart page and editor read them) and
   `POST/PUT manage/groups/kinds` carry `tools: ['rehearsalRoom']`. `GET group-kinds` (the kind
   pickers) stays without tools until a caller needs them.
-- `GET act-kinds` → `{ actKindId, name, groupKindId|null, spread: 'must'|'prefer'|null, archivedOn }`;
+- `GET act-kinds` → `{ actKindId, name, groupKindId|null, spread: 'must'|'prefer'|null, archivedOn }`
+  (`spread` from phase 5), from group kinds first, then own, each by name;
   `POST act-kinds`, `PUT act-kinds/{id}` (name only for own kinds, spread for all),
   archive/restore for own kinds — running-order planners only. Archiving an own kind used by a
   running/coming act is refused.
@@ -140,7 +141,7 @@ Decided in the session (Florian may veto):
 
 ## Phases
 Each phase leaves the system intact (builds, tests pass, no half-done migration) and fits a
-~120k-token session. Phases 4–5 change API shapes the club app adopts in phases 6–7; the branch is
+~120k-token session. Phases 4a–5 change API shapes the club app adopts in phases 6–7; the branch is
 not released between them.
 
 ### Phase 1 — Werkzeuge on group kinds (backend) ✅
@@ -179,16 +180,32 @@ Goal: Florian switches the Probenraum per Gruppenart; no entry point without it.
   Büttenrede hub without Probenraum, switch on → hub shows the empty Probenraum with *Neu anlegen*,
   switch off → gone; Tanz hub keeps it; phone light/dark
 
-### Phase 4 — Act kinds become the club's list (backend)
+### Phase 4a — Act kinds become the club's list (backend) ✅
 Goal: act kinds are records mirrored from group kinds plus own ones; acts take them by rule.
-- [ ] `ActKind` entity + `act_kind` table; `Act.ActKindId` replaces the enum; DB check session ⇔ group
-- [ ] Migration per the rulings (mirror kinds, map acts, timeless group acts get the relevant session, rules' `ActKind` → `ActKindId`)
-- [ ] `GroupKindService` keeps the mirror (create/rename/archive/restore, unique names across both)
-- [ ] `GET/POST/PUT act-kinds` + archive/restore for own kinds (planners); change feed
-- [ ] `ActService`: kind from the group on create/move, group kind change syncs running/coming acts, Ablaufpunkt rules
-- [ ] Running-order engine + DTOs on `ActKindId`; built-in speech hint removed
-- [ ] Club assistant names act kinds from the record
-- [ ] Tests: mirror, sync, Ablaufpunkt, migration, refusals; running-order suites seed act kinds
+(Phase 4 split 2026-12-01: the enum removal alone touches ~60 files.)
+- [x] `ActKind` entity + `act_kind` table; `Act.ActKindId` and `RunningOrderRule.ActKindId` replace
+  the enum; DB check session ⇔ group; running act kind names unique (`ix_act_kind_name_active`)
+- [x] Migration per the rulings (mirror kinds, map acts, timeless group acts get the relevant
+  session, group-less acts lose theirs — those of an ended session are archived first —, rules'
+  `ActKind` → `ActKindId`, `Point` rules dropped); Down restores the enum kinds
+- [x] `GroupKindService` keeps the mirror (create/rename/archive/restore, unique names across both)
+- [x] `GET act-kinds` (planners); change feed `actKind` (an act kind marks act kinds, acts and
+  running orders)
+- [x] `ActService`: kind from the group on create/move, group kind change carries the running/coming
+  acts along (`ActKindService.CarryAlongAsync`), Ablaufpunkt rules (kind chosen, unknown/archived
+  refused unless kept, no session)
+- [x] Running-order engine + DTOs on `ActKindId` (acts carry an `actKind` object); built-in speech
+  hint removed (`SameKindStep`, `SameKindAdjacent`); unknown act kinds in rules refused
+- [x] Club assistant names act kinds from the record
+- [x] Seeds mirror kinds and own act kinds (`AddActKind`); tests: mirror, carry-along, Ablaufpunkt,
+  migration (legacy rows + rule round trip), refusals; media suites seed a Probenraum kind
+
+### Phase 4b — Own act kinds (backend)
+Goal: planners add, rename and archive their own act kinds.
+- [ ] `POST act-kinds`, `PUT act-kinds/{id}` (name only for own kinds), archive/restore for own
+  kinds — running-order planners only; a mirrored kind's name is refused
+- [ ] Refusals: unique names across both sources, archiving an own kind used by a running/coming act
+- [ ] Tests per endpoint
 
 ### Phase 5 — *nicht hintereinander* on the act kind (backend)
 Goal: kind spreading is set once on the kind and paused per evening.

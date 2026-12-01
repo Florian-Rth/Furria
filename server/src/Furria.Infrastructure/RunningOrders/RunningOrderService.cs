@@ -14,6 +14,7 @@ public sealed class RunningOrderService
     private const string UnknownEventMessage = "Diese Veranstaltung gibt es nicht.";
     private const string NoRunningOrderMessage = "Für diese Veranstaltung gibt es keinen Ablauf.";
     private const string UnknownActMessage = "Diesen Auftritt gibt es nicht.";
+    private const string UnknownActKindMessage = "Diese Art gibt es nicht.";
     private const string ArchivedActMessage =
         "Ein archivierter Auftritt lässt sich nicht neu einplanen.";
     private const string UnknownWishMessage =
@@ -277,7 +278,7 @@ public sealed class RunningOrderService
                 Strength = draft.Strength,
                 ActId = draft.ActId,
                 OtherActId = draft.OtherActId,
-                ActKind = draft.ActKind,
+                ActKindId = draft.ActKindId,
             })
             .ToList();
         var acts = await ActsOnEveningAsync(command.EventId, lines, ct);
@@ -439,6 +440,10 @@ public sealed class RunningOrderService
         if (await SessionRefusalOfAsync(eventId, newcomerSessions, ct) is { } refusedSession)
             return refusedSession;
 
+        var actKindIds = state.Rules.Select(rule => rule.ActKindId).OfType<int>().ToHashSet();
+        if (actKindIds.Count > 0 && await CountActKindsAsync(actKindIds, ct) != actKindIds.Count)
+            return UnknownActKindMessage;
+
         var suspendedIds = state.SuspendedActWishIds.ToHashSet();
         var knownWishes = await _dbContext.ActWishes.CountAsync(
             wish => suspendedIds.Contains(wish.Id) && actIds.Contains(wish.ActId),
@@ -447,6 +452,9 @@ public sealed class RunningOrderService
 
         return knownWishes == suspendedIds.Count ? null : UnknownWishMessage;
     }
+
+    private Task<int> CountActKindsAsync(IReadOnlySet<int> actKindIds, CancellationToken ct) =>
+        _dbContext.ActKinds.CountAsync(kind => actKindIds.Contains(kind.Id), ct);
 
     private async Task<string?> SessionRefusalOfAsync(
         int eventId,
@@ -536,7 +544,7 @@ public sealed class RunningOrderService
                     Strength = draft.Strength,
                     ActId = draft.ActId,
                     OtherActId = draft.OtherActId,
-                    ActKind = draft.ActKind,
+                    ActKindId = draft.ActKindId,
                 }
             );
         SyncSuspendedWishes(order, state.SuspendedActWishIds.ToHashSet());
@@ -683,7 +691,7 @@ public sealed class RunningOrderService
                     Strength = rule.Strength,
                     ActId = rule.ActId,
                     OtherActId = rule.OtherActId,
-                    ActKind = rule.ActKind,
+                    ActKindId = rule.ActKindId,
                     RuleId = rule.Id == 0 ? null : rule.Id,
                     ActWishId = null,
                 }),
@@ -696,7 +704,7 @@ public sealed class RunningOrderService
                         Strength = wish.Strength,
                         ActId = wish.ActId,
                         OtherActId = null,
-                        ActKind = null,
+                        ActKindId = null,
                         RuleId = null,
                         ActWishId = wish.ActWishId,
                     }),
@@ -714,7 +722,7 @@ public sealed class RunningOrderService
         return new ReviewLine
         {
             Key = KeyOf(line),
-            ActKind = act.Kind,
+            ActKindId = act.ActKind?.ActKindId,
             HasGroup = act.Group is not null,
             Position = line.Position,
             IsPinned = line.IsPinned,
@@ -756,7 +764,7 @@ public sealed class RunningOrderService
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = act.ActKind,
             Group = act.Group,
             Position = position,
             IsOwn = isOwn,
@@ -777,7 +785,7 @@ public sealed class RunningOrderService
         {
             ActId = act.ActId,
             Name = act.Name,
-            Kind = act.Kind,
+            ActKind = act.ActKind,
             Group = act.Group,
             Cast = act.Cast,
         };
@@ -791,7 +799,7 @@ public sealed class RunningOrderService
             Strength = rule.Strength,
             ActId = rule.ActId,
             OtherActId = rule.OtherActId,
-            ActKind = rule.ActKind,
+            ActKindId = rule.ActKindId,
         };
 
     [Pure]

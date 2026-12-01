@@ -4,7 +4,6 @@ using Furria.Application.Events;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
 using Furria.Core.Events;
-using Furria.Core.RunningOrders;
 using Furria.Infrastructure.WhatsApp;
 
 namespace Furria.Infrastructure.Assistant;
@@ -53,7 +52,7 @@ public static class ClubAssistantEventFacts
                 .. runningOrder.Lines.Select(line => new RunningOrderActFact(
                     line.Position + 1,
                     line.Name,
-                    line.Kind is { } kind ? ActKindOf(kind) : null,
+                    line.ActKind?.Name,
                     line.Group?.Name,
                     line.IsOwn
                 )),
@@ -83,17 +82,5 @@ public static class ClubAssistantEventFacts
             EventSalesStatus.SoldOut => "ausverkauft",
             EventSalesStatus.Cancelled => "abgesagt",
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
-        };
-
-    [Pure]
-    private static string ActKindOf(ActKind kind) =>
-        kind switch
-        {
-            ActKind.Dance => "Tanz",
-            ActKind.Speech => "Rede",
-            ActKind.Music => "Musik",
-            ActKind.Show => "Show",
-            ActKind.Point => "Ablaufpunkt",
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 }

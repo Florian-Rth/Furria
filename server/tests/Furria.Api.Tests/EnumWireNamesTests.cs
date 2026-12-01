@@ -93,18 +93,17 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(LogSource)] = "api mediaWorker",
         [typeof(LogEntryLevel)] = "information warning error fatal",
         [typeof(GroupTool)] = "rehearsalRoom",
-        [typeof(ActKind)] = "dance speech music show point",
         [typeof(CalendarEntryAddOnKind)] =
             "attendance participatingGroups poll signUpList daySchedule",
         [typeof(RunningOrderRuleKind)] =
             "first last firstHalf secondHalf early late before after apart kindSpread",
         [typeof(RuleStrength)] = "must prefer",
         [typeof(FindingKind)] =
-            "noChangeover tightChangeover mustRuleBroken preferRuleMissed sameKindAdjacent "
+            "noChangeover tightChangeover mustRuleBroken preferRuleMissed "
             + "nobodyThere absences unplaced",
         [typeof(FindingSeverity)] = "conflict hint",
         [typeof(RunningOrderCostStep)] =
-            "noChangeover tightChangeover mustRules preferRules sameKind unplaced changeoverRoom",
+            "noChangeover tightChangeover mustRules preferRules unplaced changeoverRoom",
         [typeof(RunningOrderHoldKind)] = "pin block mustRule mustWish",
         [typeof(AnchorPlacement)] = "onTimeline cutAway musicMissing",
         [typeof(VideoPlacement)] = "onTimeline cutAway musicMissing unaligned",
@@ -123,7 +122,8 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "clubRecord announcement announcementSeen media newsPost websitePicture act "
             + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
-            + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp",
+            + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
+            + "actKind",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =

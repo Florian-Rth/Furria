@@ -17,8 +17,6 @@ internal sealed class PlanFacts
 
     public IReadOnlyList<ReviewRule> SpreadRules { get; }
 
-    public bool AreSpeechesSpreadByRule { get; }
-
     public PlanFacts(RunningOrderReviewInput input)
     {
         var placed = input
@@ -50,10 +48,9 @@ internal sealed class PlanFacts
         SpreadRules =
         [
             .. input.Rules.Where(rule =>
-                rule.Kind == RunningOrderRuleKind.KindSpread && rule.ActKind is not null
+                rule.Kind == RunningOrderRuleKind.KindSpread && rule.ActKindId is not null
             ),
         ];
-        AreSpeechesSpreadByRule = SpreadRules.Any(rule => rule.ActKind == ActKind.Speech);
         _rulesByTrigger = SubjectRules
             .SelectMany(rule => TriggersOf(rule).Select(trigger => (trigger, rule)))
             .GroupBy(pair => pair.trigger)

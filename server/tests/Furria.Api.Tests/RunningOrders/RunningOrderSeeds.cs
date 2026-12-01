@@ -13,6 +13,11 @@ internal static class RunningOrderSeeds
     internal const string Clara = "clara";
     internal const string Dora = "dora";
     internal const string DanceKind = "tanz";
+    internal const string Honour = "ehrung";
+    internal const string RetiredKind = "gastauftritt";
+    internal const string SpeechKind = "buettenrede";
+    internal const string SingingKind = "gesang";
+    internal const string Speakers = "redner";
     internal const string Garde = "garde";
     internal const string GardeAdmin = "gerd";
     internal const string Elferrat = "elferrat";
@@ -95,6 +100,25 @@ internal static class RunningOrderSeeds
                         );
                     arrangeClub?.Invoke(club);
                 });
+
+    internal static Action<SeedContextBuilder> PlannerWithOwnActKinds(DateOnly today) =>
+        builder =>
+        {
+            PlannerWithGala(today)(builder);
+            builder.Groups(groups =>
+                groups
+                    .AddActKind(Honour, "Ehrung")
+                    .AddActKind(RetiredKind, "Gastauftritt", archivedOn: today.AddDays(-10))
+            );
+        };
+
+    internal static void SpeakersOfTheirOwnKind(SeedContextBuilder builder) =>
+        builder.Groups(groups =>
+            groups
+                .AddGroupKind(SpeechKind, "Büttenrede")
+                .AddGroupKind(SingingKind, "Gesang")
+                .AddGroup(Speakers, "Redner", groupKindAlias: SpeechKind)
+        );
 
     internal static Action<SeedContextBuilder> PlannerWithGardeAdmin(DateOnly today) =>
         builder =>

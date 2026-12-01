@@ -12,7 +12,6 @@ public static class RunningOrderReview
         [
             .. ChangeoverFindingsOf(evening),
             .. RuleFindingsOf(evening, input.Rules),
-            .. SameKindFindingsOf(evening, input.Rules),
             .. CastFindingsOf(input.Lines),
             .. UnplacedFindingsOf(input.Lines),
         ];
@@ -112,39 +111,19 @@ public static class RunningOrderReview
         Evening evening,
         ReviewRule rule
     ) =>
-        rule.ActKind is { } actKind
-            ? AdjacentPairsOfKind(evening, actKind)
+        rule.ActKindId is { } actKindId
+            ? AdjacentPairsOfKind(evening, actKindId)
                 .Select(pair => BrokenRuleFinding([pair.First.Key, pair.Second.Key], rule))
             : [];
 
     [Pure]
-    private static IEnumerable<RunningOrderFinding> SameKindFindingsOf(
-        Evening evening,
-        IReadOnlyList<ReviewRule> rules
-    ) =>
-        rules.Any(rule =>
-            rule.Kind == RunningOrderRuleKind.KindSpread && rule.ActKind == ActKind.Speech
-        )
-            ? []
-            : AdjacentPairsOfKind(evening, ActKind.Speech)
-                .Select(pair => new RunningOrderFinding
-                {
-                    Kind = FindingKind.SameKindAdjacent,
-                    Severity = FindingSeverity.Hint,
-                    Lines = [pair.First.Key, pair.Second.Key],
-                    PersonIds = [],
-                    RuleId = null,
-                    ActWishId = null,
-                });
-
-    [Pure]
     private static IEnumerable<(ReviewLine First, ReviewLine Second)> AdjacentPairsOfKind(
         Evening evening,
-        ActKind actKind
+        int actKindId
     ) =>
         evening
             .Sequence.Zip(evening.Sequence.Skip(1))
-            .Where(pair => pair.First.ActKind == actKind && pair.Second.ActKind == actKind);
+            .Where(pair => pair.First.ActKindId == actKindId && pair.Second.ActKindId == actKindId);
 
     [Pure]
     private static IEnumerable<RunningOrderFinding> CastFindingsOf(IReadOnlyList<ReviewLine> lines)

@@ -8,11 +8,14 @@ public sealed class GroupSeedBuilder
     private static readonly DateOnly DefaultJoinedOn = new(2020, 11, 11);
 
     private readonly List<GroupKindIntent> _groupKinds = [];
+    private readonly List<ActKindIntent> _actKinds = [];
     private readonly List<GroupIntent> _groups = [];
     private readonly List<GroupMembershipIntent> _memberships = [];
     private readonly List<GroupAdminIntent> _admins = [];
 
     internal IReadOnlyList<GroupKindIntent> GroupKinds => _groupKinds;
+
+    internal IReadOnlyList<ActKindIntent> ActKinds => _actKinds;
 
     internal IReadOnlyList<GroupIntent> Groups => _groups;
 
@@ -28,6 +31,12 @@ public sealed class GroupSeedBuilder
     )
     {
         _groupKinds.Add(new GroupKindIntent(alias, name, archivedOn, tools ?? []));
+        return this;
+    }
+
+    public GroupSeedBuilder AddActKind(string alias, string name, DateOnly? archivedOn = null)
+    {
+        _actKinds.Add(new ActKindIntent(alias, name, archivedOn));
         return this;
     }
 
@@ -109,6 +118,8 @@ public sealed class GroupSeedBuilder
         DateOnly? ArchivedOn,
         IReadOnlyList<GroupTool> Tools
     );
+
+    internal sealed record ActKindIntent(string Alias, string Name, DateOnly? ArchivedOn);
 
     internal sealed record GroupIntent(
         string Alias,

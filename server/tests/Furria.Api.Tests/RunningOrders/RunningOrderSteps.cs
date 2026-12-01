@@ -13,7 +13,7 @@ internal static class RunningOrderSteps
         HttpClient client,
         string name,
         int? groupId = null,
-        ActKind? kind = null,
+        int? actKindId = null,
         IReadOnlyList<ActWishDataDto>? wishes = null,
         int? sessionYear = null,
         IReadOnlyList<int>? spotHolderIds = null
@@ -24,7 +24,7 @@ internal static class RunningOrderSteps
             {
                 Name = name,
                 GroupId = groupId,
-                Kind = kind,
+                ActKindId = actKindId,
                 SessionYear = sessionYear,
                 Wishes = wishes ?? [],
                 SpotHolderIds = spotHolderIds ?? [],
@@ -113,7 +113,7 @@ internal static class RunningOrderSteps
             Strength = strength,
             ActId = actId,
             OtherActId = otherActId,
-            ActKind = null,
+            ActKindId = null,
         };
 
     internal static ActWishDataDto Wish(RunningOrderRuleKind kind, RuleStrength strength) =>
