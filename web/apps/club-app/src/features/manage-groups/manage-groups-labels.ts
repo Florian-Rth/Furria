@@ -5,7 +5,7 @@ import { toGroupKindLabel } from '@/features/groups/groups-labels';
 import type { PersonRef } from '@/lib/api/schemas';
 import { toGroupMembersLabel } from '@/lib/group-sections';
 import { formatIsoDay } from '@/lib/membership-labels';
-import type { ManagedGroupKind, ManagedGroupSummary } from './schemas';
+import type { GroupTool, ManagedGroupKind, ManagedGroupSummary } from './schemas';
 
 const MANAGE_GROUPS_PATH = '/manage/groups';
 
@@ -178,6 +178,7 @@ export interface GroupKindEntry {
   archivedOn: string | null;
   isArchived: boolean;
   groupCount: number;
+  tools: GroupTool[];
 }
 
 const toGroupKindEntry = (kind: ManagedGroupKind): GroupKindEntry => ({
@@ -186,6 +187,7 @@ const toGroupKindEntry = (kind: ManagedGroupKind): GroupKindEntry => ({
   archivedOn: kind.archivedOn,
   isArchived: kind.archivedOn !== null,
   groupCount: kind.groupCount,
+  tools: kind.tools,
 });
 
 const runningFirstThenByName = (left: GroupKindEntry, right: GroupKindEntry): number => {

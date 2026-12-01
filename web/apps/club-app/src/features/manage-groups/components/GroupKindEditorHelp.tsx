@@ -20,6 +20,12 @@ export const GroupKindEditorHelp: FC<GroupKindEditorHelpProps> = ({ isEditing })
         <KkHelp.Text>{saving}</KkHelp.Text>
         <ScreenHelpShow spot={GROUPS_HELP_SPOTS.kindForm} />
       </KkHelp.Hint>
+      <KkHelp.Hint>
+        <KkHelp.Title>{GROUPS_HELP_COPY.kindTools.title}</KkHelp.Title>
+        <KkHelp.Text>{GROUPS_HELP_COPY.kindTools.text}</KkHelp.Text>
+        <KkHelp.Text>{GROUPS_HELP_COPY.kindTools.off}</KkHelp.Text>
+        <ScreenHelpShow spot={GROUPS_HELP_SPOTS.kindTools} />
+      </KkHelp.Hint>
     </ScreenHelp>
   );
 };

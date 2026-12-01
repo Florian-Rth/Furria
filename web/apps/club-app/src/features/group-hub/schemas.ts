@@ -67,6 +67,7 @@ export const GroupHubSchema = z.object({
   foundedYear: z.number().int().nullable(),
   tone: GroupToneSchema.nullable(),
   icon: ClubIconSchema.nullable(),
+  hasRehearsalRoom: z.boolean(),
   usualTrainingTimes: z.array(UsualTrainingTimeSchema),
   admins: z.array(GroupDetailAdminSchema),
   members: z.array(GroupDetailMemberSchema),

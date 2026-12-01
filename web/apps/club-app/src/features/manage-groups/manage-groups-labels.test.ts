@@ -7,6 +7,7 @@ const kind = (overrides: Partial<ManagedGroupKind>): ManagedGroupKind => ({
   name: 'Garde',
   archivedOn: null,
   groupCount: 2,
+  tools: [],
   ...overrides,
 });
 

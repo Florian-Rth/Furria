@@ -520,6 +520,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   audioPeaks: [],
   groupDances: [
     'act',
+    'group',
     'actChoreography',
     'actSteps',
     'actVideos',

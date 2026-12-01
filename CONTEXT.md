@@ -921,9 +921,9 @@ for its editors *Bearbeiten* and *Einstellungen*. It is reached from the group h
 dance of the relevant session, *Frühere Sessionen* below) and from the Start tile *Üben*, and is
 marked Beta. It is a **group tool**: only the acts of a group whose kind has it switched on have
 one (ruled 2026-12-01; before, every dance act had one); an ended session's Probenraum is
-read-only, practice still works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Tänze aller Gruppen
+read-only, practice still works (ruled 2026-11-27, Probenraum rework). Outside the group, whoever holds *Probenräume aller Gruppen
 bearbeiten* (`acts.edit_dances`) opens, creates and edits every group's Probenraum from its group
-hub (ruled 2026-11-29). *Üben* picks up where each member stopped, on every device (*ab Schritt n*;
+hub (ruled 2026-11-29; label renamed from *Tänze aller Gruppen bearbeiten* 2026-12-01). *Üben* picks up where each member stopped, on every device (*ab Schritt n*;
 built 2026-11-29). *Schritte* show every step in the Aufstellung it starts in, with the member's
 own way out of it — the walk into the next step and on which counts it lies (*du läufst*), or
 *du wechselst* when the next Aufstellung switches without a walk; the landing plays the start
@@ -949,8 +949,8 @@ evening cast, stand-in, evening copy (retired 2026-11-28)
 **Co-editor** (act):
 A member of the act's group whom a **group admin** has entrusted with one **act**'s training
 material — she edits it like the group admin does, but never the act's group. The
-group (the act's cast) sees the training material. Whoever holds *Tänze aller Gruppen bearbeiten*
-(`acts.edit_dances`) does with every group's dances what their group admin does — create, rename,
+group (the act's cast) sees the training material. Whoever holds *Probenräume aller Gruppen bearbeiten*
+(`acts.edit_dances`) does with the dances of every group with a Probenraum what their group admin does — create, rename,
 archive, edit the training material, appoint co-editors (ruled 2026-11-29: every right a
 relationship gives also exists as a permission, so the admin can do everything); planners open
 the act page too, but without it; anyone else is refused. Only a group member can be made a co-editor, and only while the act

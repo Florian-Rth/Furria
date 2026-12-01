@@ -1,7 +1,7 @@
 ---
 rfc: 0015
 title: Group kinds carry their groups' tools, and every group kind is an act kind
-status: in progress — phases 1–2 done, phase 3 next
+status: in progress — phases 1–3 done, phase 4 next
 github_issue: 112
 branch: feat/rfc-112-group-tools (on top of feat/rfc-110-formations-and-walks)
 created: 2026-12-01
@@ -164,13 +164,20 @@ Goal: the server gates every Probenraum surface on the tool.
 - [x] `hasRehearsalRoom` on group hub, catalogue acts, studio read model
 - [x] Studio fixtures seed a Probenraum kind; tests: tool off hides and keeps, on brings back, group moved
 
-### Phase 3 — Werkzeuge in the club app
+### Phase 3 — Werkzeuge in the club app ✅
 Goal: Florian switches the Probenraum per Gruppenart; no entry point without it.
-- [ ] Schemas + requests for `tools`; `GroupKindEditor` *Werkzeuge* switch rows; `GroupKindPage` row
-- [ ] Group hub panel (`toHubDancesAccess`), act pane/page links on `hasRehearsalRoom`; the
-  `groupDances` read also refreshes on `group` (a group moved to another kind)
-- [ ] Rollen copy *Probenräume aller Gruppen bearbeiten*; help sheets (Gruppenart, group hub)
-- [ ] Browser check on the dev DB (prod copy, never prod): Büttenrede hub without Probenraum, switch on/off round trip
+- [x] Schemas + requests for `tools`; `GroupKindEditor` *Werkzeuge* switch rows (off on create);
+  `GroupKindPage` row (*Probenraum* / *Keine*); the screenshot seed gives its kinds their tools
+- [x] Group hub panel (`toHubDancesAccess`) on `hasRehearsalRoom`; the `groupDances` read also
+  refreshes on `group` (a group moved to another kind), a kind's save marks kind, groups and acts.
+  The catalogue pane has no Probenraum link; the act pages 404 to *nicht gefunden* without the
+  tool and *Üben* is filtered by the server — no further entry point to gate
+- [x] Rollen copy *Probenräume aller Gruppen bearbeiten* (also CONTEXT.md); help sheets (Gruppenart
+  page + editor *Werkzeuge*; the group hub's Probenraum hint follows the panel; Sessionsauftritte
+  *Neuer Sessionsauftritt* line)
+- [x] Browser check on the dev DB (prod copy, never prod; migrated: Probenraum on Tanz only):
+  Büttenrede hub without Probenraum, switch on → hub shows the empty Probenraum with *Neu anlegen*,
+  switch off → gone; Tanz hub keeps it; phone light/dark
 
 ### Phase 4 — Act kinds become the club's list (backend)
 Goal: act kinds are records mirrored from group kinds plus own ones; acts take them by rule.

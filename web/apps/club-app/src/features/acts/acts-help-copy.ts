@@ -21,7 +21,7 @@ export const ACTS_HELP_COPY = {
   },
   create: {
     title: 'Neuer Sessionsauftritt',
-    text: 'Mit dem Plus oben legst du einen Sessionsauftritt an. Tänze einer Gruppe bekommen ihren Probenraum, sobald sie angelegt sind.',
+    text: 'Mit dem Plus oben legst du einen Sessionsauftritt an. Auftritte einer Gruppe, deren Gruppenart den Probenraum hat, bekommen ihn, sobald sie angelegt sind.',
     wishes:
       '„Muss“ ist ein fester Wunsch für den Platz im Ablauf, „Möglichst“ gilt, wenn es passt.',
   },

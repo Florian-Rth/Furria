@@ -8,6 +8,7 @@ import { GROUPS_HELP_SPOTS } from '../manage-groups-help-copy';
 import type { GroupKindEntry } from '../manage-groups-labels';
 import { toGroupKindEditorOrigin } from '../manage-groups-labels';
 import { GroupKindEditorHelp } from './GroupKindEditorHelp';
+import { GroupKindToolsField } from './GroupKindToolsField';
 
 const CREATE_TITLE = 'Gruppenart hinzufügen';
 const EDIT_TITLE = 'Gruppenart bearbeiten';
@@ -57,6 +58,7 @@ export const GroupKindEditor: FC<GroupKindEditorProps> = ({ entry }) => {
           inputRef={nameField.ref}
         />
       </KkFormSection>
+      <GroupKindToolsField tools={control.tools} onSwitch={control.switchTool} />
     </WriteScreen>
   );
 };

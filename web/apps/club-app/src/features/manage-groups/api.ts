@@ -85,7 +85,7 @@ export const useUpdateGroupKindMutation = (): UseMutationResult<
   useApiMutation({
     request: (input: UpdateGroupKindInput, accessToken) =>
       requestGroupKindUpdate(input.groupKindId, input.form, accessToken),
-    changes: ['groupKind'],
+    changes: ['groupKind', 'group', 'act'],
     notice: { success: (input) => toGroupKindSavedMessage(input.form.name) },
   });
 
