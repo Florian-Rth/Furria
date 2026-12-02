@@ -19,6 +19,7 @@ export interface UploadProgress {
   sent: number;
   total: number;
   share: number;
+  waiting: boolean;
 }
 
 export type UploadOutcome =
@@ -35,6 +36,7 @@ export interface UploadHandle {
 
 export interface TransportEvents {
   onProgress: (sent: number, total: number) => void;
+  onWaiting: (waiting: boolean) => void;
   onSuccess: (mediaItemId: number | null) => void;
   onError: (status: number | null) => void;
 }
@@ -107,12 +109,19 @@ export const uploadVia = (transport: UploadTransport, upload: MediaUpload): Uplo
       settle(outcome);
     }
   };
+  let latest: UploadProgress = { sent: 0, total: upload.file.size, share: 0, waiting: false };
+  const announce = (progress: UploadProgress): void => {
+    latest = progress;
+    for (const listener of listeners) {
+      listener(progress);
+    }
+  };
   const run = transport(upload.file, metadataOf(upload), {
     onProgress: (sent, total) => {
-      const progress = { sent, total, share: total === 0 ? 0 : sent / total };
-      for (const listener of listeners) {
-        listener(progress);
-      }
+      announce({ sent, total, share: total === 0 ? 0 : sent / total, waiting: false });
+    },
+    onWaiting: (waiting) => {
+      announce({ ...latest, waiting });
     },
     onSuccess: (mediaItemId) => {
       finish({ kind: 'sent', mediaItemId });

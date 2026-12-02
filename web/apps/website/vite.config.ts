@@ -1,3 +1,4 @@
+import { Agent } from 'node:http';
 import { fileURLToPath, URL } from 'node:url';
 import babel from '@rolldown/plugin-babel';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
@@ -7,6 +8,7 @@ import { prerenderedPagesPlugin } from './vite/prerendered-pages-plugin';
 import { websitePictureHeadPlugin } from './vite/website-picture-head-plugin';
 
 const API_PROXY_TARGET = process.env.FURRIA_API_PROXY ?? 'http://localhost:5100';
+const API_PROXY_AGENT = new Agent({ keepAlive: true });
 
 export default defineConfig({
   plugins: [
@@ -40,6 +42,7 @@ export default defineConfig({
       '/api': {
         target: API_PROXY_TARGET,
         changeOrigin: true,
+        agent: API_PROXY_AGENT,
       },
     },
   },
