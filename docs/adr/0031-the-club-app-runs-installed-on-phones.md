@@ -41,16 +41,35 @@ there shows the install page (`features/app-install`) instead of the app.**
 - **Browser mode for testing:** `?pwa=false` (also `off`/`0`) or tapping the app tile on the
   install page 11 times quickly stores `furria.browser-mode` in `localStorage`; a gold corner tag
   marks it and ends it, as does `?pwa=true`. The param is stripped from the URL on boot.
-- **Service worker (`vite-plugin-pwa`, generateSW):** precaches the built shell only; `/api/` and
-  `/.well-known/` stay network-only. A new build takes over at once (`skipWaiting` +
-  `clientsClaim`) and reloads every open window — `app-update-worker.js` navigates them, so even an
-  old build that never learned the new rule moves on without a tap; an installed app can never stay
-  stuck on an old build. The app checks hourly, whenever it comes back to the foreground (a resumed
-  app never navigates, so the browser's own check on start doesn't run) and on the account-failure
-  retry. API responses read club icons leniently: an icon the build doesn't know reads as no icon.
-  nginx serves `sw.js`, `push-worker.js` (Web Push, ADR-0036), `app-update-worker.js`,
-  `workbox-*.js`, `manifest.webmanifest` and `index.html` with `no-cache`. The native build (`--mode native`)
-  disables the plugin.
+- **Service worker (`vite-plugin-pwa`, generateSW):** precaches the built app; `/api/` and
+  `/.well-known/` stay network-only, `config.js` is served stale-while-revalidate so a stalled
+  network can't hold the start. A new build takes over at once (`skipWaiting` + `clientsClaim`) and
+  every open window reloads into it, two ways: `app-update-worker.js` navigates every window from
+  the worker during `activate`, and the page reloads itself once its new controller is `activated`
+  (`public/app-update-boot.js`) — so a page whose script is dead, or an old build that never
+  learned the rule, moves on without a tap; an installed app can never stay stuck on an old build.
+  The order is fixed on purpose: the worker never awaits its navigations inside `activate` (a
+  navigation waits for activation, so awaiting it hangs the window until the browser's event
+  timeout), and the page never reloads at `controllerchange` (WebKit fails a worker navigation of a
+  window that is already reloading, and the window stays on the old build).
+- **Update checks don't depend on the app's own code:** `app-update-boot.js` is a plain script in
+  `index.html`, ahead of the bundle. It checks on start, whenever the app comes back to the
+  foreground (a resumed app never navigates, so the browser's own check on start doesn't run), when
+  the connection returns, hourly, and when a chunk fails to load (`vite:preloadError`). The app also
+  checks the moment an API answer doesn't match its schemas (the clearest sign the build is older
+  than the server) and on every failure retry.
+- **Updates move only what changed:** chunks import each other through an import map
+  (`build.chunkImportMap`), so one change no longer re-hashes every chunk that imports it — the
+  service worker installs a release by fetching the changed chunks and `index.html`, not the whole
+  app (one string change: 2 files instead of ~330, and Workbox fetches them one by one). The import
+  map sits inline in `index.html`; the club-app image adds its CSP hash to `script-src` at build
+  (`deploy/allow-import-map.mjs`, failing the build when it can't), and the precached `index.html`
+  keeps the header it came with. Static files ship gzip-precompressed (`gzip_static`); hashed
+  chunks under `/assets/` are `immutable` and a missing one answers 404, never `index.html`. nginx
+  serves `sw.js`, the `*-worker.js` scripts (Web Push: `push-worker.js`, ADR-0036), the `*-boot.js`
+  scripts, `workbox-*.js`, `manifest.webmanifest` and `index.html` with `no-cache`. API responses
+  read club icons leniently: an icon the build doesn't know reads as no icon. The native build
+  (`--mode native`) disables the plugin.
 - **Old builds meet a new API:** until it reloads, the build in the field runs against the
   released API. A release keeps everything that build needs to open — `/auth/me`, `/start` and
   the shell's reads — and the reads of screens the release doesn't rework parseable by it: a field

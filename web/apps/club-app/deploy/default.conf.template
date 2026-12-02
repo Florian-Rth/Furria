@@ -23,10 +23,34 @@ server {
     }
 
     # The installed app checks these on every start; a cached copy would pin members to an old build.
-    location ~ ^/(sw\.js|push-worker\.js|app-update-worker\.js|workbox-[^/]+\.js|manifest\.webmanifest|index\.html)$ {
+    location ~ ^/(sw\.js|[a-z-]+-worker\.js|[a-z-]+-boot\.js|workbox-[^/]+\.js|manifest\.webmanifest|index\.html)$ {
         include /etc/nginx/snippets/security-headers.conf;
         add_header Cache-Control "no-cache";
+        gzip_static on;
+        gzip_vary on;
         try_files $uri =404;
+    }
+
+    # Built chunks carry their content hash in the name, so they never change. A chunk an old build
+    # still asks for after a release answers 404, never index.html.
+    location ^~ /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        gzip_static on;
+        gzip_vary on;
+        try_files $uri =404;
+
+        # nginx's mime.types knows no .mjs; the time-stretch worklet (signalsmith-stretch) ships as
+        # one and audioWorklet.addModule refuses anything but a JavaScript type.
+        location ~ \.mjs$ {
+            types { }
+            default_type application/javascript;
+            include /etc/nginx/snippets/security-headers.conf;
+            add_header Cache-Control "public, max-age=31536000, immutable";
+            gzip_static on;
+            gzip_vary on;
+            try_files $uri =404;
+        }
     }
 
     location = /.well-known/assetlinks.json {
@@ -102,14 +126,6 @@ server {
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_buffering off;
         proxy_http_version 1.1;
-    }
-
-    # nginx's mime.types knows no .mjs; the time-stretch worklet (signalsmith-stretch) ships as one
-    # and audioWorklet.addModule refuses anything but a JavaScript type.
-    location ~ \.mjs$ {
-        types { }
-        default_type application/javascript;
-        try_files $uri =404;
     }
 
     location / {

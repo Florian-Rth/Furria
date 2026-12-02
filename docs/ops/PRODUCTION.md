@@ -42,7 +42,8 @@ internal network. The edge is not in this repo. It must:
 
 The app nginx adds HSTS (`includeSubDomains`, no `preload`), the CSP and the other security
 headers itself; the edge must not override them. Neither nginx compresses API answers: the
-app nginx passes `Accept-Encoding` to the API untouched and leaves `gzip` off. The club-app
+app nginx passes `Accept-Encoding` to the API untouched and leaves `gzip` off for `/api/`. The
+club-app image serves its own static files gzip-precompressed (`gzip_static`, ADR-0031). The club-app
 nginx streams the upload route and the media/ZIP routes the same way, so a chunk is limited and
 streamed at both hops.
 
