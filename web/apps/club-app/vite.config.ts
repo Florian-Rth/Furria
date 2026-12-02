@@ -74,6 +74,11 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: PRECACHE_FILE_LIMIT_BYTES,
         runtimeCaching: [
           {
+            urlPattern: ({ url }) => url.pathname === '/config.js',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'runtime-config' },
+          },
+          {
             urlPattern: ({ url }) =>
               /^\/api\/media\/\d+\/(small|medium|large|poster)$/.test(url.pathname) &&
               !url.searchParams.has('download'),
@@ -101,6 +106,7 @@ export default defineConfig(({ mode }) => ({
     }),
   ],
   build: {
+    chunkImportMap: true,
     rolldownOptions: {
       output: { strictExecutionOrder: true },
     },

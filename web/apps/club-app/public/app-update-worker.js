@@ -1,12 +1,14 @@
 (() => {
   let replacesWorker = false;
 
-  const reloadWindow = (client) =>
-    typeof client.navigate === 'function' ? client.navigate(client.url).catch(() => null) : null;
+  const reloadWindow = (client) => {
+    if (typeof client.navigate === 'function') {
+      client.navigate(client.url).catch(() => null);
+    }
+  };
 
-  const reloadWindows = async () => {
-    const windows = await self.clients.matchAll({ type: 'window' });
-    await Promise.all(windows.map(reloadWindow));
+  const reloadWindows = (windows) => {
+    windows.forEach(reloadWindow);
   };
 
   self.addEventListener('install', () => {
@@ -15,7 +17,12 @@
 
   self.addEventListener('activate', (event) => {
     if (replacesWorker) {
-      event.waitUntil(self.clients.claim().then(reloadWindows));
+      event.waitUntil(
+        self.clients
+          .claim()
+          .then(() => self.clients.matchAll({ type: 'window' }))
+          .then(reloadWindows),
+      );
     }
   });
 })();
