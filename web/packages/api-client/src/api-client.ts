@@ -186,7 +186,7 @@ const toRequestInit = (
 
 const sendThroughFetch = (url: string, init: RequestInit): Promise<Response> => fetch(url, init);
 
-const reportToConsole = (mismatch: ResponseMismatch): void => {
+export const reportMismatchToConsole = (mismatch: ResponseMismatch): void => {
   console.error(
     `The API answered ${mismatch.method} ${mismatch.path} in an unknown shape.`,
     mismatch.issues,
@@ -197,7 +197,7 @@ export const createApiClient = ({
   readBaseUrl,
   timeoutMs,
   send = sendThroughFetch,
-  reportMismatch = reportToConsole,
+  reportMismatch = reportMismatchToConsole,
 }: ApiClientConfig): ApiClient => {
   const apiUrlOf = (path: string): string => buildApiUrl(readBaseUrl(), path);
 

@@ -10,7 +10,12 @@ export type {
   ResponseMismatch,
   TakenLines,
 } from './api-client';
-export { buildApiUrl, createApiClient, takeLines } from './api-client';
+export {
+  buildApiUrl,
+  createApiClient,
+  reportMismatchToConsole,
+  takeLines,
+} from './api-client';
 export type {
   ApiFailure,
   ApiFailureKind,

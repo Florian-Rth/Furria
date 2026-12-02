@@ -1,5 +1,5 @@
 import type { FC, PropsWithChildren } from 'react';
-import { checkForAppUpdate } from '@/features/app-install/app-update-store';
+import { checkForAppUpdate } from '@/lib/app-update';
 import { useMeQuery } from '../api';
 import { toMeErrorMessage } from '../session-messages';
 import { MeFailure } from './MeFailure';

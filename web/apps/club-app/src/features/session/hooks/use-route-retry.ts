@@ -1,5 +1,6 @@
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
+import { checkForAppUpdate } from '@/lib/app-update';
 
 interface RouteRetry {
   retry: () => void;
@@ -11,6 +12,7 @@ export const useRouteRetry = (reset: () => void): RouteRetry => {
   const [isRetrying, setIsRetrying] = useState(false);
 
   const retry = (): void => {
+    checkForAppUpdate();
     setIsRetrying(true);
     reset();
     void router.invalidate().finally(() => {
