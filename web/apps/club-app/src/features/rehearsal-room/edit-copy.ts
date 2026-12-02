@@ -60,6 +60,7 @@ export const beatTitleOf = (name: string): string => `Takt · ${name}`;
 export const START_HERE = 'Anfang hier';
 export const END_HERE = 'Ende hier';
 export const DONE = 'Fertig';
+export const CANCEL = 'Abbrechen';
 export const CROP_CANCEL = 'Zuschneiden abbrechen';
 export const CROP_PICTURE_LABEL = 'Schnitt des Songs';
 export const CROP_PANEL_LABEL = 'Schnitt an der Linie';
@@ -88,13 +89,17 @@ export const VIDEO_SOUND_ON = 'Videoton an';
 export const VIDEO_FITS = 'Passt';
 export const VIDEO_START_LABEL = 'Video ab';
 export const VIDEO_NUDGES_LABEL = 'Video fein verschieben';
-export const VIDEO_NOT_FOUND = 'Musik im Video nicht gefunden';
+export const VIDEO_NOT_FOUND = 'Musik nicht gefunden';
 export const VIDEO_NOT_FOUND_FACT = 'An der Linie anlegen und prüfen';
 export const VIDEO_DELETED = 'Video gelöscht';
 export const VIDEO_CHECKED = 'Video geprüft';
 export const VIDEO_MOVED = 'Video verschoben';
 export const VIDEO_UPLOAD_LABEL = 'Video wird hochgeladen';
 export const VIDEO_UPLOAD_DISMISS = 'Fehlgeschlagenes Hochladen ausblenden';
+export const VIDEO_ALIGNING = 'Video wird an der Musik ausgerichtet …';
+export const VIDEO_FAILED_DISMISS = 'Hinweis ausblenden';
+export const VIDEO_UPLOAD_RESUME = 'Fortsetzen';
+export const VIDEO_UPLOAD_RESUME_LABEL = 'Hochladen fortsetzen';
 export const VIDEOS_TITLE = 'Videos';
 export const VIDEOS_OPEN_LABEL = 'Alle Videos';
 export const NO_VIDEOS = 'Noch keine Videos';
@@ -554,9 +559,14 @@ const VIDEO_DATE = new Intl.DateTimeFormat('de-DE', {
   month: '2-digit',
   timeZone: 'Europe/Berlin',
 });
+const VIDEO_TIME = new Intl.DateTimeFormat('de-DE', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Berlin',
+});
 
 export const videoTitleOf = (name: string | null, filmedAt: string): string =>
-  name ?? `Video ${VIDEO_DATE.format(new Date(filmedAt))}`;
+  name ?? `Video ${VIDEO_DATE.format(new Date(filmedAt))} ${VIDEO_TIME.format(new Date(filmedAt))}`;
 
 export const videoStepsTextOf = (numbers: readonly number[]): string | null => {
   const first = numbers[0];
@@ -585,7 +595,7 @@ export const VIDEO_PLACE_TEXT: Record<Exclude<VideoPlaceState, 'placed'>, string
   noMusic: NO_MUSIC,
   cutAway: 'Musik dazu weggeschnitten',
   musicMissing: 'Song dazu entfernt',
-  aligning: 'Wird angelegt …',
+  aligning: 'Wird an der Musik ausgerichtet …',
   notFound: VIDEO_NOT_FOUND,
 };
 
@@ -601,8 +611,31 @@ export const videoCheckLabelOf = (title: string): string => `${title} an der Lin
 
 export const videoDeleteLabelOf = (title: string): string => `${title} löschen`;
 
-export const videoUploadTextOf = (count: number, meta: string): string =>
-  count === 1 ? `Video · ${meta}` : `${count} Videos · ${meta}`;
+export const videoUploadTextOf = (count: number, meta: string, failed: boolean): string => {
+  if (failed) {
+    return count === 1 ? `Video · ${meta}` : `${count} Videos · ${meta}`;
+  }
+
+  return count === 1
+    ? `Video wird hochgeladen · ${meta}`
+    : `${count} Videos werden hochgeladen · ${meta}`;
+};
+
+export const placedVideoTextOf = (text: string, fact: string | null): string =>
+  fact === null ? text : `${text} · ${fact}`;
+
+export const UPLOAD_WAITING = 'wartet auf Verbindung';
+
+export const uploadStateTextOf = (meta: string, waiting: boolean): string =>
+  waiting ? `${meta} · ${UPLOAD_WAITING}` : meta;
+
+export const videoPreparingTextOf = (count: number): string =>
+  count === 1 ? 'Video wird vorbereitet …' : `${count} Videos werden vorbereitet …`;
+
+export const videoFailedTextOf = (count: number): string =>
+  count === 1
+    ? 'Video ließ sich nicht vorbereiten'
+    : `${count} Videos ließen sich nicht vorbereiten`;
 
 export const UNDO_ACTION_TEXT: Record<UndoAction, string> = {
   undo: UNDO_TEXT,

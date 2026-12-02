@@ -2,6 +2,7 @@ import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
 import {
   APPEND_AS_NEW,
+  CANCEL,
   EDITOR_TOOLS_LABEL,
   onlyThisOf,
   REPLACE_CANCEL,
@@ -49,15 +50,20 @@ export const RehearsalEditReplaceTools: FC<RehearsalEditReplaceToolsProps> = ({
     ) : null;
   const close =
     view.kind === 'applying' ? null : (
-      <KkRehearsalEditor.Close label={REPLACE_CANCEL} onPress={replacement.cancel} />
+      <KkRehearsalEditor.Leave
+        text={CANCEL}
+        label={REPLACE_CANCEL}
+        kind="cancel"
+        onPress={replacement.cancel}
+      />
     );
 
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
       <KkRehearsalEditor.Caption>
-        {close}
         <KkRehearsalEditor.Title text={title} number={target.number} />
         <KkRehearsalEditor.Fact text={fact} />
+        {close}
       </KkRehearsalEditor.Caption>
       {asking}
       {noMatch}

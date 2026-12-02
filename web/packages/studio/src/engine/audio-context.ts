@@ -16,7 +16,10 @@ declare global {
   }
 }
 
+const BROKEN_STATES: ReadonlySet<string> = new Set(['closed', 'interrupted']);
+
 let sharedContext: AudioContext | null = null;
+let staleContext: AudioContext | null = null;
 
 const preferPlaybackSession = (): void => {
   const session = navigator.audioSession;
@@ -33,4 +36,24 @@ export const sharedAudioContext = (): AudioContext => {
   }
 
   return sharedContext;
+};
+
+const renewedAudioContext = (): AudioContext => {
+  const replaced = sharedContext;
+  sharedContext = null;
+  if (replaced !== null && replaced.state !== 'closed') {
+    void replaced.close().catch(() => undefined);
+  }
+
+  return sharedAudioContext();
+};
+
+export const markAudioContextStale = (audio: AudioContext): void => {
+  staleContext = audio;
+};
+
+export const playableAudioContext = (): AudioContext => {
+  const audio = sharedAudioContext();
+
+  return audio === staleContext || BROKEN_STATES.has(audio.state) ? renewedAudioContext() : audio;
 };

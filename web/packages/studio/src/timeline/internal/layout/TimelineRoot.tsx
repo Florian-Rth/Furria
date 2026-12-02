@@ -10,6 +10,7 @@ interface TimelineRootProps extends PropsWithChildren {
   label: string;
   density: TimelineDensity;
   rows: KkTimelineRows;
+  videoRows: number;
   length: number;
   keys: ReactNode;
   overlay: ReactNode;
@@ -20,6 +21,7 @@ export const TimelineRoot: FC<TimelineRootProps> = ({
   label,
   density,
   rows,
+  videoRows,
   length,
   centre,
   keys,
@@ -35,6 +37,7 @@ export const TimelineRoot: FC<TimelineRootProps> = ({
         label={label}
         density={density}
         rows={rows}
+        videoRows={videoRows}
         work={work}
         keys={keys}
         overlay={overlay}

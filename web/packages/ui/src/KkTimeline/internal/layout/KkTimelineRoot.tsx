@@ -24,6 +24,7 @@ interface KkTimelineRootProps extends PropsWithChildren {
   label: string;
   density: KkTimelineDensity;
   rows: KkTimelineRows;
+  videoRows?: number;
   work: KkTimelineWork;
   keys: ReactNode;
   overlay: ReactNode;
@@ -33,12 +34,13 @@ export const KkTimelineRoot: FC<KkTimelineRootProps> = ({
   label,
   density,
   rows,
+  videoRows = 1,
   work,
   keys,
   overlay,
   children,
 }) => {
-  const rowVars = rowVarsOf(density, rows);
+  const rowVars = rowVarsOf(density, rows, videoRows);
   const hair = `${kkTokens.line.hair}px`;
   const workLeft =
     keys === null

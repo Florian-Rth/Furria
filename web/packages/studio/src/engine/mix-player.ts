@@ -1,6 +1,6 @@
 import type { CountMark, MusicSegment, TimelineRange } from '../models/music-timeline';
 import { musicLengthOf } from '../models/music-timeline';
-import { sharedAudioContext } from './audio-context';
+import { markAudioContextStale, playableAudioContext, sharedAudioContext } from './audio-context';
 import type { CountIn } from './count-in';
 import { countInAt, countInOf } from './count-in';
 import { studioMediaLoader } from './media-loader';
@@ -28,6 +28,7 @@ const CLICK_SILENT_GAIN = 0.0001;
 const CLICK_HERTZ = 1046;
 const ACCENT_CLICK_HERTZ = 1568;
 const STRAIGHT_RATE = 1;
+const STALLED_WATCHES = 5;
 
 export type MixLoadState = 'idle' | 'loading' | 'ready' | 'failed';
 
@@ -118,7 +119,10 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
   let watch: ReturnType<typeof setInterval> | null = null;
   let restingAt = 0;
   let stretch: TimeStretch | null = null;
+  let stretchFor: AudioContext | null = null;
   let stretching = false;
+  let clockSeen = Number.NaN;
+  let stillWatches = 0;
   let stopWatchingInterruptions: (() => void) | null = null;
   const owner = {};
   let current: MixPlayerState = {
@@ -169,6 +173,16 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
       clearInterval(watch);
       watch = null;
     }
+  };
+
+  const clockStalled = (audio: AudioContext): boolean => {
+    if (audio.currentTime !== clockSeen) {
+      clockSeen = audio.currentTime;
+      stillWatches = 0;
+      return false;
+    }
+    stillWatches += 1;
+    return stillWatches >= STALLED_WATCHES;
   };
 
   const engageStretch = (audio: AudioContext): void => {
@@ -263,6 +277,12 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
     const audio = sharedAudioContext();
     const last = runs.at(-1);
 
+    if (clockStalled(audio)) {
+      markAudioContextStale(audio);
+      pause();
+      return;
+    }
+
     if (last === undefined) {
       return;
     }
@@ -310,13 +330,34 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
     }
 
     restingAt = range.start;
+    clockSeen = Number.NaN;
+    stillWatches = 0;
     void audio.resume().catch(interrupt);
+    prepareStretch(audio);
     engageStretch(audio);
     const startAt = audio.currentTime + START_LATENCY_SECONDS + stretchLeadSeconds();
     scheduleRun(range.start, range.end, counted ? leadBefore(range.start, startAt) : startAt);
     watch = setInterval(keepGoing, WATCH_INTERVAL_MS);
     stopWatchingInterruptions = watchPlaybackInterruptions(audio, interrupt);
     publish({ playing: true });
+  };
+
+  const prepareStretch = (audio: AudioContext): void => {
+    if (stretchFor === audio) {
+      return;
+    }
+
+    stretchFor = audio;
+    stretch = null;
+    void timeStretchOf(audio).then((ready) => {
+      if (stretchFor !== audio) {
+        return;
+      }
+      stretch = ready;
+      if (ready !== null && current.playing && current.rate !== STRAIGHT_RATE) {
+        startFrom(position(), false);
+      }
+    });
   };
 
   return {
@@ -326,12 +367,7 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
       }
 
       publish({ load: 'loading' });
-      void timeStretchOf(sharedAudioContext()).then((ready) => {
-        stretch = ready;
-        if (ready !== null && current.playing && current.rate !== STRAIGHT_RATE) {
-          startFrom(position(), false);
-        }
-      });
+      prepareStretch(sharedAudioContext());
       try {
         await Promise.all(
           segments
@@ -352,6 +388,7 @@ export const createMixPlayer = (segments: readonly MusicSegment[]): MixPlayer =>
       if (current.load !== 'ready' || current.playing) {
         return;
       }
+      playableAudioContext();
       startFrom(restingAt >= length ? 0 : restingAt);
     },
     pause,

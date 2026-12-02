@@ -9,6 +9,7 @@ import {
   BEAT_MORE,
   BEAT_MORE_TITLE,
   COUNT_CLICK,
+  DONE,
   EDITOR_TOOLS_LABEL,
   TEMPO_HERE,
 } from '../edit-copy';
@@ -43,9 +44,14 @@ export const RehearsalEditBeatTools: FC<RehearsalEditBeatToolsProps> = ({ beat }
     <>
       <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
         <KkRehearsalEditor.Caption>
-          <KkRehearsalEditor.Close label={BEAT_CLOSE} onPress={beat.close} />
           <KkRehearsalEditor.Title text={beat.title} />
           <KkRehearsalEditor.Fact text={beat.fact} />
+          <KkRehearsalEditor.Leave
+            text={DONE}
+            label={BEAT_CLOSE}
+            kind="done"
+            onPress={beat.close}
+          />
         </KkRehearsalEditor.Caption>
         <KkRehearsalEditor.Row>
           <KkRehearsalEditor.Tile

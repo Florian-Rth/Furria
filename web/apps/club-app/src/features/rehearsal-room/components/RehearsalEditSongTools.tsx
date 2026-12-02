@@ -4,6 +4,7 @@ import { useEditor } from '../edit-context';
 import {
   BEAT,
   CROP,
+  DONE,
   EDITOR_TOOLS_LABEL,
   SONG_MORE,
   SONG_MORE_TITLE,
@@ -59,9 +60,14 @@ export const RehearsalEditSongTools: FC<RehearsalEditSongToolsProps> = ({
     <>
       <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
         <KkRehearsalEditor.Caption>
-          <KkRehearsalEditor.Close label={UNSELECT_SONG} onPress={songs.unselect} />
           <KkRehearsalEditor.Title text={selected.name} number={selected.number} />
           <KkRehearsalEditor.Fact text={selected.meta} />
+          <KkRehearsalEditor.Leave
+            text={DONE}
+            label={UNSELECT_SONG}
+            kind="done"
+            onPress={songs.unselect}
+          />
         </KkRehearsalEditor.Caption>
         <KkRehearsalEditor.Row>
           <KkRehearsalEditor.Tile

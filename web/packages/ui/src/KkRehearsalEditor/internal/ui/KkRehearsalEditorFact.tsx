@@ -15,7 +15,8 @@ export const KkRehearsalEditorFact: FC<KkRehearsalEditorFactProps> = ({ text, to
     noWrap
     data-tone={tone}
     sx={(theme) => ({
-      flexShrink: 0,
+      flexShrink: 3,
+      minWidth: 0,
       maxWidth: '55%',
       fontWeight: 700,
       '&:not([data-tone="quiet"])': { fontWeight: 800 },

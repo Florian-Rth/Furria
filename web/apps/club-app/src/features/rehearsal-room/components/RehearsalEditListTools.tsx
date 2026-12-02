@@ -1,5 +1,6 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC, PropsWithChildren } from 'react';
+import { DONE } from '../edit-copy';
 
 interface RehearsalEditListToolsProps extends PropsWithChildren {
   title: string;
@@ -15,8 +16,8 @@ export const RehearsalEditListTools: FC<RehearsalEditListToolsProps> = ({
 }) => (
   <KkRehearsalEditor.Tools label={title}>
     <KkRehearsalEditor.Caption>
-      <KkRehearsalEditor.Close label={closeLabel} onPress={onClose} />
       <KkRehearsalEditor.Title text={title} />
+      <KkRehearsalEditor.Leave text={DONE} label={closeLabel} kind="done" onPress={onClose} />
     </KkRehearsalEditor.Caption>
     {children}
   </KkRehearsalEditor.Tools>

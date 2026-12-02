@@ -12,10 +12,12 @@ interface RehearsalEditVideoLayerProps {
 
 export const RehearsalEditVideoLayer: FC<RehearsalEditVideoLayerProps> = ({ picture, place }) => {
   const { title, video } = useEditor();
+  const poster = picture.source?.poster ?? null;
 
   return (
     <KkRehearsalPractice.Layer place={place}>
       <KkVideo label={title} fit="fill">
+        <KkVideo.Backdrop poster={poster} mirrored={video.mirrored} />
         <KkVideo.Picture
           label={title}
           source={picture.source}

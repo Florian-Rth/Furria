@@ -39,11 +39,26 @@ const ROW_SIZES: Record<KkTimelineScale, Record<KkTimelineRowKind, string>> = {
 
 const ROW_KINDS: readonly KkTimelineRowKind[] = ['ruler', 'steps', 'videos'];
 
+const STACKED_VIDEO_ROW: Record<KkTimelineScale, string | null> = {
+  compact: null,
+  regular: '1.5rem',
+};
+
+const videoLaneOf = (scale: KkTimelineScale, videoRows: number): string => {
+  const stackedRow = STACKED_VIDEO_ROW[scale];
+
+  return stackedRow === null || videoRows <= 1
+    ? ROW_SIZES[scale].videos
+    : `calc(${videoRows} * ${stackedRow})`;
+};
+
 export const rowVarsOf = (
   density: KkTimelineDensity,
   rows: KkTimelineRows,
+  videoRows: number,
 ): Record<string, string> => {
-  const sizes = ROW_SIZES[scaleOf(density)];
+  const scale = scaleOf(density);
+  const sizes = { ...ROW_SIZES[scale], videos: videoLaneOf(scale, videoRows) };
 
   return Object.fromEntries(
     ROW_KINDS.map((kind) => [LANE_VARS[kind], rows[kind] ? sizes[kind] : '0rem']),

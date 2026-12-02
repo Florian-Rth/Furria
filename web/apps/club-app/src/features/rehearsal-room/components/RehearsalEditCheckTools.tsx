@@ -1,6 +1,7 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC, ReactElement } from 'react';
 import {
+  CANCEL,
   EDITOR_TOOLS_LABEL,
   VIDEO_CHECK_CANCEL,
   VIDEO_FITS,
@@ -10,7 +11,6 @@ import {
   VIDEO_SOUND_ON,
   VIDEO_START_LABEL,
   VIDEO_STARTS_HERE,
-  VIDEO_UNSURE,
 } from '../edit-copy';
 import type { VideoCheck, VideoCheckNudge } from '../hooks/use-video-check';
 
@@ -30,7 +30,6 @@ const nudgeOf = (nudge: VideoCheckNudge): ReactElement => (
 );
 
 export const RehearsalEditCheckTools: FC<RehearsalEditCheckToolsProps> = ({ check, onCancel }) => {
-  const unsure = check.unsure ? <KkRehearsalEditor.Fact text={VIDEO_UNSURE} tone="gold" /> : null;
   const sound = check.sound ? <KkRehearsalEditor.Fact text={VIDEO_SOUND_ON} tone="blue" /> : null;
   const earlier = check.earlier.map(nudgeOf);
   const later = check.later.map(nudgeOf);
@@ -38,11 +37,15 @@ export const RehearsalEditCheckTools: FC<RehearsalEditCheckToolsProps> = ({ chec
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
       <KkRehearsalEditor.Caption>
-        <KkRehearsalEditor.Close label={VIDEO_CHECK_CANCEL} onPress={onCancel} />
         <KkRehearsalEditor.Title text={check.title} />
-        <KkRehearsalEditor.Fact text={check.stepsText} />
-        {unsure}
+        <KkRehearsalEditor.Fact text={check.fact} tone={check.factTone} />
         {sound}
+        <KkRehearsalEditor.Leave
+          text={CANCEL}
+          label={VIDEO_CHECK_CANCEL}
+          kind="cancel"
+          onPress={onCancel}
+        />
       </KkRehearsalEditor.Caption>
       <KkRehearsalEditor.Nudges label={VIDEO_NUDGES_LABEL}>
         {earlier}

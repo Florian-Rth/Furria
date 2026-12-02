@@ -26,7 +26,7 @@ export const KkRehearsalEditorTitle: FC<KkRehearsalEditorTitleProps> = ({
       component="span"
       variant="subtitle2"
       noWrap
-      sx={{ flex: 1, minWidth: 0, fontWeight: 800 }}
+      sx={{ flex: '1 1 auto', minWidth: 0, fontWeight: 800 }}
     >
       {lead}
       {text}

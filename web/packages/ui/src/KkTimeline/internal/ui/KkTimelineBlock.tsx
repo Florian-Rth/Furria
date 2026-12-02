@@ -9,7 +9,6 @@ import { CUT_LABEL, watchWholeLabel } from '../watch-whole-label';
 
 const INSET = '0.1875rem';
 const STACKED_INSET = '0.0625rem';
-const MOST_LABELLED_ROWS = 2;
 
 const palette = (theme: Theme) => (theme.vars ?? theme).palette;
 
@@ -41,7 +40,6 @@ export const KkTimelineBlock: FC<KkTimelineBlockProps> = ({
     top: `calc(${percentOf(row / rows)} + ${inset})`,
     height: `calc(${percentOf(1 / rows)} - 2 * ${inset})`,
   };
-  const labelDisplay = rows <= MOST_LABELLED_ROWS ? undefined : 'none';
 
   return (
     <ButtonBase
@@ -58,7 +56,7 @@ export const KkTimelineBlock: FC<KkTimelineBlockProps> = ({
         gap: 0.75,
         px: 0.75,
         overflow: 'clip',
-        containerType: 'inline-size',
+        containerType: 'size',
         borderRadius: `${kkTokens.radius.bar}px`,
         backgroundColor: `color-mix(in srgb, ${palette(theme).info.main} 16%, ${palette(theme).background.paper})`,
         color: palette(theme).text.primary,
@@ -84,8 +82,8 @@ export const KkTimelineBlock: FC<KkTimelineBlockProps> = ({
           typography: 'caption',
           fontWeight: 800,
           lineHeight: 1.1,
-          display: labelDisplay,
           '@container (max-width: 4.5rem)': { display: 'none' },
+          '@container (max-height: 0.875rem)': { display: 'none' },
         }}
       >
         {title}

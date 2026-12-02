@@ -13,15 +13,20 @@ export const RehearsalEditUploadTools: FC<RehearsalEditUploadToolsProps> = ({
   onDismiss,
 }) => {
   const close = caption.failed ? (
-    <KkRehearsalEditor.Close label={UPLOAD_DISMISS} onPress={onDismiss} />
+    <KkRehearsalEditor.Leave
+      text={UPLOAD_DISMISS}
+      label={UPLOAD_DISMISS}
+      kind="cancel"
+      onPress={onDismiss}
+    />
   ) : null;
 
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
       <KkRehearsalEditor.Caption>
-        {close}
         <KkRehearsalEditor.Title text={caption.title} number={null} />
         <KkRehearsalEditor.Fact text={caption.fact} />
+        {close}
       </KkRehearsalEditor.Caption>
     </KkRehearsalEditor.Tools>
   );

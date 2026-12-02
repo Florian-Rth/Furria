@@ -19,11 +19,13 @@ export const RehearsalEditCheckPicture: FC<RehearsalEditCheckPictureProps> = ({
   sound,
 }) => {
   const picture = useCheckPicture(video);
+  const poster = picture.source?.poster ?? null;
 
   return (
     <KkRehearsalEditor.Picture label={VIDEO_CHECK_PICTURE_LABEL}>
       <KkRehearsalPractice.Layer place="main">
         <KkVideo label={title} fit="fill">
+          <KkVideo.Backdrop poster={poster} mirrored={false} />
           <KkVideo.Picture
             label={title}
             source={picture.source}

@@ -32,6 +32,11 @@ import {
   newSongsTitleOf,
   REPLACING,
   songMetaTextOf,
+  uploadStateTextOf,
+  VIDEO_ALIGNING,
+  VIDEO_UPLOAD_RESUME,
+  videoFailedTextOf,
+  videoPreparingTextOf,
   videoTitleOf,
   videoUploadTextOf,
 } from './edit-copy';
@@ -262,6 +267,12 @@ export interface UploadsCaption {
   failed: boolean;
 }
 
+const isWaitingFor = (rows: readonly SongFileRow[]): boolean => rows.some((row) => row.waiting);
+
+const RESUMABLE_FAILURE = 'interrupted';
+
+export const isResumableRow = (row: SongFileRow): boolean => row.failure === RESUMABLE_FAILURE;
+
 export const uploadsCaptionOf = (rows: readonly SongFileRow[]): UploadsCaption | null => {
   if (rows.length === 0) {
     return null;
@@ -273,14 +284,20 @@ export const uploadsCaptionOf = (rows: readonly SongFileRow[]): UploadsCaption |
   const name = rows.length === 1 && single !== undefined ? `${single.name} · ` : '';
 
   const title = newSongsTitleOf(rows.length);
-  const fact = `${name}${uploadMetaOf(failedRow?.share ?? share, failedRow?.failure ?? null, 'song')}`;
+  const meta = uploadStateTextOf(
+    uploadMetaOf(failedRow?.share ?? share, failedRow?.failure ?? null, 'song'),
+    failedRow === null && isWaitingFor(rows),
+  );
+  const fact = `${name}${meta}`;
 
   return { title, fact, line: `${title} · ${fact}`, failed: failedRow !== null };
 };
 
 export interface UploadsChip {
   text: string;
+  share: number;
   failed: boolean;
+  resumable: boolean;
 }
 
 export const uploadsChipOf = (rows: readonly SongFileRow[]): UploadsChip | null => {
@@ -294,11 +311,155 @@ export const uploadsChipOf = (rows: readonly SongFileRow[]): UploadsChip | null 
   return {
     text: videoUploadTextOf(
       rows.length,
-      uploadMetaOf(failedRow?.share ?? share, failedRow?.failure ?? null, 'video'),
+      uploadStateTextOf(
+        uploadMetaOf(failedRow?.share ?? share, failedRow?.failure ?? null, 'video'),
+        failedRow === null && isWaitingFor(rows),
+      ),
+      failedRow !== null,
     ),
+    share,
     failed: failedRow !== null,
+    resumable: rows.some(isResumableRow),
   };
 };
+
+export type VideoIntakeStage = 'uploading' | 'preparing' | 'aligning' | 'placed' | 'failed';
+
+export type VideoIntakeProgress = number | 'unknown' | null;
+
+export interface VideoIntakeChip {
+  stage: VideoIntakeStage;
+  text: string;
+  progress: VideoIntakeProgress;
+  failed: boolean;
+  resumable: boolean;
+  videoIds: readonly number[];
+}
+
+export interface VideoIntake {
+  rows: readonly SongFileRow[];
+  addingMediaIds: readonly number[];
+  videos: readonly StudioVideo[];
+  sentMediaIds: readonly number[];
+  dismissedIds: readonly number[];
+  aligningId: number | null;
+  placed: string | null;
+}
+
+const uploadingChipOf = (rows: readonly SongFileRow[]): VideoIntakeChip[] => {
+  const chip = uploadsChipOf(rows);
+
+  return chip === null
+    ? []
+    : [
+        {
+          stage: 'uploading',
+          text: chip.resumable ? `${chip.text} · ${VIDEO_UPLOAD_RESUME}` : chip.text,
+          progress: chip.failed ? null : chip.share,
+          failed: chip.failed,
+          resumable: chip.resumable,
+          videoIds: [],
+        },
+      ];
+};
+
+const preparingChipOf = (
+  addingMediaIds: readonly number[],
+  videos: readonly StudioVideo[],
+): VideoIntakeChip[] => {
+  const unseen = addingMediaIds.filter(
+    (mediaItemId) => !videos.some((video) => video.mediaItemId === mediaItemId),
+  );
+  const count = unseen.length + videos.filter((video) => video.state === 'processing').length;
+
+  return count === 0
+    ? []
+    : [
+        {
+          stage: 'preparing',
+          text: videoPreparingTextOf(count),
+          progress: 'unknown',
+          failed: false,
+          resumable: false,
+          videoIds: [],
+        },
+      ];
+};
+
+const aligningChipOf = (
+  videos: readonly StudioVideo[],
+  aligningId: number | null,
+): VideoIntakeChip[] =>
+  videos.some((video) => video.videoId === aligningId && video.state === 'ready')
+    ? [
+        {
+          stage: 'aligning',
+          text: VIDEO_ALIGNING,
+          progress: 'unknown',
+          failed: false,
+          resumable: false,
+          videoIds: [],
+        },
+      ]
+    : [];
+
+const placedChipOf = (placed: string | null): VideoIntakeChip[] =>
+  placed === null
+    ? []
+    : [
+        {
+          stage: 'placed',
+          text: placed,
+          progress: null,
+          failed: false,
+          resumable: false,
+          videoIds: [],
+        },
+      ];
+
+const failedChipOf = (
+  videos: readonly StudioVideo[],
+  sentMediaIds: readonly number[],
+  dismissedIds: readonly number[],
+): VideoIntakeChip[] => {
+  const videoIds = videos
+    .filter(
+      (video) =>
+        video.state === 'failed' &&
+        sentMediaIds.includes(video.mediaItemId) &&
+        !dismissedIds.includes(video.videoId),
+    )
+    .map((video) => video.videoId);
+
+  return videoIds.length === 0
+    ? []
+    : [
+        {
+          stage: 'failed',
+          text: videoFailedTextOf(videoIds.length),
+          progress: null,
+          failed: true,
+          resumable: false,
+          videoIds,
+        },
+      ];
+};
+
+export const videoIntakeChipsOf = ({
+  rows,
+  addingMediaIds,
+  videos,
+  sentMediaIds,
+  dismissedIds,
+  aligningId,
+  placed,
+}: VideoIntake): VideoIntakeChip[] => [
+  ...uploadingChipOf(rows),
+  ...preparingChipOf(addingMediaIds, videos),
+  ...aligningChipOf(videos, aligningId),
+  ...placedChipOf(placed),
+  ...failedChipOf(videos, sentMediaIds, dismissedIds),
+];
 
 export const replacementFactOf = (view: ReplacementView): string => {
   switch (view.kind) {

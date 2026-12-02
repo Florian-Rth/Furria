@@ -3,7 +3,6 @@ import type { FC, PropsWithChildren } from 'react';
 
 export const KkRehearsalEditorOverlay: FC<PropsWithChildren> = ({ children }) => (
   <Stack
-    direction="row"
     role="status"
     sx={{
       position: 'absolute',
@@ -13,8 +12,7 @@ export const KkRehearsalEditorOverlay: FC<PropsWithChildren> = ({ children }) =>
       zIndex: 4,
       p: 1.25,
       gap: 0.75,
-      alignItems: 'flex-start',
-      justifyContent: 'flex-end',
+      alignItems: 'flex-end',
       pointerEvents: 'none',
       '& > *': { pointerEvents: 'auto' },
     }}

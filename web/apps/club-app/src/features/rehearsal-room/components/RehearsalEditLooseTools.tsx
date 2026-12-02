@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { useEditor } from '../edit-context';
 import {
   BRING_BACK,
+  DONE,
   EDITOR_TOOLS_LABEL,
   LOOSE_TITLE,
   ONE_BY_ONE,
@@ -40,9 +41,14 @@ export const RehearsalEditLooseTools: FC<RehearsalEditLooseToolsProps> = ({ loos
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
       <KkRehearsalEditor.Caption>
-        <KkRehearsalEditor.Close label={UNSELECT_LOOSE} onPress={loose.unselect} />
         <KkRehearsalEditor.Title text={caption.title} />
         {fact}
+        <KkRehearsalEditor.Leave
+          text={DONE}
+          label={UNSELECT_LOOSE}
+          kind="done"
+          onPress={loose.unselect}
+        />
       </KkRehearsalEditor.Caption>
       <KkRehearsalEditor.Row>
         <KkRehearsalEditor.Tile

@@ -5,6 +5,7 @@ import type {
 } from '@furria/ui/KkTimeline';
 import { KkTimeline } from '@furria/ui/KkTimeline';
 import type { FC } from 'react';
+import { stackedBlocksOf } from './block-rows';
 import { TimelineRoot } from './internal/layout/TimelineRoot';
 import { TimelinePlayheadTag } from './internal/ui/TimelinePlayheadTag';
 import { TimelineRuler } from './internal/ui/TimelineRuler';
@@ -28,6 +29,8 @@ const laneActionOf = (
   list: TimelineLaneList | null,
 ): KkTimelineLaneAction | null =>
   list === null ? null : { lane, label: list.label, onPress: list.onOpen };
+
+const IGNORE = (): void => undefined;
 
 interface StudioTimelineProps {
   label: string;
@@ -62,7 +65,10 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
     videos: videos !== null,
   };
   const times = ruler ? <TimelineRuler /> : null;
-  const videoRow = videos === null ? null : <TimelineVideosRow videos={videos} />;
+  const showAllVideos = videoList?.onOpen ?? IGNORE;
+  const videoRow =
+    videos === null ? null : <TimelineVideosRow videos={videos} onShowAll={showAllVideos} />;
+  const videoRows = videos === null ? 1 : stackedBlocksOf(videos.blocks).rows;
   const tag = playheadTag === null ? null : <TimelinePlayheadTag name={playheadTag.name} />;
   const laneActions = [laneActionOf('wave', songList), laneActionOf('videos', videoList)].filter(
     (action) => action !== null,
@@ -76,6 +82,7 @@ export const StudioTimeline: FC<StudioTimelineProps> = ({
       label={label}
       density={density}
       rows={rows}
+      videoRows={videoRows}
       length={length}
       centre={centre}
       overlay={tag}

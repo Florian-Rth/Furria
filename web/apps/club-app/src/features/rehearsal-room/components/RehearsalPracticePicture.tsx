@@ -32,6 +32,7 @@ export const RehearsalPracticePicture: FC<RehearsalPracticePictureProps> = ({
 }) => {
   const picture = usePracticePicture(video.hero);
   const frame = useFollowFrame(playback);
+  const poster = video.source?.poster ?? null;
   const swap = picture.plan.swappable ? (
     <KkRehearsalPractice.Swap label={picture.swapLabel} onSwap={picture.swap} />
   ) : null;
@@ -40,6 +41,7 @@ export const RehearsalPracticePicture: FC<RehearsalPracticePictureProps> = ({
     <KkRehearsalPractice.Picture label={PICTURE_LABEL} fullscreen={fullscreen}>
       <KkRehearsalPractice.Layer place={picture.plan.video}>
         <KkVideo label={title} fit="fill">
+          <KkVideo.Backdrop poster={poster} mirrored={video.mirrored} />
           <KkVideo.Picture
             label={title}
             source={video.source}

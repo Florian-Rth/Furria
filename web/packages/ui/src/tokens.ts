@@ -316,6 +316,8 @@ export const kkTokens = {
     textShadow: '0 4px 34px rgba(0,0,0,0.5)',
     scrimInk: '#14161A',
     filmScrim: 'rgba(12,13,16,0.72)',
+    videoBackdropFilter: 'blur(28px) brightness(0.5) saturate(1.4)',
+    videoBackdropScale: 1.2,
   },
   glass: {
     tintOpacity: 0.7,
