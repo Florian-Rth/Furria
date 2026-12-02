@@ -6,9 +6,12 @@ import type { UploadTransport } from './media-upload';
 import {
   failureStatusOf,
   isSameMetadata,
+  shouldRetryTus,
   TUS_CHUNK_BYTES,
   TUS_RETRY_DELAYS_MS,
 } from './tus-options';
+import type { TusStallGuard } from './tus-stall-guard';
+import { guardTusUpload } from './tus-stall-guard';
 
 const UPLOADS_PATH = '/api/media/uploads';
 const MEDIA_ITEM_HEADER = 'Media-Item-Id';
@@ -16,10 +19,12 @@ const MEDIA_ITEM_HEADER = 'Media-Item-Id';
 export const tusTransport: UploadTransport = (file, metadata, events) => {
   let mediaItemId: number | null = null;
   let isStopped = false;
+  let guard: TusStallGuard | null = null;
   const upload = new Upload(file, {
     endpoint: apiUrlOf(UPLOADS_PATH),
     chunkSize: TUS_CHUNK_BYTES,
     retryDelays: TUS_RETRY_DELAYS_MS,
+    onShouldRetry: shouldRetryTus,
     metadata,
     removeFingerprintOnSuccess: true,
     onBeforeRequest: async (request) => {
@@ -34,11 +39,16 @@ export const tusTransport: UploadTransport = (file, metadata, events) => {
         mediaItemId = announced;
       }
     },
-    onProgress: events.onProgress,
+    onProgress: (sent, total) => {
+      guard?.progressed(sent, total);
+      events.onProgress(sent, total);
+    },
     onSuccess: () => {
+      guard?.stop();
       events.onSuccess(mediaItemId);
     },
     onError: (error) => {
+      guard?.stop();
       events.onError(failureStatusOf(error));
     },
   });
@@ -50,6 +60,7 @@ export const tusTransport: UploadTransport = (file, metadata, events) => {
         upload.resumeFromPreviousUpload(resumable);
       }
       if (!isStopped) {
+        guard = guardTusUpload(upload, events.onWaiting);
         upload.start();
       }
     })
@@ -60,6 +71,7 @@ export const tusTransport: UploadTransport = (file, metadata, events) => {
   return {
     stop: (discard) => {
       isStopped = true;
+      guard?.stop();
       void upload.abort(discard);
     },
   };

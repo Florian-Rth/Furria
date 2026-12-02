@@ -15,7 +15,12 @@ export interface TimeStretch {
   forget: (owner: object) => void;
 }
 
-let sharedStretch: Promise<TimeStretch | null> | null = null;
+interface SharedStretch {
+  audio: AudioContext;
+  ready: Promise<TimeStretch | null>;
+}
+
+let sharedStretch: SharedStretch | null = null;
 
 const channelsOf = (
   slice: StretchSlice,
@@ -90,9 +95,20 @@ const createTimeStretch = async (audio: AudioContext): Promise<TimeStretch> => {
 };
 
 export const timeStretchOf = (audio: AudioContext): Promise<TimeStretch | null> => {
-  sharedStretch ??= createTimeStretch(audio).catch(() => {
-    sharedStretch = null;
-    return null;
-  });
-  return sharedStretch;
+  if (sharedStretch?.audio === audio) {
+    return sharedStretch.ready;
+  }
+
+  const created: SharedStretch = {
+    audio,
+    ready: createTimeStretch(audio).catch(() => {
+      if (sharedStretch === created) {
+        sharedStretch = null;
+      }
+      return null;
+    }),
+  };
+  sharedStretch = created;
+
+  return created.ready;
 };

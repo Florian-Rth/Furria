@@ -11,9 +11,19 @@ import {
 } from '../edit-copy';
 import { coveredStepNumbersOf, draftedVideoOf, lineStepsOf } from '../edit-view';
 import type { EditorScreen } from './use-editor-screen';
+import type { EditorRoutes } from './use-rehearsal-editor';
 
 const ID_SEPARATOR = ',';
 const UNPROCESSABLE_STATUS = 422;
+
+const isInAnotherTool = (routes: EditorRoutes): boolean =>
+  routes.cropSongId !== null ||
+  routes.beatSongId !== null ||
+  routes.tapsOpen ||
+  routes.swapStepId !== null ||
+  routes.checkVideoId !== null ||
+  routes.picture !== null ||
+  routes.historyOpen;
 
 export const useVideoPlacing = (screen: EditorScreen): void => {
   const { full, uploads, videoWrites, undo, routes, practice } = screen;
@@ -24,21 +34,28 @@ export const useVideoPlacing = (screen: EditorScreen): void => {
     .map((video) => video.videoId)
     .join(ID_SEPARATOR);
 
-  const offerCheck = (
+  const openCheck = (videoId: number, startSeconds: number | null): void => {
+    if (startSeconds !== null) {
+      practice.seekTo(Math.max(0, startSeconds));
+    }
+    routes.openCheck(videoId);
+  };
+  const checkNow = (
     videoId: number,
     startSeconds: number | null,
     text: string,
     fact: string | null,
   ): void => {
+    if (!isInAnotherTool(routes)) {
+      openCheck(videoId, startSeconds);
+      return;
+    }
     undo.offer({
       text,
       fact,
       action: 'check',
       run: async () => {
-        if (startSeconds !== null) {
-          practice.seekTo(Math.max(0, startSeconds));
-        }
-        routes.openCheck(videoId);
+        openCheck(videoId, startSeconds);
       },
     });
   };
@@ -55,11 +72,11 @@ export const useVideoPlacing = (screen: EditorScreen): void => {
 
   const align = useEffectEvent((videoId: number): void => {
     const video = full.videos.find((candidate) => candidate.videoId === videoId);
-    const announced = uploads.addedIds.includes(videoId);
+    const announced = video !== undefined && uploads.sentMediaIds.includes(video.mediaItemId);
     void videoWrites.align.mutateAsync(videoId).then(
       ({ startSeconds, needsCheck }: VideoAlignment) => {
         if (announced && video !== undefined) {
-          offerCheck(
+          checkNow(
             videoId,
             startSeconds,
             placedTextOf(video, startSeconds),
@@ -69,7 +86,7 @@ export const useVideoPlacing = (screen: EditorScreen): void => {
       },
       (error: Error) => {
         if (announced && apiStatusOf(error) === UNPROCESSABLE_STATUS) {
-          offerCheck(videoId, null, VIDEO_NOT_FOUND, VIDEO_NOT_FOUND_FACT);
+          checkNow(videoId, null, VIDEO_NOT_FOUND, VIDEO_NOT_FOUND_FACT);
         }
       },
     );

@@ -1,6 +1,6 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
-import { EDITOR_TOOLS_LABEL, SWAP, SWAP_CANCEL } from '../edit-copy';
+import { CANCEL, EDITOR_TOOLS_LABEL, SWAP, SWAP_CANCEL } from '../edit-copy';
 import type { StepSwapView } from '../hooks/use-step-swap';
 
 const IGNORE = (): void => undefined;
@@ -17,9 +17,14 @@ export const RehearsalEditSwapTools: FC<RehearsalEditSwapToolsProps> = ({ swap }
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
       <KkRehearsalEditor.Caption>
-        <KkRehearsalEditor.Close label={SWAP_CANCEL} onPress={swap.cancel} />
         <KkRehearsalEditor.Title text={swap.title} />
         {fact}
+        <KkRehearsalEditor.Leave
+          text={CANCEL}
+          label={SWAP_CANCEL}
+          kind="cancel"
+          onPress={swap.cancel}
+        />
       </KkRehearsalEditor.Caption>
       <KkRehearsalEditor.Row>
         <KkRehearsalEditor.Go icon="swap" text={SWAP} disabled={locked} onPress={press} />

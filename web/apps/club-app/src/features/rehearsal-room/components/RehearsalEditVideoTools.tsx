@@ -2,6 +2,7 @@ import type { StudioVideo } from '@furria/studio/studio-schemas';
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
 import {
+  DONE,
   EDITOR_TOOLS_LABEL,
   RENAME,
   VIDEO_CHECK,
@@ -33,10 +34,15 @@ export const RehearsalEditVideoTools: FC<RehearsalEditVideoToolsProps> = ({
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
       <KkRehearsalEditor.Caption>
-        <KkRehearsalEditor.Close label={VIDEO_UNSELECT} onPress={onUnselect} />
         <KkRehearsalEditor.Title text={tools.title} />
         <KkRehearsalEditor.Fact text={tools.stepsText} />
         {unsure}
+        <KkRehearsalEditor.Leave
+          text={DONE}
+          label={VIDEO_UNSELECT}
+          kind="done"
+          onPress={onUnselect}
+        />
       </KkRehearsalEditor.Caption>
       <KkRehearsalEditor.Row>
         <KkRehearsalEditor.Tile

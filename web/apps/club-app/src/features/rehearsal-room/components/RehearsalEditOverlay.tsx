@@ -1,21 +1,18 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
-import { useEditor } from '../edit-context';
-import { VIDEO_UPLOAD_DISMISS, VIDEO_UPLOAD_LABEL } from '../edit-copy';
-import { uploadsChipOf } from '../edit-view';
+import { useVideoIntake } from '../hooks/use-video-intake';
 
 export const RehearsalEditOverlay: FC = () => {
-  const { uploads } = useEditor();
-  const chip = uploadsChipOf(uploads.rows);
-  const uploading =
-    chip === null ? null : (
-      <KkRehearsalEditor.Upload
-        text={chip.text}
-        label={chip.failed ? VIDEO_UPLOAD_DISMISS : VIDEO_UPLOAD_LABEL}
-        failed={chip.failed}
-        onDismiss={uploads.dismiss}
-      />
-    );
+  const chips = useVideoIntake().map((chip) => (
+    <KkRehearsalEditor.Upload
+      key={chip.stage}
+      text={chip.text}
+      label={chip.label}
+      progress={chip.progress}
+      failed={chip.failed}
+      onDismiss={chip.dismiss}
+    />
+  ));
 
-  return <KkRehearsalEditor.Overlay>{uploading}</KkRehearsalEditor.Overlay>;
+  return <KkRehearsalEditor.Overlay>{chips}</KkRehearsalEditor.Overlay>;
 };

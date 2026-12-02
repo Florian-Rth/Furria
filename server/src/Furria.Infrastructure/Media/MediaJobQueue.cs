@@ -261,6 +261,9 @@ public sealed class MediaJobQueue
             && job.LeaseExpiresAt < now
             && job.Attempts >= MediaRetrySchedule.MaxAttempts
         );
+        if (!await abandoned.AnyAsync(ct))
+            return;
+
         var failed = await MarkFailedAsync(
             _dbContext.MediaItems.Where(item => abandoned.Any(job => job.MediaItemId == item.Id)),
             AbandonedReason,

@@ -3,6 +3,7 @@ using System.Text.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Auth;
 using Furria.Api.Endpoints.Groups;
+using Furria.Core.Media;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 
@@ -13,6 +14,7 @@ public sealed class GetChangesTests : IClassFixture<ApiTestFixture>
     private const string ChangesRoute = "api/changes";
     private const string AnnouncementSeen = "announcementSeen";
     private const string Group = "group";
+    private const string Media = "media";
 
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(15);
 
@@ -86,6 +88,33 @@ public sealed class GetChangesTests : IClassFixture<ApiTestFixture>
         await feed.UntilEverythingChangedAsync(ct);
     }
 
+    [Fact]
+    public async Task Should_StreamNoMediaChange_When_AWorkerFindsNoAbandonedJob()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                builder.Identity(identity =>
+                    identity
+                        .AddPerson("anna", "Anna", "Kaiser")
+                        .AddAccount("anna")
+                        .AddAccount("ben")
+                ),
+            ct
+        );
+        var writer = await ctx.Identity.ClientForAsync("anna", ct);
+        await using var feed = await FeedReader.OpenAsync(
+            await ctx.Identity.ClientForAsync("ben", ct),
+            ct
+        );
+        await _fixture.ChangeListenerListeningAsync(ct);
+
+        Assert.False(await _fixture.ClaimMediaJobAsync(MediaKind.Video, ct));
+        await MarkAnnouncementsSeenAsync(writer);
+
+        Assert.DoesNotContain(Media, await feed.ChangesUntilAsync(AnnouncementSeen, ct));
+    }
+
     private static async Task MarkAnnouncementsSeenAsync(HttpClient writer)
     {
         var response = await writer.PUTAsync<
@@ -132,6 +161,25 @@ public sealed class GetChangesTests : IClassFixture<ApiTestFixture>
                 ct
             );
 
+        public async Task<IReadOnlyList<string>> ChangesUntilAsync(
+            string change,
+            CancellationToken ct
+        )
+        {
+            var streamed = new List<string>();
+            await UntilAsync(
+                line =>
+                {
+                    var changes = ChangesOf(line);
+                    streamed.AddRange(changes);
+                    return changes.Contains(change);
+                },
+                $"a change of {change}",
+                ct
+            );
+            return streamed;
+        }
+
         public Task UntilEverythingChangedAsync(CancellationToken ct) =>
             UntilAsync(
                 line =>
@@ -175,5 +223,11 @@ public sealed class GetChangesTests : IClassFixture<ApiTestFixture>
         }
 
         private static string? KindOf(JsonElement line) => line.GetProperty("kind").GetString();
+
+        private static string[] ChangesOf(JsonElement line) =>
+            KindOf(line) == "changes"
+            && line.GetProperty("changes") is { ValueKind: JsonValueKind.Array } changes
+                ? [.. changes.EnumerateArray().Select(named => named.GetString() ?? "")]
+                : [];
     }
 }

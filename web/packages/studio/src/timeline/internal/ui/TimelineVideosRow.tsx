@@ -7,10 +7,11 @@ import { TimelineBlocks } from './TimelineBlocks';
 
 interface TimelineVideosRowProps {
   videos: TimelineVideosLayer;
+  onShowAll: () => void;
 }
 
-export const TimelineVideosRow: FC<TimelineVideosRowProps> = ({ videos }) => (
+export const TimelineVideosRow: FC<TimelineVideosRowProps> = ({ videos, onShowAll }) => (
   <KkTimeline.Row row="videos" lane={TIMELINE_LANE.videos} label={TIMELINE_ROW_LABELS.videos}>
-    <TimelineBlocks blocks={videos.blocks} />
+    <TimelineBlocks blocks={videos.blocks} onShowAll={onShowAll} />
   </KkTimeline.Row>
 );

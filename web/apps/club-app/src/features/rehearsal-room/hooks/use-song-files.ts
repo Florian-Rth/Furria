@@ -8,6 +8,7 @@ export interface SongFileRow {
   key: string;
   name: string;
   share: number;
+  waiting: boolean;
   failure: UploadFailure | null;
 }
 
@@ -24,8 +25,18 @@ export interface SongFiles {
   dismiss: () => void;
 }
 
-const sentIdsOf = (ids: readonly (number | null)[]): number[] =>
-  ids.filter((id): id is number => id !== null);
+interface PickedFile {
+  key: string;
+  file: File;
+}
+
+interface SentFile {
+  key: string;
+  mediaItemId: number;
+}
+
+const sentFilesOf = (sends: readonly (SentFile | null)[]): SentFile[] =>
+  sends.filter((sent): sent is SentFile => sent !== null);
 
 export const useSongFiles = (
   actId: number,
@@ -39,28 +50,42 @@ export const useSongFiles = (
   const change = (key: string, patch: Partial<SongFileRow>): void => {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
   };
-  const drop = (key: string): void => {
-    setRows((current) => current.filter((row) => row.key !== key));
+  const drop = (keys: readonly string[]): void => {
+    setRows((current) => current.filter((row) => !keys.includes(row.key)));
   };
-  const send = async (file: File): Promise<number | null> => {
+  const pickedOf = (file: File): PickedFile => {
     counter.current += 1;
-    const key = `${Date.now()}-${counter.current}`;
+
+    return { key: `${Date.now()}-${counter.current}`, file };
+  };
+  const send = async ({ key, file }: PickedFile): Promise<SentFile | null> => {
     const handle = startUpload({ file, owner: { kind: 'act', id: actId } });
-    setRows((current) => [
-      ...current,
-      { key, name: songNameOf(file.name), share: 0, failure: null },
-    ]);
     handle.progress((progress) => {
-      change(key, { share: progress.share });
+      change(key, { share: progress.share, waiting: progress.waiting });
     });
     const outcome = await handle.done;
     if (outcome.kind === 'failed') {
-      change(key, { failure: outcome.failure });
+      change(key, { failure: outcome.failure, waiting: false });
       return null;
     }
-    drop(key);
+    if (outcome.kind !== 'sent' || outcome.mediaItemId === null) {
+      drop([key]);
+      return null;
+    }
+    change(key, { share: 1, waiting: false });
 
-    return outcome.kind === 'sent' ? outcome.mediaItemId : null;
+    return { key, mediaItemId: outcome.mediaItemId };
+  };
+  const sendAll = (files: readonly PickedFile[]): void => {
+    void Promise.all(files.map(send))
+      .then((sends) => {
+        const sent = sentFilesOf(sends);
+        drop(sent.map((file) => file.key));
+        if (sent.length > 0) {
+          onSent(sent.map((file) => file.mediaItemId));
+        }
+      })
+      .catch(() => undefined);
   };
 
   return {
@@ -68,19 +93,22 @@ export const useSongFiles = (
       multiple,
       inputRef: setInput,
       onChosen: (event) => {
-        const files = [...(event.target.files ?? [])];
+        const files = [...(event.target.files ?? [])].map(pickedOf);
         event.target.value = '';
         if (files.length === 0) {
           return;
         }
-        void Promise.all(files.map(send))
-          .then((ids) => {
-            const sent = sentIdsOf(ids);
-            if (sent.length > 0) {
-              onSent(sent);
-            }
-          })
-          .catch(() => undefined);
+        setRows((current) => [
+          ...current,
+          ...files.map(({ key, file }) => ({
+            key,
+            name: songNameOf(file.name),
+            share: 0,
+            waiting: false,
+            failure: null,
+          })),
+        ]);
+        sendAll(files);
       },
     },
     open: () => {
@@ -88,7 +116,7 @@ export const useSongFiles = (
     },
     rows,
     dismiss: () => {
-      setRows((current) => current.filter((row) => row.failure === null));
+      drop(rows.filter((row) => row.failure !== null).map((row) => row.key));
     },
   };
 };

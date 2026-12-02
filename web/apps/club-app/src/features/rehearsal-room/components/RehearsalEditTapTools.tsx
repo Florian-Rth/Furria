@@ -1,6 +1,6 @@
 import { KkRehearsalEditor } from '@furria/ui/KkRehearsalEditor';
 import type { FC } from 'react';
-import { DONE, EDITOR_TOOLS_LABEL, STEP_ENDS_HERE, TAPS_CANCEL } from '../edit-copy';
+import { CANCEL, DONE, EDITOR_TOOLS_LABEL, STEP_ENDS_HERE, TAPS_CANCEL } from '../edit-copy';
 import type { StepTapsView } from '../hooks/use-step-taps';
 import { RehearsalEditBorderShift } from './RehearsalEditBorderShift';
 
@@ -14,9 +14,14 @@ export const RehearsalEditTapTools: FC<RehearsalEditTapToolsProps> = ({ taps }) 
   return (
     <KkRehearsalEditor.Tools label={EDITOR_TOOLS_LABEL}>
       <KkRehearsalEditor.Caption>
-        <KkRehearsalEditor.Close label={TAPS_CANCEL} onPress={taps.cancel} />
         <KkRehearsalEditor.Title text={taps.title} number={taps.number} />
         {fact}
+        <KkRehearsalEditor.Leave
+          text={CANCEL}
+          label={TAPS_CANCEL}
+          kind="cancel"
+          onPress={taps.cancel}
+        />
       </KkRehearsalEditor.Caption>
       <KkRehearsalEditor.Row>
         <RehearsalEditBorderShift shift={taps.shift} />

@@ -2,18 +2,20 @@ import { cutNudgeTextOf } from '@furria/studio/studio-copy';
 import { EARLIER_CUT_NUDGES, LATER_CUT_NUDGES } from '@furria/studio/studio-cuts';
 import type { StudioVideo } from '@furria/studio/studio-schemas';
 import { boundedVideoStartOf } from '@furria/studio/studio-videos';
+import type { KkRehearsalEditorTone } from '@furria/ui/KkRehearsalEditor';
 import { useState } from 'react';
 import { useEditor } from '../edit-context';
 import {
+  placedVideoMetaOf,
   VIDEO_CHECKED,
   VIDEO_MOVED,
-  VIDEO_NO_STEP,
+  VIDEO_PLACE_TEXT,
   videoNudgeLabelOf,
   videoStartTextOf,
   videoStepsTextOf,
   videoTitleOf,
 } from '../edit-copy';
-import { coveredStepNumbersOf, draftedVideoOf, lineStepsOf } from '../edit-view';
+import { coveredStepNumbersOf, draftedVideoOf, lineStepsOf, videoPlaceStateOf } from '../edit-view';
 import type { EditorStripVideos } from './use-editor-strip';
 
 const SAME_START_SECONDS = 0.0005;
@@ -27,8 +29,8 @@ export interface VideoCheckNudge {
 
 export interface VideoCheck {
   title: string;
-  stepsText: string;
-  unsure: boolean;
+  fact: string;
+  factTone: KkRehearsalEditorTone;
   draftVideo: StudioVideo;
   startText: string;
   earlier: readonly VideoCheckNudge[];
@@ -44,13 +46,18 @@ export interface VideoCheck {
 const KEEP_PICK = (): void => undefined;
 
 export const useVideoCheck = (video: StudioVideo, onLeave: () => void): VideoCheck => {
-  const { studio, playback, practice, edits } = useEditor();
+  const { full, studio, playback, practice, edits } = useEditor();
   const clamp = (start: number): number =>
     boundedVideoStartOf(start, video.durationSeconds ?? 0, playback.length);
   const [draft, setDraft] = useState(() => clamp(video.startSeconds ?? playback.player.position()));
   const [sound, setSound] = useState(false);
   const draftVideo = draftedVideoOf(video, { videoId: video.videoId, startSeconds: draft });
   const title = videoTitleOf(video.name, video.filmedAt);
+  const place = videoPlaceStateOf(video, full.songs.length > 0, false);
+  const stepsText = videoStepsTextOf(coveredStepNumbersOf(draftVideo, lineStepsOf(studio.steps)));
+  const fact =
+    place === 'placed' ? placedVideoMetaOf(stepsText, video.needsCheck) : VIDEO_PLACE_TEXT[place];
+  const factTone = place === 'placed' && !video.needsCheck ? 'quiet' : 'gold';
   const nudgeOf = (delta: number): VideoCheckNudge => ({
     key: String(delta),
     text: cutNudgeTextOf(delta),
@@ -62,10 +69,8 @@ export const useVideoCheck = (video: StudioVideo, onLeave: () => void): VideoChe
 
   return {
     title,
-    stepsText:
-      videoStepsTextOf(coveredStepNumbersOf(draftVideo, lineStepsOf(studio.steps))) ??
-      VIDEO_NO_STEP,
-    unsure: video.needsCheck,
+    fact,
+    factTone,
     draftVideo,
     startText: videoStartTextOf(draft),
     earlier: EARLIER_CUT_NUDGES.map(nudgeOf),

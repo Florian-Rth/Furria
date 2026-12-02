@@ -12,6 +12,7 @@ export const RehearsalStepVideo: FC<RehearsalStepVideoProps> = ({ video, title }
 
   return (
     <KkVideo label={label} fit="fill">
+      <KkVideo.Backdrop poster={video.poster} mirrored={false} />
       <KkVideo.Clip
         label={label}
         source={video.source}

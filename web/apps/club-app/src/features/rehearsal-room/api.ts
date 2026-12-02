@@ -16,11 +16,10 @@ import {
   requestSongRemoval,
   requestSongSettings,
   requestSongSplit,
-  requestVideoAdd,
   requestVideoAlignment,
   requestVideoPreference,
 } from '@/features/act-studio/requests';
-import type { AddedVideo, SplitSong } from '@/features/act-studio/schemas';
+import type { SplitSong } from '@/features/act-studio/schemas';
 import { throughStudioEditor } from '@/features/act-studio/studio-editor-store';
 import type { ActStudioResponse } from '@/features/acts/schemas';
 import { useApiMutation } from '@/lib/api/api-mutation';
@@ -446,7 +445,6 @@ export const useLooseStepWrites = (actId: number): LooseStepWrites => {
 };
 
 export interface VideoWrites {
-  add: UseMutationResult<AddedVideo, Error, number>;
   align: UseMutationResult<VideoAlignment, Error, number>;
   prefer: UseMutationResult<void, Error, number>;
   remove: UseMutationResult<VideoRemoval, Error, number>;
@@ -458,12 +456,6 @@ const VIDEO_CHANGES = ['actVideos'] as const;
 export const useVideoWrites = (actId: number): VideoWrites => {
   const key = ['actVideos', actId];
   const notice = useStudioWriteFailure(actId);
-  const add = useApiMutation({
-    request: (mediaItemId: number, accessToken) =>
-      throughStudioEditor(actId, () => requestVideoAdd(actId, mediaItemId, accessToken)),
-    changes: VIDEO_CHANGES,
-    notice,
-  });
   const align = useApiMutation({
     request: (videoId: number, accessToken) =>
       throughStudioEditor(actId, () => requestVideoAlignment(actId, videoId, accessToken)),
@@ -491,5 +483,5 @@ export const useVideoWrites = (actId: number): VideoWrites => {
     key,
   });
 
-  return { add, align, prefer, remove, restore };
+  return { align, prefer, remove, restore };
 };

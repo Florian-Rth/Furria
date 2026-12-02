@@ -4,9 +4,12 @@ import type { UploadTransport } from './media-upload';
 import {
   failureStatusOf,
   isSameMetadata,
+  shouldRetryTus,
   TUS_CHUNK_BYTES,
   TUS_RETRY_DELAYS_MS,
 } from './tus-options';
+import type { TusStallGuard } from './tus-stall-guard';
+import { guardTusUpload } from './tus-stall-guard';
 
 export interface TokenUploads {
   path: string;
@@ -17,18 +20,25 @@ export const tokenTusTransport =
   ({ path, header }: TokenUploads, token: string): UploadTransport =>
   (file, metadata, events) => {
     let isStopped = false;
+    let guard: TusStallGuard | null = null;
     const upload = new Upload(file, {
       endpoint: apiUrlOf(path),
       chunkSize: TUS_CHUNK_BYTES,
       retryDelays: TUS_RETRY_DELAYS_MS,
+      onShouldRetry: shouldRetryTus,
       metadata,
       headers: { [header]: token },
       removeFingerprintOnSuccess: true,
-      onProgress: events.onProgress,
+      onProgress: (sent, total) => {
+        guard?.progressed(sent, total);
+        events.onProgress(sent, total);
+      },
       onSuccess: () => {
+        guard?.stop();
         events.onSuccess(null);
       },
       onError: (error) => {
+        guard?.stop();
         events.onError(failureStatusOf(error));
       },
     });
@@ -42,6 +52,7 @@ export const tokenTusTransport =
           upload.resumeFromPreviousUpload(resumable);
         }
         if (!isStopped) {
+          guard = guardTusUpload(upload, events.onWaiting);
           upload.start();
         }
       })
@@ -52,6 +63,7 @@ export const tokenTusTransport =
     return {
       stop: (discard) => {
         isStopped = true;
+        guard?.stop();
         void upload.abort(discard);
       },
     };

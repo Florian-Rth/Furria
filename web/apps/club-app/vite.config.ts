@@ -1,3 +1,4 @@
+import { Agent } from 'node:http';
 import { fileURLToPath, URL } from 'node:url';
 import babel from '@rolldown/plugin-babel';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
@@ -6,6 +7,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const API_PROXY_TARGET = process.env.FURRIA_API_PROXY ?? 'http://localhost:5100';
+const API_PROXY_AGENT = new Agent({ keepAlive: true });
 
 const SCREEN_BACKGROUND = '#F1F2F4';
 const PRECACHE_FILE_LIMIT_BYTES = 6 * 1024 * 1024;
@@ -127,6 +129,7 @@ export default defineConfig(({ mode }) => ({
       '/api': {
         target: API_PROXY_TARGET,
         changeOrigin: true,
+        agent: API_PROXY_AGENT,
       },
     },
   },
