@@ -113,6 +113,86 @@ public sealed class PutEventTests : IClassFixture<ApiTestFixture>
         await ctx.Expected.Event(eventId).ToSellAt(festzelt).AssertAsync(ct);
     }
 
+    [Fact]
+    public async Task Should_MoveTheDressRehearsal_When_ItKeepsToItsKeyFacts()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+        var festzelt = ctx.Club.Venues.IdOf("festzelt");
+
+        var (response, _) = await EditAsync(ctx, "vera", DressRehearsalMoved(eventId, festzelt));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.CalendarEntry(eventId)
+            .ToHaveTitle("2. Generalprobe")
+            .CalendarEntry(eventId)
+            .ToHaveVenue(festzelt)
+            .CalendarEntry(eventId)
+            .ToHavePeriod(AtTheMovedGala, null)
+            .Event(eventId)
+            .ToBeDressRehearsal(true)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RefuseTicketsAndPublicFacts_When_TheDressRehearsalIsGivenThem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            DressRehearsalMoved(eventId, ctx.Club.Venues.IdOf("festzelt")) with
+            {
+                Teaser = NewTeaser,
+                DoorsOpenAt = DoorsOpenAt,
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        await ctx.Expected.Event(eventId).ToHaveTeaser("").AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RefuseAnEmptyTeaser_When_TheEventIsNoDressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = ctx.Club.Events.IdOf("first-gala");
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            Moved(eventId, ctx.Club.Venues.IdOf("festzelt"), PresaleStarted) with
+            {
+                Teaser = "",
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        await ctx.Expected.Event(eventId).ToHaveTeaser(Teaser).AssertAsync(ct);
+    }
+
+    private static PutEventRequest DressRehearsalMoved(int eventId, int venueId) =>
+        new()
+        {
+            EventId = eventId,
+            Title = "2. Generalprobe",
+            StartsAt = AtTheMovedGala,
+            DoorsOpenAt = null,
+            VenueId = venueId,
+            Teaser = "",
+            Description = null,
+            AgeHint = null,
+            PriceCents = null,
+            PresaleStartsAt = null,
+            PresaleVenueIds = [],
+        };
+
     private static PutEventRequest Moved(
         int eventId,
         int venueId,
@@ -190,6 +270,7 @@ public sealed class PutEventTests : IClassFixture<ApiTestFixture>
                                 ticketAvailability: TicketAvailability.SoldOut
                             )
                             .AddEventPresalePlace("first-gala", "festzelt")
+                            .AddDressRehearsal("dress-rehearsal", AtTheFirstGala, "baeckerei")
                             .AddCalendarEntry("club-meeting", "Vereinssitzung", AtTheMeeting)
                     ),
             ct

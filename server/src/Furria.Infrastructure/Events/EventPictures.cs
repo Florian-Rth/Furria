@@ -11,6 +11,7 @@ namespace Furria.Infrastructure.Events;
 public sealed class EventPictures
 {
     private const string UnknownEventMessage = "Diese Veranstaltung gibt es nicht.";
+    private const string DressRehearsalWithoutPictureMessage = "Eine Generalprobe hat kein Bild.";
     private const string UnknownGalleryPhotoMessage =
         "Dieses Foto liegt in keinem Album der Galerie.";
 
@@ -28,8 +29,14 @@ public sealed class EventPictures
         CancellationToken ct
     )
     {
-        if (!await _dbContext.Events.AnyAsync(row => row.CalendarEntryId == command.EventId, ct))
+        var isDressRehearsal = await _dbContext
+            .Events.Where(row => row.CalendarEntryId == command.EventId)
+            .Select(row => (bool?)row.IsDressRehearsal)
+            .SingleOrDefaultAsync(ct);
+        if (isDressRehearsal is null)
             return Result<int>.NotFound(UnknownEventMessage);
+        if (isDressRehearsal.Value)
+            return Result<int>.Conflict(DressRehearsalWithoutPictureMessage);
 
         var photo = await _dbContext
             .MediaItems.AsNoTracking()

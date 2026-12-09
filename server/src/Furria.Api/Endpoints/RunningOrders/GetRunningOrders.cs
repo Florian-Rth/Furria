@@ -36,6 +36,7 @@ public sealed class GetRunningOrders : EndpointWithoutRequest<GetRunningOrdersRe
             EventId = summary.EventId,
             Title = summary.Title,
             StartsAt = summary.StartsAt,
+            IsDressRehearsal = summary.IsDressRehearsal,
             ActIds = summary.ActIds,
         };
 }
@@ -52,6 +53,8 @@ public sealed record RunningOrderSummaryDto
     public required string Title { get; init; }
 
     public required DateTimeOffset StartsAt { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 
     public required IReadOnlyList<int> ActIds { get; init; }
 }

@@ -116,8 +116,6 @@ public sealed record PutEventRequest
 
 public sealed class PutEventValidator : Validator<PutEventRequest>
 {
-    private const string TitleMissingMessage = "Die Veranstaltung braucht einen Titel.";
-    private const string TeaserMissingMessage = "Die Veranstaltung braucht eine Kurzbeschreibung.";
     private const string UnknownVenueMessage = "Diesen Ort gibt es nicht im Verzeichnis.";
     private const string DoorsOpenAfterTheStartMessage =
         "Der Einlass liegt vor dem Beginn der Veranstaltung.";
@@ -128,14 +126,8 @@ public sealed class PutEventValidator : Validator<PutEventRequest>
     public PutEventValidator()
     {
         RuleFor(request => request.EventId).GreaterThan(0);
-        RuleFor(request => request.Title)
-            .NotEmpty()
-            .WithMessage(TitleMissingMessage)
-            .MaximumLength(EventLimits.TitleLength);
-        RuleFor(request => request.Teaser)
-            .NotEmpty()
-            .WithMessage(TeaserMissingMessage)
-            .MaximumLength(EventLimits.TeaserLength);
+        RuleFor(request => request.Title).MaximumLength(EventLimits.TitleLength);
+        RuleFor(request => request.Teaser).MaximumLength(EventLimits.TeaserLength);
         RuleFor(request => request.Description).MaximumLength(EventLimits.DescriptionLength);
         RuleFor(request => request.AgeHint).MaximumLength(EventLimits.AgeHintLength);
         RuleFor(request => request.VenueId).GreaterThan(0).WithMessage(UnknownVenueMessage);

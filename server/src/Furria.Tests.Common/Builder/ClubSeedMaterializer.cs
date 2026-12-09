@@ -535,6 +535,7 @@ internal static class ClubSeedMaterializer
                     TicketAvailability = intent.TicketAvailability,
                     CancelledAt = intent.CancelledAt,
                     PublishedAt = intent.Unpublished ? null : DefaultPublishedAt,
+                    IsDressRehearsal = intent.IsDressRehearsal,
                     PresalePlaces =
                     [
                         .. recorded

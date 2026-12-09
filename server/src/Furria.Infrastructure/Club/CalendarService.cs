@@ -646,7 +646,8 @@ public sealed partial class CalendarService
                     entry.Event.TicketAvailability,
                     entry.Event.CancelledAt,
                     entry.Event.PictureId,
-                    entry.Event.Picture == null ? null : entry.Event.Picture.RenderedAt
+                    entry.Event.Picture == null ? null : entry.Event.Picture.RenderedAt,
+                    entry.Event.IsDressRehearsal
                 )
         );
     }
@@ -817,6 +818,7 @@ public sealed partial class CalendarService
                 : null,
             MayAnswer = mayAnswer,
             IsRunning = row.IsRunning,
+            IsDressRehearsal = row.Event is { IsDressRehearsal: true },
             Event = row.Event is { } facts
                 ? ToEventFacts(facts, now, EventPictureOf(row.CalendarEntryId, facts))
                 : null,
@@ -1197,7 +1199,8 @@ public sealed partial class CalendarService
         TicketAvailability TicketAvailability,
         DateTimeOffset? CancelledAt,
         int? PictureId,
-        DateTimeOffset? PictureRenderedAt
+        DateTimeOffset? PictureRenderedAt,
+        bool IsDressRehearsal
     );
 
     private sealed record GroupRow(int GroupId, string Name, GroupTone? Tone);

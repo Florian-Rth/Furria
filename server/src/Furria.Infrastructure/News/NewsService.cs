@@ -3,6 +3,7 @@ using Furria.Application.News;
 using Furria.Application.Results;
 using Furria.Core.News;
 using Furria.Core.Text;
+using Furria.Infrastructure.Events;
 using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Furria.Infrastructure.Public;
@@ -13,7 +14,8 @@ namespace Furria.Infrastructure.News;
 public sealed partial class NewsService
 {
     private const string UnknownPostMessage = "Diese Meldung gibt es nicht.";
-    private const string UnknownEventMessage = "Diese Veranstaltung gibt es nicht.";
+    private const string UntieableEventMessage =
+        "Eine Meldung zeigt nur eine Veranstaltung, die auf der Website veröffentlicht ist.";
     private const string UntieableAlbumMessage =
         "Eine Meldung zeigt nur ein Album, das auf der Website veröffentlicht ist.";
 
@@ -55,9 +57,11 @@ public sealed partial class NewsService
         if (
             content.EventId is { } eventId
             && eventId != replaced?.EventId
-            && !await _dbContext.Events.AnyAsync(row => row.CalendarEntryId == eventId, ct)
+            && !await _dbContext
+                .Events.Where(PublishedEvents.IsPublished)
+                .AnyAsync(row => row.CalendarEntryId == eventId, ct)
         )
-            return Result.Validation(UnknownEventMessage);
+            return Result.Validation(UntieableEventMessage);
 
         if (
             content.AlbumId is { } albumId

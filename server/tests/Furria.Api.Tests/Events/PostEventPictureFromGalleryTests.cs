@@ -91,6 +91,21 @@ public sealed class PostEventPictureFromGalleryTests : IClassFixture<ApiTestFixt
         await ctx.Expected.MediaItems().ToHaveCount(3).AssertAsync(ct);
     }
 
+    [Fact]
+    public async Task Should_RefuseThePick_When_TheEventIsADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(GalaAndGallery(), ct);
+        var client = await ctx.Identity.ClientForAsync(EventPictureSeeds.Keeper, ct);
+        var eventId = ctx.Club.Events.IdOf(EventPictureSeeds.DressRehearsal);
+        var photoId = await GalleryPhotoAsync(ctx, "gala-photo", ct);
+
+        var (response, _) = await PickAsync(client, eventId, photoId);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx.Expected.Event(eventId).ToShowPicture(null).AssertAsync(ct);
+    }
+
     private async Task<int> GalleryPhotoAsync(SeededContext ctx, string alias, CancellationToken ct)
     {
         var photoId = ctx.Gallery.Items.IdOf(alias);

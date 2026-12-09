@@ -62,7 +62,8 @@ internal static class StartEntryRows
                 : new StartEventRow(
                     entry.Event.CancelledAt != null,
                     entry.Event.PictureId,
-                    entry.Event.Picture == null ? null : entry.Event.Picture.RenderedAt
+                    entry.Event.Picture == null ? null : entry.Event.Picture.RenderedAt,
+                    entry.Event.IsDressRehearsal
                 )
         );
 }
@@ -126,7 +127,8 @@ internal sealed record StartVenueRow(
 internal sealed record StartEventRow(
     bool IsCancelled,
     int? PictureId,
-    DateTimeOffset? PictureRenderedAt
+    DateTimeOffset? PictureRenderedAt,
+    bool IsDressRehearsal
 );
 
 internal sealed record StartGroupRow(int GroupId, string Name, GroupTone? Tone);

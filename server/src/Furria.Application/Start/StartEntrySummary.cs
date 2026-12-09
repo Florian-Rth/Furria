@@ -16,6 +16,8 @@ public sealed record StartEntrySummary
 
     public required bool IsRunning { get; init; }
 
+    public required bool IsDressRehearsal { get; init; }
+
     public required StartVenue? Venue { get; init; }
 
     public required bool ViewerHoldsVenueKey { get; init; }

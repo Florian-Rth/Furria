@@ -1,7 +1,7 @@
 ---
 rfc: 0017
 title: Dress rehearsals (Generalproben)
-status: draft
+status: in progress
 github_issue: 117
 branch: feat/rfc-117-dress-rehearsals
 created: 2026-12-09
@@ -62,16 +62,16 @@ Each phase leaves the system intact (builds, tests pass) and fits a ~120k-token 
 
 ### Phase 1 — Server: the mark, creation, refusals, listing, steps
 Goal: the API plans dress rehearsals end to end except notifying; no client change needed yet (field is additive).
-- [ ] 1.1 `Event.IsDressRehearsal` + EF configuration + migration; `CONTEXT.md` term table points at it
-- [ ] 1.2 `PostEvent` takes `isDressRehearsal`; dress-rehearsal validation (title default „Generalprobe“, date, start, venue; public/ticket fields refused)
-- [ ] 1.3 `PutEvent` keeps public/ticket fields out for a dress rehearsal
-- [ ] 1.4 Refuse publish, ticket availability, presale places, event picture (upload, from gallery, crop) for a dress rehearsal
-- [ ] 1.5 News tie validation refuses an unpublished or dress-rehearsal event
-- [ ] 1.6 `IsListedEntry` lists dress rehearsals unpublished (calendar, group calendar, Sight, Lending, club hub, Start, occupancy); announcement mention targets the same
-- [ ] 1.7 `EventReadinessFacts` carries the mark; `EventSteps.ReadinessOf` → RunningOrder + Hall only
-- [ ] 1.8 `isDressRehearsal` on workbench list/detail, calendar entry, Sight, Start rows, group calendar, running-order list DTOs; ticket facts null
-- [ ] 1.9 Integration tests: create, listed unpublished, refusals, steps, never public (list/detail/sitemap/page head), news tie refused
-- [ ] 1.10 Reviews, csharpier, build, touched test classes
+- [x] 1.1 `Event.IsDressRehearsal` + EF configuration + migration; `CONTEXT.md` term table points at it
+- [x] 1.2 `PostEvent` takes `isDressRehearsal`; dress-rehearsal validation (title default „Generalprobe“, date, start, venue; public/ticket fields refused)
+- [x] 1.3 `PutEvent` keeps public/ticket fields out for a dress rehearsal
+- [x] 1.4 Refuse publish, ticket availability, presale places, event picture (upload, from gallery, crop) for a dress rehearsal
+- [x] 1.5 News tie validation refuses an unpublished or dress-rehearsal event
+- [x] 1.6 `IsListedEntry` lists dress rehearsals unpublished (calendar, group calendar, Sight, Lending, club hub, Start, occupancy); announcement mention targets the same
+- [x] 1.7 `EventReadinessFacts` carries the mark; `EventSteps.ReadinessOf` → RunningOrder + Hall only
+- [x] 1.8 `isDressRehearsal` on workbench list/detail, calendar entry, Sight, Start rows, group calendar, running-order list DTOs; ticket facts null
+- [x] 1.9 Integration tests: create, listed unpublished, refusals, steps, never public (list/detail/sitemap/page head), news tie refused
+- [x] 1.10 Reviews, csharpier, build, touched test classes
 
 ### Phase 2 — Server: notifying, moves, assistant
 Goal: a dress rehearsal is announced and moved like a club calendar entry; the assistant knows it.

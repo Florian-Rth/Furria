@@ -47,6 +47,23 @@ public sealed class PostNewsPostTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("unpublished-gala")]
+    [InlineData("dress-rehearsal")]
+    public async Task Should_RefuseTheTie_When_TheEventIsNotOnTheWebsite(string alias)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(Ties(), ct);
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+
+        var (response, _) = await PostAsync(
+            client,
+            Draft("Vorbericht", eventId: ctx.Club.Events.IdOf(alias))
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
     private static Task<TestResult<PostNewsPostResponse>> PostAsync(
         HttpClient client,
         PostNewsPostRequest request
@@ -74,6 +91,14 @@ public sealed class PostNewsPostTests : IClassFixture<ApiTestFixture>
                 .Club(club =>
                     club.AddVenue("saal", "Bürgerhaus")
                         .AddEvent("gala", "Prunksitzung", Gala, "saal")
+                        .AddEvent(
+                            "unpublished-gala",
+                            "Kinderfasching",
+                            Gala.AddDays(1),
+                            "saal",
+                            unpublished: true
+                        )
+                        .AddDressRehearsal("dress-rehearsal", Gala.AddDays(-7), "saal")
                 )
                 .Gallery(gallery =>
                     gallery

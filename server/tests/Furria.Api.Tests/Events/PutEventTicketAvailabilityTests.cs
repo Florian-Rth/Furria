@@ -104,6 +104,27 @@ public sealed class PutEventTicketAvailabilityTests : IClassFixture<ApiTestFixtu
         );
     }
 
+    [Fact]
+    public async Task Should_ReturnConflict_When_TheEventIsADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _fixture.AtInstantAsync(
+            Now,
+            async () =>
+            {
+                var ctx = await BuildClubAsync(ct);
+                var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+
+                var response = await SetAsync(ctx, "vera", eventId, TicketAvailability.SoldOut);
+
+                Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+                var failures = await ReadFailuresAsync(response, ct);
+                Assert.Equal(["Eine Generalprobe hat keine Karten."], failures[ConflictField]);
+            }
+        );
+    }
+
     private static async Task<HttpResponseMessage> SetAsync(
         SeededContext ctx,
         string alias,
@@ -159,6 +180,7 @@ public sealed class PutEventTicketAvailabilityTests : IClassFixture<ApiTestFixtu
                                 presaleStartsAt: PresaleAhead
                             )
                             .AddEvent("opening", "Kinderfasching", AtTheOpening, "buergerhaus")
+                            .AddDressRehearsal("dress-rehearsal", AtTheOpening, "buergerhaus")
                     ),
             ct
         );

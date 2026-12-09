@@ -384,6 +384,50 @@ public sealed class GetCalendarTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_ListTheDressRehearsalWithoutTicketFacts_When_ItIsNeverPublished()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _fixture.AtInstantAsync(
+            Now,
+            async () =>
+            {
+                var ctx = await _fixture.BuildAsync(
+                    builder =>
+                        builder
+                            .Identity(WholeClub)
+                            .Club(club =>
+                                club.AddVenue("buergerhaus", "Bürgerhaus")
+                                    .AddEvent("gala", Gala, AtTheMeeting, "buergerhaus")
+                                    .AddDressRehearsal(
+                                        "dress-rehearsal",
+                                        AtTheMeeting.AddDays(-1),
+                                        "buergerhaus"
+                                    )
+                            ),
+                    ct
+                );
+
+                var result = await ReadAsync(
+                    ctx,
+                    "alice",
+                    new GetCalendarRequest { Scope = CalendarScope.Club },
+                    ct
+                );
+
+                Assert.Equal(
+                    [("Generalprobe", true), (Gala, false)],
+                    result.Entries.Select(entry => (entry.Title, entry.IsDressRehearsal))
+                );
+                var facts = result.Entries[0].Event;
+                Assert.NotNull(facts);
+                Assert.Null(facts.PriceCents);
+                Assert.Null(facts.PresaleStartsAt);
+            }
+        );
+    }
+
     private static void WholeClub(IdentitySeedBuilder identity) =>
         identity
             .AddPerson("alice", "Alice", "Muster")

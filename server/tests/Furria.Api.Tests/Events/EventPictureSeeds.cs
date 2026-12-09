@@ -9,6 +9,7 @@ internal static class EventPictureSeeds
     internal const string Member = "max";
     internal const string Gala = "first-gala";
     internal const string Meeting = "club-meeting";
+    internal const string DressRehearsal = "dress-rehearsal";
 
     private static readonly DateOnly JoinedIn2017 = new(2017, 9, 1);
     private static readonly DateTimeOffset AtTheFirstGala = new(
@@ -47,6 +48,11 @@ internal static class EventPictureSeeds
                 .Club(club =>
                     club.AddVenue("buergerhaus", "Bürgerhaus")
                         .AddEvent(Gala, "1. Prunksitzung", AtTheFirstGala, "buergerhaus")
+                        .AddDressRehearsal(
+                            DressRehearsal,
+                            AtTheFirstGala.AddDays(-7),
+                            "buergerhaus"
+                        )
                         .AddCalendarEntry(Meeting, "Vereinssitzung", AtTheFirstGala.AddDays(4))
                 )
                 .Gallery(gallery => arrangeGallery?.Invoke(gallery));

@@ -121,6 +121,24 @@ public sealed class GetPublicEventByIdTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_ReturnNotFound_When_TheIdNamesADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _fixture.AtInstantAsync(
+            Now,
+            async () =>
+            {
+                var ctx = await BuildClubAsync(ct);
+
+                var (response, _) = await ReadAsync(ctx.Club.Events.IdOf("dress-rehearsal"));
+
+                Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            }
+        );
+    }
+
     private Task<TestResult<GetPublicEventByIdResponse>> ReadAsync(int eventId) =>
         _fixture
             .CreateClient()
@@ -176,6 +194,7 @@ public sealed class GetPublicEventByIdTests : IClassFixture<ApiTestFixture>
                         .AddEventPresalePlace("kids-carnival", "zeitungsladen")
                         .AddEventPresalePlace("kids-carnival", "buergerhaus")
                         .AddEvent("opening", "Sessionseröffnung", AtTheOpening, "buergerhaus")
+                        .AddDressRehearsal("dress-rehearsal", AtTheOpening, "buergerhaus")
                         .AddCalendarEntry(
                             "guard-party",
                             "Gardefeier",

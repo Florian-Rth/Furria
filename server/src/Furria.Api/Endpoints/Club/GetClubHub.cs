@@ -115,6 +115,7 @@ public sealed class GetClubHub : EndpointWithoutRequest<GetClubHubResponse>
             Kind = entry.Kind,
             VenueName = entry.VenueName,
             IsRunning = entry.IsRunning,
+            IsDressRehearsal = entry.IsDressRehearsal,
         };
 
     private static ClubBoardSeatDto ToDto(ClubHubBoardSeat seat) =>
@@ -227,6 +228,8 @@ public sealed record ClubCalendarEntryDto
     public required string? VenueName { get; init; }
 
     public required bool IsRunning { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 }
 
 public sealed record ClubBoardSeatDto

@@ -35,6 +35,10 @@ public sealed class EventService
         "Eine abgesagte Veranstaltung wird nicht veröffentlicht.";
     private const string OverMessage = "Diese Veranstaltung ist schon vorbei.";
     private const string MissingDetailsLead = "Für die Veröffentlichung fehlen noch: ";
+    private const string DressRehearsalUnpublishableMessage =
+        "Eine Generalprobe wird nicht veröffentlicht.";
+    private const string DressRehearsalWithoutTicketsMessage =
+        "Eine Generalprobe hat keine Karten.";
 
     private static readonly IReadOnlyDictionary<MissingEventDetail, string> DetailLabels =
         new Dictionary<MissingEventDetail, string>
@@ -115,7 +119,8 @@ public sealed class EventService
                 row.CreatedAt,
                 row.PublishedAt,
                 row.PresalePlaces.Any(place => place.Venue!.ArchivedOn == null),
-                row.WithoutTablePlan
+                row.WithoutTablePlan,
+                row.IsDressRehearsal
             ))
             .ToListAsync(ct);
         var eventIds = rows.Select(row => row.EventId).ToList();
@@ -190,7 +195,8 @@ public sealed class EventService
                         IsArchived = place.Venue.ArchivedOn != null,
                     })
                     .ToList(),
-                row.WithoutTablePlan
+                row.WithoutTablePlan,
+                row.IsDressRehearsal
             ))
             .SingleOrDefaultAsync(ct);
 
@@ -234,9 +240,12 @@ public sealed class EventService
         return details is null ? null : WithShownPresalePlaces(details, now);
     }
 
-    public async Task<Result<int>> CreateAsync(EventFactsCommand facts, CancellationToken ct)
+    public async Task<Result<int>> CreateAsync(CreateEventCommand command, CancellationToken ct)
     {
-        if (await VenueRefusalAsync(facts, ct) is { } refusal)
+        if (EventFactsRules.RefusalOf(command.Facts, command.IsDressRehearsal) is { } factsRefusal)
+            return Result<int>.Validation(factsRefusal);
+
+        if (await VenueRefusalAsync(command.Facts, ct) is { } refusal)
             return Result<int>.Validation(refusal);
 
         var entry = new CalendarEntry
@@ -244,9 +253,9 @@ public sealed class EventService
             Kind = CalendarEntryKind.Event,
             Audience = CalendarEntryAudience.Club,
             AsksForResponse = false,
-            Event = new Event(),
+            Event = new Event { IsDressRehearsal = command.IsDressRehearsal },
         };
-        Apply(entry, facts, _timeProvider.GetUtcNow());
+        Apply(entry, command.Facts, _timeProvider.GetUtcNow());
 
         _dbContext.CalendarEntries.Add(entry);
         await _dbContext.SaveChangesAsync(ct);
@@ -260,6 +269,12 @@ public sealed class EventService
 
         if (entry is null)
             return Result.NotFound(UnknownEventMessage);
+
+        if (
+            EventFactsRules.RefusalOf(command.Facts, entry.Event!.IsDressRehearsal) is
+            { } factsRefusal
+        )
+            return Result.Validation(factsRefusal);
 
         if (await VenueRefusalAsync(command.Facts, ct) is { } refusal)
             return Result.Validation(refusal);
@@ -280,6 +295,9 @@ public sealed class EventService
 
         if (held is null)
             return Result.NotFound(UnknownEventMessage);
+
+        if (held.IsDressRehearsal)
+            return Result.Conflict(DressRehearsalWithoutTicketsMessage);
 
         if (!EventSales.HasPresaleBegun(held.PresaleStartsAt, _timeProvider.GetUtcNow()))
             return Result.Conflict(PresaleNotBegunMessage);
@@ -341,7 +359,7 @@ public sealed class EventService
     {
         var held = entry.Event!;
 
-        entry.Title = facts.Title;
+        entry.Title = EventFactsRules.TitleOf(facts, held.IsDressRehearsal);
         entry.StartsAt = facts.StartsAt;
         entry.EndsAt = null;
         entry.VenueId = facts.VenueId;
@@ -380,6 +398,9 @@ public sealed class EventService
     private static string? PublishRefusalOf(CalendarEntry entry, DateTimeOffset now)
     {
         var held = entry.Event!;
+
+        if (held.IsDressRehearsal)
+            return DressRehearsalUnpublishableMessage;
 
         if (held.PublishedAt is not null)
             return AlreadyPublishedMessage;
@@ -444,6 +465,7 @@ public sealed class EventService
             PriceCents = row.PriceCents,
             PublishedAt = row.PublishedAt,
             CreatedAt = row.CreatedAt,
+            IsDressRehearsal = row.IsDressRehearsal,
             Planning = planning,
         };
 
@@ -481,6 +503,7 @@ public sealed class EventService
             Picture = picture,
             PublishedAt = row.PublishedAt,
             CreatedAt = row.CreatedAt,
+            IsDressRehearsal = row.IsDressRehearsal,
             Planning = planning,
         };
 
@@ -500,7 +523,8 @@ public sealed class EventService
                 IsPublished = row.PublishedAt is not null,
             },
             AreTicketsSet(row.PriceCents, row.PresaleStartsAt, row.HasRunningPresalePlace),
-            row.WithoutTablePlan
+            row.WithoutTablePlan,
+            row.IsDressRehearsal
         );
 
     [Pure]
@@ -523,7 +547,8 @@ public sealed class EventService
                 row.PresaleStartsAt,
                 row.PresalePlaces.Any(place => !place.IsArchived)
             ),
-            row.WithoutTablePlan
+            row.WithoutTablePlan,
+            row.IsDressRehearsal
         );
 
     [Pure]
@@ -540,7 +565,9 @@ public sealed class EventService
         DateTimeOffset now
     )
     {
-        var detailsMissing = EventDetailsCheck.MissingOf(inputs.Details);
+        IReadOnlyList<MissingEventDetail> detailsMissing = inputs.IsDressRehearsal
+            ? []
+            : EventDetailsCheck.MissingOf(inputs.Details);
         var facts = new EventReadinessFacts
         {
             EventDay = ClubClock.DayOf(inputs.StartsAt),
@@ -552,6 +579,7 @@ public sealed class EventService
             IsRunningOrderDone = progress.IsRunningOrderSettled,
             NeedsTablePlan = !inputs.WithoutTablePlan,
             HasPlacedTables = progress.TablePlan is { Tables: > 0 },
+            IsDressRehearsal = inputs.IsDressRehearsal,
         };
 
         return new EventPlanning
@@ -748,7 +776,8 @@ public sealed class EventService
         DateTimeOffset CreatedAt,
         DateTimeOffset? PublishedAt,
         bool HasRunningPresalePlace,
-        bool WithoutTablePlan
+        bool WithoutTablePlan,
+        bool IsDressRehearsal
     );
 
     private sealed record DetailsRow(
@@ -771,7 +800,8 @@ public sealed class EventService
         DateTimeOffset CreatedAt,
         DateTimeOffset? PublishedAt,
         IReadOnlyList<EventPresalePlaceSummary> PresalePlaces,
-        bool WithoutTablePlan
+        bool WithoutTablePlan,
+        bool IsDressRehearsal
     );
 
     private sealed record PlanningInputs(
@@ -781,7 +811,8 @@ public sealed class EventService
         bool IsOver,
         EventDetailsFacts Details,
         bool AreTicketsSet,
-        bool WithoutTablePlan
+        bool WithoutTablePlan,
+        bool IsDressRehearsal
     );
 
     private sealed record PlanningProgress(bool IsRunningOrderSettled, TablePlanCount? TablePlan);

@@ -45,7 +45,10 @@ public sealed class PostEvent : Endpoint<PostEventRequest, PostEventResponse>
         await Send.OkAsync(ToResponse(result.Value, collisions), cancellation: ct);
     }
 
-    private static EventFactsCommand ToCommand(PostEventRequest req) =>
+    private static CreateEventCommand ToCommand(PostEventRequest req) =>
+        new() { Facts = ToFacts(req), IsDressRehearsal = req.IsDressRehearsal };
+
+    private static EventFactsCommand ToFacts(PostEventRequest req) =>
         new()
         {
             Title = req.Title,
@@ -110,6 +113,8 @@ public sealed record PostEventRequest
     public required DateTimeOffset? PresaleStartsAt { get; init; }
 
     public required IReadOnlyList<int> PresaleVenueIds { get; init; }
+
+    public bool IsDressRehearsal { get; init; }
 }
 
 public sealed class PostEventValidator : Validator<PostEventRequest>
@@ -125,14 +130,16 @@ public sealed class PostEventValidator : Validator<PostEventRequest>
 
     public PostEventValidator()
     {
+        RuleFor(request => request.Title).MaximumLength(EventLimits.TitleLength);
         RuleFor(request => request.Title)
             .NotEmpty()
-            .WithMessage(TitleMissingMessage)
-            .MaximumLength(EventLimits.TitleLength);
+            .When(request => !request.IsDressRehearsal)
+            .WithMessage(TitleMissingMessage);
+        RuleFor(request => request.Teaser).MaximumLength(EventLimits.TeaserLength);
         RuleFor(request => request.Teaser)
             .NotEmpty()
-            .WithMessage(TeaserMissingMessage)
-            .MaximumLength(EventLimits.TeaserLength);
+            .When(request => !request.IsDressRehearsal)
+            .WithMessage(TeaserMissingMessage);
         RuleFor(request => request.Description).MaximumLength(EventLimits.DescriptionLength);
         RuleFor(request => request.AgeHint).MaximumLength(EventLimits.AgeHintLength);
         RuleFor(request => request.VenueId).GreaterThan(0).WithMessage(UnknownVenueMessage);

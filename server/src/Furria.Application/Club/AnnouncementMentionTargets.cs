@@ -55,7 +55,8 @@ public sealed record MentionedEvent(
     int EventId,
     string Title,
     DateTimeOffset StartsAt,
-    bool IsCancelled
+    bool IsCancelled,
+    bool IsDressRehearsal
 );
 
 public sealed record MentionedNewsPost(

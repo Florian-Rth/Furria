@@ -15,6 +15,7 @@ internal static class AnnouncementMentionSeeds
     internal const string ChosenPeopleOnly = "vorstandsessen";
     internal const string Session = "sitzung";
     internal const string Unpublished = "geheim";
+    internal const string DressRehearsal = "generalprobe";
     internal const string Report = "bericht";
     internal const string WithdrawnReport = "zurueckgezogen";
     internal const string Photos = "fotos";
@@ -69,6 +70,7 @@ internal static class AnnouncementMentionSeeds
                             "saal",
                             unpublished: true
                         )
+                        .AddDressRehearsal(DressRehearsal, now.AddDays(10), "saal")
                 )
                 .News(news =>
                     news.AddNewsPost(

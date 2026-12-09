@@ -128,6 +128,107 @@ public sealed class PostEventTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_WriteAnUnpublishedDressRehearsal_When_TheKeyHolderCreatesOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var venueId = ctx.Club.Venues.IdOf("baeckerei");
+
+        var (response, result) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(venueId, "2. Generalprobe")
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.CalendarEntry(result.EventId)
+            .ToHaveTitle("2. Generalprobe")
+            .CalendarEntry(result.EventId)
+            .ToHaveKind(CalendarEntryKind.Event)
+            .CalendarEntry(result.EventId)
+            .ToHaveAudience(CalendarEntryAudience.Club)
+            .CalendarEntry(result.EventId)
+            .ToHaveVenue(venueId)
+            .Event(result.EventId)
+            .ToBeDressRehearsal(true)
+            .Event(result.EventId)
+            .ToBeUnpublished()
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_NameItGeneralprobe_When_ADressRehearsalComesWithoutTitle()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+
+        var (response, result) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(ctx.Club.Venues.IdOf("baeckerei"), " ")
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.CalendarEntry(result.EventId)
+            .ToHaveTitle("Generalprobe")
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_KeepItAnEvent_When_TheRequestLeavesTheMarkOut()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+
+        var (_, result) = await CreateAsync(ctx, "vera", Gala(ctx.Club.Venues.IdOf("baeckerei")));
+
+        await ctx.Expected.Event(result.EventId).ToBeDressRehearsal(false).AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RefuseTicketsAndPublicFacts_When_ADressRehearsalCarriesThem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var venueId = ctx.Club.Venues.IdOf("baeckerei");
+
+        var (response, _) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(venueId, "Generalprobe") with
+            {
+                PriceCents = PriceCents,
+                PresaleVenueIds = [venueId],
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var failures = await ReadFailuresAsync(response, ct);
+        Assert.Equal(
+            ["Eine Generalprobe hat keine Karten und keine öffentlichen Angaben."],
+            failures[ValidationField]
+        );
+    }
+
+    private static PostEventRequest DressRehearsal(int venueId, string title) =>
+        new()
+        {
+            Title = title,
+            StartsAt = AtTheFirstGala,
+            DoorsOpenAt = null,
+            VenueId = venueId,
+            Teaser = "",
+            Description = null,
+            AgeHint = null,
+            PriceCents = null,
+            PresaleStartsAt = null,
+            PresaleVenueIds = [],
+            IsDressRehearsal = true,
+        };
+
     private static PostEventRequest Gala(int venueId) =>
         new()
         {
