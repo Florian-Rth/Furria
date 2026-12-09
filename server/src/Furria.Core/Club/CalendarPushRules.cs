@@ -37,7 +37,9 @@ public static class CalendarPushRules
     public static PushTopic TopicOf(CalendarPushReason reason) =>
         reason switch
         {
-            CalendarPushReason.Moved or CalendarPushReason.Deleted => PushTopic.Changes,
+            CalendarPushReason.Moved
+            or CalendarPushReason.MovedForEveryone
+            or CalendarPushReason.Deleted => PushTopic.Changes,
             CalendarPushReason.Reminder => PushTopic.Reminders,
             _ => PushTopic.Invitations,
         };
@@ -50,7 +52,8 @@ public static class CalendarPushRules
         reason
             is CalendarPushReason.AsksForResponse
                 or CalendarPushReason.Reminder
-                or CalendarPushReason.Announced;
+                or CalendarPushReason.Announced
+                or CalendarPushReason.MovedForEveryone;
 
     [Pure]
     public static bool MayConcern(
@@ -60,9 +63,9 @@ public static class CalendarPushRules
     ) =>
         reason switch
         {
-            CalendarPushReason.Announced or CalendarPushReason.AsksForResponse => ties.IsNotifiedOf(
-                entry
-            ),
+            CalendarPushReason.Announced
+            or CalendarPushReason.AsksForResponse
+            or CalendarPushReason.MovedForEveryone => ties.IsNotifiedOf(entry),
             CalendarPushReason.Reminder => ties.Concerns(entry),
             _ => true,
         };

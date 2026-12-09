@@ -6,18 +6,11 @@ namespace Furria.Infrastructure.Club;
 
 public sealed partial class CalendarService
 {
-    private async Task EnqueueNotifyingPushAsync(
+    private Task EnqueueNotifyingPushAsync(
         CalendarEntry entry,
         int? actorPersonId,
         CancellationToken ct
-    ) =>
-        EnqueuePush(
-            NotifyingReasonOf(entry),
-            entry,
-            [],
-            actorPersonId,
-            await VenueNameAsync(entry.VenueId, ct)
-        );
+    ) => _pushOutbox.EnqueueForEveryoneAsync(NotifyingReasonOf(entry), entry, actorPersonId, ct);
 
     [Pure]
     private static CalendarPushReason NotifyingReasonOf(CalendarEntry entry) =>
@@ -31,7 +24,7 @@ public sealed partial class CalendarService
         CancellationToken ct
     )
     {
-        var moves = CalendarPushRules.Moves(SlotOf(entry), slotAfter);
+        var moves = CalendarPushRules.Moves(CalendarEntrySlot.Of(entry), slotAfter);
 
         return new(
             moves,
@@ -58,10 +51,16 @@ public sealed partial class CalendarService
         if (newlyChosen.Count == 0 && moved.Count == 0)
             return;
 
-        var venueName = await VenueNameAsync(entry.VenueId, ct);
-        EnqueuePush(CalendarPushReason.Chosen, entry, newlyChosen, actorPersonId, venueName);
+        var venueName = await _pushOutbox.VenueNameAsync(entry.VenueId, ct);
+        _pushOutbox.Enqueue(
+            CalendarPushReason.Chosen,
+            entry,
+            newlyChosen,
+            actorPersonId,
+            venueName
+        );
         if (before.Moves)
-            EnqueuePush(CalendarPushReason.Moved, entry, moved, actorPersonId, venueName);
+            _pushOutbox.Enqueue(CalendarPushReason.Moved, entry, moved, actorPersonId, venueName);
     }
 
     private async Task EnqueueDeletePushAsync(
@@ -74,66 +73,14 @@ public sealed partial class CalendarService
         if (answered.Count == 0)
             return;
 
-        EnqueuePush(
+        _pushOutbox.Enqueue(
             CalendarPushReason.Deleted,
             entry,
             answered,
             actorPersonId,
-            await VenueNameAsync(entry.VenueId, ct)
+            await _pushOutbox.VenueNameAsync(entry.VenueId, ct)
         );
     }
-
-    private void EnqueuePush(
-        CalendarPushReason reason,
-        CalendarEntry entry,
-        IReadOnlyList<int> personIds,
-        int? actorPersonId,
-        string? venueName
-    )
-    {
-        if (!CalendarPushRules.ReachesEveryoneConcerned(reason) && personIds.Count == 0)
-            return;
-
-        _dbContext.OutboxCalendarPushes.Add(
-            PushOf(reason, entry, personIds, actorPersonId, venueName)
-        );
-    }
-
-    [Pure]
-    private static OutboxCalendarPush PushOf(
-        CalendarPushReason reason,
-        CalendarEntry entry,
-        IReadOnlyList<int> personIds,
-        int? actorPersonId,
-        string? venueName
-    ) =>
-        new()
-        {
-            Reason = reason,
-            CalendarEntryId = entry.Id,
-            ActorPersonId = actorPersonId,
-            PersonIds = [.. personIds],
-            Title = entry.Title,
-            StartsAt = entry.StartsAt,
-            EndsAt = entry.EndsAt,
-            VenueName = venueName,
-            Kind = entry.Kind,
-            AsksForResponse = entry.AsksForResponse,
-            OwnerGroupId = entry.OwnerGroupId,
-            ParticipatingGroupIds = [.. entry.ParticipatingGroups.Select(link => link.GroupId)],
-            Audience = entry.Audience,
-            AudienceGroupIds = [.. entry.AudienceGroups.Select(link => link.GroupId)],
-            AudiencePersonIds = [.. ChosenOf(entry)],
-        };
-
-    private async Task<string?> VenueNameAsync(int? venueId, CancellationToken ct) =>
-        venueId is { } id
-            ? await _dbContext
-                .Venues.AsNoTracking()
-                .Where(venue => venue.Id == id)
-                .Select(venue => venue.Name)
-                .SingleOrDefaultAsync(ct)
-            : null;
 
     private Task<List<int>> AnsweredYesOrMaybeAsync(int calendarEntryId, CancellationToken ct) =>
         _dbContext
@@ -145,10 +92,6 @@ public sealed partial class CalendarService
             .OrderBy(response => response.PersonId)
             .Select(response => response.PersonId)
             .ToListAsync(ct);
-
-    [Pure]
-    private static CalendarEntrySlot SlotOf(CalendarEntry entry) =>
-        new(entry.StartsAt, entry.EndsAt, entry.VenueId);
 
     [Pure]
     private static IReadOnlyList<int> ChosenOf(CalendarEntry entry) =>

@@ -75,12 +75,12 @@ Goal: the API plans dress rehearsals end to end except notifying; no client chan
 
 ### Phase 2 — Server: notifying, moves, assistant
 Goal: a dress rehearsal is announced and moved like a club calendar entry; the assistant knows it.
-- [ ] 2.1 `PostEvent` takes `notify` (dress rehearsal only): push to the club audience + club WhatsApp post through the calendar-entry notify path
-- [ ] 2.2 Date/time/venue change of a dress rehearsal pushes like an entry move; events stay silent
-- [ ] 2.3 WhatsApp badge „GENERALPROBE“ and kind label in posts
-- [ ] 2.4 Club assistant: member calendar facts list it; management facts skip Eckdaten/Karten; label „Generalprobe“
-- [ ] 2.5 Integration tests: notify on create (push + outbox), move push, no push for events
-- [ ] 2.6 Reviews, csharpier, build, touched test classes
+- [x] 2.1 `PostEvent` takes `notify` (dress rehearsal only): push to the club audience + club WhatsApp post through the calendar-entry notify path
+- [x] 2.2 Date/time/venue change of a dress rehearsal pushes like an entry move; events stay silent
+- [x] 2.3 WhatsApp badge „GENERALPROBE“ and kind label in posts
+- [x] 2.4 Club assistant: member calendar facts list it; management facts skip Eckdaten/Karten; label „Generalprobe“
+- [x] 2.5 Integration tests: notify on create (push + outbox), move push, no push for events
+- [x] 2.6 Reviews, csharpier, build, touched test classes
 
 ### Phase 3 — Club app: workbench
 Goal: planners create, edit, list and plan dress rehearsals in the workbench.

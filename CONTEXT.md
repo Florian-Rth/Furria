@@ -889,7 +889,8 @@ sees it and gets its calls; it is a real evening, just no performance, and not a
 (ruled 2026-12-09). Like an event it asks for no answers — being on stage is as binding as on
 a performance evening (ruled 2026-12-09). Unlike an event it is announced as a club calendar
 entry is: planning it offers **notifying** to the whole club, and moving it in time or place
-pushes as an entry's move does (ruled 2026-12-09).
+pushes as an entry's move does (ruled 2026-12-09); having no answers to narrow it, the move
+reaches every running member, and deleting it takes back its club-group post (decided 2026-12-09).
 _UI copy_: Generalprobe
 _Avoid_: test event, *Probeveranstaltung*, rehearsal (alone — that is training or the **Probenraum**)
 

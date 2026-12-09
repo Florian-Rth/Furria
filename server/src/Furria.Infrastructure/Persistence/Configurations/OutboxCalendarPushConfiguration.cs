@@ -13,6 +13,12 @@ public sealed class OutboxCalendarPushConfiguration : IEntityTypeConfiguration<O
     private static readonly string KnownReasons = NamesOf<CalendarPushReason>();
     private static readonly string KnownKinds = NamesOf<CalendarEntryKind>();
     private static readonly string KnownAudiences = NamesOf<CalendarEntryAudience>();
+    private static readonly string ReasonsReachingEveryoneConcerned = string.Join(
+        ", ",
+        Enum.GetValues<CalendarPushReason>()
+            .Where(CalendarPushRules.ReachesEveryoneConcerned)
+            .Select(reason => $"'{reason}'")
+    );
     private static readonly string KnownReminderKinds = string.Join(
         ", ",
         Enum.GetValues<CalendarEntryAddOnKind>()
@@ -38,7 +44,7 @@ public sealed class OutboxCalendarPushConfiguration : IEntityTypeConfiguration<O
                 );
                 table.HasCheckConstraint(
                     "ck_outbox_calendar_push_recipients",
-                    $"reason IN ('{nameof(CalendarPushReason.AsksForResponse)}', '{nameof(CalendarPushReason.Reminder)}', '{nameof(CalendarPushReason.Announced)}') OR cardinality(person_ids) > 0"
+                    $"reason IN ({ReasonsReachingEveryoneConcerned}) OR cardinality(person_ids) > 0"
                 );
                 table.HasCheckConstraint(
                     "ck_outbox_calendar_push_reminder_kind",

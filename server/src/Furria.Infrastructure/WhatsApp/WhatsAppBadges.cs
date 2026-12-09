@@ -15,6 +15,7 @@ public static class WhatsAppBadges
             [WhatsAppBadge.Training] = ("💃", "TRAINING"),
             [WhatsAppBadge.Trip] = ("🚌", "AUSFLUG"),
             [WhatsAppBadge.Event] = ("🎉", "VERANSTALTUNG"),
+            [WhatsAppBadge.DressRehearsal] = ("🎭", "GENERALPROBE"),
             [WhatsAppBadge.Announcement] = ("📌", "AUSHANG"),
             [WhatsAppBadge.Vote] = ("🗳️", "ABSTIMMUNG"),
             [WhatsAppBadge.SignUpList] = ("📝", "EINTRAGSLISTE"),
@@ -23,6 +24,16 @@ public static class WhatsAppBadges
             [WhatsAppBadge.Replaced] = ("🔄", "NEUE ABSTIMMUNG"),
             [WhatsAppBadge.Result] = ("📊", "ERGEBNIS"),
             [WhatsAppBadge.Closed] = ("⌛", "BEENDET"),
+        };
+
+    [Pure]
+    private static WhatsAppBadge OfEntryKind(CalendarEntryKind kind) =>
+        kind switch
+        {
+            CalendarEntryKind.Training => WhatsAppBadge.Training,
+            CalendarEntryKind.Trip => WhatsAppBadge.Trip,
+            CalendarEntryKind.Event => WhatsAppBadge.Event,
+            _ => WhatsAppBadge.Appointment,
         };
 
     [Pure]
@@ -36,12 +47,8 @@ public static class WhatsAppBadges
     public static string LinkLineOf(string link) => LinkMark + link;
 
     [Pure]
-    public static WhatsAppBadge OfEntryKind(CalendarEntryKind kind) =>
-        kind switch
-        {
-            CalendarEntryKind.Training => WhatsAppBadge.Training,
-            CalendarEntryKind.Trip => WhatsAppBadge.Trip,
-            CalendarEntryKind.Event => WhatsAppBadge.Event,
-            _ => WhatsAppBadge.Appointment,
-        };
+    public static WhatsAppBadge OfEntry(CalendarEntry entry) =>
+        entry.Event is { IsDressRehearsal: true }
+            ? WhatsAppBadge.DressRehearsal
+            : OfEntryKind(entry.Kind);
 }

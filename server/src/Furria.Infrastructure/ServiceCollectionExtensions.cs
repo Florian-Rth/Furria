@@ -130,6 +130,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AnnouncementMentionTargetsQuery>();
         services.AddScoped<CalendarService>();
         services.AddScoped<CalendarPushRecipients>();
+        services.AddScoped<CalendarPushOutbox>();
         services.AddScoped<ChoosablePeopleService>();
         services.AddScoped<EventService>();
         services.AddScoped<ActCatalogue>();

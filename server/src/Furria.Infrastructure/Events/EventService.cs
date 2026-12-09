@@ -15,6 +15,7 @@ using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Furria.Infrastructure.Public;
 using Furria.Infrastructure.RunningOrders;
+using Furria.Infrastructure.WhatsApp;
 using Microsoft.EntityFrameworkCore;
 
 namespace Furria.Infrastructure.Events;
@@ -54,6 +55,9 @@ public sealed class EventService
     private readonly MediaPictures _pictures;
     private readonly RunningOrderService _runningOrders;
     private readonly TablePlanService _tablePlans;
+    private readonly CalendarPushOutbox _pushOutbox;
+    private readonly WhatsAppPosts _whatsAppPosts;
+    private readonly WhatsAppPostUpdates _whatsAppPostUpdates;
     private readonly TimeProvider _timeProvider;
 
     public EventService(
@@ -62,6 +66,9 @@ public sealed class EventService
         MediaPictures pictures,
         RunningOrderService runningOrders,
         TablePlanService tablePlans,
+        CalendarPushOutbox pushOutbox,
+        WhatsAppPosts whatsAppPosts,
+        WhatsAppPostUpdates whatsAppPostUpdates,
         TimeProvider timeProvider
     )
     {
@@ -70,6 +77,9 @@ public sealed class EventService
         _pictures = pictures;
         _runningOrders = runningOrders;
         _tablePlans = tablePlans;
+        _pushOutbox = pushOutbox;
+        _whatsAppPosts = whatsAppPosts;
+        _whatsAppPostUpdates = whatsAppPostUpdates;
         _timeProvider = timeProvider;
     }
 
@@ -240,6 +250,13 @@ public sealed class EventService
         return details is null ? null : WithShownPresalePlaces(details, now);
     }
 
+    public Task<string?> GetDressRehearsalTitleAsync(int eventId, CancellationToken ct) =>
+        _dbContext
+            .Events.AsNoTracking()
+            .Where(row => row.CalendarEntryId == eventId && row.IsDressRehearsal)
+            .Select(row => row.CalendarEntry!.Title)
+            .SingleOrDefaultAsync(ct);
+
     public async Task<Result<int>> CreateAsync(CreateEventCommand command, CancellationToken ct)
     {
         if (EventFactsRules.RefusalOf(command.Facts, command.IsDressRehearsal) is { } factsRefusal)
@@ -257,15 +274,22 @@ public sealed class EventService
         };
         Apply(entry, command.Facts, _timeProvider.GetUtcNow());
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         _dbContext.CalendarEntries.Add(entry);
         await _dbContext.SaveChangesAsync(ct);
+
+        if (command.IsDressRehearsal && command.Notify)
+            await AnnounceAsync(entry, command.ActorPersonId, ct);
+
+        await transaction.CommitAsync(ct);
 
         return Result<int>.Success(entry.Id);
     }
 
     public async Task<Result> UpdateAsync(UpdateEventCommand command, CancellationToken ct)
     {
-        var entry = await TrackedEventEntryAsync(command.EventId, ct);
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        var entry = await LockedEventEntryAsync(command.EventId, ct);
 
         if (entry is null)
             return Result.NotFound(UnknownEventMessage);
@@ -279,8 +303,22 @@ public sealed class EventService
         if (await VenueRefusalAsync(command.Facts, ct) is { } refusal)
             return Result.Validation(refusal);
 
+        var slotBefore = CalendarEntrySlot.Of(entry);
         Apply(entry, command.Facts, _timeProvider.GetUtcNow());
-        await _dbContext.SaveChangesAsync(ct);
+
+        if (entry.Event!.IsDressRehearsal)
+            await TellOfChangeAsync(
+                entry,
+                new WhatsAppEntryChange(
+                    command.ActorPersonId,
+                    CalendarPushRules.Moves(slotBefore, CalendarEntrySlot.Of(entry))
+                ),
+                ct
+            );
+        else
+            await _dbContext.SaveChangesAsync(ct);
+
+        await transaction.CommitAsync(ct);
 
         return Result.Success();
     }
@@ -343,16 +381,53 @@ public sealed class EventService
 
     public async Task<Result> DeleteAsync(int eventId, CancellationToken ct)
     {
-        var entry = await TrackedEventEntryAsync(eventId, ct);
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        var entry = await LockedEventEntryAsync(eventId, ct);
 
         if (entry is null)
             return Result.NotFound(UnknownEventMessage);
 
+        var wasDressRehearsal = entry.Event!.IsDressRehearsal;
         await _dbContext.KeepSessionOfAlbumsOnAsync(entry, ct);
         _dbContext.CalendarEntries.Remove(entry);
         await _dbContext.SaveChangesAsync(ct);
 
+        if (wasDressRehearsal)
+            await _whatsAppPostUpdates.CancelCalendarEntryAsync(entry.Id, ct);
+
+        await transaction.CommitAsync(ct);
+
         return Result.Success();
+    }
+
+    private async Task AnnounceAsync(CalendarEntry entry, int? actorPersonId, CancellationToken ct)
+    {
+        await _pushOutbox.EnqueueForEveryoneAsync(
+            CalendarPushReason.Announced,
+            entry,
+            actorPersonId,
+            ct
+        );
+        await _dbContext.SaveChangesAsync(ct);
+        await _whatsAppPosts.StageCalendarEntryAsync(entry, actorPersonId, ct);
+    }
+
+    private async Task TellOfChangeAsync(
+        CalendarEntry entry,
+        WhatsAppEntryChange change,
+        CancellationToken ct
+    )
+    {
+        if (change.Moves && entry.Event!.CancelledAt is null)
+            await _pushOutbox.EnqueueForEveryoneAsync(
+                CalendarPushReason.MovedForEveryone,
+                entry,
+                change.ActorPersonId,
+                ct
+            );
+
+        await _dbContext.SaveChangesAsync(ct);
+        await _whatsAppPostUpdates.KeepCalendarEntryInStepAsync(entry, change, ct);
     }
 
     private static void Apply(CalendarEntry entry, EventFactsCommand facts, DateTimeOffset now)
@@ -729,6 +804,24 @@ public sealed class EventService
                 .ThenInclude(held => held!.PresalePlaces)
             .Where(entry => entry.Kind == CalendarEntryKind.Event && entry.Event != null)
             .SingleOrDefaultAsync(entry => entry.Id == eventId, ct);
+
+    private async Task<CalendarEntry?> LockedEventEntryAsync(int eventId, CancellationToken ct)
+    {
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM calendar_entry WHERE id = {eventId} FOR UPDATE",
+            ct
+        );
+
+        return await _dbContext
+            .CalendarEntries.Include(entry => entry.Event)
+                .ThenInclude(held => held!.PresalePlaces)
+            .Include(entry => entry.ParticipatingGroups)
+            .Include(entry => entry.AudienceGroups)
+            .Include(entry => entry.AudiencePeople)
+            .AsSplitQuery()
+            .Where(entry => entry.Kind == CalendarEntryKind.Event && entry.Event != null)
+            .SingleOrDefaultAsync(entry => entry.Id == eventId, ct);
+    }
 
     private Task<Event?> TrackedEventAsync(int eventId, CancellationToken ct) =>
         _dbContext.Events.SingleOrDefaultAsync(row => row.CalendarEntryId == eventId, ct);

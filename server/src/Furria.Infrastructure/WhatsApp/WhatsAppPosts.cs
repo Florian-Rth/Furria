@@ -110,7 +110,7 @@ public sealed class WhatsAppPosts
         var post = WhatsAppPostText.Render(
             new WhatsAppPostDraft
             {
-                Badge = WhatsAppBadges.OfEntryKind(entry.Kind),
+                Badge = WhatsAppBadges.OfEntry(entry),
                 Title = entry.Title,
                 Slot = slot,
                 Body = entry.Description is { } description

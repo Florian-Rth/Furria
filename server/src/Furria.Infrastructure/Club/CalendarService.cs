@@ -60,6 +60,7 @@ public sealed partial class CalendarService
     private readonly MediaPictures _pictures;
     private readonly TimeProvider _timeProvider;
     private readonly CalendarPushRecipients _pushRecipients;
+    private readonly CalendarPushOutbox _pushOutbox;
     private readonly WhatsAppPosts _whatsAppPosts;
     private readonly WhatsAppPostUpdates _whatsAppPostUpdates;
 
@@ -69,6 +70,7 @@ public sealed partial class CalendarService
         MediaPictures pictures,
         TimeProvider timeProvider,
         CalendarPushRecipients pushRecipients,
+        CalendarPushOutbox pushOutbox,
         WhatsAppPosts whatsAppPosts,
         WhatsAppPostUpdates whatsAppPostUpdates
     )
@@ -78,6 +80,7 @@ public sealed partial class CalendarService
         _pictures = pictures;
         _timeProvider = timeProvider;
         _pushRecipients = pushRecipients;
+        _pushOutbox = pushOutbox;
         _whatsAppPosts = whatsAppPosts;
         _whatsAppPostUpdates = whatsAppPostUpdates;
     }

@@ -30,7 +30,7 @@ public sealed class PutEvent : Endpoint<PutEventRequest, PutEventResponse>
 
     public override async Task HandleAsync(PutEventRequest req, CancellationToken ct)
     {
-        var result = await _eventService.UpdateAsync(ToCommand(req), ct);
+        var result = await _eventService.UpdateAsync(ToCommand(req, User.PersonId()), ct);
         if (!result.IsSuccess)
         {
             await HttpContext.Response.SendFailureAsync(result.Error, ct);
@@ -45,8 +45,13 @@ public sealed class PutEvent : Endpoint<PutEventRequest, PutEventResponse>
         await Send.OkAsync(ToResponse(req.EventId, collisions), cancellation: ct);
     }
 
-    private static UpdateEventCommand ToCommand(PutEventRequest req) =>
-        new() { EventId = req.EventId, Facts = ToFacts(req) };
+    private static UpdateEventCommand ToCommand(PutEventRequest req, int? actorPersonId) =>
+        new()
+        {
+            EventId = req.EventId,
+            Facts = ToFacts(req),
+            ActorPersonId = actorPersonId,
+        };
 
     private static EventFactsCommand ToFacts(PutEventRequest req) =>
         new()
