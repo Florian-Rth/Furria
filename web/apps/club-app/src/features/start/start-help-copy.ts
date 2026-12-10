@@ -72,6 +72,12 @@ export const START_HELP_COPY = {
     title: 'Zu erledigen',
     text: 'Die Kachel „Zu erledigen“ zählt offene Aufgaben, etwa Beitrittsanträge oder fehlende Geburtsdaten. Tippe eine Zahl an, um zur Liste zu kommen.',
   },
+  live: {
+    title: 'Live',
+    text: 'Läuft ein Abend live, steht oben, wer gerade auf der Bühne ist und wer als Nächstes kommt. Tippe darauf, um den ganzen Ablauf zu sehen.',
+    direction:
+      'Mit Live-Regie siehst du hier auch die nächste Veranstaltung, die du live führen kannst, und kommst direkt zur Live-Regie.',
+  },
   clubGroup: {
     title: 'WhatsApp-Vereinsgruppe',
     text: 'Steht oben „Tritt der Vereinsgruppe bei“, öffnest du mit „Gruppe öffnen“ den Beitritt in WhatsApp.',

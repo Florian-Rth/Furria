@@ -49,18 +49,28 @@ export interface WaitingLineView {
   meta: string;
 }
 
+export interface LiveNowLine {
+  name: string;
+  group: { name: string } | null;
+  state: LiveLineState;
+}
+
+export interface LiveNowRead {
+  evening: LiveEvening | null;
+  lines: readonly LiveNowLine[];
+}
+
 export const isRunning = (evening: LiveEvening | null): evening is LiveEvening =>
   evening !== null && (evening.phase === 'beforeFirst' || evening.phase === 'onStage');
 
-const groupMetaOf = (line: LiveDirectionLine | undefined): string =>
-  line?.group?.name ?? NO_GROUP_META;
+const groupMetaOf = (line: LiveNowLine | undefined): string => line?.group?.name ?? NO_GROUP_META;
 
 const runningModeOf = (evening: LiveEvening): KkLiveNowMode => (evening.trial ? 'trial' : 'live');
 
 const runningBadgeOf = (evening: LiveEvening): string =>
   evening.trial ? BADGES.trial : BADGES.live;
 
-const idleNowOf = (lines: readonly LiveDirectionLine[]): NowView => ({
+const idleNowOf = (lines: readonly LiveNowLine[]): NowView => ({
   mode: 'quiet',
   badge: BADGES.idle,
   eyebrow: IDLE_EYEBROW,
@@ -70,7 +80,7 @@ const idleNowOf = (lines: readonly LiveDirectionLine[]): NowView => ({
   nextTitle: lines[1]?.name ?? END_OF_EVENING,
 });
 
-const endedNowOf = (evening: LiveEvening, lines: readonly LiveDirectionLine[]): NowView => {
+const endedNowOf = (evening: LiveEvening, lines: readonly LiveNowLine[]): NowView => {
   const played = lines.filter((line) => line.state === 'done' || line.state === 'onStage');
   const last = played.at(-1);
 
@@ -85,7 +95,7 @@ const endedNowOf = (evening: LiveEvening, lines: readonly LiveDirectionLine[]): 
   };
 };
 
-export const nowViewOf = ({ evening, lines }: LiveDirectionEvent): NowView => {
+export const nowViewOf = ({ evening, lines }: LiveNowRead): NowView => {
   if (evening === null) {
     return idleNowOf(lines);
   }

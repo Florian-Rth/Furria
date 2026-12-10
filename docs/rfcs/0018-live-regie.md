@@ -363,11 +363,26 @@ Not browser-checked yet (owed with phase 8's device checks).
 
 ### Phase 8 — Members' live view and Start
 Goal: every member who sees the evening follows it; performers get their calls.
-- [ ] 8.1 `/calendar/$calendarEntryId/live` (*Jetzt*, *Als Nächstes*, own acts marked, her call);
+- [x] 8.1 `/calendar/$calendarEntryId/live` (*Jetzt*, *Als Nächstes*, own acts marked, her call);
   link from the calendar entry while live; push click target
-- [ ] 8.2 Start live tile (client-injected from `live-evenings/current`): live view for members,
+- [x] 8.2 Start live tile (client-injected from `live-evenings/current`): live view for members,
   Regie for holders, next event to run for holders when nothing is live
-- [ ] 8.3 *Auftritte* in *Benachrichtigungen › Themen*; help sheets
+- [x] 8.3 *Auftritte* in *Benachrichtigungen › Themen*; help sheets
+
+Decided in phase 8 (2026-12-10): the members' live view is the Regie desk's layout without its
+controls — `KkLiveNow` (shared `nowViewOf`) and, for a viewer with acts that evening, a panel
+*Deine Auftritte* (per own act: *Aufstellen* when it is next while running — her call —, *Auf der
+Bühne*, *Gelaufen*, *Noch n Auftritte davor*, before the start *An n. Stelle*, after an early end
+*Nicht gelaufen*); beside it the whole order numbered, done ticked, the stage act marked, own
+acts gold with *Dein Auftritt*. It needs no person (a holder's Probelauf push lands there too);
+the server's sight decides. Both member reads follow the change feed (`liveEvening`). The
+calendar entry's foot gains *Live verfolgen* while `live-evenings/current` names that entry.
+Start's live tile is not a `BoardPanel`: it is a full-width cell above every tile (it leads while
+live), from its own read — *LIVE · EVENT* (or *PROBELAUF*) with *Jetzt auf der Bühne* and *Als
+Nächstes* (own acts marked, the tile on attention when hers is called), opening the live view for
+members and the Regie for holders; with nothing live holders see *LIVE-REGIE* with the next
+event to run. The *Auftritte* topic itself came with phase 3; phase 8 adds help (Start, live view,
+Profil › Themen). Browser check owed with phase 10.1.
 
 ### Phase 9 — The website
 Goal: guests and monitors follow without an account; no other website page changes.

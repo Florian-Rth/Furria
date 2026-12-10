@@ -6,6 +6,7 @@ import { KkPhoto } from '@furria/ui/KkPhoto';
 import Stack from '@mui/material/Stack';
 import { Link } from '@tanstack/react-router';
 import type { FC } from 'react';
+import { LIVE_LINK_LABEL } from '@/features/live-follow/live-follow-copy';
 import { toHeldAddOnKey } from '../calendar-add-ons';
 import { EDIT_LABEL, EVENT_LINK_LABEL, FACT_LABELS } from '../calendar-agenda-copy';
 import { useCalendarDetail } from '../hooks/use-calendar-detail';
@@ -22,7 +23,7 @@ interface CalendarDetailBodyProps {
 }
 
 export const CalendarDetailBody: FC<CalendarDetailBodyProps> = ({ entry }) => {
-  const { view, editLink, mayModerate, eventLink } = useCalendarDetail(entry);
+  const { view, editLink, mayModerate, eventLink, liveLink } = useCalendarDetail(entry);
 
   const picture =
     view.cover === null ? null : (
@@ -87,9 +88,23 @@ export const CalendarDetailBody: FC<CalendarDetailBodyProps> = ({ entry }) => {
         {EVENT_LINK_LABEL}
       </KkButton>
     );
+  const live =
+    liveLink === null ? null : (
+      <KkButton
+        variant="contained"
+        size="small"
+        component={Link}
+        to={liveLink.to}
+        params={liveLink.params}
+        startIcon={<KkIcon name="live" size="small" />}
+      >
+        {LIVE_LINK_LABEL}
+      </KkButton>
+    );
   const links =
-    edit === null && event === null ? null : (
+    edit === null && event === null && live === null ? null : (
       <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+        {live}
         {edit}
         {event}
       </Stack>

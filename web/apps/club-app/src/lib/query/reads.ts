@@ -152,6 +152,8 @@ export const READ_NAMES = [
   'clubAssistant',
   'liveDirectionEvents',
   'liveDirectionEvent',
+  'memberLiveEvening',
+  'currentLive',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -252,6 +254,8 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   clubAssistant: ['whatsapp', 'assistant'],
   liveDirectionEvents: ['live-direction', 'events'],
   liveDirectionEvent: ['live-direction', 'event'],
+  memberLiveEvening: ['live', 'evening'],
+  currentLive: ['live', 'current'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -620,6 +624,36 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
     'event',
     'calendarEntry',
   ],
+  memberLiveEvening: [
+    'liveEvening',
+    'membership',
+    'groupAdmin',
+    'role',
+    'roleHolding',
+    'runningOrder',
+    'act',
+    'actKind',
+    'group',
+    'groupMembership',
+    'person',
+    'picture',
+    'event',
+    'calendarEntry',
+  ],
+  currentLive: [
+    'liveEvening',
+    'membership',
+    'groupAdmin',
+    'role',
+    'roleHolding',
+    'runningOrder',
+    'act',
+    'group',
+    'groupMembership',
+    'person',
+    'event',
+    'calendarEntry',
+  ],
 };
 
 export const staleReadsAfter = (changes: readonly DomainChange[]): ReadName[] =>
@@ -749,4 +783,7 @@ export const queryKeys = {
   clubAssistant: READ_ROOTS.clubAssistant,
   liveDirectionEvents: READ_ROOTS.liveDirectionEvents,
   liveDirectionEvent: (eventId: number | null): QueryKey => keyOf('liveDirectionEvent', eventId),
+  memberLiveEvening: (calendarEntryId: number | null): QueryKey =>
+    keyOf('memberLiveEvening', calendarEntryId),
+  currentLive: READ_ROOTS.currentLive,
 } as const;

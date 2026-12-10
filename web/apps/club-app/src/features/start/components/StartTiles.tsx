@@ -3,6 +3,7 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import type { FC, ReactNode } from 'react';
 import { beerDeskOf } from '../beer-desk-tile';
+import { useStartLiveTile } from '../hooks/use-start-live-tile';
 import { useStartMosaic } from '../hooks/use-start-mosaic';
 import type { StartBoard } from '../hooks/use-start-view';
 import { AnnouncementsSheet } from './AnnouncementsSheet';
@@ -15,6 +16,7 @@ import { OwedSheet } from './OwedSheet';
 import { PanelLinesSheet } from './PanelLinesSheet';
 import { PanelTile } from './PanelTile';
 import { PracticeSheet } from './PracticeSheet';
+import { StartLiveTile } from './StartLiveTile';
 
 const TILE_SPACING = 1.5;
 const FULL = 12;
@@ -31,6 +33,7 @@ interface StartTilesProps {
 
 export const StartTiles: FC<StartTilesProps> = ({ board, focusedDay, strip }) => {
   const mosaic = useStartMosaic(board);
+  const liveTile = useStartLiveTile();
   const beerDesk = beerDeskOf(board.panels);
   const beerCratesSheet =
     beerDesk === null ? null : <BeerCratesSheet beerPotId={beerDesk.beerPotId} />;
@@ -39,6 +42,12 @@ export const StartTiles: FC<StartTilesProps> = ({ board, focusedDay, strip }) =>
     strip === null ? null : (
       <Grid size={FULL} sx={NARROW_ONLY}>
         {strip}
+      </Grid>
+    );
+  const liveCell =
+    liveTile === null ? null : (
+      <Grid size={FULL}>
+        <StartLiveTile tile={liveTile} />
       </Grid>
     );
   const inviteLink = board.start.clubGroupInviteLink;
@@ -75,6 +84,7 @@ export const StartTiles: FC<StartTilesProps> = ({ board, focusedDay, strip }) =>
     <>
       <Grid container spacing={TILE_SPACING} sx={{ alignItems: 'stretch', mt: -1 }}>
         {stripCell}
+        {liveCell}
         {joinCell}
         {lead}
         {side}

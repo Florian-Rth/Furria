@@ -116,6 +116,7 @@ import { Route as AppEventsEventIdRunningOrderRouteImport } from './routes/_app/
 import { Route as AppEventsEventIdManageRouteImport } from './routes/_app/events_.$eventId_.manage'
 import { Route as AppEventsEventIdEditRouteImport } from './routes/_app/events_.$eventId_.edit'
 import { Route as AppClubNewsSlugRouteImport } from './routes/_app/club_.news_.$slug'
+import { Route as AppCalendarCalendarEntryIdLiveRouteImport } from './routes/_app/calendar_.$calendarEntryId_.live'
 import { Route as AppBeerListManageStockRouteImport } from './routes/_app/beer-list_.manage.stock'
 import { Route as AppBeerListManageSettingsRouteImport } from './routes/_app/beer-list_.manage.settings'
 import { Route as AppBeerListManagePotsRouteImport } from './routes/_app/beer-list_.manage.pots'
@@ -738,6 +739,12 @@ const AppClubNewsSlugRoute = AppClubNewsSlugRouteImport.update({
   path: '/club/news/$slug',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCalendarCalendarEntryIdLiveRoute =
+  AppCalendarCalendarEntryIdLiveRouteImport.update({
+    id: '/calendar_/$calendarEntryId_/live',
+    path: '/calendar/$calendarEntryId/live',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppBeerListManageStockRoute = AppBeerListManageStockRouteImport.update({
   id: '/stock',
   path: '/stock',
@@ -1240,6 +1247,7 @@ export interface FileRoutesByFullPath {
   '/beer-list/manage/pots': typeof AppBeerListManagePotsRoute
   '/beer-list/manage/settings': typeof AppBeerListManageSettingsRoute
   '/beer-list/manage/stock': typeof AppBeerListManageStockRoute
+  '/calendar/$calendarEntryId/live': typeof AppCalendarCalendarEntryIdLiveRoute
   '/club/news/$slug': typeof AppClubNewsSlugRoute
   '/events/$eventId/edit': typeof AppEventsEventIdEditRoute
   '/events/$eventId/manage': typeof AppEventsEventIdManageRoute
@@ -1415,6 +1423,7 @@ export interface FileRoutesByTo {
   '/beer-list/manage/pots': typeof AppBeerListManagePotsRoute
   '/beer-list/manage/settings': typeof AppBeerListManageSettingsRoute
   '/beer-list/manage/stock': typeof AppBeerListManageStockRoute
+  '/calendar/$calendarEntryId/live': typeof AppCalendarCalendarEntryIdLiveRoute
   '/club/news/$slug': typeof AppClubNewsSlugRoute
   '/events/$eventId/edit': typeof AppEventsEventIdEditRoute
   '/events/$eventId/manage': typeof AppEventsEventIdManageRoute
@@ -1597,6 +1606,7 @@ export interface FileRoutesById {
   '/_app/beer-list_/manage/pots': typeof AppBeerListManagePotsRoute
   '/_app/beer-list_/manage/settings': typeof AppBeerListManageSettingsRoute
   '/_app/beer-list_/manage/stock': typeof AppBeerListManageStockRoute
+  '/_app/calendar_/$calendarEntryId_/live': typeof AppCalendarCalendarEntryIdLiveRoute
   '/_app/club_/news_/$slug': typeof AppClubNewsSlugRoute
   '/_app/events_/$eventId_/edit': typeof AppEventsEventIdEditRoute
   '/_app/events_/$eventId_/manage': typeof AppEventsEventIdManageRoute
@@ -1777,6 +1787,7 @@ export interface FileRouteTypes {
     | '/beer-list/manage/pots'
     | '/beer-list/manage/settings'
     | '/beer-list/manage/stock'
+    | '/calendar/$calendarEntryId/live'
     | '/club/news/$slug'
     | '/events/$eventId/edit'
     | '/events/$eventId/manage'
@@ -1952,6 +1963,7 @@ export interface FileRouteTypes {
     | '/beer-list/manage/pots'
     | '/beer-list/manage/settings'
     | '/beer-list/manage/stock'
+    | '/calendar/$calendarEntryId/live'
     | '/club/news/$slug'
     | '/events/$eventId/edit'
     | '/events/$eventId/manage'
@@ -2133,6 +2145,7 @@ export interface FileRouteTypes {
     | '/_app/beer-list_/manage/pots'
     | '/_app/beer-list_/manage/settings'
     | '/_app/beer-list_/manage/stock'
+    | '/_app/calendar_/$calendarEntryId_/live'
     | '/_app/club_/news_/$slug'
     | '/_app/events_/$eventId_/edit'
     | '/_app/events_/$eventId_/manage'
@@ -2991,6 +3004,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClubNewsSlugRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/calendar_/$calendarEntryId_/live': {
+      id: '/_app/calendar_/$calendarEntryId_/live'
+      path: '/calendar/$calendarEntryId/live'
+      fullPath: '/calendar/$calendarEntryId/live'
+      preLoaderRoute: typeof AppCalendarCalendarEntryIdLiveRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/beer-list_/manage/stock': {
       id: '/_app/beer-list_/manage/stock'
       path: '/stock'
@@ -3720,6 +3740,7 @@ interface AppRouteChildren {
   AppActsActIdSettingsRoute: typeof AppActsActIdSettingsRoute
   AppActsActIdStepsRoute: typeof AppActsActIdStepsRouteWithChildren
   AppAnnouncementsAnnouncementIdEditRoute: typeof AppAnnouncementsAnnouncementIdEditRoute
+  AppCalendarCalendarEntryIdLiveRoute: typeof AppCalendarCalendarEntryIdLiveRoute
   AppClubNewsSlugRoute: typeof AppClubNewsSlugRoute
   AppEventsEventIdEditRoute: typeof AppEventsEventIdEditRoute
   AppEventsEventIdManageRoute: typeof AppEventsEventIdManageRoute
@@ -3850,6 +3871,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppActsActIdStepsRoute: AppActsActIdStepsRouteWithChildren,
   AppAnnouncementsAnnouncementIdEditRoute:
     AppAnnouncementsAnnouncementIdEditRoute,
+  AppCalendarCalendarEntryIdLiveRoute: AppCalendarCalendarEntryIdLiveRoute,
   AppClubNewsSlugRoute: AppClubNewsSlugRoute,
   AppEventsEventIdEditRoute: AppEventsEventIdEditRoute,
   AppEventsEventIdManageRoute: AppEventsEventIdManageRoute,
