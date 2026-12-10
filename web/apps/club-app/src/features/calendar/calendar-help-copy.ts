@@ -34,6 +34,10 @@ export const CALENDAR_HELP_COPY = {
     edit: 'Darfst du ihn ändern, findest du unten „Bearbeiten“.',
     mark: 'Leitest du eine Gruppe, trägst du bei ihren Trainings mit „Für andere eintragen“ ein, wer kommt, auch für Kinder ohne eigenen Zugang. „Rückgängig“ holt die Antwort davor zurück.',
   },
+  dressRehearsal: {
+    title: 'Generalprobe',
+    text: 'Generalproben stehen für den ganzen Verein im Kalender. Tippe eine an: Du siehst Ort, Uhrzeit und den Ablauf mit den Nummern der Auftritte.',
+  },
   usual: {
     title: 'Übliche Trainingszeiten',
     text: 'Gestrichelte Zeilen sind die festen Trainingszeiten deiner Gruppen. Sie zeigen, wann ihr normalerweise trainiert, sind aber noch kein Termin.',

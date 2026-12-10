@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 
-export const KK_ENTRY_KIND_GLYPHS = ['plain', 'training', 'trip', 'event'] as const;
+export const KK_ENTRY_KIND_GLYPHS = [
+  'plain',
+  'training',
+  'trip',
+  'event',
+  'dressRehearsal',
+] as const;
 
 export type KkEntryKindGlyphKind = (typeof KK_ENTRY_KIND_GLYPHS)[number];
 
@@ -24,6 +30,12 @@ export const entryGlyphStrokes: Record<KkEntryKindGlyphKind, ReactNode> = {
     <>
       <path d="M2.2 4.4h11.6v2.3a1.4 1.4 0 0 0 0 2.6v2.3H2.2V9.3a1.4 1.4 0 0 0 0-2.6z" />
       <path d="M9.6 5v6" strokeDasharray="1.1 1.3" />
+    </>
+  ),
+  dressRehearsal: (
+    <>
+      <path d="M2.5 3h11M3.5 3v10M12.5 3v10M2.5 13h11" />
+      <path d="M3.5 3c.4 3.6 1.6 6 3.2 7M12.5 3c-.4 3.6-1.6 6-3.2 7" />
     </>
   ),
 };

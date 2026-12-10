@@ -26,6 +26,7 @@ describe('AnnouncementAddOnSchema', () => {
       viewerAnswer: null,
       mayAnswer: true,
       isRunning: false,
+      isDressRehearsal: false,
       event: null,
     };
 

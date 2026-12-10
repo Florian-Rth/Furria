@@ -1,8 +1,9 @@
 import SvgIcon from '@mui/material/SvgIcon';
 import type { FC } from 'react';
+import type { KkEntryKindGlyphKind } from './KkEntryKindGlyph/entry-kind-glyphs';
 import type { KkSx } from './kk-sx';
 
-export type KkEntryKindGlyphKind = 'plain' | 'training' | 'trip' | 'event';
+export type { KkEntryKindGlyphKind };
 
 export type KkEntryKindGlyphSize = 'tiny' | 'small' | 'medium';
 
@@ -35,6 +36,14 @@ const STROKES: Record<KkEntryKindGlyphKind, readonly string[]> = {
     'M14.5 6.5V8',
     'M14.5 11v2',
     'M14.5 16v1.5',
+  ],
+  dressRehearsal: [
+    'M3 4h18',
+    'M4.5 4v15',
+    'M19.5 4v15',
+    'M4.5 4c.6 5.4 2.4 9 4.8 10.5',
+    'M19.5 4c-.6 5.4-2.4 9-4.8 10.5',
+    'M3 19h18',
   ],
 };
 

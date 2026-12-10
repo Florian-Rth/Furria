@@ -56,6 +56,7 @@ export const ClubCalendarEntrySchema = z.object({
   kind: CalendarEntryKindSchema,
   venueName: z.string().nullable(),
   isRunning: z.boolean(),
+  isDressRehearsal: z.boolean(),
 });
 export type ClubCalendarEntry = z.infer<typeof ClubCalendarEntrySchema>;
 

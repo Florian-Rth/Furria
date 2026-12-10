@@ -35,6 +35,7 @@ export const MentionedEventSchema = z.object({
   title: z.string().min(1),
   startsAt: InstantSchema,
   isCancelled: z.boolean(),
+  isDressRehearsal: z.boolean(),
 });
 export type MentionedEvent = z.infer<typeof MentionedEventSchema>;
 

@@ -1,7 +1,7 @@
 import type { KkConfirmFact } from '@furria/ui/KkConfirmDialog';
 import type { KkDateQuickChoice } from '@furria/ui/KkDateField';
 import type { KkSelectOption } from '@furria/ui/KkSelectField';
-import { CALENDAR_KIND_LABELS } from '@/lib/calendar-copy';
+import { CALENDAR_KIND_LABELS, toEntryLookLabel } from '@/lib/calendar-copy';
 import {
   toDayNumberLabel,
   toIsoDayLabel,
@@ -136,7 +136,7 @@ export const toEntryFacts = (entry: CalendarEntry): KkConfirmFact[] => {
       label: 'Wann',
       value: `${toIsoDayLabel(toLocalIsoDay(entry.startsAt))}, ${toTimeSpanLabel(entry.startsAt, entry.endsAt)}`,
     },
-    { label: 'Art', value: CALENDAR_KIND_LABELS[entry.kind] },
+    { label: 'Art', value: toEntryLookLabel(entry) },
     { label: 'Eigentümer', value: toEntryOwnerLabel(entry) },
   ];
 

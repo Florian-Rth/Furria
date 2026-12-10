@@ -28,7 +28,7 @@ import type { ActOverlap, PersonLoad } from '../acts-overlap';
 import { carriersAmongOf, overlapsOf, personInActsOf, personLoadsOf } from '../acts-overlap';
 import type { OpenActsPane } from '../acts-pane';
 import { actsPaneOf, openActsPaneOf } from '../acts-pane';
-import { upcomingRunsOf } from '../acts-runs';
+import { upcomingPerformancesOf } from '../acts-runs';
 import { isSessionClosed, sessionSearchOf } from '../acts-session';
 import type { ActsFilter, ActsSearch } from '../schemas';
 
@@ -148,7 +148,7 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
       actKinds.data === undefined ? null : toKindsLinkMeta(clubKinds.length, spreadKindCount),
     sections: visibleSectionsOf(acts, filter, q ?? null),
     overlaps: overlapsOf(acts),
-    runs: upcomingRunsOf(runningOrders.data?.runningOrders ?? [], now),
+    runs: upcomingPerformancesOf(runningOrders.data?.runningOrders ?? [], now),
     people: personLoadsOf(searched).length,
     carriers: carriersAmongOf(acts, searched),
     spotlight: personInActsOf(spotlightId, acts),

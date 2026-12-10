@@ -1,7 +1,7 @@
 import type { GroupTone } from '@/features/groups/group-identity';
 import { toGroupTone } from '@/features/groups/group-identity';
 import { canAnswer } from '@/lib/calendar-answering';
-import { CALENDAR_KIND_LABELS } from '@/lib/calendar-copy';
+import { toEntryLookLabel } from '@/lib/calendar-copy';
 import { toTimeSpanLabel } from '@/lib/calendar-days';
 import { toIsoDay } from '@/lib/day';
 import type { GroupCalendarEntry } from './schemas';
@@ -61,7 +61,7 @@ export const toCalendarEntryMark = (
 };
 
 export const toCalendarEntryMetaLine = (entry: GroupCalendarEntry, groupId: number): string => {
-  const parts = [toTimeSpanLabel(entry.startsAt, entry.endsAt), CALENDAR_KIND_LABELS[entry.kind]];
+  const parts = [toTimeSpanLabel(entry.startsAt, entry.endsAt), toEntryLookLabel(entry)];
 
   if (entry.venueName !== null) {
     parts.push(entry.venueName);

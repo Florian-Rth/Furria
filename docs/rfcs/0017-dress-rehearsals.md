@@ -1,7 +1,7 @@
 ---
 rfc: 0017
 title: Dress rehearsals (Generalproben)
-status: in progress
+status: done
 github_issue: 117
 branch: feat/rfc-117-dress-rehearsals
 created: 2026-12-09
@@ -93,13 +93,20 @@ Goal: planners create, edit, list and plan dress rehearsals in the workbench.
 
 ### Phase 4 — Club app: members' side, acts, wrap-up
 Goal: members see dress rehearsals as such everywhere; acts count right; docs and old-build check done.
-- [ ] 4.1 Kind label + glyph *Generalprobe* (`calendar-copy.ts`, new `KkEntryKindGlyph`) in calendar, Start, club hub, entry sheet; no ticket line
-- [ ] 4.2 `acts-runs.ts` *in N Abläufen* skips dress rehearsals
-- [ ] 4.3 Übungsraum landing Auftritt tile names *Generalprobe*
-- [ ] 4.4 Aushang mention cards label *Generalprobe*
-- [ ] 4.5 Calendar help sheet covers Generalprobe
-- [ ] 4.6 Old-build check (ADR-0031): old build against the new API opens Start, calendar, workbench
-- [ ] 4.7 Reviews, lint, typecheck, affected tests, `pnpm shot` of workbench + calendar
+- [x] 4.1 Kind label + glyph *Generalprobe* (`calendar-copy.ts`, new `KkEntryKindGlyph`) in calendar, Start, club hub, entry sheet; no ticket line
+- [x] 4.2 `acts-runs.ts` *in N Abläufen* skips dress rehearsals
+- [x] 4.3 Übungsraum landing Auftritt tile names *Generalprobe*
+- [x] 4.4 Aushang mention cards label *Generalprobe*
+- [x] 4.5 Calendar help sheet covers Generalprobe
+- [x] 4.6 Old-build check (ADR-0031): old build against the new API opens Start, calendar, workbench
+- [x] 4.7 Reviews, lint, typecheck, affected tests, `pnpm shot` of workbench + calendar
+
+Notes (2026-12-10): the Übungsraum tile needed `isDressRehearsal` on the act's next evening
+(`GetMyActs`, additive). The act archive still offers withdrawal from a dress rehearsal's Ablauf;
+only the *in N Abläufen* count skips it. Old builds show a dress rehearsal as a *Veranstaltung*
+whose ticket line reads the sales status of an event without presale — accepted (ADR-0050).
+`pnpm shot` waits for network idle, which the live change feed (`/api/changes`) never reaches;
+shots were taken with a one-off Playwright run.
 
 ## Risks & alternatives
 - **Readers that forget the mark** count or show a dress rehearsal as an event. Mitigation: the inventory above; tests per reader.

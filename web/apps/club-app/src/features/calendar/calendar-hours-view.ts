@@ -7,6 +7,7 @@ import type {
   KkCalendarHoursTint,
 } from '@furria/ui/calendar-hours-types';
 import type { AttendanceAnswer } from '@/features/attendance/schemas';
+import { entryLookOf } from '@/lib/calendar-copy';
 import { toTimeLabel, toTimeSpanLabel } from '@/lib/calendar-days';
 import { dayMarkAt, markOf } from './calendar-agenda';
 import {
@@ -126,7 +127,7 @@ export const toHoursWeek = (input: CalendarHoursInput): CalendarHoursWeek => {
             entry.isRunning,
             badge === 'owed',
           ),
-          kind: entry.kind,
+          kind: entryLookOf(entry),
           tone: mark === 'club' ? null : mark,
           running: entry.isRunning,
           usual: false,

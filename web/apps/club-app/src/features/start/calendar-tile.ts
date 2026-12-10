@@ -4,7 +4,8 @@ import type { KkIconName } from '@furria/ui/KkIcon';
 import type { KkStartTileMarkKind } from '@furria/ui/KkStartTileMark';
 import type { KkStartTileWhenTone } from '@furria/ui/when-tone';
 import { toGroupTone } from '@/features/groups/group-identity';
-import type { CalendarKindKey } from '@/lib/calendar-copy';
+import type { EntryLookKey } from '@/lib/calendar-copy';
+import { entryLookOf } from '@/lib/calendar-copy';
 import { owesAnything } from './owed-items';
 import type { StartEntry } from './schemas';
 import { toEntryFacets, toFacetText, toStampOf } from './start-labels';
@@ -17,14 +18,16 @@ export interface TileWhen {
 
 const FACET_SEPARATOR = ' · ';
 
-const KIND_ICONS: Record<CalendarKindKey, KkIconName> = {
+const LOOK_ICONS: Record<EntryLookKey, KkIconName> = {
   plain: 'calendar',
   training: 'bolt',
   trip: 'flag',
   event: 'tickets',
+  dressRehearsal: 'stage',
 };
 
-export const entryIconOf = (entry: Pick<StartEntry, 'kind'>): KkIconName => KIND_ICONS[entry.kind];
+export const entryIconOf = (entry: Pick<StartEntry, 'kind' | 'isDressRehearsal'>): KkIconName =>
+  LOOK_ICONS[entryLookOf(entry)];
 
 export const entryToneOf = (entry: StartEntry): KkGroupTone => {
   if (entry.event === null && entry.ownerGroup !== null) {

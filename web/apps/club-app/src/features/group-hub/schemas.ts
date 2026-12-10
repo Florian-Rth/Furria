@@ -227,6 +227,7 @@ export const GroupCalendarEntrySchema = z.object({
   mayAnswer: z.boolean(),
   openFunctions: z.array(CalendarOpenFunctionSchema),
   isRunning: z.boolean(),
+  isDressRehearsal: z.boolean(),
 });
 export type GroupCalendarEntry = z.infer<typeof GroupCalendarEntrySchema>;
 
