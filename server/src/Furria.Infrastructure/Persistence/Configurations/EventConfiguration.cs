@@ -36,6 +36,10 @@ public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
                         + "AND teaser = '' AND age_hint IS NULL AND price_cents IS NULL "
                         + "AND presale_starts_at IS NULL AND picture_id IS NULL)"
                 );
+                table.HasCheckConstraint(
+                    "ck_event_only_dress_rehearsals_announced",
+                    "NOT is_announced OR is_dress_rehearsal"
+                );
             }
         );
         builder.HasKey(row => row.CalendarEntryId);

@@ -183,15 +183,16 @@ public sealed class PutEventTests : IClassFixture<ApiTestFixture>
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
-    public async Task Should_PushTheClubButThePlanner_When_TheDressRehearsalMovesInTimeOrPlace(
+    public async Task Should_PushTheClubButThePlanner_When_TheAnnouncedDressRehearsalMovesInTimeOrPlace(
         bool moves,
         bool changesVenue
     )
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await BuildClubAsync(ct);
+        var eventId = await CreateNotifiedDressRehearsalAsync(ctx, ct);
+        await _fixture.PushesDrainedAsync(ct);
         var devices = await DevicesAsync(ctx, ct);
-        var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
 
         var (response, _) = await EditAsync(
             ctx,
@@ -216,12 +217,32 @@ public sealed class PutEventTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_PushNobody_When_TheDressRehearsalKeepsItsTimeAndPlace()
+    public async Task Should_PushNobody_When_TheDressRehearsalWasNeverAnnounced()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await BuildClubAsync(ct);
         var devices = await DevicesAsync(ctx, ct);
         var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            DressRehearsalMoved(eventId, ctx.Club.Venues.IdOf("festzelt"))
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, devices.Max));
+    }
+
+    [Fact]
+    public async Task Should_PushNobody_When_TheAnnouncedDressRehearsalKeepsItsTimeAndPlace()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = await CreateNotifiedDressRehearsalAsync(ctx, ct);
+        await _fixture.PushesDrainedAsync(ct);
+        var devices = await DevicesAsync(ctx, ct);
 
         await EditAsync(
             ctx,

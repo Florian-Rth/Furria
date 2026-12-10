@@ -270,7 +270,11 @@ public sealed class EventService
             Kind = CalendarEntryKind.Event,
             Audience = CalendarEntryAudience.Club,
             AsksForResponse = false,
-            Event = new Event { IsDressRehearsal = command.IsDressRehearsal },
+            Event = new Event
+            {
+                IsDressRehearsal = command.IsDressRehearsal,
+                IsAnnounced = command.IsDressRehearsal && command.Notify,
+            },
         };
         Apply(entry, command.Facts, _timeProvider.GetUtcNow());
 
@@ -278,7 +282,7 @@ public sealed class EventService
         _dbContext.CalendarEntries.Add(entry);
         await _dbContext.SaveChangesAsync(ct);
 
-        if (command.IsDressRehearsal && command.Notify)
+        if (entry.Event.IsAnnounced)
             await AnnounceAsync(entry, command.ActorPersonId, ct);
 
         await transaction.CommitAsync(ct);
@@ -418,7 +422,7 @@ public sealed class EventService
         CancellationToken ct
     )
     {
-        if (change.Moves && entry.Event!.CancelledAt is null)
+        if (change.Moves && entry.Event is { IsAnnounced: true, CancelledAt: null })
             await _pushOutbox.EnqueueForEveryoneAsync(
                 CalendarPushReason.MovedForEveryone,
                 entry,

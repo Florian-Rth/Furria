@@ -29,6 +29,8 @@ public sealed class Event : ITimestamped
 
     public bool IsDressRehearsal { get; init; }
 
+    public bool IsAnnounced { get; init; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

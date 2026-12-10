@@ -2111,6 +2111,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("doors_open_at");
 
+                    b.Property<bool>("IsAnnounced")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_announced");
+
                     b.Property<bool>("IsDressRehearsal")
                         .HasColumnType("boolean")
                         .HasColumnName("is_dress_rehearsal");
@@ -2165,6 +2169,8 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("event", null, t =>
                         {
                             t.HasCheckConstraint("ck_event_dress_rehearsal_stays_private", "NOT is_dress_rehearsal OR (published_at IS NULL AND doors_open_at IS NULL AND teaser = '' AND age_hint IS NULL AND price_cents IS NULL AND presale_starts_at IS NULL AND picture_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_event_only_dress_rehearsals_announced", "NOT is_announced OR is_dress_rehearsal");
 
                             t.HasCheckConstraint("ck_event_price_cents", "price_cents IS NULL OR price_cents >= 0");
 
