@@ -11,7 +11,20 @@ import {
   WrittenEventSchema,
 } from './schemas';
 
-const toBody = (payload: EventPayload): JsonBody => ({
+type EventFactsBody = {
+  title: string;
+  startsAt: string;
+  doorsOpenAt: string | null;
+  venueId: number;
+  teaser: string;
+  description: string | null;
+  ageHint: string | null;
+  priceCents: number | null;
+  presaleStartsAt: string | null;
+  presaleVenueIds: number[];
+};
+
+const toFactsBody = (payload: EventPayload): EventFactsBody => ({
   title: payload.title,
   startsAt: payload.startsAt,
   doorsOpenAt: payload.doorsOpenAt,
@@ -22,6 +35,12 @@ const toBody = (payload: EventPayload): JsonBody => ({
   priceCents: payload.priceCents,
   presaleStartsAt: payload.presaleStartsAt,
   presaleVenueIds: payload.presaleVenueIds,
+});
+
+const toCreationBody = (payload: EventPayload): JsonBody => ({
+  ...toFactsBody(payload),
+  isDressRehearsal: payload.isDressRehearsal,
+  notify: payload.notify,
 });
 
 export const requestEvents = (accessToken: string): Promise<EventsResponse> =>
@@ -36,7 +55,7 @@ export const requestEventCreation = (
 ): Promise<WrittenEvent> =>
   apiFetch('/api/events', {
     method: 'POST',
-    body: toBody(payload),
+    body: toCreationBody(payload),
     schema: WrittenEventSchema,
     accessToken,
   });
@@ -48,7 +67,7 @@ export const requestEventUpdate = (
 ): Promise<WrittenEvent> =>
   apiFetch(`/api/events/${eventId}`, {
     method: 'PUT',
-    body: toBody(payload),
+    body: toFactsBody(payload),
     schema: WrittenEventSchema,
     accessToken,
   });

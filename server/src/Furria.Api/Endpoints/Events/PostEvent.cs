@@ -30,7 +30,7 @@ public sealed class PostEvent : Endpoint<PostEventRequest, PostEventResponse>
 
     public override async Task HandleAsync(PostEventRequest req, CancellationToken ct)
     {
-        var result = await _eventService.CreateAsync(ToCommand(req), ct);
+        var result = await _eventService.CreateAsync(ToCommand(req, User.PersonId()), ct);
         if (!result.IsSuccess)
         {
             await HttpContext.Response.SendFailureAsync(result.Error, ct);
@@ -45,7 +45,16 @@ public sealed class PostEvent : Endpoint<PostEventRequest, PostEventResponse>
         await Send.OkAsync(ToResponse(result.Value, collisions), cancellation: ct);
     }
 
-    private static EventFactsCommand ToCommand(PostEventRequest req) =>
+    private static CreateEventCommand ToCommand(PostEventRequest req, int? actorPersonId) =>
+        new()
+        {
+            Facts = ToFacts(req),
+            IsDressRehearsal = req.IsDressRehearsal,
+            Notify = req.Notify,
+            ActorPersonId = actorPersonId,
+        };
+
+    private static EventFactsCommand ToFacts(PostEventRequest req) =>
         new()
         {
             Title = req.Title,
@@ -110,6 +119,10 @@ public sealed record PostEventRequest
     public required DateTimeOffset? PresaleStartsAt { get; init; }
 
     public required IReadOnlyList<int> PresaleVenueIds { get; init; }
+
+    public bool IsDressRehearsal { get; init; }
+
+    public bool Notify { get; init; }
 }
 
 public sealed class PostEventValidator : Validator<PostEventRequest>
@@ -122,17 +135,21 @@ public sealed class PostEventValidator : Validator<PostEventRequest>
     private const string PresaleAfterTheStartMessage =
         "Der Vorverkauf beginnt vor der Veranstaltung.";
     private const string PriceOutOfRangeMessage = "Dieser Preis ist nicht möglich.";
+    private const string OnlyDressRehearsalsNotifyMessage =
+        "Angekündigt wird beim Anlegen nur eine Generalprobe.";
 
     public PostEventValidator()
     {
+        RuleFor(request => request.Title).MaximumLength(EventLimits.TitleLength);
         RuleFor(request => request.Title)
             .NotEmpty()
-            .WithMessage(TitleMissingMessage)
-            .MaximumLength(EventLimits.TitleLength);
+            .When(request => !request.IsDressRehearsal)
+            .WithMessage(TitleMissingMessage);
+        RuleFor(request => request.Teaser).MaximumLength(EventLimits.TeaserLength);
         RuleFor(request => request.Teaser)
             .NotEmpty()
-            .WithMessage(TeaserMissingMessage)
-            .MaximumLength(EventLimits.TeaserLength);
+            .When(request => !request.IsDressRehearsal)
+            .WithMessage(TeaserMissingMessage);
         RuleFor(request => request.Description).MaximumLength(EventLimits.DescriptionLength);
         RuleFor(request => request.AgeHint).MaximumLength(EventLimits.AgeHintLength);
         RuleFor(request => request.VenueId).GreaterThan(0).WithMessage(UnknownVenueMessage);
@@ -148,6 +165,10 @@ public sealed class PostEventValidator : Validator<PostEventRequest>
             .InclusiveBetween(0, EventLimits.MaxPriceCents)
             .When(request => request.PriceCents is not null)
             .WithMessage(PriceOutOfRangeMessage);
+        RuleFor(request => request.Notify)
+            .Equal(false)
+            .When(request => !request.IsDressRehearsal)
+            .WithMessage(OnlyDressRehearsalsNotifyMessage);
         RuleFor(request => request.PresaleVenueIds).NotNull();
         RuleFor(request => request.PresaleVenueIds)
             .SetValidator(new PresaleVenueIdsValidator())

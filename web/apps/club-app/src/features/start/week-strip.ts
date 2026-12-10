@@ -1,5 +1,6 @@
 import type { KkWeekStripMarkState } from '@furria/ui/KkWeekStripMark';
-import type { CalendarKindKey } from '@/lib/calendar-copy';
+import type { EntryLookKey } from '@/lib/calendar-copy';
+import { entryLookOf } from '@/lib/calendar-copy';
 import { toLocalIsoDay, toTimeLabel } from '@/lib/calendar-days';
 import { toIsoDay } from '@/lib/day';
 import type { StartEntry } from './schemas';
@@ -9,7 +10,7 @@ export type StripSlot = 'today' | 'tomorrow' | 'week' | 'later';
 
 export interface StripMark {
   calendarEntryId: number;
-  kind: CalendarKindKey;
+  kind: EntryLookKey;
   state: KkWeekStripMarkState;
   time: string;
   title: string;
@@ -80,7 +81,7 @@ const markOf =
   (now: Date) =>
   (entry: StartEntry): StripMark => ({
     calendarEntryId: entry.calendarEntryId,
-    kind: entry.kind,
+    kind: entryLookOf(entry),
     state: markStateOf(entry, now),
     time: toTimeLabel(entry.startsAt),
     title: entry.title,

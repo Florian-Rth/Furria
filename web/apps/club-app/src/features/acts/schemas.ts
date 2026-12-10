@@ -74,6 +74,7 @@ export const MyActEveningSchema = z.object({
   title: z.string(),
   startsAt: z.iso.datetime({ offset: true }),
   position: z.int().nullable(),
+  isDressRehearsal: z.boolean(),
 });
 export type MyActEvening = z.infer<typeof MyActEveningSchema>;
 

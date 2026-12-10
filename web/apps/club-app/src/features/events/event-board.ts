@@ -34,6 +34,8 @@ export type CellFact =
   | { kind: 'neverPublished' }
   | { kind: 'factsMissing'; details: FactDetail[] }
   | { kind: 'factsComplete' }
+  | { kind: 'membersOnly' }
+  | { kind: 'noTickets' }
   | { kind: 'ticketFactsMissing'; facts: TicketFact[] }
   | {
       kind: 'sales';
@@ -85,6 +87,8 @@ const websiteCellOf = (event: PlannedEvent): BoardCell => {
       };
     case 'ready':
       return { ...base, state: 'current', fact: { kind: 'publishReady' } };
+    case 'membersOnly':
+      return { column: 'website', pane: 'details', state: 'off', fact: { kind: 'membersOnly' } };
     case 'closed':
       return { ...base, state: 'off', fact: { kind: 'neverPublished' } };
     case 'blocked':
@@ -108,6 +112,10 @@ const detailsCellOf = (event: PlannedEvent): BoardCell => {
 };
 
 const ticketsCellOf = (event: PlannedEvent): BoardCell => {
+  if (event.isDressRehearsal) {
+    return { column: 'tickets', pane: 'details', state: 'off', fact: { kind: 'noTickets' } };
+  }
+
   const facts = ticketFactsOf(event);
 
   return {
@@ -178,7 +186,12 @@ const deadlineCellOf = (event: PlannedEvent, todayIsoDay: string): BoardCell => 
   const next = nextDeadlineOf(event);
 
   if (next === null) {
-    return { column: 'deadline', pane: 'website', state: 'done', fact: { kind: 'allDone' } };
+    return {
+      column: 'deadline',
+      pane: event.isDressRehearsal ? 'runningOrder' : 'website',
+      state: 'done',
+      fact: { kind: 'allDone' },
+    };
   }
 
   return {
@@ -194,9 +207,9 @@ const deadlineCellOf = (event: PlannedEvent, todayIsoDay: string): BoardCell => 
   };
 };
 
-const cancelledCellOf = (column: BoardColumn): BoardCell => ({
+const cancelledCellOf = (event: PlannedEvent, column: BoardColumn): BoardCell => ({
   column,
-  pane: column === 'deadline' ? 'details' : column,
+  pane: column === 'deadline' ? 'details' : paneOfEvening(event, column),
   state: 'off',
   fact: { kind: 'cancelled' },
 });
@@ -207,7 +220,7 @@ export const cellOf = (
   todayIsoDay: string,
 ): BoardCell => {
   if (isCancelledEvent(event)) {
-    return cancelledCellOf(column);
+    return cancelledCellOf(event, column);
   }
 
   switch (column) {
@@ -226,8 +239,21 @@ export const cellOf = (
   }
 };
 
-export const paneCellsOf = (event: PlannedEvent, todayIsoDay: string): BoardCell[] =>
+const DRESS_REHEARSAL_PANES: readonly EventPaneKey[] = ['details', 'runningOrder', 'hall'];
+
+export const panesOf = (event: Pick<PlannedEvent, 'isDressRehearsal'>): readonly EventPaneKey[] =>
+  event.isDressRehearsal ? DRESS_REHEARSAL_PANES : EVENT_PANE_KEYS;
+
+export const paneOfEvening = (
+  event: Pick<PlannedEvent, 'isDressRehearsal'>,
+  pane: EventPaneKey,
+): EventPaneKey => (panesOf(event).includes(pane) ? pane : 'details');
+
+export const boardCellsOf = (event: PlannedEvent, todayIsoDay: string): BoardCell[] =>
   EVENT_PANE_KEYS.map((pane) => cellOf(event, pane, todayIsoDay));
+
+export const paneCellsOf = (event: PlannedEvent, todayIsoDay: string): BoardCell[] =>
+  panesOf(event).map((pane) => cellOf(event, pane, todayIsoDay));
 
 export const isDueSoon = (dueOn: string, todayIsoDay: string): boolean => {
   const days = daysBetween(todayIsoDay, dueOn);
@@ -355,8 +381,9 @@ export const nextPaneOf = (
   pane: EventPaneKey,
   todayIsoDay: string,
 ): EventPaneKey | null => {
-  const start = EVENT_PANE_KEYS.indexOf(pane);
-  const ordered = [...EVENT_PANE_KEYS.slice(start + 1), ...EVENT_PANE_KEYS.slice(0, start)];
+  const panes = panesOf(event);
+  const start = panes.indexOf(pane);
+  const ordered = [...panes.slice(start + 1), ...panes.slice(0, start)];
   const pending = ordered
     .map((candidate) => cellOf(event, candidate, todayIsoDay))
     .filter((cell) => PENDING_STATES.includes(cell.state));
@@ -378,7 +405,11 @@ export const defaultPaneOf = (event: PlannedEvent): EventPaneKey => {
     return 'website';
   }
 
-  return event.currentStep === null ? 'website' : STEP_PANES[event.currentStep];
+  if (event.currentStep !== null) {
+    return STEP_PANES[event.currentStep];
+  }
+
+  return event.isDressRehearsal ? 'runningOrder' : 'website';
 };
 
 export const daysLeftOf = (event: PlannedEvent, todayIsoDay: string): number =>

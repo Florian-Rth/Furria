@@ -17,4 +17,6 @@ public sealed record ClubHubCalendarEntry
     public required string? VenueName { get; init; }
 
     public required bool IsRunning { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 }

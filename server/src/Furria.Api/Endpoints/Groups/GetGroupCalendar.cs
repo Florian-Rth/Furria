@@ -99,6 +99,7 @@ public sealed class GetGroupCalendar : Endpoint<GetGroupCalendarRequest, GetGrou
             ViewerAnswer = entry.ViewerAnswer,
             MayAnswer = entry.MayAnswer,
             IsRunning = entry.IsRunning,
+            IsDressRehearsal = entry.IsDressRehearsal,
         };
 
     private static GroupCalendarOpenFunctionDto ToDto(CalendarOpenFunction open) =>
@@ -229,6 +230,8 @@ public sealed record GroupCalendarEntryDto
     public required bool MayAnswer { get; init; }
 
     public required bool IsRunning { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 }
 
 public sealed record GroupCalendarOpenFunctionDto

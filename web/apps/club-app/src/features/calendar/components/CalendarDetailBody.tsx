@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack';
 import { Link } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { toHeldAddOnKey } from '../calendar-add-ons';
-import { EDIT_LABEL, EVENT_LINK_LABEL, FACT_LABELS } from '../calendar-agenda-copy';
+import { EDIT_LABEL, FACT_LABELS } from '../calendar-agenda-copy';
 import { useCalendarDetail } from '../hooks/use-calendar-detail';
 import type { CalendarEntry } from '../schemas';
 import { CalendarAudienceValue } from './CalendarAudienceValue';
@@ -41,9 +41,9 @@ export const CalendarDetailBody: FC<CalendarDetailBodyProps> = ({ entry }) => {
       </KkCalendarDetail.Fact>
     );
   const eventFact =
-    view.eventLine === null ? null : (
-      <KkCalendarDetail.Fact icon="tickets" label={FACT_LABELS.event}>
-        {view.eventLine}
+    view.eventFact === null ? null : (
+      <KkCalendarDetail.Fact icon={view.eventFact.icon} label={view.eventFact.label}>
+        {view.eventFact.value}
       </KkCalendarDetail.Fact>
     );
   const text =
@@ -82,9 +82,9 @@ export const CalendarDetailBody: FC<CalendarDetailBodyProps> = ({ entry }) => {
         component={Link}
         to={eventLink.to}
         params={eventLink.params}
-        startIcon={<KkIcon name="tickets" size="small" />}
+        startIcon={<KkIcon name={eventLink.icon} size="small" />}
       >
-        {EVENT_LINK_LABEL}
+        {eventLink.label}
       </KkButton>
     );
   const links =

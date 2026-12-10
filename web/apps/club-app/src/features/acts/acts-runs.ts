@@ -22,3 +22,12 @@ export const upcomingRunsOf = (
 
   return runs;
 };
+
+export const upcomingPerformancesOf = (
+  summaries: readonly RunningOrderSummary[],
+  now: Date,
+): Map<number, number> =>
+  upcomingRunsOf(
+    summaries.filter((summary) => !summary.isDressRehearsal),
+    now,
+  );

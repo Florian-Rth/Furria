@@ -46,7 +46,10 @@ public sealed class GetAnnouncementMentionablesTests : IClassFixture<ApiTestFixt
             [ctx.Club.CalendarEntries.IdOf(ClubMeeting)],
             offered.CalendarEntries.Select(entry => entry.CalendarEntryId)
         );
-        Assert.Equal([ctx.Club.Events.IdOf(Session)], offered.Events.Select(row => row.EventId));
+        Assert.Equal(
+            [(ctx.Club.Events.IdOf(DressRehearsal), true), (ctx.Club.Events.IdOf(Session), false)],
+            offered.Events.Select(row => (row.EventId, row.IsDressRehearsal))
+        );
         Assert.Equal(
             [ctx.News.Posts.IdOf(Report)],
             offered.NewsPosts.Select(post => post.NewsPostId)

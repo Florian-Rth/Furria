@@ -284,14 +284,15 @@ public sealed class AnnouncementMentionTargetsQuery
             ? []
             : await events
                 .AsNoTracking()
-                .Where(PublishedEvents.IsPublished)
+                .Where(PublishedEvents.IsListedEvent)
                 .OrderBy(row => row.CalendarEntry!.StartsAt)
                 .ThenBy(row => row.CalendarEntryId)
                 .Select(row => new MentionedEvent(
                     row.CalendarEntryId,
                     row.CalendarEntry!.Title,
                     row.CalendarEntry.StartsAt,
-                    row.CancelledAt != null
+                    row.CancelledAt != null,
+                    row.IsDressRehearsal
                 ))
                 .ToListAsync(ct);
 

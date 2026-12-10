@@ -34,7 +34,10 @@ export const RETRY_LABEL = 'Noch einmal';
 export const DETAIL_LABEL = 'Termin';
 export const CLOSE_LABEL = 'Schließen';
 export const EDIT_LABEL = 'Bearbeiten';
-export const EVENT_LINK_LABEL = 'Veranstaltung öffnen';
+export const EVENT_LINK_LABELS = {
+  event: 'Veranstaltung öffnen',
+  dressRehearsal: 'Generalprobe öffnen',
+} as const;
 export const ANSWER_TITLE = 'Deine Antwort';
 export const MODES_LABEL = 'Ansicht der Woche';
 export const MODE_LABELS = { days: 'Tage', hours: 'Stunden' } as const;
@@ -54,6 +57,7 @@ export const FACT_LABELS = {
   owner: 'Eigentümer',
   audience: 'Für wen',
   event: 'Karten',
+  state: 'Stand',
 } as const;
 
 const WEEKDAYS = ['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'] as const;

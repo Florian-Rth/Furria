@@ -2,9 +2,18 @@ import type { KkConfirmFact } from '@furria/ui/KkConfirmDialog';
 import { toIsoDayLabel, toLocalIsoDay, toTimeSpanLabel } from '@/lib/calendar-days';
 import type { TicketAvailabilityKey } from '@/lib/event-copy';
 import { TICKET_AVAILABILITY_LABELS, toPresaleStartLabel } from '@/lib/event-copy';
+import type { EveningKind } from './event-form';
 import type { EventDetails, EventSummary } from './schemas';
 
 export const EVENT_MANAGE_TITLE = 'Verwalten';
+
+const EDITOR_TITLES: Record<EveningKind, { create: string; edit: string }> = {
+  event: { create: 'Veranstaltung anlegen', edit: 'Veranstaltung bearbeiten' },
+  dressRehearsal: { create: 'Generalprobe anlegen', edit: 'Generalprobe bearbeiten' },
+};
+
+export const toEditorTitle = (kind: EveningKind, isEditing: boolean): string =>
+  isEditing ? EDITOR_TITLES[kind].edit : EDITOR_TITLES[kind].create;
 
 export const EVENT_SECTION_TITLES = {
   picture: 'Bild',
@@ -54,7 +63,7 @@ export const toAvailabilityState = (event: Pick<EventDetails, 'status'>): Availa
 
 export const toEventFacts = (event: EventDetails): KkConfirmFact[] => {
   const facts: KkConfirmFact[] = [
-    { label: 'Veranstaltung', value: event.title },
+    { label: event.isDressRehearsal ? 'Generalprobe' : 'Veranstaltung', value: event.title },
     { label: 'Wann', value: toEventWhenLabel(event) },
   ];
 
@@ -68,8 +77,10 @@ export const toEventFacts = (event: EventDetails): KkConfirmFact[] => {
 export const toPresaleLine = (presaleStartsAt: string | null): string =>
   presaleStartsAt === null ? 'Noch nicht festgelegt' : `Ab ${toPresaleStartLabel(presaleStartsAt)}`;
 
-export const toEventCreatedMessage = (title: string): string =>
-  `„${title}“ ist angelegt und in Vorbereitung.`;
+export const toEventCreatedMessage = (title: string, isDressRehearsal: boolean): string =>
+  isDressRehearsal
+    ? `„${title}“ ist angelegt und steht im Kalender.`
+    : `„${title}“ ist angelegt und in Vorbereitung.`;
 
 export const toEventPublishedMessage = (title: string): string =>
   `„${title}“ steht jetzt auf der Website.`;
@@ -97,7 +108,26 @@ export interface EventCancellationCopy {
   confirmLabel: string;
 }
 
-export const toEventCancellationCopy = (event: EventDetails): EventCancellationCopy =>
+const toDressRehearsalCancellationCopy = (event: EventDetails): EventCancellationCopy =>
+  event.cancelledAt === null
+    ? {
+        tone: 'danger',
+        lineLabel: 'Absagen',
+        question: `„${event.title}“ absagen?`,
+        explanation: 'Der Abend bleibt im Kalender und zeigt die Absage.',
+        consequence: `Der Kalender zeigt „${event.title}“ ab sofort als abgesagt.`,
+        confirmLabel: 'Absagen',
+      }
+    : {
+        tone: 'neutral',
+        lineLabel: 'Absage zurücknehmen',
+        question: `Findet „${event.title}“ doch statt?`,
+        explanation: 'Der Kalender zeigt den Abend wieder ohne Absage.',
+        consequence: `Die Absage von „${event.title}“ ist danach aufgehoben.`,
+        confirmLabel: 'Absage zurücknehmen',
+      };
+
+const toPublicEventCancellationCopy = (event: EventDetails): EventCancellationCopy =>
   event.cancelledAt === null
     ? {
         tone: 'danger',
@@ -116,10 +146,20 @@ export const toEventCancellationCopy = (event: EventDetails): EventCancellationC
         confirmLabel: 'Absage zurücknehmen',
       };
 
-export const DELETE_EVENT_LABEL = 'Veranstaltung löschen';
+export const toEventCancellationCopy = (event: EventDetails): EventCancellationCopy =>
+  event.isDressRehearsal
+    ? toDressRehearsalCancellationCopy(event)
+    : toPublicEventCancellationCopy(event);
+
+export const toDeleteEventLabel = (event: Pick<EventDetails, 'isDressRehearsal'>): string =>
+  event.isDressRehearsal ? 'Generalprobe löschen' : 'Veranstaltung löschen';
 export const DELETE_EVENT_EXPLANATION = 'Fällt der Abend aus, sage ihn stattdessen ab.';
 
 export const toDeleteEventQuestion = (title: string): string => `„${title}“ löschen?`;
 
-export const toDeleteEventConsequence = (title: string): string =>
-  `„${title}“ verschwindet endgültig aus der Website und dem Kalender.`;
+export const toDeleteEventConsequence = (
+  event: Pick<EventDetails, 'title' | 'isDressRehearsal'>,
+): string =>
+  event.isDressRehearsal
+    ? `„${event.title}“ verschwindet endgültig aus dem Kalender.`
+    : `„${event.title}“ verschwindet endgültig aus der Website und dem Kalender.`;

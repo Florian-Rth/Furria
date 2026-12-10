@@ -11,17 +11,19 @@ public sealed partial class ClubAssistantTools
             yield return AIFunctionFactory.Create(
                 EventPreparationAsync,
                 EventPreparation,
-                "Veranstaltungen in Arbeit (auch noch nicht veröffentlichte oder abgesagte): "
-                    + "Schritte der Vorbereitung (Eckdaten, Karten, Ablauf, Saal & Tische) mit "
-                    + "Zustand und Fälligkeit, der aktuelle Schritt, fehlende Eckdaten, ob "
-                    + "veröffentlicht, Link in die Veranstaltungsplanung."
+                "Veranstaltungen und Generalproben in Arbeit (auch noch nicht veröffentlichte "
+                    + "oder abgesagte): kind, Schritte der Vorbereitung (Eckdaten, Karten, Ablauf, "
+                    + "Saal & Tische) mit Zustand und Fälligkeit, der aktuelle Schritt, fehlende "
+                    + "Eckdaten, ob veröffentlicht, Link in die Veranstaltungsplanung. Eine "
+                    + "Generalprobe wird nie veröffentlicht, hat keine Karten und nur die Schritte "
+                    + "Ablauf und Saal & Tische."
             );
 
         if (asker.PlansRunningOrders)
             yield return AIFunctionFactory.Create(
                 RunningOrderPlanningAsync,
                 RunningOrderPlanning,
-                "Planungsstand der Abläufe kommender Veranstaltungen: ob es einen Ablauf gibt, "
+                "Planungsstand der Abläufe kommender Veranstaltungen und Generalproben: ob es einen Ablauf gibt, "
                     + "gesetzte und noch nicht gesetzte Auftritte, Anzahl Konflikte und Hinweise, "
                     + "ob bestätigt und ob seit der Bestätigung geändert, Link zum Ablauf."
             );
@@ -30,7 +32,7 @@ public sealed partial class ClubAssistantTools
             yield return AIFunctionFactory.Create(
                 TablePlansAsync,
                 TablePlans,
-                "Tischpläne kommender Veranstaltungen: ob einer nötig ist und vorliegt, Saal, "
+                "Tischpläne kommender Veranstaltungen und Generalproben: ob einer nötig ist und vorliegt, Saal, "
                     + "Anzahl Tische und Stühle, Link zum Tischplan."
             );
 

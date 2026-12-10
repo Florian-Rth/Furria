@@ -70,6 +70,7 @@ English rendering anywhere else, so two translations never drift apart.
 | chronicle | Chronik | — |
 | session medal | Orden | — |
 | event | Veranstaltung | `Event` |
+| dress rehearsal | Generalprobe | `Event.IsDressRehearsal` (ADR-0050) |
 | in preparation / published | in Vorbereitung / veröffentlicht | `Event.PublishedAt` |
 | event step / current step | Schritt / aktueller Schritt | `EventStep`, `EventReadiness` |
 | running order | Ablauf | — |
@@ -869,6 +870,31 @@ as much as what the website says about it — and nowhere else (ruled 2026-10-07
 _UI copy_: Veranstaltung
 _Avoid_: **programme** (retired — see flagged note), appointment (as the entity name), "Event" (in
 German copy), **public event** (an event is public by definition; "public" alone is a visibility)
+
+**Dress rehearsal**:
+A hall evening — as many as the planners set, usually before the session's first **event** — on
+which the acts are run through in running order, as on a real evening — not an **event**: no tickets, never on the website.
+In the hall sit members and at most invited guests, so it may have a **table plan** but has no
+*Karten* and no public key facts (teaser, description, event picture) (ruled 2026-12-09).
+It is never *in Vorbereitung*: the whole club sees it from the moment it is planned — in the
+calendar, on Start and in the club hub — with its running order read-only as on an event's
+evening; it can be mentioned in an **Aushang** but never tied to a **news** post (ruled 2026-12-09).
+It is kept in the **events workbench** beside the events, by the same planners; its key facts
+are title, date, start time and venue, and its **event steps** are only *Ablauf* and
+*Saal & Tische* (ruled 2026-12-09). An act's appearance on it is no performance: the
+*Sessionsauftritte* count of an act's running orders leaves it out, yet it is the act's next
+evening for practice, named *Generalprobe*; running-order rules hold on it as on any evening
+(ruled 2026-12-09). **Live direction** runs on it fully, as on an event's evening — everyone
+sees it and gets its calls; it is a real evening, just no performance, and not a *Probelauf*
+(ruled 2026-12-09). Like an event it asks for no answers — being on stage is as binding as on
+a performance evening (ruled 2026-12-09). Unlike an event it is announced as a club calendar
+entry is: planning it offers **notifying** to the whole club, and moving it in time or place
+pushes as an entry's move does (ruled 2026-12-09); having no answers to narrow it, the move
+reaches every running member, but only when it was notified at planning — one planned silently
+stays silent when moved (ruled 2026-12-10) — and deleting it takes back its club-group post
+(decided 2026-12-09).
+_UI copy_: Generalprobe
+_Avoid_: test event, *Probeveranstaltung*, rehearsal (alone — that is training or the **Probenraum**)
 
 **Event step** (`EventStep`):
 One piece of an event's preparation, computed from the event's data, never ticked off by hand:

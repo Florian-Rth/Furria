@@ -61,6 +61,7 @@ public sealed record AnnouncementMentionsDto
                     Title = row.Title,
                     StartsAt = row.StartsAt,
                     IsCancelled = row.IsCancelled,
+                    IsDressRehearsal = row.IsDressRehearsal,
                 }),
             ],
             NewsPosts =
@@ -130,6 +131,8 @@ public sealed record MentionedEventDto
     public required DateTimeOffset StartsAt { get; init; }
 
     public required bool IsCancelled { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 }
 
 public sealed record MentionedNewsPostDto

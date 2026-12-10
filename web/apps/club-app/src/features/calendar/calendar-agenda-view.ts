@@ -2,8 +2,9 @@ import type { KkCalendarDayData } from '@furria/ui/calendar-strip-types';
 import type { KkCalendarLineGroup } from '@furria/ui/KkCalendarAgendaLine';
 import type { KkCalendarTimeTone } from '@furria/ui/KkCalendarAgendaTime';
 import type { KkEntryKindGlyphKind } from '@furria/ui/KkEntryKindGlyph';
+import type { KkIconName } from '@furria/ui/KkIcon';
 import type { KkOpenMark } from '@furria/ui/KkOpenMarks';
-import { CALENDAR_KIND_LABELS } from '@/lib/calendar-copy';
+import { entryLookOf, toEntryLookLabel } from '@/lib/calendar-copy';
 import { toLocalIsoDay, toTimeLabel, toTimeSpanLabel } from '@/lib/calendar-days';
 import { shiftDay } from '@/lib/day';
 import { formatPriceCents, toDoorsOpenLabel, toEventStatusLabel } from '@/lib/event-copy';
@@ -30,6 +31,7 @@ import {
 import type { CalendarTimeCopy } from './calendar-agenda-copy';
 import {
   AUDIENCE_SEPARATOR,
+  FACT_LABELS,
   LANDMARK_LABELS,
   NO_ENTRIES_NOTE,
   RUNNING_LABEL,
@@ -89,7 +91,7 @@ const toLineGroups = (entry: CalendarEntry): KkCalendarLineGroup[] =>
   groupTagsOf(entry).map((tag) => ({ key: tag.key, name: toGroupName(tag.name), mark: tag.mark }));
 
 const thumbOf = (entry: CalendarEntry, sizes: string): EventCover | null =>
-  entry.event === null
+  entry.event === null || entry.isDressRehearsal
     ? null
     : toEventCover(
         {
@@ -122,7 +124,7 @@ export const toLineView = (line: CalendarLine, nowMs: number): CalendarLineView 
   const live = entry.isRunning;
   const quiet = !live && (line.dayIndex > 0 || isPastLine(line, nowMs));
   const time = toTimeCopy(toCalendarTime(line));
-  const kindLabel = CALENDAR_KIND_LABELS[entry.kind];
+  const kindLabel = toEntryLookLabel(entry);
   const marks = line.dayIndex === 0 ? toOpenMarks(entry) : [];
   const spoken = [
     toLineSpoken(entry.title, kindLabel, time.spoken, entry.venueName),
@@ -130,7 +132,7 @@ export const toLineView = (line: CalendarLine, nowMs: number): CalendarLineView 
   ].join(SPOKEN_SEPARATOR);
 
   return {
-    glyph: entry.kind,
+    glyph: entryLookOf(entry),
     title: entry.title,
     venue: entry.venueName,
     groups: toLineGroups(entry),
@@ -176,7 +178,7 @@ export interface CalendarDetailView {
   audience: string;
   addOns: CalendarEntryAddOn[];
   text: string | null;
-  eventLine: string | null;
+  eventFact: CalendarEventFact | null;
   cover: EventCover | null;
 }
 
@@ -199,24 +201,44 @@ const trimmed = (value: string | null): string | null => {
   return text === '' ? null : text;
 };
 
-const eventLineOf = (entry: CalendarEntry): string | null => {
-  if (entry.event === null) {
-    return null;
-  }
+export interface CalendarEventFact {
+  icon: KkIconName;
+  label: string;
+  value: string;
+}
 
-  const parts = [toEventStatusLabel(entry.event)];
+type CalendarEventFacts = NonNullable<CalendarEntry['event']>;
 
-  if (entry.event.doorsOpenAt !== null) {
-    parts.push(toDoorsOpenLabel(entry.event.doorsOpenAt));
+const dressRehearsalFactOf = (event: CalendarEventFacts): CalendarEventFact | null =>
+  event.status === 'cancelled'
+    ? { icon: 'alert', label: FACT_LABELS.state, value: toEventStatusLabel(event) }
+    : null;
+
+const ticketLineOf = (event: CalendarEventFacts): string => {
+  const parts = [toEventStatusLabel(event)];
+
+  if (event.doorsOpenAt !== null) {
+    parts.push(toDoorsOpenLabel(event.doorsOpenAt));
   }
-  if (entry.event.priceCents !== null) {
-    parts.push(formatPriceCents(entry.event.priceCents));
+  if (event.priceCents !== null) {
+    parts.push(formatPriceCents(event.priceCents));
   }
-  if (entry.event.ageHint !== null) {
-    parts.push(entry.event.ageHint);
+  if (event.ageHint !== null) {
+    parts.push(event.ageHint);
   }
 
   return parts.join(FACT_SEPARATOR);
+};
+
+const eventFactOf = (entry: CalendarEntry): CalendarEventFact | null => {
+  if (entry.event === null) {
+    return null;
+  }
+  if (entry.isDressRehearsal) {
+    return dressRehearsalFactOf(entry.event);
+  }
+
+  return { icon: 'tickets', label: FACT_LABELS.event, value: ticketLineOf(entry.event) };
 };
 
 const textOf = (entry: CalendarEntry): string | null => {
@@ -231,8 +253,8 @@ const textOf = (entry: CalendarEntry): string | null => {
 };
 
 export const toDetailView = (entry: CalendarEntry): CalendarDetailView => ({
-  glyph: entry.kind,
-  kindLabel: CALENDAR_KIND_LABELS[entry.kind],
+  glyph: entryLookOf(entry),
+  kindLabel: toEntryLookLabel(entry),
   title: entry.title,
   when: `${toDayLongLabel(toLocalIsoDay(entry.startsAt))}${FACT_SEPARATOR}${toTimeSpanLabel(entry.startsAt, entry.endsAt)}`,
   liveLabel: entry.isRunning ? RUNNING_LABEL : null,
@@ -245,7 +267,7 @@ export const toDetailView = (entry: CalendarEntry): CalendarDetailView => ({
   audience: toAudienceLabel(entry),
   addOns: entry.addOns,
   text: textOf(entry),
-  eventLine: eventLineOf(entry),
+  eventFact: eventFactOf(entry),
   cover: thumbOf(entry, COVER_SIZES),
 });
 

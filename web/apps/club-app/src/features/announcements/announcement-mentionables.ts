@@ -52,16 +52,11 @@ export const announcementMentionablesOf = (targets: MentionTargets): Mentionable
       'calendar-entry',
       entry.calendarEntryId,
       entry.title,
-      calendarMentionLineOf(entry.startsAt, false),
+      calendarMentionLineOf({ startsAt: entry.startsAt }),
     ),
   ),
   ...targets.events.map((event) =>
-    itemOf(
-      'event',
-      event.eventId,
-      event.title,
-      calendarMentionLineOf(event.startsAt, event.isCancelled),
-    ),
+    itemOf('event', event.eventId, event.title, calendarMentionLineOf(event)),
   ),
   ...targets.newsPosts.map((post) =>
     itemOf('news-post', post.newsPostId, post.title, newsPostMentionLineOf(post.publishedAt)),

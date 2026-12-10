@@ -24,8 +24,12 @@ export const EVENT_HELP_COPY = {
     noTables:
       'Braucht der Abend keine Tische, tippe dort „Kein Tischplan nötig“ – der Schritt fällt dann weg.',
   },
+  dressRehearsal: {
+    title: 'Generalprobe',
+    text: 'Eine Generalprobe hat keine Website und keine Karten. Unter Eckdaten stehen Tag, Beginn und Ort; zu planen sind nur Ablauf und Saal & Tische.',
+  },
   change: {
     title: 'Ändern, absagen, löschen',
-    text: 'Im Schritt Eckdaten führt „Bearbeiten“ zu allen Angaben und „Verwalten“ zu Bild, Absage und Löschen.',
+    text: 'Im Schritt Eckdaten führt „Bearbeiten“ zu allen Angaben und „Verwalten“ zu Bild, Absage und Löschen – bei einer Generalprobe zu Absage und Löschen.',
   },
 } as const;

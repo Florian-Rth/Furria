@@ -51,11 +51,32 @@ public sealed class GetEventPageHeadTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_AnswerAnEmptyNotFound_When_TheEventIsADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _fixture.AtInstantAsync(
+            Now,
+            async () =>
+            {
+                var ctx = await _fixture.BuildAsync(Club(), ct);
+                var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+
+                var (status, html) = await PageHeadAsync(_fixture, Kind, $"{eventId}-generalprobe");
+
+                Assert.Equal(HttpStatusCode.NotFound, status);
+                Assert.Empty(html);
+            }
+        );
+    }
+
     private static Action<SeedContextBuilder> Club() =>
         builder =>
             builder.Club(club =>
                 club.AddVenue("saal", "Bürgerhaus")
                     .AddEvent("gala", "1. Prunksitzung", AtTheGala, "saal", teaser: "Garde & Bütt")
                     .AddEvent("hidden", "Probe", AtTheGala, "saal", unpublished: true)
+                    .AddDressRehearsal("dress-rehearsal", AtTheGala.AddDays(-7), "saal")
             );
 }

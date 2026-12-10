@@ -139,6 +139,28 @@ public sealed class GetClubHubCalendarTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_ListTheDressRehearsal_When_ItIsNeverPublished()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _fixture.AtInstantAsync(
+            Now,
+            async () =>
+            {
+                var result = await ReadTheHubAsync(
+                    club =>
+                        club.AddVenue("buergerhaus", "Bürgerhaus")
+                            .AddDressRehearsal("dress-rehearsal", Tomorrow, "buergerhaus"),
+                    ct
+                );
+
+                var entry = Assert.Single(result.Calendar);
+                Assert.Equal(("Generalprobe", true), (entry.Title, entry.IsDressRehearsal));
+            }
+        );
+    }
+
     private async Task<GetClubHubResponse> ReadTheHubAsync(
         Action<ClubSeedBuilder> club,
         CancellationToken ct

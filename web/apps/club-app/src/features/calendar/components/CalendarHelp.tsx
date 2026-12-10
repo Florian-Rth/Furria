@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { ScreenHelp } from '@/features/help/components/ScreenHelp';
 import { ScreenHelpShow } from '@/features/help/components/ScreenHelpShow';
 import { CALENDAR_HELP_COPY, CALENDAR_HELP_SPOTS } from '../calendar-help-copy';
+import { DRESS_REHEARSAL_DETAIL_SAMPLE, TRAINING_DETAIL_SAMPLE } from '../calendar-help-samples';
 import type { CalendarHelpViewer } from '../hooks/use-calendar-help-viewer';
 import { CalendarHelpAnswerPreview } from './CalendarHelpAnswerPreview';
 import { CalendarHelpDetailPreview } from './CalendarHelpDetailPreview';
@@ -74,12 +75,19 @@ export const CalendarHelp: FC<CalendarHelpProps> = ({ viewer }) => {
       </KkHelp.Hint>
       <KkHelp.Hint>
         <KkHelp.Preview>
-          <CalendarHelpDetailPreview />
+          <CalendarHelpDetailPreview sample={TRAINING_DETAIL_SAMPLE} />
         </KkHelp.Preview>
         <KkHelp.Title>{CALENDAR_HELP_COPY.detail.title}</KkHelp.Title>
         <KkHelp.Text>{CALENDAR_HELP_COPY.detail.text}</KkHelp.Text>
         {detailEdit}
         {detailMark}
+      </KkHelp.Hint>
+      <KkHelp.Hint>
+        <KkHelp.Preview>
+          <CalendarHelpDetailPreview sample={DRESS_REHEARSAL_DETAIL_SAMPLE} />
+        </KkHelp.Preview>
+        <KkHelp.Title>{CALENDAR_HELP_COPY.dressRehearsal.title}</KkHelp.Title>
+        <KkHelp.Text>{CALENDAR_HELP_COPY.dressRehearsal.text}</KkHelp.Text>
       </KkHelp.Hint>
       <KkHelp.Hint>
         <KkHelp.Preview>

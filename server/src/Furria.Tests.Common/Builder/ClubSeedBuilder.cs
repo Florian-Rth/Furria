@@ -12,6 +12,7 @@ public sealed class ClubSeedBuilder
     private const int DefaultSignUpListPosition = 19;
     private const int DefaultDaySchedulePosition = 29;
     private const string DefaultTeaser = "Der Abend, auf den die Session hinfiebert.";
+    private const string DressRehearsalTitle = "Generalprobe";
 
     private static readonly DateOnly DefaultSinceOn = new(2020, 11, 11);
 
@@ -569,7 +570,38 @@ public sealed class ClubSeedBuilder
                 presaleStartsAt,
                 ticketAvailability,
                 cancelledAt,
-                unpublished
+                unpublished,
+                IsDressRehearsal: false
+            )
+        );
+        return this;
+    }
+
+    public ClubSeedBuilder AddDressRehearsal(
+        string alias,
+        DateTimeOffset startsAt,
+        string venueAlias,
+        string title = DressRehearsalTitle,
+        DateTimeOffset? cancelledAt = null
+    )
+    {
+        _events.Add(
+            new EventIntent(
+                alias,
+                title,
+                startsAt,
+                venueAlias,
+                Teaser: "",
+                EndsAt: null,
+                DoorsOpenAt: null,
+                Description: null,
+                AgeHint: null,
+                PriceCents: null,
+                PresaleStartsAt: null,
+                TicketAvailability.Available,
+                cancelledAt,
+                Unpublished: true,
+                IsDressRehearsal: true
             )
         );
         return this;
@@ -762,6 +794,7 @@ public sealed class ClubSeedBuilder
         DateTimeOffset? PresaleStartsAt,
         TicketAvailability TicketAvailability,
         DateTimeOffset? CancelledAt,
-        bool Unpublished
+        bool Unpublished,
+        bool IsDressRehearsal
     );
 }

@@ -27,7 +27,6 @@ export const RichTextMention: FC<KkRichTextMentionProps> = ({ mention }) => {
           calendarEntryId={card.entry.calendarEntryId}
           title={card.entry.title}
           startsAt={card.entry.startsAt}
-          isCancelled={false}
         />
       );
     case 'event':
@@ -38,6 +37,7 @@ export const RichTextMention: FC<KkRichTextMentionProps> = ({ mention }) => {
           title={card.event.title}
           startsAt={card.event.startsAt}
           isCancelled={card.event.isCancelled}
+          isDressRehearsal={card.event.isDressRehearsal}
         />
       );
     case 'news-post':

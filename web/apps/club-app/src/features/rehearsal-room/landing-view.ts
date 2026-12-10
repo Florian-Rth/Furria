@@ -6,6 +6,7 @@ import type { StudioStage } from '@furria/studio/studio-schemas';
 import type { KkChipTone } from '@furria/ui/KkChip';
 import type { MyAct, MyActEvening, MyActTraining } from '@/features/acts/schemas';
 import type { CatalogueAct } from '@/features/running-order/schemas';
+import { ENTRY_LOOK_LABELS } from '@/lib/calendar-copy';
 import {
   ADD_MUSIC_LABEL,
   APPEARANCE_EYEBROW,
@@ -169,7 +170,7 @@ const trainingTileOf = (training: MyActTraining): LandingTileView => ({
 const eveningTileOf = (evening: MyActEvening): LandingTileView => ({
   kind: 'date',
   key: 'evening',
-  eyebrow: APPEARANCE_EYEBROW,
+  eyebrow: evening.isDressRehearsal ? ENTRY_LOOK_LABELS.dressRehearsal : APPEARANCE_EYEBROW,
   value: weekdayDateOf(evening.startsAt),
   foot: evening.title,
   chip:

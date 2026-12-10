@@ -19,4 +19,6 @@ public sealed record EventReadinessFacts
     public required bool NeedsTablePlan { get; init; }
 
     public required bool HasPlacedTables { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 }

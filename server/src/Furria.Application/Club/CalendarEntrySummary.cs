@@ -49,5 +49,7 @@ public sealed record CalendarEntrySummary
 
     public required bool IsRunning { get; init; }
 
+    public required bool IsDressRehearsal { get; init; }
+
     public required CalendarEventFacts? Event { get; init; }
 }

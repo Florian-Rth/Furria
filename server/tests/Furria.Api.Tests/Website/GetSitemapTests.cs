@@ -52,6 +52,7 @@ public sealed class GetSitemapTests : IClassFixture<ApiTestFixture>
                     club.AddVenue("saal", "Bürgerhaus")
                         .AddEvent("ball", "Kinderball", now.AddDays(30), "saal")
                         .AddEvent("hidden", "Probe", now.AddDays(30), "saal", unpublished: true)
+                        .AddDressRehearsal("dress-rehearsal", now.AddDays(20), "saal")
                         .AddEvent("over", "Altweiber", now.AddDays(-30), "saal")
                 )
                 .News(news =>

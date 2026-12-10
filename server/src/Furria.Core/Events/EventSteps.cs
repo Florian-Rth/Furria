@@ -20,20 +20,38 @@ public static class EventSteps
         var today = ClubClock.DayOf(now);
         IReadOnlyList<EventStepStatus> steps =
         [
-            PreEventStatusOf(
-                EventStep.Details,
-                DetailsLeadDays,
-                facts.AreDetailsDone,
-                facts,
-                today
-            ),
-            PreEventStatusOf(EventStep.Tickets, TicketsLeadDays, facts.AreTicketsSet, facts, today),
+            .. PublicStatusesOf(facts, today),
             RunningOrderStatusOf(facts, today),
             .. HallStatusesOf(facts, today),
         ];
 
         return new EventReadiness(steps, facts.IsCancelled ? null : CurrentOf(steps, facts));
     }
+
+    [Pure]
+    private static IEnumerable<EventStepStatus> PublicStatusesOf(
+        EventReadinessFacts facts,
+        DateOnly today
+    ) =>
+        facts.IsDressRehearsal
+            ? []
+            :
+            [
+                PreEventStatusOf(
+                    EventStep.Details,
+                    DetailsLeadDays,
+                    facts.AreDetailsDone,
+                    facts,
+                    today
+                ),
+                PreEventStatusOf(
+                    EventStep.Tickets,
+                    TicketsLeadDays,
+                    facts.AreTicketsSet,
+                    facts,
+                    today
+                ),
+            ];
 
     [Pure]
     private static EventStepStatus PreEventStatusOf(

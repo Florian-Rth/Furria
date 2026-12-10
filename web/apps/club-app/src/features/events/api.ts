@@ -64,7 +64,10 @@ export const useCreateEventMutation = (): UseMutationResult<WrittenEvent, Error,
     changes: ['event'],
     notice: {
       success: (payload, written) =>
-        toEntryWriteNotice(toEventCreatedMessage(payload.title), written.venueCollisions),
+        toEntryWriteNotice(
+          toEventCreatedMessage(payload.title, payload.isDressRehearsal),
+          written.venueCollisions,
+        ),
     },
   });
 

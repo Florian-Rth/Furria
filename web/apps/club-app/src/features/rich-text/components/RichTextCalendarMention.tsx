@@ -13,7 +13,8 @@ interface RichTextCalendarMentionProps {
   calendarEntryId: number;
   title: string;
   startsAt: string;
-  isCancelled: boolean;
+  isCancelled?: boolean;
+  isDressRehearsal?: boolean;
 }
 
 export const RichTextCalendarMention: FC<RichTextCalendarMentionProps> = ({
@@ -22,8 +23,9 @@ export const RichTextCalendarMention: FC<RichTextCalendarMentionProps> = ({
   title,
   startsAt,
   isCancelled,
+  isDressRehearsal,
 }) => {
-  const line = calendarMentionLineOf(startsAt, isCancelled);
+  const line = calendarMentionLineOf({ startsAt, isCancelled, isDressRehearsal });
   const search = { day: toLocalIsoDay(startsAt), entry: calendarEntryId };
   const action = (
     <KkInlineLink component={Link} to={CALENDAR_ROUTE} search={search}>

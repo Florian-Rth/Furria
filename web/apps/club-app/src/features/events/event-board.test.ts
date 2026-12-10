@@ -21,6 +21,7 @@ const planned = (overrides: Partial<PlannedEvent> = {}): PlannedEvent => ({
   currentStep: 'tickets',
   tablePlan: null,
   withoutTablePlan: false,
+  isDressRehearsal: false,
   ...overrides,
 });
 

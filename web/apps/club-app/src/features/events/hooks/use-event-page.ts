@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { parsePositiveId } from '@/lib/positive-id';
 import { useEventQuery } from '../api';
 import type { BoardCell } from '../event-board';
-import { defaultPaneOf, eventTallyOf, paneCellsOf } from '../event-board';
+import { defaultPaneOf, eventTallyOf, paneCellsOf, paneOfEvening } from '../event-board';
 import type { EventHeadView } from '../event-pane-copy';
 import { toEventHeadView } from '../event-pane-copy';
 import type { EventDetails, EventPaneKey } from '../schemas';
@@ -27,6 +27,7 @@ export const useEventPage = (rawEventId: string): EventPageState => {
   const step = useEventStep();
   const event = query.data;
   const fallback = event === undefined || !step.isWide ? null : defaultPaneOf(event);
+  const chosen = step.step ?? fallback;
 
   return {
     eventId,
@@ -34,7 +35,7 @@ export const useEventPage = (rawEventId: string): EventPageState => {
     today,
     cells: event === undefined ? [] : paneCellsOf(event, today),
     head: event === undefined ? null : toEventHeadView(event, eventTallyOf(event, today)),
-    pane: step.step ?? fallback,
+    pane: event === undefined || chosen === null ? chosen : paneOfEvening(event, chosen),
     step,
   };
 };

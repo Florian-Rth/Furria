@@ -24,13 +24,13 @@ interface EventPaneProps {
 
 export const EventPane: FC<EventPaneProps> = ({
   eventId,
-  pane,
+  pane: chosenPane,
   framed,
   showsThumb,
   onChoose,
   actions,
 }) => {
-  const { event, head, tabs, action, publishing } = useEventPane(eventId, pane);
+  const { event, pane, head, tabs, action, publishing } = useEventPane(eventId, chosenPane);
   const title = PANE_TITLES[pane];
 
   if (event === undefined || head === null) {

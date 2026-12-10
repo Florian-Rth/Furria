@@ -2,6 +2,7 @@ import { KkChip } from '@furria/ui/KkChip';
 import { KkFactRow } from '@furria/ui/KkFactRow';
 import type { FC } from 'react';
 import { toDayNumberLabel, toWeekdayEyebrow } from '@/lib/calendar-days';
+import { toClubCalendarMeta } from '../club-calendar-meta';
 import type { ClubCalendarEntry } from '../schemas';
 
 const RUNNING_CHIP_LABEL = 'läuft gerade';
@@ -17,14 +18,14 @@ export const CalendarRow: FC<CalendarRowProps> = ({ entry }) => {
       {RUNNING_CHIP_LABEL}
     </KkChip>
   ) : undefined;
-  const venue = entry.venueName ?? undefined;
+  const meta = toClubCalendarMeta(entry);
 
   return (
     <KkFactRow
       title={entry.title}
       span={toDayNumberLabel(entry.startsAt)}
       spanLabel={toWeekdayEyebrow(entry.startsAt)}
-      meta={venue}
+      meta={meta}
       tone={tone}
       chip={chip}
     />

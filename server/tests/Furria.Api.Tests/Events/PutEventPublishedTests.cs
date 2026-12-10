@@ -108,6 +108,31 @@ public sealed class PutEventPublishedTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_ReturnConflict_When_TheEventIsADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _fixture.AtInstantAsync(
+            Now,
+            async () =>
+            {
+                var ctx = await BuildClubAsync(ct);
+                var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+
+                var response = await PublishAsync(ctx, eventId);
+
+                Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+                var failures = await ReadFailuresAsync(response, ct);
+                Assert.Equal(
+                    ["Eine Generalprobe wird nicht veröffentlicht."],
+                    failures[ConflictField]
+                );
+                await ctx.Expected.Event(eventId).ToBeUnpublished().AssertAsync(ct);
+            }
+        );
+    }
+
     private async Task<int> WithPictureAsync(SeededContext ctx, string alias, CancellationToken ct)
     {
         var eventId = ctx.Club.Events.IdOf(alias);
@@ -182,6 +207,11 @@ public sealed class PutEventPublishedTests : IClassFixture<ApiTestFixture>
                                 doorsOpenAt: DoorsOpenAt,
                                 description: Description,
                                 unpublished: true
+                            )
+                            .AddDressRehearsal(
+                                "dress-rehearsal",
+                                AtTheGala.AddDays(-2),
+                                "buergerhaus"
                             )
                             .AddEvent(
                                 "published-gala",

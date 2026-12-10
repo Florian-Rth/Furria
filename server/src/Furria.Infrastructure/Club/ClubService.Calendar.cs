@@ -35,7 +35,8 @@ public sealed partial class ClubService
                 entry.EndsAt,
                 entry.Kind,
                 entry.Venue!.Name,
-                entry.StartsAt <= now
+                entry.StartsAt <= now,
+                entry.Event != null && entry.Event.IsDressRehearsal
             ))
             .ToListAsync(ct);
 
@@ -53,6 +54,7 @@ public sealed partial class ClubService
             Kind = row.Kind,
             VenueName = row.VenueName,
             IsRunning = row.IsRunning,
+            IsDressRehearsal = row.IsDressRehearsal,
         };
 
     private sealed record CalendarRow(
@@ -62,6 +64,7 @@ public sealed partial class ClubService
         DateTimeOffset? EndsAt,
         CalendarEntryKind Kind,
         string? VenueName,
-        bool IsRunning
+        bool IsRunning,
+        bool IsDressRehearsal
     );
 }

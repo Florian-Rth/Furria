@@ -76,6 +76,8 @@ public sealed class RunningOrderService
                 order.CalendarEntryId,
                 order.CalendarEntry!.Title,
                 order.CalendarEntry.StartsAt,
+                IsDressRehearsal = order.CalendarEntry.Event != null
+                    && order.CalendarEntry.Event.IsDressRehearsal,
             })
             .ToListAsync(ct);
         var eventIds = rows.Select(row => row.CalendarEntryId).ToList();
@@ -99,6 +101,7 @@ public sealed class RunningOrderService
                 EventId = row.CalendarEntryId,
                 Title = row.Title,
                 StartsAt = row.StartsAt,
+                IsDressRehearsal = row.IsDressRehearsal,
                 ActIds = [.. actIdsByEvent[row.CalendarEntryId]],
             }),
         ];

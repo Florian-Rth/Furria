@@ -64,6 +64,12 @@ public sealed class EventExpectations
             async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).PublishedAt)
         );
 
+    public Expected ToBeDressRehearsal(bool isDressRehearsal) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(isDressRehearsal, (await SingleAsync(dbContext, ct)).IsDressRehearsal)
+        );
+
     public Expected ToShowPicture(int? mediaItemId) =>
         _expected.Enqueue(
             async (dbContext, ct) =>

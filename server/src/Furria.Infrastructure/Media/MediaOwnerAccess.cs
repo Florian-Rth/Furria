@@ -16,6 +16,7 @@ public sealed class MediaOwnerAccess
     private const string UnknownEvent = "There is no such event.";
     private const string UnknownSession = "There is no such session record.";
     private const string ArchivedGroup = "The group is archived and takes no more pictures.";
+    private const string DressRehearsalPicture = "A dress rehearsal takes no picture.";
     private const string NotPermitted = "The caller may not add media to this owner.";
 
     private readonly AppDbContext _dbContext;
@@ -127,12 +128,16 @@ public sealed class MediaOwnerAccess
         CancellationToken ct
     )
     {
-        if (!await _dbContext.Events.AnyAsync(row => row.CalendarEntryId == eventId, ct))
+        var isDressRehearsal = await _dbContext
+            .Events.Where(row => row.CalendarEntryId == eventId)
+            .Select(row => (bool?)row.IsDressRehearsal)
+            .SingleOrDefaultAsync(ct);
+        if (isDressRehearsal is null)
             return Result.NotFound(UnknownEvent);
+        if (!await _authorizer.IsGrantedAsync(accountId, FurriaPermissions.EventsManage, ct))
+            return Result.Forbidden(NotPermitted);
 
-        return PermittedIf(
-            await _authorizer.IsGrantedAsync(accountId, FurriaPermissions.EventsManage, ct)
-        );
+        return isDressRehearsal.Value ? Result.Conflict(DressRehearsalPicture) : Result.Success();
     }
 
     private async Task<Result> MayUploadSessionLogoAsync(

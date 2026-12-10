@@ -17,6 +17,9 @@ namespace Furria.Api.Tests.Studio;
 [SeedsAliases]
 public sealed class GetMyActsTests : IClassFixture<ApiTestFixture>
 {
+    private const string DressRehearsal = "dress-rehearsal";
+    private const int AWeekBeforeTheGala = GalaInDays - 7;
+
     private static readonly DateTimeOffset AtTheSessionOpening = ClubClock.At(
         new DateOnly(2026, 11, 11),
         new TimeOnly(12, 0)
@@ -137,5 +140,39 @@ public sealed class GetMyActsTests : IClassFixture<ApiTestFixture>
                 Assert.Equal(summerParty, Assert.Single(result.Acts).NextEvening?.EventId);
             }
         );
+    }
+
+    [Fact]
+    public async Task Should_MarkTheNextEveningAsDressRehearsal_When_ItIsOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+            {
+                GardeWithDancers(_fixture.Today)(builder);
+                builder.Club(club =>
+                    club.AddDressRehearsal(
+                        DressRehearsal,
+                        ClubClock.At(
+                            _fixture.Today.AddDays(AWeekBeforeTheGala),
+                            new TimeOnly(19, 11)
+                        ),
+                        "buergerhaus"
+                    )
+                );
+            },
+            ct
+        );
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var dressRehearsal = ctx.Club.Events.IdOf(DressRehearsal);
+        var actId = await GardetanzAsync(ctx, ct);
+        await SavedAsync(planner, dressRehearsal, null, [Line(actId, 0)]);
+        var anna = await ctx.Identity.ClientForAsync(Anna, ct);
+
+        var (_, result) = await anna.GETAsync<GetMyActs, GetMyActsResponse>();
+
+        var evening = Assert.Single(result.Acts).NextEvening;
+        Assert.Equal(dressRehearsal, evening?.EventId);
+        Assert.True(evening?.IsDressRehearsal);
     }
 }

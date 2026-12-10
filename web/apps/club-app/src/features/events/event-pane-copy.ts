@@ -159,8 +159,32 @@ const toCountdownValue = (days: number): string => {
   return `${Math.abs(days)} ${Math.abs(days) === 1 ? 'Tag' : 'Tage'}`;
 };
 
-export const toEventFacts = (event: EventDetails, todayIsoDay: string): EventFactCopy[] => {
+const toCountdownFact = (event: EventDetails, todayIsoDay: string): EventFactCopy => {
   const days = daysBetween(todayIsoDay, toLocalIsoDay(event.startsAt));
+
+  return {
+    key: 'countdown',
+    label: days < 0 ? 'Vorbei seit' : 'Noch',
+    value: toCountdownValue(days),
+    icon: 'calendar',
+  };
+};
+
+const toDressRehearsalFacts = (event: EventDetails, todayIsoDay: string): EventFactCopy[] => {
+  const facts: EventFactCopy[] = [
+    {
+      key: 'time',
+      label: 'Beginn',
+      value: toTimeSpanLabel(event.startsAt, event.endsAt),
+      icon: 'clock',
+    },
+    { key: 'venue', label: 'Ort', value: event.venueName ?? MISSING, icon: 'place' },
+  ];
+
+  return event.status === 'cancelled' ? facts : [...facts, toCountdownFact(event, todayIsoDay)];
+};
+
+const toPublicEventFacts = (event: EventDetails, todayIsoDay: string): EventFactCopy[] => {
   const doors = toClockLabel(event.doorsOpenAt);
   const cancelled = event.status === 'cancelled';
   const detailsGap = missingFactState(event, 'details');
@@ -204,14 +228,14 @@ export const toEventFacts = (event: EventDetails, todayIsoDay: string): EventFac
           value: toEventStatusShortLabel(event),
           icon: 'storefront',
         },
-        {
-          key: 'countdown',
-          label: days < 0 ? 'Vorbei seit' : 'Noch',
-          value: toCountdownValue(days),
-          icon: 'calendar',
-        },
+        toCountdownFact(event, todayIsoDay),
       ];
 };
+
+export const toEventFacts = (event: EventDetails, todayIsoDay: string): EventFactCopy[] =>
+  event.isDressRehearsal
+    ? toDressRehearsalFacts(event, todayIsoDay)
+    : toPublicEventFacts(event, todayIsoDay);
 
 export interface HeadChip {
   key: string;
@@ -226,8 +250,17 @@ export interface EventHeadView {
   tally: TallyView;
 }
 
-const toHeadChips = (event: EventDetails): HeadChip[] =>
-  event.status === 'cancelled' ? [{ key: 'cancelled', state: 'off', label: 'abgesagt' }] : [];
+const CANCELLED_CHIP: HeadChip = { key: 'cancelled', state: 'off', label: 'abgesagt' };
+const DRESS_REHEARSAL_CHIP: HeadChip = {
+  key: 'dressRehearsal',
+  state: 'off',
+  label: 'Generalprobe',
+};
+
+const toHeadChips = (event: EventDetails): HeadChip[] => [
+  ...(event.isDressRehearsal ? [DRESS_REHEARSAL_CHIP] : []),
+  ...(event.status === 'cancelled' ? [CANCELLED_CHIP] : []),
+];
 
 export const toEventHeadView = (event: EventDetails, tally: StateTally): EventHeadView => ({
   eyebrow: `${toWeekdayEyebrow(event.startsAt)} ${toDayNumberLabel(event.startsAt)}`,

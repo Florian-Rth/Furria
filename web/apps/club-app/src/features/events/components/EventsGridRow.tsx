@@ -26,7 +26,7 @@ export const EventsGridRow: FC<EventsGridRowProps> = ({ row, selectedPane, compa
   );
   const shownCells = cells.map((cell) => (
     <EventsGridCell
-      key={cell.pane}
+      key={cell.column}
       eventId={event.eventId}
       eventTitle={event.title}
       cell={cell}

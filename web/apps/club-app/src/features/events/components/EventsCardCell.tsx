@@ -1,7 +1,7 @@
 import { KkStateCard } from '@furria/ui/KkStateCard';
 import type { FC } from 'react';
 import type { BoardCell } from '../event-board';
-import { PANE_ICONS, toCellAriaLabel, toCellShortFact } from '../event-board-copy';
+import { CELL_ICONS, toCellAriaLabel, toCellShortFact } from '../event-board-copy';
 import type { EventPaneKey } from '../schemas';
 
 interface EventsCardCellProps {
@@ -25,7 +25,7 @@ export const EventsCardCell: FC<EventsCardCellProps> = ({
 
   return (
     <KkStateCard.Cell
-      icon={PANE_ICONS[cell.pane]}
+      icon={CELL_ICONS[cell.column]}
       state={cell.state}
       fact={fact}
       ariaLabel={ariaLabel}

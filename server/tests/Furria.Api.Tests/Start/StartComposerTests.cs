@@ -386,6 +386,7 @@ public sealed class StartComposerTests
             Title = $"Eintrag {calendarEntryId}",
             Kind = CalendarEntryKind.Plain,
             StartsAt = startsAt,
+            IsDressRehearsal = false,
             EndsAt = startsAt.AddHours(2),
             IsRunning = false,
             Venue = null,

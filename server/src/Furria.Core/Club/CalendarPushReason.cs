@@ -8,4 +8,5 @@ public enum CalendarPushReason
     Deleted = 4,
     Reminder = 5,
     Announced = 6,
+    MovedForEveryone = 7,
 }

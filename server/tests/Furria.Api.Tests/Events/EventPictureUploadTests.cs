@@ -1,3 +1,4 @@
+using System.Net;
 using Furria.Api.Tests.Media;
 using Furria.Core.Media;
 using Furria.Tests.Common.Fixtures;
@@ -7,6 +8,8 @@ namespace Furria.Api.Tests.Events;
 
 public sealed class EventPictureUploadTests : IClassFixture<ApiTestFixture>
 {
+    private const int PictureLength = 4096;
+
     private readonly ApiTestFixture _fixture;
 
     public EventPictureUploadTests(ApiTestFixture fixture)
@@ -32,6 +35,26 @@ public sealed class EventPictureUploadTests : IClassFixture<ApiTestFixture>
             .Event(eventId)
             .ToShowPicture(pictureId)
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RefuseThePicture_When_TheEventIsADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(EventPictureSeeds.GalaWithKeeper(), ct);
+        var client = await ctx.Identity.ClientForAsync(EventPictureSeeds.Keeper, ct);
+        var eventId = ctx.Club.Events.IdOf(EventPictureSeeds.DressRehearsal);
+
+        var response = await TusUploadSteps.CreateAsync(
+            client,
+            TusUploadSteps.EventOwner(eventId),
+            "probe.jpg",
+            PictureLength,
+            ct
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx.Expected.Event(eventId).ToShowPicture(null).AssertAsync(ct);
     }
 
     [Fact]
