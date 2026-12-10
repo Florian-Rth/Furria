@@ -140,6 +140,7 @@ import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined
 import TrendingFlatOutlinedIcon from '@mui/icons-material/TrendingFlatOutlined';
 import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
+import TvOutlinedIcon from '@mui/icons-material/TvOutlined';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
 import VideoCallOutlinedIcon from '@mui/icons-material/VideoCallOutlined';
 import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
@@ -169,6 +170,7 @@ export type KkIconName =
   | 'actions'
   | 'events'
   | 'live'
+  | 'monitor'
   | 'members'
   | 'fees'
   | 'beer'
@@ -344,6 +346,7 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   actions: MoreHorizIcon,
   events: EventOutlinedIcon,
   live: SensorsOutlinedIcon,
+  monitor: TvOutlinedIcon,
   members: GroupsOutlinedIcon,
   fees: EuroOutlinedIcon,
   beer: SportsBarOutlinedIcon,

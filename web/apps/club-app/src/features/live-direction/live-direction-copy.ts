@@ -1,4 +1,5 @@
-import type { LiveDirectionEventState, LiveEveningPhase, LiveLineState } from './schemas';
+import { websiteAddressOf } from '@/lib/publish-copy';
+import type { LiveDirectionEventState, LiveEveningPhase } from './schemas';
 
 export const LIST_HEADS = {
   live: 'Jetzt live',
@@ -66,12 +67,6 @@ export const toPlayedMeta = (played: number, count: number): string =>
   `${played} von ${count} gelaufen`;
 
 export const ORDER_HEAD = 'Ablauf';
-export const LINE_ASIDES: Record<LiveLineState, string | null> = {
-  done: 'Gelaufen',
-  onStage: 'Bühne',
-  next: 'Als Nächstes',
-  coming: null,
-};
 
 export const WAITING_HEAD = 'Wartende Benachrichtigungen';
 export const WAITING_NONE = 'Keine';
@@ -101,3 +96,55 @@ const EVENT_DAY_FORMAT = new Intl.DateTimeFormat('de-DE', {
 
 export const toEventDayLabel = (startsAt: string): string =>
   EVENT_DAY_FORMAT.format(new Date(startsAt));
+
+export const UPCOMING_EMPTY = 'Kein Auftritt mehr im Ablauf.';
+export const ORDER_LIST_LABEL = 'Ablauf des Abends';
+export const PLAYED_LIST_LABEL = 'Gelaufene Auftritte';
+export const ON_STAGE_FACT = 'Auf der Bühne';
+export const NEXT_FACT = 'Als Nächstes';
+export const DRAG_LABEL = 'Ziehen zum Verschieben';
+export const TAKE_OUT_LABEL = 'Herausnehmen';
+export const ADD_LABEL = 'Hinzufügen';
+export const UNDO_LABEL = 'Rückgängig';
+export const OPEN_LABEL = 'Auftritt';
+export const toTakenOutNotice = (name: string): string => `${name} herausgenommen`;
+export const toAddedNotice = (name: string): string => `${name} hinzugefügt`;
+export const toTakeOutLabel = (name: string): string => `${name} herausnehmen`;
+
+export const FINDING_LABELS = {
+  conflict: 'Konflikt',
+  hint: 'Hinweis',
+} as const;
+
+export const MONITORS_HEAD = 'Monitore';
+export const MONITORS_NONE = 'Kein Monitor verbunden';
+export const MONITOR_CONNECT_LABEL = 'Monitor verbinden';
+export const MONITOR_CODE_LABEL = 'Code vom Monitor';
+export const MONITOR_PATH = '/live/monitor';
+export const MONITOR_CODE_HINT = `Steht groß auf dem Monitor unter ${websiteAddressOf(MONITOR_PATH)}.`;
+export const MONITOR_CONNECTED = 'Monitor verbunden';
+export const MONITOR_REMOVE_LABEL = 'Monitor trennen';
+export const MONITOR_REMOVED = 'Monitor getrennt';
+export const MONITORS_NOT_LIVE = 'Monitore verbinden geht nur, solange der Abend läuft.';
+export const toMonitorTitle = (index: number): string => `Monitor ${index + 1}`;
+export const toMonitorRemoveLabel = (index: number): string =>
+  `${toMonitorTitle(index)}: ${MONITOR_REMOVE_LABEL}`;
+
+const CLOCK_FORMAT = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+export const toPairedMeta = (pairedAt: string): string =>
+  `verbunden seit ${CLOCK_FORMAT.format(new Date(pairedAt))} Uhr`;
+
+export const ADD_TITLE = 'Auftritt hinzufügen';
+export const ADD_ACTS_HEAD = 'Auftritte';
+export const ADD_POINTS_HEAD = 'Ablaufpunkte';
+export const ADD_NONE_TITLE = 'Nichts mehr hinzuzufügen';
+export const ADD_NONE_TEXT = 'Alle Auftritte dieses Abends stehen schon im Ablauf.';
+export const ADD_NOT_LIVE_TITLE = 'Der Abend läuft nicht';
+export const ADD_NOT_LIVE_TEXT = 'Hinzufügen geht nur, solange der Abend läuft.';
+
+export const QR_TITLE = 'QR-Code drucken';
+export const QR_CLUB_NAME = 'Furrscher Carnevals Club e.V.';
+export const QR_SHEET_TITLE = 'Den Abend live verfolgen';
+export const QR_PRINT_LABEL = 'Drucken';
+export const QR_LIVE_PATH = '/live';

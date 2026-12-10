@@ -5,7 +5,6 @@ import type {
 } from '@furria/ui/screen-declaration';
 import { useState } from 'react';
 import { LIVE_DIRECTION_TITLE } from '@/features/session/app-sections';
-import { isNotFoundError } from '@/lib/query-error';
 import { toWriteErrorMessage } from '@/lib/write-error';
 import { useLiveDeskMutation, useLiveDirectionEventQuery } from '../api';
 import {
@@ -18,15 +17,10 @@ import {
   TRIAL_START_LABEL,
   toPlayedMeta,
 } from '../live-direction-copy';
-import { hasNextAct, isRunning } from '../live-direction-view';
+import type { LiveDeskRead } from '../live-direction-view';
+import { hasNextAct, isRunning, liveDeskReadOf } from '../live-direction-view';
 import type { LiveCommand } from '../requests';
 import type { LiveDirectionEvent } from '../schemas';
-
-export type LiveDeskRead =
-  | { kind: 'loading' }
-  | { kind: 'missing' }
-  | { kind: 'failed' }
-  | { kind: 'shown'; event: LiveDirectionEvent };
 
 export interface LiveEndDialog {
   open: boolean;
@@ -45,17 +39,6 @@ export interface LiveDeskControl {
   retry: () => void;
 }
 
-const readOf = (event: LiveDirectionEvent | undefined, error: Error | null): LiveDeskRead => {
-  if (event !== undefined) {
-    return { kind: 'shown', event };
-  }
-  if (isNotFoundError(error)) {
-    return { kind: 'missing' };
-  }
-
-  return error === null ? { kind: 'loading' } : { kind: 'failed' };
-};
-
 const playedOf = (event: LiveDirectionEvent): string =>
   toPlayedMeta(
     event.lines.filter((line) => line.state === 'done' || line.state === 'onStage').length,
@@ -68,7 +51,7 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
   const [isEndOpen, setEndOpen] = useState(false);
   const [refusedVersion, setRefusedVersion] = useState<number | null>(null);
   const event = query.data;
-  const read = readOf(event, query.error);
+  const read = liveDeskReadOf(event, query.error);
   const busy = desk.isPending;
   const currentVersion = event?.evening?.version ?? 0;
   const refusal =

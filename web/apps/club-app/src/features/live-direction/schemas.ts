@@ -1,10 +1,8 @@
 import { z } from 'zod';
 import {
-  ActGroupSchema,
-  ActKindRefSchema,
-  CastPersonSchema,
   EveningActWishSchema,
   FindingKindSchema,
+  LineActSchema,
   RuleSchema,
   SeveritySchema,
   SpreadKindSchema,
@@ -58,23 +56,10 @@ export const LiveEveningSchema = z.object({
 });
 export type LiveEvening = z.infer<typeof LiveEveningSchema>;
 
-export const LiveDirectionLineSchema = z.object({
-  actId: z.number().int(),
-  name: z.string(),
-  actKind: ActKindRefSchema.nullable(),
-  group: ActGroupSchema.nullable(),
-  cast: z.array(CastPersonSchema),
-  state: LiveLineStateSchema,
-});
+export const LiveDirectionLineSchema = LineActSchema.extend({ state: LiveLineStateSchema });
 export type LiveDirectionLine = z.infer<typeof LiveDirectionLineSchema>;
 
-export const AddableActSchema = z.object({
-  actId: z.number().int(),
-  name: z.string(),
-  actKind: ActKindRefSchema.nullable(),
-  group: ActGroupSchema.nullable(),
-  cast: z.array(CastPersonSchema),
-});
+export const AddableActSchema = LineActSchema;
 export type AddableAct = z.infer<typeof AddableActSchema>;
 
 export const LiveDirectionFindingSchema = z.object({

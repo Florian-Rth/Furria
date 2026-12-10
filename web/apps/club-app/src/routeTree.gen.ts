@@ -58,6 +58,7 @@ import { Route as AppManageGroupMatcherRouteImport } from './routes/_app/manage.
 import { Route as AppManageClubRecordRouteImport } from './routes/_app/manage.club-record'
 import { Route as AppManageBoardRouteImport } from './routes/_app/manage.board'
 import { Route as AppManageApplicationsRouteImport } from './routes/_app/manage.applications'
+import { Route as AppLiveDirectionQrCodeRouteImport } from './routes/_app/live-direction_.qr-code'
 import { Route as AppLiveDirectionEventIdRouteImport } from './routes/_app/live-direction_.$eventId'
 import { Route as AppLabGreetingRouteImport } from './routes/_app/lab_.$greeting'
 import { Route as AppHallsHallIdRouteImport } from './routes/_app/halls_.$hallId'
@@ -100,6 +101,8 @@ import { Route as AppManageClubRecordAccessRouteImport } from './routes/_app/man
 import { Route as AppManageBoardNewRouteImport } from './routes/_app/manage.board_.new'
 import { Route as AppManageBoardBoardOfficeIdRouteImport } from './routes/_app/manage.board_.$boardOfficeId'
 import { Route as AppManageApplicationsMembershipApplicationIdRouteImport } from './routes/_app/manage.applications_.$membershipApplicationId'
+import { Route as AppLiveDirectionEventIdMonitorsRouteImport } from './routes/_app/live-direction_.$eventId_.monitors'
+import { Route as AppLiveDirectionEventIdAddRouteImport } from './routes/_app/live-direction_.$eventId_.add'
 import { Route as AppLabWelcomeCaseRouteImport } from './routes/_app/lab_.welcome.$case'
 import { Route as AppGroupsGroupIdSettingsRouteImport } from './routes/_app/groups_.$groupId_.settings'
 import { Route as AppGroupsGroupIdGroupMatcherRouteImport } from './routes/_app/groups_.$groupId_.group-matcher'
@@ -428,6 +431,11 @@ const AppManageApplicationsRoute = AppManageApplicationsRouteImport.update({
   path: '/manage/applications',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLiveDirectionQrCodeRoute = AppLiveDirectionQrCodeRouteImport.update({
+  id: '/live-direction_/qr-code',
+  path: '/live-direction/qr-code',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLiveDirectionEventIdRoute = AppLiveDirectionEventIdRouteImport.update({
   id: '/live-direction_/$eventId',
   path: '/live-direction/$eventId',
@@ -646,6 +654,18 @@ const AppManageApplicationsMembershipApplicationIdRoute =
   AppManageApplicationsMembershipApplicationIdRouteImport.update({
     id: '/manage/applications_/$membershipApplicationId',
     path: '/manage/applications/$membershipApplicationId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppLiveDirectionEventIdMonitorsRoute =
+  AppLiveDirectionEventIdMonitorsRouteImport.update({
+    id: '/live-direction_/$eventId_/monitors',
+    path: '/live-direction/$eventId/monitors',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppLiveDirectionEventIdAddRoute =
+  AppLiveDirectionEventIdAddRouteImport.update({
+    id: '/live-direction_/$eventId_/add',
+    path: '/live-direction/$eventId/add',
     getParentRoute: () => AppRoute,
   } as any)
 const AppLabWelcomeCaseRoute = AppLabWelcomeCaseRouteImport.update({
@@ -1180,6 +1200,7 @@ export interface FileRoutesByFullPath {
   '/halls/$hallId': typeof AppHallsHallIdRoute
   '/lab/$greeting': typeof AppLabGreetingRoute
   '/live-direction/$eventId': typeof AppLiveDirectionEventIdRoute
+  '/live-direction/qr-code': typeof AppLiveDirectionQrCodeRoute
   '/manage/applications': typeof AppManageApplicationsRoute
   '/manage/board': typeof AppManageBoardRoute
   '/manage/club-record': typeof AppManageClubRecordRoute
@@ -1232,6 +1253,8 @@ export interface FileRoutesByFullPath {
   '/groups/$groupId/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
   '/groups/$groupId/settings': typeof AppGroupsGroupIdSettingsRoute
   '/lab/welcome/$case': typeof AppLabWelcomeCaseRoute
+  '/live-direction/$eventId/add': typeof AppLiveDirectionEventIdAddRoute
+  '/live-direction/$eventId/monitors': typeof AppLiveDirectionEventIdMonitorsRoute
   '/manage/applications/$membershipApplicationId': typeof AppManageApplicationsMembershipApplicationIdRoute
   '/manage/board/$boardOfficeId': typeof AppManageBoardBoardOfficeIdRoute
   '/manage/board/new': typeof AppManageBoardNewRoute
@@ -1353,6 +1376,7 @@ export interface FileRoutesByTo {
   '/halls/$hallId': typeof AppHallsHallIdRoute
   '/lab/$greeting': typeof AppLabGreetingRoute
   '/live-direction/$eventId': typeof AppLiveDirectionEventIdRoute
+  '/live-direction/qr-code': typeof AppLiveDirectionQrCodeRoute
   '/manage/applications': typeof AppManageApplicationsRoute
   '/manage/board': typeof AppManageBoardRoute
   '/manage/club-record': typeof AppManageClubRecordRoute
@@ -1404,6 +1428,8 @@ export interface FileRoutesByTo {
   '/groups/$groupId/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
   '/groups/$groupId/settings': typeof AppGroupsGroupIdSettingsRoute
   '/lab/welcome/$case': typeof AppLabWelcomeCaseRoute
+  '/live-direction/$eventId/add': typeof AppLiveDirectionEventIdAddRoute
+  '/live-direction/$eventId/monitors': typeof AppLiveDirectionEventIdMonitorsRoute
   '/manage/applications/$membershipApplicationId': typeof AppManageApplicationsMembershipApplicationIdRoute
   '/manage/board/$boardOfficeId': typeof AppManageBoardBoardOfficeIdRoute
   '/manage/board/new': typeof AppManageBoardNewRoute
@@ -1531,6 +1557,7 @@ export interface FileRoutesById {
   '/_app/halls_/$hallId': typeof AppHallsHallIdRoute
   '/_app/lab_/$greeting': typeof AppLabGreetingRoute
   '/_app/live-direction_/$eventId': typeof AppLiveDirectionEventIdRoute
+  '/_app/live-direction_/qr-code': typeof AppLiveDirectionQrCodeRoute
   '/_app/manage/applications': typeof AppManageApplicationsRoute
   '/_app/manage/board': typeof AppManageBoardRoute
   '/_app/manage/club-record': typeof AppManageClubRecordRoute
@@ -1583,6 +1610,8 @@ export interface FileRoutesById {
   '/_app/groups_/$groupId_/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
   '/_app/groups_/$groupId_/settings': typeof AppGroupsGroupIdSettingsRoute
   '/_app/lab_/welcome/$case': typeof AppLabWelcomeCaseRoute
+  '/_app/live-direction_/$eventId_/add': typeof AppLiveDirectionEventIdAddRoute
+  '/_app/live-direction_/$eventId_/monitors': typeof AppLiveDirectionEventIdMonitorsRoute
   '/_app/manage/applications_/$membershipApplicationId': typeof AppManageApplicationsMembershipApplicationIdRoute
   '/_app/manage/board_/$boardOfficeId': typeof AppManageBoardBoardOfficeIdRoute
   '/_app/manage/board_/new': typeof AppManageBoardNewRoute
@@ -1708,6 +1737,7 @@ export interface FileRouteTypes {
     | '/halls/$hallId'
     | '/lab/$greeting'
     | '/live-direction/$eventId'
+    | '/live-direction/qr-code'
     | '/manage/applications'
     | '/manage/board'
     | '/manage/club-record'
@@ -1760,6 +1790,8 @@ export interface FileRouteTypes {
     | '/groups/$groupId/group-matcher'
     | '/groups/$groupId/settings'
     | '/lab/welcome/$case'
+    | '/live-direction/$eventId/add'
+    | '/live-direction/$eventId/monitors'
     | '/manage/applications/$membershipApplicationId'
     | '/manage/board/$boardOfficeId'
     | '/manage/board/new'
@@ -1881,6 +1913,7 @@ export interface FileRouteTypes {
     | '/halls/$hallId'
     | '/lab/$greeting'
     | '/live-direction/$eventId'
+    | '/live-direction/qr-code'
     | '/manage/applications'
     | '/manage/board'
     | '/manage/club-record'
@@ -1932,6 +1965,8 @@ export interface FileRouteTypes {
     | '/groups/$groupId/group-matcher'
     | '/groups/$groupId/settings'
     | '/lab/welcome/$case'
+    | '/live-direction/$eventId/add'
+    | '/live-direction/$eventId/monitors'
     | '/manage/applications/$membershipApplicationId'
     | '/manage/board/$boardOfficeId'
     | '/manage/board/new'
@@ -2058,6 +2093,7 @@ export interface FileRouteTypes {
     | '/_app/halls_/$hallId'
     | '/_app/lab_/$greeting'
     | '/_app/live-direction_/$eventId'
+    | '/_app/live-direction_/qr-code'
     | '/_app/manage/applications'
     | '/_app/manage/board'
     | '/_app/manage/club-record'
@@ -2110,6 +2146,8 @@ export interface FileRouteTypes {
     | '/_app/groups_/$groupId_/group-matcher'
     | '/_app/groups_/$groupId_/settings'
     | '/_app/lab_/welcome/$case'
+    | '/_app/live-direction_/$eventId_/add'
+    | '/_app/live-direction_/$eventId_/monitors'
     | '/_app/manage/applications_/$membershipApplicationId'
     | '/_app/manage/board_/$boardOfficeId'
     | '/_app/manage/board_/new'
@@ -2547,6 +2585,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppManageApplicationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/live-direction_/qr-code': {
+      id: '/_app/live-direction_/qr-code'
+      path: '/live-direction/qr-code'
+      fullPath: '/live-direction/qr-code'
+      preLoaderRoute: typeof AppLiveDirectionQrCodeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/live-direction_/$eventId': {
       id: '/_app/live-direction_/$eventId'
       path: '/live-direction/$eventId'
@@ -2839,6 +2884,20 @@ declare module '@tanstack/react-router' {
       path: '/manage/applications/$membershipApplicationId'
       fullPath: '/manage/applications/$membershipApplicationId'
       preLoaderRoute: typeof AppManageApplicationsMembershipApplicationIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/live-direction_/$eventId_/monitors': {
+      id: '/_app/live-direction_/$eventId_/monitors'
+      path: '/live-direction/$eventId/monitors'
+      fullPath: '/live-direction/$eventId/monitors'
+      preLoaderRoute: typeof AppLiveDirectionEventIdMonitorsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/live-direction_/$eventId_/add': {
+      id: '/_app/live-direction_/$eventId_/add'
+      path: '/live-direction/$eventId/add'
+      fullPath: '/live-direction/$eventId/add'
+      preLoaderRoute: typeof AppLiveDirectionEventIdAddRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/lab_/welcome/$case': {
@@ -3632,6 +3691,7 @@ interface AppRouteChildren {
   AppHallsHallIdRoute: typeof AppHallsHallIdRoute
   AppLabGreetingRoute: typeof AppLabGreetingRoute
   AppLiveDirectionEventIdRoute: typeof AppLiveDirectionEventIdRoute
+  AppLiveDirectionQrCodeRoute: typeof AppLiveDirectionQrCodeRoute
   AppManageApplicationsRoute: typeof AppManageApplicationsRoute
   AppManageBoardRoute: typeof AppManageBoardRoute
   AppManageClubRecordRoute: typeof AppManageClubRecordRoute
@@ -3671,6 +3731,8 @@ interface AppRouteChildren {
   AppGroupsGroupIdGroupMatcherRoute: typeof AppGroupsGroupIdGroupMatcherRoute
   AppGroupsGroupIdSettingsRoute: typeof AppGroupsGroupIdSettingsRoute
   AppLabWelcomeCaseRoute: typeof AppLabWelcomeCaseRoute
+  AppLiveDirectionEventIdAddRoute: typeof AppLiveDirectionEventIdAddRoute
+  AppLiveDirectionEventIdMonitorsRoute: typeof AppLiveDirectionEventIdMonitorsRoute
   AppManageApplicationsMembershipApplicationIdRoute: typeof AppManageApplicationsMembershipApplicationIdRoute
   AppManageBoardBoardOfficeIdRoute: typeof AppManageBoardBoardOfficeIdRoute
   AppManageBoardNewRoute: typeof AppManageBoardNewRoute
@@ -3758,6 +3820,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHallsHallIdRoute: AppHallsHallIdRoute,
   AppLabGreetingRoute: AppLabGreetingRoute,
   AppLiveDirectionEventIdRoute: AppLiveDirectionEventIdRoute,
+  AppLiveDirectionQrCodeRoute: AppLiveDirectionQrCodeRoute,
   AppManageApplicationsRoute: AppManageApplicationsRoute,
   AppManageBoardRoute: AppManageBoardRoute,
   AppManageClubRecordRoute: AppManageClubRecordRoute,
@@ -3798,6 +3861,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppGroupsGroupIdGroupMatcherRoute: AppGroupsGroupIdGroupMatcherRoute,
   AppGroupsGroupIdSettingsRoute: AppGroupsGroupIdSettingsRoute,
   AppLabWelcomeCaseRoute: AppLabWelcomeCaseRoute,
+  AppLiveDirectionEventIdAddRoute: AppLiveDirectionEventIdAddRoute,
+  AppLiveDirectionEventIdMonitorsRoute: AppLiveDirectionEventIdMonitorsRoute,
   AppManageApplicationsMembershipApplicationIdRoute:
     AppManageApplicationsMembershipApplicationIdRoute,
   AppManageBoardBoardOfficeIdRoute: AppManageBoardBoardOfficeIdRoute,

@@ -4,6 +4,7 @@ import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
 import { nowViewOf } from '../live-direction-view';
 import type { LiveDirectionEvent } from '../schemas';
+import { LiveDirectionMonitors } from './LiveDirectionMonitors';
 import { LiveDirectionOrder } from './LiveDirectionOrder';
 import { LiveDirectionWaiting } from './LiveDirectionWaiting';
 
@@ -30,10 +31,11 @@ export const LiveDirectionDesk: FC<LiveDirectionDeskProps> = ({ event }) => {
             nextTitle={now.nextTitle}
           />
           <LiveDirectionWaiting event={event} />
+          <LiveDirectionMonitors event={event} />
         </Stack>
       </Grid>
       <Grid size={COLUMN_SIZE} sx={{ minWidth: 0 }}>
-        <LiveDirectionOrder lines={event.lines} />
+        <LiveDirectionOrder event={event} />
       </Grid>
     </Grid>
   );

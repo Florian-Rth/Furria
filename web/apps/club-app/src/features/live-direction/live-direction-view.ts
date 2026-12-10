@@ -1,11 +1,16 @@
 import type { KkLiveNowMode } from '@furria/ui/KkLiveNow';
+import type { KkScreenOrigin } from '@furria/ui/screen-declaration';
+import { findingsOfLine } from '@/features/running-order/running-order-review';
+import type { LineKey } from '@/features/running-order/schemas';
+import type { DraftLine, ReviewFinding, RunningOrderDraft } from '@/features/running-order/types';
+import { LIVE_DIRECTION_TITLE } from '@/features/session/app-sections';
+import { isNotFoundError } from '@/lib/query-error';
 import {
   AFTER_FIRST_EYEBROW,
   BADGES,
   END_OF_EVENING,
   IDLE_EYEBROW,
   LAST_ON_STAGE_EYEBROW,
-  LINE_ASIDES,
   NEXT_EYEBROW,
   NO_GROUP_META,
   NOTHING_PLACED,
@@ -18,7 +23,9 @@ import {
   WAITING_SENDING,
   WAITING_TITLES,
 } from './live-direction-copy';
+import { isPlayedState } from './live-order';
 import type {
+  AddableAct,
   LiveDirectionEvent,
   LiveDirectionEventSummary,
   LiveDirectionLine,
@@ -34,15 +41,6 @@ export interface NowView {
   meta: string;
   nextLabel: string;
   nextTitle: string;
-}
-
-export interface OrderLineView {
-  actId: number;
-  number: number;
-  title: string;
-  meta: string;
-  state: LiveLineState;
-  aside: string | null;
 }
 
 export interface WaitingLineView {
@@ -115,16 +113,6 @@ export const nowViewOf = ({ evening, lines }: LiveDirectionEvent): NowView => {
 export const hasNextAct = (lines: readonly LiveDirectionLine[]): boolean =>
   lines.some((line) => line.state === 'next');
 
-export const orderLinesOf = (lines: readonly LiveDirectionLine[]): OrderLineView[] =>
-  lines.map((line, index) => ({
-    actId: line.actId,
-    number: index + 1,
-    title: line.name,
-    meta: groupMetaOf(line),
-    state: line.state,
-    aside: LINE_ASIDES[line.state],
-  }));
-
 const MS_PER_SECOND = 1000;
 
 export const waitingLinesOf = (read: LiveDirectionEvent, now: number): WaitingLineView[] =>
@@ -178,13 +166,95 @@ export const eventLineStateOf = (state: LiveDirectionEventSummary['state']): Eve
   return state === 'noOrder' || state === 'cancelled' ? 'dimmed' : 'plain';
 };
 
-export type OrderLineState = 'plain' | 'live' | 'read';
+export type LiveRowSeverity = 'conflict' | 'hint';
 
-const ORDER_LINE_STATES: Record<LiveLineState, OrderLineState> = {
-  done: 'read',
-  onStage: 'live',
-  next: 'plain',
-  coming: 'plain',
+export interface LiveRowView {
+  key: LineKey;
+  line: DraftLine;
+  index: number;
+  state: LiveLineState;
+  severity: LiveRowSeverity | null;
+}
+
+export interface LiveRowsView {
+  played: LiveRowView[];
+  upcoming: LiveRowView[];
+}
+
+const severityOf = (findings: readonly ReviewFinding[], key: LineKey): LiveRowSeverity | null => {
+  const touching = findingsOfLine(findings, key);
+
+  if (touching.some((finding) => finding.severity === 'conflict')) {
+    return 'conflict';
+  }
+
+  return touching.length > 0 ? 'hint' : null;
 };
 
-export const orderLineStateOf = (state: LiveLineState): OrderLineState => ORDER_LINE_STATES[state];
+export const liveRowsOf = (
+  draft: RunningOrderDraft,
+  lines: readonly LiveDirectionLine[],
+  findings: readonly ReviewFinding[],
+): LiveRowsView => {
+  const states = new Map(lines.map((line) => [line.actId, line.state]));
+  const rows = draft.lines.map(
+    (line, index): LiveRowView => ({
+      key: line.key,
+      line,
+      index,
+      state: states.get(line.act.actId) ?? 'coming',
+      severity: severityOf(findings, line.key),
+    }),
+  );
+
+  return {
+    played: rows.filter((row) => isPlayedState(row.state)),
+    upcoming: rows.filter((row) => !isPlayedState(row.state)),
+  };
+};
+
+export type AddSectionKey = 'acts' | 'points';
+
+export interface AddSection {
+  key: AddSectionKey;
+  acts: AddableAct[];
+}
+
+const ADD_SECTION_ORDER: readonly AddSectionKey[] = ['acts', 'points'];
+
+const addSectionOf = (act: AddableAct): AddSectionKey => (act.group === null ? 'points' : 'acts');
+
+export const addSectionsOf = (acts: readonly AddableAct[]): AddSection[] =>
+  ADD_SECTION_ORDER.map((key) => ({
+    key,
+    acts: acts.filter((act) => addSectionOf(act) === key),
+  })).filter((section) => section.acts.length > 0);
+
+export const deskOriginOf = (
+  event: LiveDirectionEvent | undefined,
+  eventId: number,
+): KkScreenOrigin => ({
+  label: event?.title ?? LIVE_DIRECTION_TITLE,
+  to: '/live-direction/$eventId',
+  params: { eventId: String(eventId) },
+});
+
+export type LiveDeskRead =
+  | { kind: 'loading' }
+  | { kind: 'missing' }
+  | { kind: 'failed' }
+  | { kind: 'shown'; event: LiveDirectionEvent };
+
+export const liveDeskReadOf = (
+  event: LiveDirectionEvent | undefined,
+  error: Error | null,
+): LiveDeskRead => {
+  if (event !== undefined) {
+    return { kind: 'shown', event };
+  }
+  if (isNotFoundError(error)) {
+    return { kind: 'missing' };
+  }
+
+  return error === null ? { kind: 'loading' } : { kind: 'failed' };
+};

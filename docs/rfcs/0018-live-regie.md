@@ -341,10 +341,25 @@ The list groups *Jetzt live* / *Demnächst* / *Vergangen*. Browser-checked on a 
 
 ### Phase 7 — On the night in the club app
 Goal: the Regie moves, takes out and adds acts, pairs monitors and prints the QR code.
-- [ ] 7.1 Moving with the planner's drag rules and findings at the drop spot; *Herausnehmen*
-- [ ] 7.2 `/live-direction/$eventId/add` (existing acts only); `/live-direction/$eventId/monitors`
+- [x] 7.1 Moving with the planner's drag rules and findings at the drop spot; *Herausnehmen*
+- [x] 7.2 `/live-direction/$eventId/add` (existing acts only); `/live-direction/$eventId/monitors`
   (*Monitor verbinden* by code, *Monitor verbunden*, remove)
-- [ ] 7.3 `/live-direction/qr-code` print sheet (`KkQrCode` + print pattern); help sheets
+- [x] 7.3 `/live-direction/qr-code` print sheet (`KkQrCode` + print pattern); help sheets
+
+Decided in phase 7 (2026-12-10): the desk's order is a numbered list in two parts — played acts
+(done ticked, the stage act marked) above, the upcoming acts below with a drag grip and
+*Herausnehmen*; only the upcoming list is a drop area. Moving reuses `usePlannerDrag` and the
+planner's review mirror over a draft whose played acts are pinned: the dragged row shows the
+conflicts at the drop spot, rows carry *Konflikt* / *Hinweis* from the server's findings, nothing
+blocks. Every drop, take-out and add sends `PUT …/upcoming` at once (optimistic, one queue with
+the commands; a change is refused while another is on its way, so a stale version never goes
+out). *Herausnehmen* has no confirm but an undo notice that puts the act back at its old place;
+*Hinzufügen* (order's panel action while running) opens the add screen, a tap puts the act at the
+end and returns to the desk. Monitors: a desk panel lists paired monitors with *Monitor
+verbinden* → the monitors screen (code field, list, *Monitor trennen*). *QR-Code drucken* is the
+list screen's header action; the sheet carries the club name, the QR code of `https://furria.de/live`
+and the address in words (`KkLedgerPrintSheet` gained `caption`; `KkIcon` gained `monitor`).
+Not browser-checked yet (owed with phase 8's device checks).
 
 ### Phase 8 — Members' live view and Start
 Goal: every member who sees the evening follows it; performers get their calls.
