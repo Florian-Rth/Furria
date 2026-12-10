@@ -12,6 +12,12 @@ internal static class LiveDirectionSeeds
     internal const string Hidden = "hausball";
     internal const string Cancelled = "abgesagt";
     internal const string PastBall = "altweiber";
+    internal const string Tonight = "heimatabend";
+    internal const string Afternoon = "kinderkaffee";
+    internal const string HiddenTonight = "vereinsabend";
+    internal const string Mia = "mia";
+
+    private static readonly DateOnly JoinedIn2017 = new(2017, 9, 1);
 
     internal static Action<SeedContextBuilder> RegieWithGala(DateOnly today) =>
         PlannerWithGala(
@@ -59,6 +65,42 @@ internal static class LiveDirectionSeeds
                             FurriaPermissions.EventsLiveDirection
                         )
                     )
+        );
+
+    internal static Action<SeedContextBuilder> RegieWithFollowers(DateOnly today) =>
+        RegieWithGala(today)
+        + (
+            builder =>
+                builder.Identity(identity =>
+                    identity
+                        .AddAccount(Anna)
+                        .AddMembership("anna-member", Anna, JoinedIn2017)
+                        .AddPerson(Mia, "Mia", "Mitglied")
+                        .AddAccount(Mia)
+                        .AddMembership("mia-member", Mia, JoinedIn2017)
+                )
+        );
+
+    internal static Action<SeedContextBuilder> RegieWithToday(DateOnly today) =>
+        RegieWithGala(today)
+        + (
+            builder =>
+                builder.Club(club =>
+                    club.AddEvent(Tonight, "Heimatabend", EveningOf(today), "buergerhaus")
+                        .AddEvent(
+                            Afternoon,
+                            "Kinderkaffee",
+                            ClubClock.At(today, new TimeOnly(15, 11)),
+                            "buergerhaus"
+                        )
+                        .AddEvent(
+                            HiddenTonight,
+                            "Vereinsabend",
+                            EveningOf(today),
+                            "buergerhaus",
+                            unpublished: true
+                        )
+                )
         );
 
     private static DateTimeOffset EveningOf(DateOnly day) =>

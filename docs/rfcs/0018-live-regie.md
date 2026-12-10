@@ -258,13 +258,33 @@ answered 500 to a null `actIds`.
 
 ### Phase 4 — Members and guests follow (server)
 Goal: members read the live evening; anonymous clients stream its public state.
-- [ ] 4.1 `GET calendar/entries/{id}/live`, `GET live-evenings/current`
-- [ ] 4.2 NDJSON writer extracted from `GetChanges` (also used by the suggestion stream)
-- [ ] 4.3 `LiveStage` hub fed by the change feed and the day change; `GET public/live/stream`
+- [x] 4.1 `GET calendar/entries/{id}/live`, `GET live-evenings/current`
+- [x] 4.2 NDJSON writer extracted from `GetChanges` (also used by the suggestion stream)
+- [x] 4.3 `LiveStage` hub fed by the change feed and the day change; `GET public/live/stream`
   (the live link's evening only); `GET public/live-link`; `PublicFace`'s live link rule
-- [ ] 4.4 Tests: sight, Probelauf hidden from members and the public stream, a never-shown evening
+- [x] 4.4 Tests: sight, Probelauf hidden from members and the public stream, a never-shown evening
   (unpublished) absent from public, live link resolution (live / today's before and after / next /
   none), a live evening past its end time
+
+Decided in phase 4 (2026-12-10): the member read answers the evening only while it is the real
+one (a Probelauf only for holders), else `evening: null` and the order with nothing run; holders see
+any event's live view, others need calendar sight (a light check, `CalendarService.SeesEntryAsync`),
+an unseen event answers 404; own acts follow the Ablauf's rule (group tie or cast), a holder without
+a person sees none marked. `live-evenings/current` carries the live evening the account sees (the
+real one first; for holders a running Probelauf) with *Jetzt* and *Als Nächstes* (name, own), and for
+holders with nothing live the next event to run (today or later, not cancelled, with a placed order).
+The public stream line is `{ kind: ready | evening | ping, evening }`; `evening` is the live link's
+evening (event id, title, start, website path, phase — null before *Live starten* — version, lines
+with act name, group name and state) or null, and carries no person. Today's evening: the first not
+yet run and not yet over, else the one that ran last, else the last that began; only published
+events with a venue, not cancelled, with a placed order. `public/live-link` answers `{ target:
+evening | eventPage | eventsList, eventPath }`. `LiveStage` rebuilds only while someone listens
+(the first listener triggers it, the last one leaving drops the state), from its own lean
+projection (no cast or persons), on change batches touching live evenings, running orders, events,
+calendar entries, acts, act kinds, groups or venues, and when the club day changes; a failed rebuild
+is logged and retried by the day check. The NDJSON writer is `JsonLines` (API), shared by the
+change feed, the suggestion stream and the live stream. An evening nobody ends stays at the live
+link (the Regie ends it); an evening ending after midnight leaves the link with the day.
 
 ### Phase 5 — Backstage monitors (server)
 Goal: a screen without an account pairs to one evening and follows it.

@@ -145,27 +145,46 @@ public sealed class RunningOrderService
             : InOrder(await AppearancesOfAsync(eventId, ct, tracked: false))
                 .Where(line => line.Position is not null)
                 .ToList();
-        var acts = await ActsOnEveningAsync(eventId, ActIdsOf(placed), ct);
-        var viewerGroupIds = await _dbContext
-            .TiedGroupIds(viewerPersonId, ClubClock.Today(_timeProvider))
-            .ToHashSetAsync(ct);
 
         return new EveningRunningOrderDetails
         {
             EventId = eventId,
             IsConfirmed = order is { ConfirmedAt: not null, ChangedSinceConfirmed: false },
-            Lines =
-            [
-                .. placed.Select(
-                    (line, index) =>
-                        EveningLineOf(
-                            acts[line.ActId],
-                            index,
-                            IsOwn(acts[line.ActId], viewerPersonId, viewerGroupIds)
-                        )
-                ),
-            ],
+            Lines = await EveningLinesOfAsync(
+                new EveningLinesQuery
+                {
+                    EventId = eventId,
+                    Order = ActIdsOf(placed),
+                    ViewerPersonId = viewerPersonId,
+                },
+                ct
+            ),
         };
+    }
+
+    public async Task<IReadOnlyList<EveningRunningOrderLineDetails>> EveningLinesOfAsync(
+        EveningLinesQuery query,
+        CancellationToken ct
+    )
+    {
+        var acts = await ActsOnEveningAsync(query.EventId, query.Order, ct);
+        var viewerGroupIds = query.ViewerPersonId is { } personId
+            ? await _dbContext
+                .TiedGroupIds(personId, ClubClock.Today(_timeProvider))
+                .ToHashSetAsync(ct)
+            : [];
+
+        return
+        [
+            .. query.Order.Select(
+                (actId, index) =>
+                    EveningLineOf(
+                        acts[actId],
+                        index,
+                        IsOwn(acts[actId], query.ViewerPersonId, viewerGroupIds)
+                    )
+            ),
+        ];
     }
 
     public async Task<IReadOnlySet<int>> SettledEventIdsAsync(
@@ -1115,11 +1134,11 @@ public sealed class RunningOrderService
     [Pure]
     private static bool IsOwn(
         ActSummary act,
-        int viewerPersonId,
+        int? viewerPersonId,
         IReadOnlySet<int> viewerGroupIds
     ) =>
         act.Group is { } group && viewerGroupIds.Contains(group.GroupId)
-        || act.Cast.Any(member => member.PersonId == viewerPersonId);
+        || viewerPersonId is not null && act.Cast.Any(member => member.PersonId == viewerPersonId);
 
     [Pure]
     private static RunningOrderActDetails ActDetailsOf(ActSummary act) =>

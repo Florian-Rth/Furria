@@ -1,4 +1,5 @@
 using System.Diagnostics.Contracts;
+using Furria.Application.LiveDirection;
 using Furria.Core.LiveDirection;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,22 @@ internal static class LiveEveningOrders
         [.. evening.Lines.OrderBy(line => line.Position).Select(line => line.ActId)];
 
     [Pure]
+    internal static IReadOnlyList<LiveLine> NothingRunOf(IReadOnlyList<int> order) =>
+        [.. order.Select(actId => new LiveLine(actId, LiveLineState.Coming))];
+
+    [Pure]
     internal static LiveState StateOf(LiveEvening evening) =>
         new(evening.Phase, evening.StageActId);
+
+    [Pure]
+    internal static LiveEveningDetails DetailsOf(LiveEvening evening) =>
+        new()
+        {
+            LiveEveningId = evening.Id,
+            IsTrial = evening.IsTrial,
+            Phase = evening.Phase,
+            Version = evening.Version,
+            StartedAt = evening.StartedAt,
+            EndedAt = evening.EndedAt,
+        };
 }

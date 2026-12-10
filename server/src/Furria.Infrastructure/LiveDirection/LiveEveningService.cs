@@ -85,6 +85,32 @@ public sealed class LiveEveningService
         ];
     }
 
+    public async Task<LiveDirectionEventSummary?> NextToRunAsync(CancellationToken ct)
+    {
+        var from = ClubClock.StartOfDay(ClubClock.Today(_timeProvider));
+        var row = await EventRows()
+            .Where(row =>
+                row.CancelledAt == null
+                && row.StartsAt >= from
+                && _dbContext.Appearances.Any(appearance =>
+                    appearance.CalendarEntryId == row.EventId && appearance.Position != null
+                )
+            )
+            .OrderBy(row => row.StartsAt)
+            .ThenBy(row => row.EventId)
+            .FirstOrDefaultAsync(ct);
+
+        return row is null
+            ? null
+            : new LiveDirectionEventSummary
+            {
+                EventId = row.EventId,
+                Title = row.Title,
+                StartsAt = row.StartsAt,
+                State = StateOf(row, hasOrder: true, liveIsTrial: null),
+            };
+    }
+
     public async Task<LiveDirectionEventDetails?> GetEventAsync(int eventId, CancellationToken ct)
     {
         var row = await EventRows().SingleOrDefaultAsync(row => row.EventId == eventId, ct);
@@ -420,7 +446,7 @@ public sealed class LiveEveningService
         var placed = await _dbContext.PlacedOrderOfAsync(row.EventId, ct);
         var order = evening is { IsTrial: true } ? LiveEveningOrders.TrialOrderOf(evening) : placed;
         var lines = evening is null
-            ? [.. order.Select(actId => new LiveLine(actId, LiveLineState.Coming))]
+            ? LiveEveningOrders.NothingRunOf(order)
             : LiveStateMachine.LinesOf(StateOf(evening), order);
         var reading = await _runningOrders.ReadLiveOrderAsync(row.EventId, order, ct);
 
@@ -434,7 +460,7 @@ public sealed class LiveEveningService
                 placed.Count > 0,
                 evening is { EndedAt: null } ? evening.IsTrial : null
             ),
-            Evening = evening is null ? null : EveningDetailsOf(evening),
+            Evening = evening is null ? null : LiveEveningOrders.DetailsOf(evening),
             Lines = [.. lines.Select(line => LineDetailsOf(line, reading.Acts[line.ActId]))],
             AddableActs = [.. reading.AddableActs.Select(ActDetailsOf)],
             Review = reading.Review,
@@ -523,18 +549,6 @@ public sealed class LiveEveningService
                 (actId, position) => new LiveEveningLine { ActId = actId, Position = position }
             ),
         ];
-
-    [Pure]
-    private static LiveEveningDetails EveningDetailsOf(LiveEvening evening) =>
-        new()
-        {
-            LiveEveningId = evening.Id,
-            IsTrial = evening.IsTrial,
-            Phase = evening.Phase,
-            Version = evening.Version,
-            StartedAt = evening.StartedAt,
-            EndedAt = evening.EndedAt,
-        };
 
     [Pure]
     private static LiveDirectionLineDetails LineDetailsOf(LiveLine line, ActSummary act) =>

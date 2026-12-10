@@ -155,6 +155,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<RunningOrderService>();
         services.AddScoped<LiveEveningService>();
         services.AddScoped<LivePushStaging>();
+        services.AddScoped<LiveFollowService>();
+        services.AddScoped<LiveLinkService>();
         services.AddScoped<SeatingService>();
         services.AddScoped<HallService>();
         services.AddScoped<TablePlanService>();
@@ -256,6 +258,8 @@ public static class ServiceCollectionExtensions
         services.AddClubAssistant(configuration);
         services.AddSingleton<ChangeFeed>();
         services.AddHostedService<ChangeListener>();
+        services.AddSingleton<LiveStage>();
+        services.AddHostedService<LiveStageKeeper>();
         services.Configure<DataProtectionTokenProviderOptions>(options =>
             options.TokenLifespan = PasswordResetService.LinkLifetime
         );
