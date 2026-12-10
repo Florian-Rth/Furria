@@ -386,11 +386,25 @@ Profil › Themen). Browser check owed with phase 10.1.
 
 ### Phase 9 — The website
 Goal: guests and monitors follow without an account; no other website page changes.
-- [ ] 9.1 Website client gets `apiStream`; `/live` resolves and navigates when it shows no evening
-- [ ] 9.2 `/live` shows the evening (*Jetzt*, *Als Nächstes*, ticked order; nothing on stage
+- [x] 9.1 Website client gets `apiStream`; `/live` resolves and navigates when it shows no evening
+- [x] 9.2 `/live` shows the evening (*Jetzt*, *Als Nächstes*, ticked order; nothing on stage
   before the start, all done after the end) and follows the stream
-- [ ] 9.3 `/live/monitor` (pairing code → evening, *Bühne frei* on every *Weiter*); both routes out
+- [x] 9.3 `/live/monitor` (pairing code → evening, *Bühne frei* on every *Weiter*); both routes out
   of the sitemap and prerender
+
+Decided in phase 9 (2026-12-10): `/live` sits in the site chrome; its loader reads
+`public/live-link` and redirects to the event page or `/events`, the page follows
+`public/live/stream` with reconnect (1 s doubling to 30 s, paused while the tab is hidden, at once
+when back online, restarted when no line came for 50 s) and re-resolves the link when the stream's evening turns null. It shows a header
+(title, date, *Zur Veranstaltung*), `KkLiveNow` (before *Live starten* the first act quiet, while
+running *Jetzt* / *Als Nächstes*, after the end the last act played) and the numbered order (done
+ticked, stage act selected). `/live/monitor` is outside the site chrome: it registers once, keeps
+its key in local storage, sends it as `X-Live-Monitor-Key` (the shared client's stream gains
+optional `headers`), shows the code split 3 + 3, and on `unpaired` forgets the key and registers
+again; paired, it shows the stage act in the display size, *Aufstellen* (the act called — the next
+one, act 1 before the first *Weiter*), the next three acts, and *Bühne frei!* full-screen for 4 s whenever the stage act
+changes; it holds a screen wake lock. Both routes are noindex app-shell pages — not in
+`STATIC_PAGES`, so neither prerendered nor in the sitemap. Browser check owed with phase 10.1.
 
 ### Phase 10 — Wrap-up
 Goal: checked end to end on the dev DB, documented.
