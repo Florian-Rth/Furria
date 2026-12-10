@@ -1,0 +1,56 @@
+using Furria.Api.Endpoints.RunningOrders;
+using Furria.Application.LiveDirection;
+using Furria.Core.LiveDirection;
+
+namespace Furria.Api.Endpoints.LiveDirection;
+
+public sealed record LiveEveningDto
+{
+    public required int LiveEveningId { get; init; }
+
+    public required bool Trial { get; init; }
+
+    public required LiveEveningPhase Phase { get; init; }
+
+    public required int Version { get; init; }
+
+    public required DateTimeOffset StartedAt { get; init; }
+
+    public required DateTimeOffset? EndedAt { get; init; }
+
+    public static LiveEveningDto? From(LiveEveningDetails? evening) =>
+        evening is null
+            ? null
+            : new()
+            {
+                LiveEveningId = evening.LiveEveningId,
+                Trial = evening.IsTrial,
+                Phase = evening.Phase,
+                Version = evening.Version,
+                StartedAt = evening.StartedAt,
+                EndedAt = evening.EndedAt,
+            };
+}
+
+public sealed record LiveDirectionLineDto
+{
+    public required int ActId { get; init; }
+
+    public required string Name { get; init; }
+
+    public required ActKindDto? ActKind { get; init; }
+
+    public required ActGroupDto? Group { get; init; }
+
+    public required LiveLineState State { get; init; }
+
+    public static LiveDirectionLineDto From(LiveDirectionLineDetails line) =>
+        new()
+        {
+            ActId = line.ActId,
+            Name = line.Name,
+            ActKind = ActKindDto.From(line.ActKind),
+            Group = ActGroupDto.From(line.Group),
+            State = line.State,
+        };
+}

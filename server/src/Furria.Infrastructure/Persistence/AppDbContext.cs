@@ -8,6 +8,7 @@ using Furria.Core.Groups;
 using Furria.Core.Halls;
 using Furria.Core.Identity;
 using Furria.Core.Intakes;
+using Furria.Core.LiveDirection;
 using Furria.Core.Media;
 using Furria.Core.MembershipApplications;
 using Furria.Core.News;
@@ -209,6 +210,10 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
     public DbSet<RunningOrder> RunningOrders => Set<RunningOrder>();
 
     public DbSet<Appearance> Appearances => Set<Appearance>();
+
+    public DbSet<LiveEvening> LiveEvenings => Set<LiveEvening>();
+
+    public DbSet<LiveEveningLine> LiveEveningLines => Set<LiveEveningLine>();
 
     public DbSet<RunningOrderRule> RunningOrderRules => Set<RunningOrderRule>();
 

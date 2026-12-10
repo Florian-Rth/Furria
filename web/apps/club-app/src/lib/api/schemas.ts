@@ -160,6 +160,7 @@ export const PERMISSION_KEYS = {
   eventsManage: 'events.manage',
   eventsRunningOrder: 'events.running_order',
   eventsHall: 'events.hall',
+  eventsLiveDirection: 'events.live_direction',
   galleryUpload: 'gallery.upload',
   galleryManage: 'gallery.manage',
   galleryPublish: 'gallery.publish',

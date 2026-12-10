@@ -4,10 +4,13 @@ using Furria.Api.Endpoints.ActKinds;
 using Furria.Api.Endpoints.Acts;
 using Furria.Api.Endpoints.RunningOrders;
 using Furria.Core.Club;
+using Furria.Core.LiveDirection;
 using Furria.Core.RunningOrders;
 using Furria.Tests.Common;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
+using static Furria.Api.Tests.LiveDirection.LiveDirectionSeeds;
+using static Furria.Api.Tests.LiveDirection.LiveDirectionSteps;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
 using static Furria.Api.Tests.Studio.StudioSeeds;
@@ -266,5 +269,54 @@ public sealed class PutRunningOrderTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Equal("Diese Art gibt es nicht.", await RefusalOfAsync(response));
+    }
+
+    [Fact]
+    public async Task Should_RefuseMovingAPlayedAct_When_TheEveningIsLive()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var regie = await ctx.Identity.ClientForAsync(Regie, ct);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        var acts = await PlacedActsAsync(planner, gala, "Einmarsch", "Garde", "Finale");
+        await AdvancedAsync(regie, await StartedAsync(regie, gala));
+        var (_, order) = await GetRunningOrderAsync(planner, gala);
+
+        var (response, _) = await SaveAsync(
+            planner,
+            gala,
+            order.Version,
+            [Line(acts[1], 0), Line(acts[0], 1), Line(acts[2], 2)]
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("Dieser Teil des Abends ist schon gelaufen.", await RefusalOfAsync(response));
+    }
+
+    [Fact]
+    public async Task Should_ReorderTheActsStillToCome_When_TheEveningIsLive()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var regie = await ctx.Identity.ClientForAsync(Regie, ct);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        var acts = await PlacedActsAsync(planner, gala, "Einmarsch", "Garde", "Finale");
+        var evening = await AdvancedAsync(regie, await StartedAsync(regie, gala));
+        var (_, order) = await GetRunningOrderAsync(planner, gala);
+
+        var (response, _) = await SaveAsync(
+            planner,
+            gala,
+            order.Version,
+            [Line(acts[0], 0), Line(acts[2], 1), Line(acts[1], 2)]
+        );
+        var (_, live) = await GetEventAsync(regie, gala);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal([acts[0], acts[2], acts[1]], live.Lines.Select(line => line.ActId));
+        Assert.Equal(LiveLineState.Next, live.Lines[1].State);
+        Assert.True(live.Evening!.Version > evening.Version);
     }
 }

@@ -11,6 +11,7 @@ using Furria.Core.Groups;
 using Furria.Core.Halls;
 using Furria.Core.Identity;
 using Furria.Core.Intakes;
+using Furria.Core.LiveDirection;
 using Furria.Core.Media;
 using Furria.Core.MembershipApplications;
 using Furria.Core.News;
@@ -104,6 +105,8 @@ public static class ChangedTables
         [typeof(RunningOrderRule)] = [DomainChange.RunningOrder],
         [typeof(RunningOrderSuspendedWish)] = [DomainChange.RunningOrder],
         [typeof(RunningOrderPausedKind)] = [DomainChange.RunningOrder],
+        [typeof(LiveEvening)] = [DomainChange.LiveEvening],
+        [typeof(LiveEveningLine)] = [DomainChange.LiveEvening],
         [typeof(BeerListEnrollment)] = [DomainChange.BeerListEnrollment],
         [typeof(BeerPot)] = [DomainChange.BeerPot],
         [typeof(BeerDrink)] =

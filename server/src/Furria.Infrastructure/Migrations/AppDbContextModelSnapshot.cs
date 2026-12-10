@@ -3566,6 +3566,106 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("intake_group", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveEvening", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CalendarEntryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("calendar_entry_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<bool>("IsTrial")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_trial");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("phase");
+
+                    b.Property<int?>("StageActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("stage_act_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<int?>("StartedByAccountId")
+                        .HasColumnType("integer")
+                        .HasColumnName("started_by_account_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_live_evening");
+
+                    b.HasIndex("CalendarEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_live_evening_calendar_entry_id");
+
+                    b.HasIndex("IsTrial")
+                        .IsUnique()
+                        .HasDatabaseName("ix_live_evening_one_real_evening_live")
+                        .HasFilter("NOT is_trial AND ended_at IS NULL");
+
+                    b.HasIndex("StageActId")
+                        .HasDatabaseName("ix_live_evening_stage_act_id");
+
+                    b.HasIndex("StartedByAccountId")
+                        .HasDatabaseName("ix_live_evening_started_by_account_id");
+
+                    b.ToTable("live_evening", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_live_evening_ended_matches_phase", "(ended_at IS NULL) = (phase IN ('BeforeFirst', 'OnStage'))");
+
+                            t.HasCheckConstraint("ck_live_evening_stage_act_matches_phase", "(phase = 'OnStage' AND stage_act_id IS NOT NULL) OR (phase = 'BeforeFirst' AND stage_act_id IS NULL) OR phase IN ('Finished', 'EndedEarly')");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveEveningLine", b =>
+                {
+                    b.Property<int>("LiveEveningId")
+                        .HasColumnType("integer")
+                        .HasColumnName("live_evening_id");
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("LiveEveningId", "ActId")
+                        .HasName("pk_live_evening_line");
+
+                    b.HasIndex("ActId")
+                        .HasDatabaseName("ix_live_evening_line_act_id");
+
+                    b.HasIndex("LiveEveningId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ix_live_evening_line_live_evening_id_position");
+
+                    b.ToTable("live_evening_line", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_live_evening_line_position", "position >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Media.MediaItem", b =>
                 {
                     b.Property<int>("Id")
@@ -7913,6 +8013,53 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Intake");
                 });
 
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveEvening", b =>
+                {
+                    b.HasOne("Furria.Core.Club.CalendarEntry", "CalendarEntry")
+                        .WithMany()
+                        .HasForeignKey("CalendarEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_live_evening_calendar_entry_calendar_entry_id");
+
+                    b.HasOne("Furria.Core.RunningOrders.Act", "StageAct")
+                        .WithMany()
+                        .HasForeignKey("StageActId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_live_evening_act_stage_act_id");
+
+                    b.HasOne("Furria.Infrastructure.Identity.Account", null)
+                        .WithMany()
+                        .HasForeignKey("StartedByAccountId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_live_evening_account_started_by_account_id");
+
+                    b.Navigation("CalendarEntry");
+
+                    b.Navigation("StageAct");
+                });
+
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveEveningLine", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_live_evening_line_act_act_id");
+
+                    b.HasOne("Furria.Core.LiveDirection.LiveEvening", "LiveEvening")
+                        .WithMany("Lines")
+                        .HasForeignKey("LiveEveningId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_live_evening_line_live_evening_live_evening_id");
+
+                    b.Navigation("Act");
+
+                    b.Navigation("LiveEvening");
+                });
+
             modelBuilder.Entity("Furria.Core.Media.MediaItem", b =>
                 {
                     b.HasOne("Furria.Core.Gallery.Album", "Album")
@@ -9019,6 +9166,11 @@ namespace Furria.Infrastructure.Migrations
             modelBuilder.Entity("Furria.Core.Intakes.Intake", b =>
                 {
                     b.Navigation("Groups");
+                });
+
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveEvening", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("Furria.Core.Media.MediaItem", b =>

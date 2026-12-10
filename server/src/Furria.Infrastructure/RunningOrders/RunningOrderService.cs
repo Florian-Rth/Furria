@@ -2,6 +2,7 @@ using System.Diagnostics.Contracts;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
+using Furria.Core.LiveDirection;
 using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.Persistence;
@@ -19,6 +20,9 @@ public sealed class RunningOrderService
         "Ein archivierter Auftritt lässt sich nicht neu einplanen.";
     private const string UnknownWishMessage =
         "Dieser Wunsch gehört zu keinem Auftritt in diesem Ablauf.";
+    private const string PlayedMessage = "Dieser Teil des Abends ist schon gelaufen.";
+    private const string LiveMessage =
+        "Der Abend ist gerade live, sein Ablauf lässt sich nicht löschen.";
 
     private static readonly IReadOnlyDictionary<
         AppearanceSessionProblem,
@@ -209,6 +213,15 @@ public sealed class RunningOrderService
         if (refusal is { } refused)
             return Result<RunningOrderDetails>.Validation(refused);
 
+        var liveEvening = await RealLiveEveningOfAsync(command.EventId, ct);
+        if (liveEvening is not null)
+        {
+            if (!KeepsPlayedActs(liveEvening, appearances, command.State.Lines))
+                return Result<RunningOrderDetails>.Validation(PlayedMessage);
+
+            liveEvening.Version++;
+        }
+
         order ??= Created(command.EventId);
         Apply(order, command.State, KeptApartIdsOf(await SpreadKindsAsync(ct)));
         var kept = SyncAppearances(command.EventId, appearances, command.State.Lines);
@@ -244,6 +257,9 @@ public sealed class RunningOrderService
         );
         if (order is null)
             return Result.NotFound(NoRunningOrderMessage);
+
+        if (await RealLiveEveningOfAsync(eventId, ct) is not null)
+            return Result.Conflict(LiveMessage);
 
         _dbContext.Appearances.RemoveRange(await AppearancesOfAsync(eventId, ct, tracked: true));
         _dbContext.RunningOrders.Remove(order);
@@ -351,6 +367,15 @@ public sealed class RunningOrderService
     )
     {
         var appearances = await AppearancesOfAsync(eventId, ct, tracked: true);
+        var liveEvening = await RealLiveEveningOfAsync(eventId, ct);
+        if (liveEvening is not null)
+        {
+            if (PlayedActIdsOf(liveEvening, appearances).Contains(actId))
+                return;
+
+            liveEvening.Version++;
+        }
+
         var leaving = appearances.Single(appearance => appearance.ActId == actId);
         _dbContext.Appearances.Remove(leaving);
         CloseGap([.. appearances.Where(appearance => appearance != leaving)], leaving);
@@ -383,6 +408,44 @@ public sealed class RunningOrderService
         var blockLeft = remaining.Where(appearance => appearance.BlockKey == blockKey).ToList();
         if (blockLeft.Count == 1)
             blockLeft[0].BlockKey = null;
+    }
+
+    private Task<LiveEvening?> RealLiveEveningOfAsync(int eventId, CancellationToken ct) =>
+        _dbContext.LiveEvenings.SingleOrDefaultAsync(
+            evening =>
+                evening.CalendarEntryId == eventId && !evening.IsTrial && evening.EndedAt == null,
+            ct
+        );
+
+    [Pure]
+    private static IReadOnlyList<int> PlayedActIdsOf(
+        LiveEvening liveEvening,
+        IReadOnlyList<Appearance> appearances
+    ) =>
+        LiveStateMachine.PlayedOf(
+            new LiveState(liveEvening.Phase, liveEvening.StageActId),
+            [
+                .. InOrder(appearances)
+                    .Where(line => line.Position is not null)
+                    .Select(line => line.ActId),
+            ]
+        );
+
+    [Pure]
+    private static bool KeepsPlayedActs(
+        LiveEvening liveEvening,
+        IReadOnlyList<Appearance> appearances,
+        IReadOnlyList<RunningOrderLineDraft> drafts
+    )
+    {
+        var played = PlayedActIdsOf(liveEvening, appearances);
+
+        return drafts
+            .Where(draft => draft.Position is not null)
+            .OrderBy(draft => draft.Position)
+            .Select(draft => draft.ActId)
+            .Take(played.Count)
+            .SequenceEqual(played);
     }
 
     [Pure]

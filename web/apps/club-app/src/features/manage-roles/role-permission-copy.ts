@@ -71,6 +71,10 @@ const PERMISSION_COPY: Record<PermissionKey, RolePermissionCopy> = {
     title: 'Saal & Tische planen',
     line: 'Säle zeichnen, Tischarten und Bestuhlung festlegen und den Tischplan einer Veranstaltung stellen.',
   },
+  [PERMISSION_KEYS.eventsLiveDirection]: {
+    title: 'Live-Regie führen',
+    line: 'Den Ablauf einer Veranstaltung am Abend live führen: Live starten, weiterschalten, Auftritte verschieben, herausnehmen und hinzufügen, Monitore verbinden. Auch als Probelauf.',
+  },
   [PERMISSION_KEYS.galleryUpload]: {
     title: 'Fotos und Videos hochladen',
     line: 'In den eigenen Eingang hochladen, ihn sichten und Alben anlegen. Was im Eingang liegt, sieht niemand sonst.',

@@ -1,7 +1,7 @@
 ---
 rfc: 0018
 title: Live-Regie — running the evening live
-status: draft
+status: in-progress
 github_issue: 118
 branch: feat/rfc-118-live-regie
 created: 2026-12-09
@@ -98,11 +98,14 @@ Decided in the session (Florian may veto):
 
 ### Model (server)
 - `LiveEvening` (`live_evening`): `Id`, `CalendarEntryId` (the event), `IsTrial`,
-  `StartedByPersonId`, `StageActId?` (act on stage; for an ended evening the act that was on
+  `StartedByAccountId` (an account, not a person: pushes reach accounts, and an admin may hold no
+  person), `StageActId?` (act on stage; for an ended evening the act that was on
   stage), `Phase` (`BeforeFirst` / `OnStage` / `Finished` / `EndedEarly`), `Version` (grows on every
   command and change), `StartedAt`, `EndedAt?`. Unique: one per event; partial unique: one
   non-trial row without `EndedAt`. An ended evening stays (reopened by *Zurück*) until the next
-  *Live starten* on that event replaces it; a trial row is deleted when it ends.
+  *Live starten* on that event replaces it — a trial row too, so *Zurück* reopens a Probelauf
+  like a real evening (phase 1, 2026-12-10). Reopening a real evening while another is live is
+  refused like *Live starten*, naming it.
 - `LiveEveningLine` (`live_evening_line`): a Probelauf's copy of the order (`LiveEveningId`,
   `ActId`, `Position`), made at start; a real evening reads and writes `appearance` itself.
 - Done / on stage / next are derived from the order and `StageActId`: acts before the stage act
@@ -181,18 +184,19 @@ Each phase leaves the system intact (builds, tests pass, no half-done migration)
 
 ### Phase 1 — The live evening and its commands (server)
 Goal: the API starts, advances, takes back and ends a live evening and a Probelauf.
-- [ ] 1.1 `events.live_direction` in `FurriaPermissions.All`; club app `PERMISSION_KEYS` + Rollen
+- [x] 1.1 `events.live_direction` in `FurriaPermissions.All`; club app `PERMISSION_KEYS` + Rollen
   label *Live-Regie führen*
-- [ ] 1.2 `LiveEvening` + `LiveEveningLine` entities, EF configuration, migration with change
+- [x] 1.2 `LiveEvening` + `LiveEveningLine` entities, EF configuration, migration with change
   triggers; `DomainChange.LiveEvening`, `ChangedTables`, coverage test green
-- [ ] 1.3 `LiveStateMachine` (Core, pure): start / next / back / end, Als Erstes take-back,
+- [x] 1.3 `LiveStateMachine` (Core, pure): start / next / back / end, Als Erstes take-back,
   reopen after the end; unit tests
-- [ ] 1.4 `LiveEveningService` + endpoints `GET live-direction/events`,
+- [x] 1.4 `LiveEveningService` + endpoints `GET live-direction/events`,
   `GET live-direction/events/{eventId}`, `POST …/live`, `POST live-evenings/{id}/next|back|end`:
   one real evening at a time (Conflict naming it), members-don't-see → Probelauf only, no placed
   act → refused, real start ends that event's Probelauf, stale version answers without acting
-- [ ] 1.5 Planners' PUT while live: done and on-stage acts keep their place
-- [ ] 1.6 Integration tests per endpoint
+- [x] 1.5 Planners' PUT while live: done and on-stage acts keep their place; deleting the order while
+  live is refused, withdrawing an act skips an evening where it was already played
+- [x] 1.6 Integration tests per endpoint
 
 ### Phase 2 — Changing the order on the night (server)
 Goal: the Regie moves, takes out and adds acts among those not yet on stage, seeing findings.
