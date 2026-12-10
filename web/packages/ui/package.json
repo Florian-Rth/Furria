@@ -164,6 +164,7 @@
     "./KkLedgerPrintSheet": "./src/KkLedgerPrintSheet.tsx",
     "./KkLetterDivider": "./src/KkLetterDivider.tsx",
     "./KkLightTable": "./src/KkLightTable/KkLightTable.tsx",
+    "./KkLiveNow": "./src/KkLiveNow.tsx",
     "./KkMasterDetail": "./src/KkMasterDetail/KkMasterDetail.tsx",
     "./KkMasterDetailMaster": "./src/KkMasterDetail/internal/layout/KkMasterDetailMaster.tsx",
     "./KkMention": "./src/KkMention.tsx",

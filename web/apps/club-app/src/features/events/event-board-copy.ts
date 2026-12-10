@@ -245,7 +245,6 @@ export const LATER_EYEBROW = 'Kommt noch';
 export const LATER_ITEMS: readonly KkStepLaterItem[] = [
   { icon: 'stage', label: 'Besetzung' },
   { icon: 'campaign', label: 'Werbung' },
-  { icon: 'live', label: 'Live-Regie' },
 ];
 export const IN_PREPARATION_BADGE = 'in Vorbereitung';
 export const CANCELLED_BADGE = 'abgesagt';

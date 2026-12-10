@@ -318,12 +318,26 @@ veto: carrying them over to the real evening is the alternative).
 
 ### Phase 6 — The Regie in the club app
 Goal: a holder runs an evening from the menu point and from Start.
-- [ ] 6.1 Schemas, requests, change-feed keys `liveEvening` and `liveMonitor`; menu point *Live-Regie*
+- [x] 6.1 Schemas, requests, change-feed keys `liveEvening` and `liveMonitor`; menu point *Live-Regie*
   (`MANAGE_SECTIONS`, area handover); `LATER_ITEMS` without *Live-Regie*
-- [ ] 6.2 `/live-direction` list; `/live-direction/$eventId` Regie screen: *Live starten* /
+- [x] 6.2 `/live-direction` list; `/live-direction/$eventId` Regie screen: *Live starten* /
   *Probelauf*, *Weiter*, *Zurück*, *Live beenden* (confirm), order with done / on stage / next,
   waiting pushes, refusals said in place
-- [ ] 6.3 Help sheets; browser check on the dev DB (two tablets in step, stale press)
+- [x] 6.3 Help sheets; browser check on the dev DB (two tablets in step, stale press)
+
+Decided in phase 6 (2026-12-10): the Regie screen is a fixed two-column desk on tablets (one
+column on phones): *Jetzt* as a new `KkLiveNow` panel (badge Live / Probelauf / Nicht live /
+Beendet, the act now or *Als Erstes*, *Als Nächstes*), the waiting pushes with a live countdown
+(*Keine* when empty), and the order (number, group, done ticked, *Bühne*, *Als Nächstes*). The
+action bar carries *Live starten* / *Probelauf* before live, *Weiter* (on the last act *Ende des
+Abends*) and *Zurück* while live, and after the end the start again plus *Zurück*; *Live beenden*
+sits in the header behind a confirm. A refusal (server message) and why *Live starten* is not
+possible (*in Vorbereitung*, *Noch kein Ablauf*, *abgesagt*) are said in the action bar's context
+line; a refusal is shown only while the evening's version is the one it was refused at. Every
+command answers the full Regie read, which replaces the cached read; one mutation scope per event
+queues presses, so a second device's or a double press meets a stale version and moves one step.
+The list groups *Jetzt live* / *Demnächst* / *Vergangen*. Browser-checked on a copy of the dev DB
+(two tablets in step, a simultaneous double press = one step, end and reopen, phone dark).
 
 ### Phase 7 — On the night in the club app
 Goal: the Regie moves, takes out and adds acts, pairs monitors and prints the QR code.

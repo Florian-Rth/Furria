@@ -24,6 +24,7 @@ import { Route as InvitationCodeRouteImport } from './routes/invitation_.code'
 import { Route as BeerListBookRouteImport } from './routes/beer-list_.book'
 import { Route as AppNewsRouteImport } from './routes/_app/news'
 import { Route as AppMoreRouteImport } from './routes/_app/more'
+import { Route as AppLiveDirectionRouteImport } from './routes/_app/live-direction'
 import { Route as AppGroupsRouteImport } from './routes/_app/groups'
 import { Route as AppGalleryRouteImport } from './routes/_app/gallery'
 import { Route as AppEventsRouteImport } from './routes/_app/events'
@@ -57,6 +58,7 @@ import { Route as AppManageGroupMatcherRouteImport } from './routes/_app/manage.
 import { Route as AppManageClubRecordRouteImport } from './routes/_app/manage.club-record'
 import { Route as AppManageBoardRouteImport } from './routes/_app/manage.board'
 import { Route as AppManageApplicationsRouteImport } from './routes/_app/manage.applications'
+import { Route as AppLiveDirectionEventIdRouteImport } from './routes/_app/live-direction_.$eventId'
 import { Route as AppLabGreetingRouteImport } from './routes/_app/lab_.$greeting'
 import { Route as AppHallsHallIdRouteImport } from './routes/_app/halls_.$hallId'
 import { Route as AppGroupsGroupIdRouteImport } from './routes/_app/groups_.$groupId'
@@ -258,6 +260,11 @@ const AppMoreRoute = AppMoreRouteImport.update({
   path: '/more',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLiveDirectionRoute = AppLiveDirectionRouteImport.update({
+  id: '/live-direction',
+  path: '/live-direction',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGroupsRoute = AppGroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
@@ -419,6 +426,11 @@ const AppManageBoardRoute = AppManageBoardRouteImport.update({
 const AppManageApplicationsRoute = AppManageApplicationsRouteImport.update({
   id: '/manage/applications',
   path: '/manage/applications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLiveDirectionEventIdRoute = AppLiveDirectionEventIdRouteImport.update({
+  id: '/live-direction_/$eventId',
+  path: '/live-direction/$eventId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLabGreetingRoute = AppLabGreetingRouteImport.update({
@@ -1140,6 +1152,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof AppEventsRoute
   '/gallery': typeof AppGalleryRoute
   '/groups': typeof AppGroupsRoute
+  '/live-direction': typeof AppLiveDirectionRoute
   '/more': typeof AppMoreRoute
   '/news': typeof AppNewsRoute
   '/beer-list/book': typeof BeerListBookRoute
@@ -1166,6 +1179,7 @@ export interface FileRoutesByFullPath {
   '/groups/$groupId': typeof AppGroupsGroupIdRoute
   '/halls/$hallId': typeof AppHallsHallIdRoute
   '/lab/$greeting': typeof AppLabGreetingRoute
+  '/live-direction/$eventId': typeof AppLiveDirectionEventIdRoute
   '/manage/applications': typeof AppManageApplicationsRoute
   '/manage/board': typeof AppManageBoardRoute
   '/manage/club-record': typeof AppManageClubRecordRoute
@@ -1313,6 +1327,7 @@ export interface FileRoutesByTo {
   '/events': typeof AppEventsRoute
   '/gallery': typeof AppGalleryRoute
   '/groups': typeof AppGroupsRoute
+  '/live-direction': typeof AppLiveDirectionRoute
   '/more': typeof AppMoreRoute
   '/news': typeof AppNewsRoute
   '/beer-list/book': typeof BeerListBookRoute
@@ -1337,6 +1352,7 @@ export interface FileRoutesByTo {
   '/groups/$groupId': typeof AppGroupsGroupIdRoute
   '/halls/$hallId': typeof AppHallsHallIdRoute
   '/lab/$greeting': typeof AppLabGreetingRoute
+  '/live-direction/$eventId': typeof AppLiveDirectionEventIdRoute
   '/manage/applications': typeof AppManageApplicationsRoute
   '/manage/board': typeof AppManageBoardRoute
   '/manage/club-record': typeof AppManageClubRecordRoute
@@ -1486,6 +1502,7 @@ export interface FileRoutesById {
   '/_app/events': typeof AppEventsRoute
   '/_app/gallery': typeof AppGalleryRoute
   '/_app/groups': typeof AppGroupsRoute
+  '/_app/live-direction': typeof AppLiveDirectionRoute
   '/_app/more': typeof AppMoreRoute
   '/_app/news': typeof AppNewsRoute
   '/beer-list_/book': typeof BeerListBookRoute
@@ -1513,6 +1530,7 @@ export interface FileRoutesById {
   '/_app/groups_/$groupId': typeof AppGroupsGroupIdRoute
   '/_app/halls_/$hallId': typeof AppHallsHallIdRoute
   '/_app/lab_/$greeting': typeof AppLabGreetingRoute
+  '/_app/live-direction_/$eventId': typeof AppLiveDirectionEventIdRoute
   '/_app/manage/applications': typeof AppManageApplicationsRoute
   '/_app/manage/board': typeof AppManageBoardRoute
   '/_app/manage/club-record': typeof AppManageClubRecordRoute
@@ -1662,6 +1680,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/gallery'
     | '/groups'
+    | '/live-direction'
     | '/more'
     | '/news'
     | '/beer-list/book'
@@ -1688,6 +1707,7 @@ export interface FileRouteTypes {
     | '/groups/$groupId'
     | '/halls/$hallId'
     | '/lab/$greeting'
+    | '/live-direction/$eventId'
     | '/manage/applications'
     | '/manage/board'
     | '/manage/club-record'
@@ -1835,6 +1855,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/gallery'
     | '/groups'
+    | '/live-direction'
     | '/more'
     | '/news'
     | '/beer-list/book'
@@ -1859,6 +1880,7 @@ export interface FileRouteTypes {
     | '/groups/$groupId'
     | '/halls/$hallId'
     | '/lab/$greeting'
+    | '/live-direction/$eventId'
     | '/manage/applications'
     | '/manage/board'
     | '/manage/club-record'
@@ -2007,6 +2029,7 @@ export interface FileRouteTypes {
     | '/_app/events'
     | '/_app/gallery'
     | '/_app/groups'
+    | '/_app/live-direction'
     | '/_app/more'
     | '/_app/news'
     | '/beer-list_/book'
@@ -2034,6 +2057,7 @@ export interface FileRouteTypes {
     | '/_app/groups_/$groupId'
     | '/_app/halls_/$hallId'
     | '/_app/lab_/$greeting'
+    | '/_app/live-direction_/$eventId'
     | '/_app/manage/applications'
     | '/_app/manage/board'
     | '/_app/manage/club-record'
@@ -2285,6 +2309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/live-direction': {
+      id: '/_app/live-direction'
+      path: '/live-direction'
+      fullPath: '/live-direction'
+      preLoaderRoute: typeof AppLiveDirectionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/groups': {
       id: '/_app/groups'
       path: '/groups'
@@ -2514,6 +2545,13 @@ declare module '@tanstack/react-router' {
       path: '/manage/applications'
       fullPath: '/manage/applications'
       preLoaderRoute: typeof AppManageApplicationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/live-direction_/$eventId': {
+      id: '/_app/live-direction_/$eventId'
+      path: '/live-direction/$eventId'
+      fullPath: '/live-direction/$eventId'
+      preLoaderRoute: typeof AppLiveDirectionEventIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/lab_/$greeting': {
@@ -3569,6 +3607,7 @@ interface AppRouteChildren {
   AppEventsRoute: typeof AppEventsRoute
   AppGalleryRoute: typeof AppGalleryRoute
   AppGroupsRoute: typeof AppGroupsRoute
+  AppLiveDirectionRoute: typeof AppLiveDirectionRoute
   AppMoreRoute: typeof AppMoreRoute
   AppNewsRoute: typeof AppNewsRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -3592,6 +3631,7 @@ interface AppRouteChildren {
   AppGroupsGroupIdRoute: typeof AppGroupsGroupIdRoute
   AppHallsHallIdRoute: typeof AppHallsHallIdRoute
   AppLabGreetingRoute: typeof AppLabGreetingRoute
+  AppLiveDirectionEventIdRoute: typeof AppLiveDirectionEventIdRoute
   AppManageApplicationsRoute: typeof AppManageApplicationsRoute
   AppManageBoardRoute: typeof AppManageBoardRoute
   AppManageClubRecordRoute: typeof AppManageClubRecordRoute
@@ -3693,6 +3733,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEventsRoute: AppEventsRoute,
   AppGalleryRoute: AppGalleryRoute,
   AppGroupsRoute: AppGroupsRoute,
+  AppLiveDirectionRoute: AppLiveDirectionRoute,
   AppMoreRoute: AppMoreRoute,
   AppNewsRoute: AppNewsRoute,
   AppIndexRoute: AppIndexRoute,
@@ -3716,6 +3757,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGroupsGroupIdRoute: AppGroupsGroupIdRoute,
   AppHallsHallIdRoute: AppHallsHallIdRoute,
   AppLabGreetingRoute: AppLabGreetingRoute,
+  AppLiveDirectionEventIdRoute: AppLiveDirectionEventIdRoute,
   AppManageApplicationsRoute: AppManageApplicationsRoute,
   AppManageBoardRoute: AppManageBoardRoute,
   AppManageClubRecordRoute: AppManageClubRecordRoute,

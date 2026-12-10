@@ -29,6 +29,7 @@ export const CLUB_NEWS_PATH = '/club/news';
 export const ACTS_PATH = '/events/acts';
 export const SYSTEM_PATH = '/system';
 export const BEER_LIST_PATH = '/beer-list';
+export const LIVE_DIRECTION_PATH = '/live-direction';
 
 export const START_SECTION = 'start';
 export const CLUB_SECTION = 'club';
@@ -45,6 +46,7 @@ export const EVENTS_TITLE = 'Veranstaltungen';
 export const GALLERY_TITLE = 'Galerie';
 export const NEWS_TITLE = 'Aktuelles';
 export const SYSTEM_TITLE = 'System';
+export const LIVE_DIRECTION_TITLE = 'Live-Regie';
 
 export const START_ORIGIN: KkScreenOrigin = { label: START_TITLE, to: START_PATH };
 export const CLUB_ORIGIN: KkScreenOrigin = { label: CLUB_TITLE, to: CLUB_PATH };
@@ -57,6 +59,10 @@ export const EVENTS_ORIGIN: KkScreenOrigin = { label: EVENTS_TITLE, to: EVENTS_P
 export const GALLERY_ORIGIN: KkScreenOrigin = { label: GALLERY_TITLE, to: GALLERY_PATH };
 export const NEWS_ORIGIN: KkScreenOrigin = { label: NEWS_TITLE, to: NEWS_PATH };
 export const SYSTEM_ORIGIN: KkScreenOrigin = { label: SYSTEM_TITLE, to: SYSTEM_PATH };
+export const LIVE_DIRECTION_ORIGIN: KkScreenOrigin = {
+  label: LIVE_DIRECTION_TITLE,
+  to: LIVE_DIRECTION_PATH,
+};
 
 export const AREA_HANDOVERS = {
   start: 'confetti',
@@ -71,6 +77,7 @@ export const AREA_HANDOVERS = {
   gallery: 'confetti',
   news: 'confetti',
   system: 'confetti',
+  liveDirection: 'confetti',
   more: 'confetti',
 } as const satisfies Record<string, KkHandoverName>;
 
@@ -100,6 +107,10 @@ export const GALLERY_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [
 export const ACTS_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [
   PERMISSION_KEYS.eventsRunningOrder,
   PERMISSION_KEYS.eventsManage,
+];
+
+export const LIVE_DIRECTION_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [
+  PERMISSION_KEYS.eventsLiveDirection,
 ];
 
 export const NEWS_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [PERMISSION_KEYS.newsManage];
@@ -201,6 +212,13 @@ export const MANAGE_SECTIONS: AppSection[] = [
     icon: 'stage',
     to: ACTS_PATH,
     permissionKeys: ACTS_KEYS,
+  },
+  {
+    id: 'live-direction',
+    label: LIVE_DIRECTION_TITLE,
+    icon: 'live',
+    to: LIVE_DIRECTION_PATH,
+    permissionKeys: LIVE_DIRECTION_KEYS,
   },
   {
     id: 'news',
