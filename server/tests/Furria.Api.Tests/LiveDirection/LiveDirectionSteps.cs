@@ -84,6 +84,24 @@ internal static class LiveDirectionSteps
             new() { LiveEveningId = evening.LiveEveningId, Version = evening.Version }
         );
 
+    internal static Task<TestResult<PutLiveEveningUpcomingResponse>> ReplaceUpcomingAsync(
+        HttpClient client,
+        LiveEveningDto evening,
+        params int[] actIds
+    ) =>
+        client.PUTAsync<
+            PutLiveEveningUpcoming,
+            PutLiveEveningUpcomingRequest,
+            PutLiveEveningUpcomingResponse
+        >(
+            new()
+            {
+                LiveEveningId = evening.LiveEveningId,
+                Version = evening.Version,
+                ActIds = actIds,
+            }
+        );
+
     internal static Task<TestResult<GetLiveDirectionEventResponse>> GetEventAsync(
         HttpClient client,
         int eventId

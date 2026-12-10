@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using Furria.Api.Authorization;
+using Furria.Api.Endpoints.RunningOrders;
 using Furria.Api.Results;
 using Furria.Application.Authorization;
 using Furria.Application.LiveDirection;
@@ -45,6 +46,8 @@ public sealed class AdvanceLiveEvening
             State = details.State,
             Evening = LiveEveningDto.From(details.Evening),
             Lines = [.. details.Lines.Select(LiveDirectionLineDto.From)],
+            AddableActs = [.. details.AddableActs.Select(RunningOrderActDto.From)],
+            Review = LiveDirectionReviewDto.From(details.Review),
         };
 }
 
@@ -78,4 +81,8 @@ public sealed record AdvanceLiveEveningResponse
     public required LiveEveningDto? Evening { get; init; }
 
     public required IReadOnlyList<LiveDirectionLineDto> Lines { get; init; }
+
+    public required IReadOnlyList<RunningOrderActDto> AddableActs { get; init; }
+
+    public required LiveDirectionReviewDto Review { get; init; }
 }

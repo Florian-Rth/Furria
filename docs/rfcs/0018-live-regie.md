@@ -200,13 +200,24 @@ Goal: the API starts, advances, takes back and ends a live evening and a Probela
 
 ### Phase 2 — Changing the order on the night (server)
 Goal: the Regie moves, takes out and adds acts among those not yet on stage, seeing findings.
-- [ ] 2.1 `PUT live-evenings/{id}/upcoming`: real order (appearances, `RunningOrder.Version`,
+- [x] 2.1 `PUT live-evenings/{id}/upcoming`: real order (appearances, `RunningOrder.Version`,
   `ChangedSinceConfirmed`) or the Probelauf copy; refusals (played act, unknown act, act the
   planners could not place in this evening)
-- [ ] 2.2 Regie read: findings (`RunningOrderReview.FindingsOf` over the live order), the review
+- [x] 2.2 Regie read: findings (`RunningOrderReview.FindingsOf` over the live order), the review
   input of the planner read for the drop preview, addable acts
-- [ ] 2.3 Integration tests: move, take out, add, Probelauf leaves the real order alone, planner
+- [x] 2.3 Integration tests: move, take out, add, Probelauf leaves the real order alone, planner
   draft meets *Inzwischen geändert*
+
+Decided in phase 2 (2026-12-10): a taken-out act stays in the planners' order unplaced (unpinned,
+out of its block), so it can be added back and the planners keep their work; a move that splits a
+block, or leaves one act of it placed, dissolves that block; a stale version answers *Inzwischen
+geändert* (Conflict) — unlike *Weiter*, a lost move must be seen — and an ended evening is
+refused as a Conflict too; addable acts are the order's
+unplaced acts plus every act the planners could place that evening (not archived, its session);
+the review's wishes include the addable acts' own, so the drop preview of an add is
+exact; findings name act ids, as a Probelauf copy has no appearance ids; the answer is built after
+the live-direction lock is released; every Regie command answers the
+full Regie read (findings, cast, addable acts) so the screen needs no second fetch.
 
 ### Phase 3 — The two pushes (server)
 Goal: calls and order changes reach the right phones ten seconds later, if still true.

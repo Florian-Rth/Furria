@@ -13,5 +13,7 @@ public sealed record LiveDirectionLineDetails
 
     public required ActGroupReference? Group { get; init; }
 
+    public required IReadOnlyList<CastMember> Cast { get; init; }
+
     public required LiveLineState State { get; init; }
 }

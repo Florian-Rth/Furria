@@ -1,3 +1,5 @@
+using Furria.Application.RunningOrders;
+
 namespace Furria.Application.LiveDirection;
 
 public sealed record LiveDirectionEventDetails
@@ -13,4 +15,8 @@ public sealed record LiveDirectionEventDetails
     public required LiveEveningDetails? Evening { get; init; }
 
     public required IReadOnlyList<LiveDirectionLineDetails> Lines { get; init; }
+
+    public required IReadOnlyList<RunningOrderActDetails> AddableActs { get; init; }
+
+    public required LiveDirectionReviewDetails Review { get; init; }
 }

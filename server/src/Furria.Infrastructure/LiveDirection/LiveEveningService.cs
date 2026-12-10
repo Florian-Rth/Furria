@@ -21,18 +21,25 @@ public sealed class LiveEveningService
     private const string AlreadyLiveMessage =
         "Diese Veranstaltung ist gerade live, ein Probelauf ist erst danach möglich.";
 
+    private static readonly IReadOnlyDictionary<LiveUpcomingProblem, string> UpcomingMessages =
+        new Dictionary<LiveUpcomingProblem, string>
+        {
+            [LiveUpcomingProblem.DuplicateAct] = RunningOrderMessages.DuplicateAct,
+            [LiveUpcomingProblem.PlayedAct] = RunningOrderMessages.Played,
+        };
+
     private readonly AppDbContext _dbContext;
-    private readonly ActCatalogue _catalogue;
+    private readonly RunningOrderService _runningOrders;
     private readonly TimeProvider _timeProvider;
 
     public LiveEveningService(
         AppDbContext dbContext,
-        ActCatalogue catalogue,
+        RunningOrderService runningOrders,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
-        _catalogue = catalogue;
+        _runningOrders = runningOrders;
         _timeProvider = timeProvider;
     }
 
@@ -81,7 +88,11 @@ public sealed class LiveEveningService
     public Task<Result<LiveDirectionEventDetails>> StartAsync(
         StartLiveEveningCommand command,
         CancellationToken ct
-    ) => _dbContext.UnderLiveDirectionLockAsync(() => StartLockedAsync(command, ct), ct);
+    ) =>
+        AnsweredAsync(
+            _dbContext.UnderLiveDirectionLockAsync(() => StartLockedAsync(command, ct), ct),
+            ct
+        );
 
     public Task<Result<LiveDirectionEventDetails>> NextAsync(
         int liveEveningId,
@@ -101,35 +112,128 @@ public sealed class LiveEveningService
         CancellationToken ct
     ) => StepAsync(liveEveningId, version, (state, _) => LiveStateMachine.End(state), ct);
 
-    private async Task<Result<LiveDirectionEventDetails>> StartLockedAsync(
+    public Task<Result<LiveDirectionEventDetails>> ReplaceUpcomingAsync(
+        ReplaceLiveUpcomingCommand command,
+        CancellationToken ct
+    ) =>
+        AnsweredAsync(
+            _dbContext.UnderLiveDirectionLockAsync(
+                () => ReplaceUpcomingLockedAsync(command, ct),
+                ct
+            ),
+            ct
+        );
+
+    private async Task<Result<LiveDirectionEventDetails>> AnsweredAsync(
+        Task<Result<int>> command,
+        CancellationToken ct
+    )
+    {
+        var result = await command;
+        if (!result.IsSuccess)
+            return Result<LiveDirectionEventDetails>.Carrying(result);
+
+        var row = await EventRows().SingleAsync(row => row.EventId == result.Value, ct);
+
+        return Result<LiveDirectionEventDetails>.Success(await DetailsOfAsync(row, ct));
+    }
+
+    private async Task<Result<int>> ReplaceUpcomingLockedAsync(
+        ReplaceLiveUpcomingCommand command,
+        CancellationToken ct
+    )
+    {
+        var evening = await _dbContext
+            .LiveEvenings.Include(evening => evening.Lines)
+            .SingleOrDefaultAsync(evening => evening.Id == command.LiveEveningId, ct);
+        if (evening is null)
+            return Result<int>.NotFound(UnknownEveningMessage);
+
+        if (evening.Version != command.Version)
+            return Result<int>.Conflict(WriteConflictMessages.ChangedMeanwhile);
+
+        if (evening.EndedAt is not null)
+            return Result<int>.Conflict(UnknownEveningMessage);
+
+        var order = await OrderOfAsync(evening, ct);
+        var played = LiveStateMachine.PlayedOf(StateOf(evening), order);
+        if (await UpcomingRefusalOfAsync(evening, order, played, command.ActIds, ct) is { } refusal)
+            return Result<int>.Validation(refusal);
+
+        IReadOnlyList<int> replaced = [.. played, .. command.ActIds];
+        if (!replaced.SequenceEqual(order))
+            await PlaceAsync(evening, replaced, ct);
+
+        return Result<int>.Success(evening.CalendarEntryId);
+    }
+
+    private async Task<string?> UpcomingRefusalOfAsync(
+        LiveEvening evening,
+        IReadOnlyList<int> order,
+        IReadOnlyList<int> played,
+        IReadOnlyList<int> upcoming,
+        CancellationToken ct
+    )
+    {
+        if (LiveUpcomingOrder.ProblemOf(played, upcoming) is { } problem)
+            return UpcomingMessages[problem];
+
+        var added = upcoming.Except(order).ToList();
+
+        return added.Count == 0
+            ? null
+            : await _runningOrders.LiveAddRefusalOfAsync(evening.CalendarEntryId, added, ct);
+    }
+
+    private async Task PlaceAsync(
+        LiveEvening evening,
+        IReadOnlyList<int> order,
+        CancellationToken ct
+    )
+    {
+        evening.Version++;
+        if (!evening.IsTrial)
+        {
+            await _runningOrders.PlaceLiveOrderAsync(evening.CalendarEntryId, order, ct);
+            return;
+        }
+
+        evening.Lines.Clear();
+        await _dbContext.SaveChangesAsync(ct);
+        foreach (var line in TrialCopyOf(order))
+            evening.Lines.Add(line);
+        await _dbContext.SaveChangesAsync(ct);
+    }
+
+    private async Task<Result<int>> StartLockedAsync(
         StartLiveEveningCommand command,
         CancellationToken ct
     )
     {
         var row = await EventRows().SingleOrDefaultAsync(row => row.EventId == command.EventId, ct);
         if (row is null)
-            return Result<LiveDirectionEventDetails>.NotFound(UnknownEventMessage);
+            return Result<int>.NotFound(UnknownEventMessage);
 
         var order = await PlacedOrderOfAsync(command.EventId, ct);
         if (StartRefusalOf(row, order, command.IsTrial) is { } refusal)
-            return Result<LiveDirectionEventDetails>.Validation(refusal);
+            return Result<int>.Validation(refusal);
 
         var existing = await _dbContext.LiveEvenings.SingleOrDefaultAsync(
             evening => evening.CalendarEntryId == command.EventId,
             ct
         );
         if (existing is { EndedAt: null } && existing.IsTrial == command.IsTrial)
-            return Result<LiveDirectionEventDetails>.Success(await DetailsOfAsync(row, ct));
+            return Result<int>.Success(row.EventId);
 
         if (existing is { EndedAt: null, IsTrial: false })
-            return Result<LiveDirectionEventDetails>.Conflict(AlreadyLiveMessage);
+            return Result<int>.Conflict(AlreadyLiveMessage);
 
         if (!command.IsTrial && await OtherLiveTitleAsync(command.EventId, ct) is { } liveTitle)
-            return Result<LiveDirectionEventDetails>.Conflict(LiveElsewhereOf(liveTitle));
+            return Result<int>.Conflict(LiveElsewhereOf(liveTitle));
 
         await ReplaceAsync(existing, Started(command, order), ct);
 
-        return Result<LiveDirectionEventDetails>.Success(await DetailsOfAsync(row, ct));
+        return Result<int>.Success(row.EventId);
     }
 
     private async Task ReplaceAsync(
@@ -174,33 +278,38 @@ public sealed class LiveEveningService
         Func<LiveState, IReadOnlyList<int>, LiveTransition> step,
         CancellationToken ct
     ) =>
-        _dbContext.UnderLiveDirectionLockAsync(
-            async () =>
-            {
-                var evening = await _dbContext
-                    .LiveEvenings.Include(evening => evening.Lines)
-                    .SingleOrDefaultAsync(evening => evening.Id == liveEveningId, ct);
-                if (evening is null)
-                    return Result<LiveDirectionEventDetails>.NotFound(UnknownEveningMessage);
-
-                if (evening.Version == version)
-                {
-                    var transition = step(StateOf(evening), await OrderOfAsync(evening, ct));
-                    if (await ReopenRefusalOfAsync(evening, transition, ct) is { } liveTitle)
-                        return Result<LiveDirectionEventDetails>.Conflict(
-                            LiveElsewhereOf(liveTitle)
-                        );
-
-                    await ApplyAsync(evening, transition, ct);
-                }
-
-                var row = await EventRows()
-                    .SingleAsync(row => row.EventId == evening.CalendarEntryId, ct);
-
-                return Result<LiveDirectionEventDetails>.Success(await DetailsOfAsync(row, ct));
-            },
+        AnsweredAsync(
+            _dbContext.UnderLiveDirectionLockAsync(
+                () => StepLockedAsync(liveEveningId, version, step, ct),
+                ct
+            ),
             ct
         );
+
+    private async Task<Result<int>> StepLockedAsync(
+        int liveEveningId,
+        int version,
+        Func<LiveState, IReadOnlyList<int>, LiveTransition> step,
+        CancellationToken ct
+    )
+    {
+        var evening = await _dbContext
+            .LiveEvenings.Include(evening => evening.Lines)
+            .SingleOrDefaultAsync(evening => evening.Id == liveEveningId, ct);
+        if (evening is null)
+            return Result<int>.NotFound(UnknownEveningMessage);
+
+        if (evening.Version == version)
+        {
+            var transition = step(StateOf(evening), await OrderOfAsync(evening, ct));
+            if (await ReopenRefusalOfAsync(evening, transition, ct) is { } liveTitle)
+                return Result<int>.Conflict(LiveElsewhereOf(liveTitle));
+
+            await ApplyAsync(evening, transition, ct);
+        }
+
+        return Result<int>.Success(evening.CalendarEntryId);
+    }
 
     private async Task<string?> ReopenRefusalOfAsync(
         LiveEvening evening,
@@ -261,7 +370,7 @@ public sealed class LiveEveningService
         var lines = evening is null
             ? [.. order.Select(actId => new LiveLine(actId, LiveLineState.Coming))]
             : LiveStateMachine.LinesOf(StateOf(evening), order);
-        var acts = await ActsByIdAsync(order, ClubClock.DayOf(row.StartsAt), ct);
+        var reading = await _runningOrders.ReadLiveOrderAsync(row.EventId, order, ct);
 
         return new LiveDirectionEventDetails
         {
@@ -274,19 +383,10 @@ public sealed class LiveEveningService
                 evening is { EndedAt: null } ? evening.IsTrial : null
             ),
             Evening = evening is null ? null : EveningDetailsOf(evening),
-            Lines = [.. lines.Select(line => LineDetailsOf(line, acts[line.ActId]))],
+            Lines = [.. lines.Select(line => LineDetailsOf(line, reading.Acts[line.ActId]))],
+            AddableActs = [.. reading.AddableActs.Select(ActDetailsOf)],
+            Review = reading.Review,
         };
-    }
-
-    private async Task<IReadOnlyDictionary<int, ActSummary>> ActsByIdAsync(
-        IReadOnlyList<int> actIds,
-        DateOnly eveningDay,
-        CancellationToken ct
-    )
-    {
-        var acts = await _catalogue.ActsOnAsync(act => actIds.Contains(act.Id), eveningDay, ct);
-
-        return acts.ToDictionary(act => act.ActId);
     }
 
     private async Task<IReadOnlyList<int>> OrderOfAsync(
@@ -397,7 +497,19 @@ public sealed class LiveEveningService
             Name = act.Name,
             ActKind = act.ActKind,
             Group = act.Group,
+            Cast = act.Cast,
             State = line.State,
+        };
+
+    [Pure]
+    private static RunningOrderActDetails ActDetailsOf(ActSummary act) =>
+        new()
+        {
+            ActId = act.ActId,
+            Name = act.Name,
+            ActKind = act.ActKind,
+            Group = act.Group,
+            Cast = act.Cast,
         };
 
     private sealed record EventRow
