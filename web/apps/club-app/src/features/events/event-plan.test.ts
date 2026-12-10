@@ -19,6 +19,7 @@ const planned = (overrides: Partial<PlannedEvent> = {}): PlannedEvent => ({
   currentStep: 'tickets',
   tablePlan: null,
   withoutTablePlan: false,
+  isDressRehearsal: false,
   ...overrides,
 });
 
@@ -40,6 +41,11 @@ describe('publishStateOf', () => {
       'blocked',
     ],
     ['a past evening', planned({ publishedAt: null, isOver: true }), 'closed'],
+    [
+      'a dress rehearsal',
+      planned({ publishedAt: null, detailsMissing: [], isDressRehearsal: true }),
+      'membersOnly',
+    ],
   ])('reads %s as %s', (_label, event, state) => {
     expect(publishStateOf(event)).toBe(state);
   });

@@ -70,6 +70,7 @@ export const EventTablePlanSchema = z.object({
 export type EventTablePlan = z.infer<typeof EventTablePlanSchema>;
 
 const EventPlanningFields = {
+  isDressRehearsal: z.boolean(),
   publishedAt: z.iso.datetime({ offset: true }).nullable(),
   createdAt: z.iso.datetime({ offset: true }),
   detailsMissing: z.array(MissingEventDetailSchema),
@@ -139,25 +140,28 @@ export type WrittenEvent = z.infer<typeof WrittenEventSchema>;
 const PRICE_PATTERN = /^\d{1,4}([.,]\d{1,2})?$/;
 const NO_VALUE = '';
 
+const TEASER_MISSING_MESSAGE = 'Die Veranstaltung braucht eine Kurzbeschreibung.';
 const DOORS_AFTER_START_MESSAGE = 'Der Einlass liegt vor dem Beginn.';
 const PRESALE_AFTER_START_MESSAGE = 'Der Vorverkauf beginnt vor der Veranstaltung.';
+const PRICE_FORMAT_MESSAGE = 'Gib den Preis in Euro an, etwa 22,50.';
 const PRICE_TOO_HIGH_MESSAGE = 'Höchstens 1000 €.';
 
 export const EventFormSchema = z
   .object({
+    isDressRehearsal: z.boolean(),
+    notify: z.boolean(),
     title: z
       .string()
       .trim()
-      .min(1, 'Die Veranstaltung braucht einen Titel.')
+      .min(1, 'Der Abend braucht einen Titel.')
       .max(EVENT_TITLE_MAX_LENGTH, `Höchstens ${EVENT_TITLE_MAX_LENGTH} Zeichen.`),
-    startDay: z.string().min(1, 'Die Veranstaltung braucht einen Tag.'),
-    startTime: z.string().min(1, 'Die Veranstaltung braucht eine Uhrzeit.'),
+    startDay: z.string().min(1, 'Der Abend braucht einen Tag.'),
+    startTime: z.string().min(1, 'Der Abend braucht eine Uhrzeit.'),
     doorsOpenAt: z.string(),
-    venueId: z.string().min(1, 'Die Veranstaltung braucht einen Ort.'),
+    venueId: z.string().min(1, 'Der Abend braucht einen Ort.'),
     teaser: z
       .string()
       .trim()
-      .min(1, 'Die Veranstaltung braucht eine Kurzbeschreibung.')
       .max(EVENT_TEASER_MAX_LENGTH, `Höchstens ${EVENT_TEASER_MAX_LENGTH} Zeichen.`),
     description: z
       .string()
@@ -166,13 +170,7 @@ export const EventFormSchema = z
       .string()
       .trim()
       .max(EVENT_AGE_HINT_MAX_LENGTH, `Höchstens ${EVENT_AGE_HINT_MAX_LENGTH} Zeichen.`),
-    price: z
-      .string()
-      .trim()
-      .refine(
-        (price) => price === NO_VALUE || PRICE_PATTERN.test(price),
-        'Gib den Preis in Euro an, etwa 22,50.',
-      ),
+    price: z.string().trim(),
     presaleDay: z.string(),
     presaleTime: z.string(),
     presaleVenueIds: z
@@ -180,8 +178,15 @@ export const EventFormSchema = z
       .max(EVENT_PRESALE_PLACES_MAX, `Höchstens ${EVENT_PRESALE_PLACES_MAX} Vorverkaufsstellen.`),
   })
   .superRefine((form, ctx) => {
+    if (form.isDressRehearsal) {
+      return;
+    }
+
     const startsAt = `${form.startDay}T${form.startTime}`;
 
+    if (form.teaser.trim() === NO_VALUE) {
+      ctx.addIssue({ code: 'custom', message: TEASER_MISSING_MESSAGE, path: ['teaser'] });
+    }
     if (form.doorsOpenAt !== NO_VALUE && form.doorsOpenAt >= form.startTime) {
       ctx.addIssue({ code: 'custom', message: DOORS_AFTER_START_MESSAGE, path: ['doorsOpenAt'] });
     }
@@ -191,6 +196,9 @@ export const EventFormSchema = z
         message: PRESALE_AFTER_START_MESSAGE,
         path: ['presaleTime'],
       });
+    }
+    if (form.price !== NO_VALUE && !PRICE_PATTERN.test(form.price)) {
+      ctx.addIssue({ code: 'custom', message: PRICE_FORMAT_MESSAGE, path: ['price'] });
     }
     if (PRICE_PATTERN.test(form.price) && toWrittenPriceCents(form.price) > EVENT_MAX_PRICE_CENTS) {
       ctx.addIssue({ code: 'custom', message: PRICE_TOO_HIGH_MESSAGE, path: ['price'] });

@@ -9,6 +9,9 @@ const DEFAULT_START_TIME = '19:00';
 const DEFAULT_PRESALE_TIME = '10:00';
 const SECONDS_SUFFIX = ':00';
 const ARCHIVED_SUFFIX = ' — archiviert';
+export const DRESS_REHEARSAL_TITLE = 'Generalprobe';
+
+export type EveningKind = 'event' | 'dressRehearsal';
 
 export interface EventPayload {
   title: string;
@@ -21,6 +24,8 @@ export interface EventPayload {
   priceCents: number | null;
   presaleStartsAt: string | null;
   presaleVenueIds: number[];
+  isDressRehearsal: boolean;
+  notify: boolean;
 }
 
 const toWritten = (value: string): string | null => {
@@ -29,7 +34,22 @@ const toWritten = (value: string): string | null => {
   return trimmed === NO_VALUE ? null : trimmed;
 };
 
-export const toEventPayload = (form: EventForm): EventPayload => ({
+const toDressRehearsalPayload = (form: EventForm): EventPayload => ({
+  title: form.title.trim(),
+  startsAt: toInstant(form.startDay, form.startTime),
+  doorsOpenAt: null,
+  venueId: Number(form.venueId),
+  teaser: '',
+  description: null,
+  ageHint: null,
+  priceCents: null,
+  presaleStartsAt: null,
+  presaleVenueIds: [],
+  isDressRehearsal: true,
+  notify: form.notify,
+});
+
+const toPublicEventPayload = (form: EventForm): EventPayload => ({
   title: form.title.trim(),
   startsAt: toInstant(form.startDay, form.startTime),
   doorsOpenAt: form.doorsOpenAt === NO_VALUE ? null : `${form.doorsOpenAt}${SECONDS_SUFFIX}`,
@@ -41,11 +61,18 @@ export const toEventPayload = (form: EventForm): EventPayload => ({
   presaleStartsAt:
     form.presaleDay === NO_VALUE ? null : toInstant(form.presaleDay, form.presaleTime),
   presaleVenueIds: form.presaleVenueIds,
+  isDressRehearsal: false,
+  notify: false,
 });
+
+export const toEventPayload = (form: EventForm): EventPayload =>
+  form.isDressRehearsal ? toDressRehearsalPayload(form) : toPublicEventPayload(form);
 
 export const toEventFormValues = (event: EventDetails | null, today: Date): EventForm => {
   if (event === null) {
     return {
+      isDressRehearsal: false,
+      notify: true,
       title: '',
       startDay: toIsoDay(today),
       startTime: DEFAULT_START_TIME,
@@ -65,6 +92,8 @@ export const toEventFormValues = (event: EventDetails | null, today: Date): Even
   const presale = event.presaleStartsAt === null ? null : toDayTime(event.presaleStartsAt);
 
   return {
+    isDressRehearsal: event.isDressRehearsal,
+    notify: false,
     title: event.title,
     startDay: start.day,
     startTime: start.time,
@@ -78,6 +107,40 @@ export const toEventFormValues = (event: EventDetails | null, today: Date): Even
     presaleTime: presale?.time ?? DEFAULT_PRESALE_TIME,
     presaleVenueIds: event.presalePlaces.map((place) => place.venueId),
   };
+};
+
+export const eveningKindOf = (form: Pick<EventForm, 'isDressRehearsal'>): EveningKind =>
+  form.isDressRehearsal ? 'dressRehearsal' : 'event';
+
+const toKindSwitchedTitle = (title: string, kind: EveningKind): string => {
+  const trimmed = title.trim();
+
+  if (kind === 'dressRehearsal' && trimmed === NO_VALUE) {
+    return DRESS_REHEARSAL_TITLE;
+  }
+  if (kind === 'event' && trimmed === DRESS_REHEARSAL_TITLE) {
+    return NO_VALUE;
+  }
+
+  return title;
+};
+
+export const toKindSwitchedValues = (
+  form: EventForm,
+  kind: EveningKind,
+  today: Date,
+): EventForm => {
+  const kept = {
+    title: toKindSwitchedTitle(form.title, kind),
+    startDay: form.startDay,
+    startTime: form.startTime,
+    venueId: form.venueId,
+    notify: form.notify,
+  };
+
+  return kind === 'dressRehearsal'
+    ? { ...toEventFormValues(null, today), ...kept, isDressRehearsal: true }
+    : { ...form, ...kept, isDressRehearsal: false };
 };
 
 export const toEventVenueOptions = (

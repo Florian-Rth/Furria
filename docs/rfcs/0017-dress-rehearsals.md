@@ -84,12 +84,12 @@ Goal: a dress rehearsal is announced and moved like a club calendar entry; the a
 
 ### Phase 3 — Club app: workbench
 Goal: planners create, edit, list and plan dress rehearsals in the workbench.
-- [ ] 3.1 *Neu* offers *Veranstaltung* / *Generalprobe*; dress-rehearsal create form (title, date, start, venue, *Benachrichtigen*)
-- [ ] 3.2 Edit form reduced for dress rehearsals
-- [ ] 3.3 Workbench list + detail mark *Generalprobe*; no publish/ticket pane actions; never „offline“ in `event-plan.ts` / board filter counts
-- [ ] 3.4 Steps pane shows only Ablauf + Saal & Tische; running order + table plan screens unchanged
-- [ ] 3.5 Workbench help sheet covers Generalprobe
-- [ ] 3.6 Reviews, lint, typecheck, affected tests, browser check
+- [x] 3.1 *Neu* offers *Veranstaltung* / *Generalprobe*; dress-rehearsal create form (title, date, start, venue, *Benachrichtigen*)
+- [x] 3.2 Edit form reduced for dress rehearsals
+- [x] 3.3 Workbench list + detail mark *Generalprobe*; no publish/ticket pane actions; never „offline“ in `event-plan.ts` / board filter counts
+- [x] 3.4 Steps pane shows only Ablauf + Saal & Tische; running order + table plan screens unchanged
+- [x] 3.5 Workbench help sheet covers Generalprobe
+- [x] 3.6 Reviews, lint, typecheck, affected tests, browser check
 
 ### Phase 4 — Club app: members' side, acts, wrap-up
 Goal: members see dress rehearsals as such everywhere; acts count right; docs and old-build check done.

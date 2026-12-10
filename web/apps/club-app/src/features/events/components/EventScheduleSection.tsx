@@ -28,17 +28,22 @@ export const EventScheduleSection: FC<EventScheduleSectionProps> = ({ control, v
   const doorsOpenAtErrorText = errors.doorsOpenAt?.message;
   const venueIdErrorText = errors.venueId?.message;
 
-  return (
-    <KkFormSection title={SECTION_TITLE} landing={EVENT_EDITOR_HELP_SPOTS.schedule}>
-      <KkDateField
-        name="startDay"
-        label={DAY_LABEL}
-        required
-        value={control.values.startDay}
-        onChange={control.setStartDay}
-        error={startDayErrorText !== undefined}
-        helperText={startDayErrorText}
-      />
+  const startField = (
+    <KkTimeField
+      name="startTime"
+      label={START_LABEL}
+      required
+      value={control.values.startTime}
+      onChange={control.setStartTime}
+      quickTimes={QUICK_TIMES}
+      error={startTimeErrorText !== undefined}
+      helperText={startTimeErrorText}
+    />
+  );
+  const times =
+    control.kind === 'dressRehearsal' ? (
+      startField
+    ) : (
       <KkFormPair
         phone="side"
         start={
@@ -54,19 +59,22 @@ export const EventScheduleSection: FC<EventScheduleSectionProps> = ({ control, v
             helperText={doorsOpenAtErrorText}
           />
         }
-        end={
-          <KkTimeField
-            name="startTime"
-            label={START_LABEL}
-            required
-            value={control.values.startTime}
-            onChange={control.setStartTime}
-            quickTimes={QUICK_TIMES}
-            error={startTimeErrorText !== undefined}
-            helperText={startTimeErrorText}
-          />
-        }
+        end={startField}
       />
+    );
+
+  return (
+    <KkFormSection title={SECTION_TITLE} landing={EVENT_EDITOR_HELP_SPOTS.schedule}>
+      <KkDateField
+        name="startDay"
+        label={DAY_LABEL}
+        required
+        value={control.values.startDay}
+        onChange={control.setStartDay}
+        error={startDayErrorText !== undefined}
+        helperText={startDayErrorText}
+      />
+      {times}
       <KkSelectField
         name="venueId"
         label={VENUE_LABEL}

@@ -28,6 +28,7 @@ const WEBSITE_ACTIONS: Record<PublishState, PaneAction> = {
   ready: { kind: 'publish' },
   blocked: { kind: 'step', pane: 'details' },
   closed: NONE,
+  membersOnly: NONE,
 };
 
 const runningOrderActionOf = (presence: RunningOrderPresence, isOver: boolean): PaneAction => {
@@ -90,6 +91,10 @@ export const paneActionOf = ({
       return publishState === 'ready' ? { kind: 'publish' } : next();
     }
     case 'tickets':
+      if (event.isDressRehearsal) {
+        return NONE;
+      }
+
       return ticketFactsOf(event).length > 0 && event.status !== 'soldOut'
         ? { kind: 'editTickets' }
         : next();

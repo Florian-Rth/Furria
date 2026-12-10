@@ -28,9 +28,13 @@ export const EventManageBody: FC<EventManageBodyProps> = ({ eventId }) => {
   };
 
   if (event.data !== undefined) {
+    const picture = event.data.isDressRehearsal ? null : (
+      <EventPicturePanel event={event.data} landing={EVENT_MANAGE_HELP_SPOTS.picture} />
+    );
+
     return (
       <KkPanelStack>
-        <EventPicturePanel event={event.data} landing={EVENT_MANAGE_HELP_SPOTS.picture} />
+        {picture}
         <EventCancellationLine event={event.data} />
         <EventDeletionLine event={event.data} />
       </KkPanelStack>

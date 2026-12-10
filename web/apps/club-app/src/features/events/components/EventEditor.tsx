@@ -7,21 +7,21 @@ import { EVENTS_ORIGIN } from '@/features/session/app-sections';
 import { WriteScreen } from '@/features/write/WriteScreen';
 import { EVENT_EDITOR_HELP_SPOTS } from '../event-editor-help-copy';
 import { presalePlaceChoicesOf, toEventVenueOptions, toPresalePlaceOptions } from '../event-form';
+import { toEditorTitle } from '../events-labels';
 import { useEventEditor } from '../hooks/use-event-editor';
 import { useEventEditorHelpViewer } from '../hooks/use-event-editor-help-viewer';
 import type { EventDetails } from '../schemas';
 import { EventEditorHelp } from './EventEditorHelp';
+import { EventKindSection } from './EventKindSection';
 import { EventPicturePanel } from './EventPicturePanel';
 import { EventScheduleSection } from './EventScheduleSection';
 import { EventStagedPicturePanel } from './EventStagedPicturePanel';
 import { EventTicketsSection } from './EventTicketsSection';
 import { EventWebsiteTextsSection } from './EventWebsiteTextsSection';
 
-const CREATE_TITLE = 'Veranstaltung anlegen';
-const EDIT_TITLE = 'Veranstaltung bearbeiten';
 const CREATE_LABEL = 'Anlegen';
 const SAVE_LABEL = 'Speichern';
-const TITLE_SECTION = 'Veranstaltung';
+const TITLE_SECTIONS = { event: 'Veranstaltung', dressRehearsal: 'Generalprobe' } as const;
 const TITLE_LABEL = 'Titel';
 
 interface EventEditorProps {
@@ -33,10 +33,11 @@ export const EventEditor: FC<EventEditorProps> = ({ event, venues }) => {
   const control = useEventEditor(event);
   const titleField = control.form.register('title');
   const titleErrorText = control.form.formState.errors.title?.message;
-  const helpViewer = useEventEditorHelpViewer(control.isEditing);
+  const helpViewer = useEventEditorHelpViewer(control.isEditing, control.kind);
   const help = toScreenHelp(<EventEditorHelp viewer={helpViewer} />);
 
-  const title = control.isEditing ? EDIT_TITLE : CREATE_TITLE;
+  const isDressRehearsal = control.kind === 'dressRehearsal';
+  const title = toEditorTitle(control.kind, control.isEditing);
   const actionLabel = control.isEditing ? SAVE_LABEL : CREATE_LABEL;
   const origin =
     event === null
@@ -50,7 +51,14 @@ export const EventEditor: FC<EventEditorProps> = ({ event, venues }) => {
   const presalePlaceOptions = toPresalePlaceOptions(
     presalePlaceChoicesOf(venues, event?.presalePlaces ?? [], control.values.presaleVenueIds),
   );
-  const picture =
+  const kindSection = control.isEditing ? null : <EventKindSection control={control} />;
+  const publicSections = isDressRehearsal ? null : (
+    <>
+      <EventWebsiteTextsSection control={control} />
+      <EventTicketsSection control={control} presalePlaceOptions={presalePlaceOptions} />
+    </>
+  );
+  const picturePanel =
     event === null ? (
       <EventStagedPicturePanel
         desk={control.stagedPicture}
@@ -59,6 +67,7 @@ export const EventEditor: FC<EventEditorProps> = ({ event, venues }) => {
     ) : (
       <EventPicturePanel event={event} landing={EVENT_EDITOR_HELP_SPOTS.picture} />
     );
+  const picture = isDressRehearsal ? null : picturePanel;
 
   return (
     <WriteScreen
@@ -76,11 +85,13 @@ export const EventEditor: FC<EventEditorProps> = ({ event, venues }) => {
         },
       }}
     >
-      <KkFormSection title={TITLE_SECTION} landing={EVENT_EDITOR_HELP_SPOTS.title}>
+      {kindSection}
+      <KkFormSection title={TITLE_SECTIONS[control.kind]} landing={EVENT_EDITOR_HELP_SPOTS.title}>
         <KkTextField
           name={titleField.name}
           label={TITLE_LABEL}
           required
+          value={control.values.title}
           error={titleErrorText !== undefined}
           helperText={titleErrorText}
           onChange={titleField.onChange}
@@ -90,8 +101,7 @@ export const EventEditor: FC<EventEditorProps> = ({ event, venues }) => {
       </KkFormSection>
       {picture}
       <EventScheduleSection control={control} venueOptions={venueOptions} />
-      <EventWebsiteTextsSection control={control} />
-      <EventTicketsSection control={control} presalePlaceOptions={presalePlaceOptions} />
+      {publicSections}
     </WriteScreen>
   );
 };

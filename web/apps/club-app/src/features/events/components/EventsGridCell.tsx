@@ -1,7 +1,7 @@
 import { KkStateGrid } from '@furria/ui/KkStateGrid';
 import type { FC } from 'react';
 import type { BoardCell } from '../event-board';
-import { PANE_ICONS, toCellAriaLabel, toCellGridFact } from '../event-board-copy';
+import { CELL_ICONS, toCellAriaLabel, toCellGridFact } from '../event-board-copy';
 import type { EventPaneKey } from '../schemas';
 
 interface EventsGridCellProps {
@@ -29,11 +29,11 @@ export const EventsGridCell: FC<EventsGridCellProps> = ({
 
   return (
     <KkStateGrid.Cell
-      icon={PANE_ICONS[cell.pane]}
+      icon={CELL_ICONS[cell.column]}
       state={cell.state}
       fact={fact}
       label={label}
-      selected={cell.pane === selectedPane}
+      selected={cell.column === selectedPane}
       compact={compact}
       onSelect={select}
     />

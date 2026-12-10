@@ -26,7 +26,7 @@ export const EventsCard: FC<EventsCardProps> = ({ row, onSelect }) => {
     ? null
     : cells.map((cell) => (
         <EventsCardCell
-          key={cell.pane}
+          key={cell.column}
           eventId={event.eventId}
           eventTitle={event.title}
           cell={cell}
