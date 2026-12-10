@@ -52,34 +52,19 @@ public sealed class LiveLinkService
         if (await LinkedEveningAsync(ct) is not { } evening)
             return null;
 
-        var acts = await _dbContext
-            .Appearances.AsNoTracking()
-            .Where(appearance =>
-                appearance.CalendarEntryId == evening.EventId && appearance.Position != null
-            )
-            .OrderBy(appearance => appearance.Position)
-            .ThenBy(appearance => appearance.Id)
-            .Select(appearance => new PublicAct(
-                appearance.ActId,
-                appearance.Act!.Name,
-                appearance.Act.Group == null ? null : appearance.Act.Group.Name
-            ))
-            .ToListAsync(ct);
-        var order = acts.Select(act => act.ActId).ToList();
-        var lines = evening.Run is { } run
-            ? LiveStateMachine.LinesOf(new LiveState(run.Phase, run.StageActId), order)
-            : LiveEveningOrders.NothingRunOf(order);
+        var run = evening.Run;
 
-        return new PublicLiveEveningDetails
-        {
-            EventId = evening.EventId,
-            Title = evening.Title,
-            StartsAt = evening.StartsAt,
-            EventPath = WebsiteAddress.EventPathOf(evening.EventId, evening.Title),
-            Phase = evening.Run?.Phase,
-            Version = evening.Run?.Version,
-            Lines = [.. lines.Zip(acts, PublicLineOf)],
-        };
+        return await _dbContext.PublicEveningOfAsync(
+            new PublicEveningHead(
+                evening.EventId,
+                evening.Title,
+                evening.StartsAt,
+                run is null ? null : new LiveState(run.Phase, run.StageActId),
+                run?.Version
+            ),
+            await _dbContext.PlacedOrderOfAsync(evening.EventId, ct),
+            ct
+        );
     }
 
     private async Task<LinkedEvening?> LinkedEveningAsync(CancellationToken ct) =>
@@ -163,16 +148,6 @@ public sealed class LiveLinkService
     private static bool IsOver(LinkedEvening evening, DateTimeOffset now) =>
         (evening.EndsAt ?? evening.StartsAt.AddHours(CalendarDefaults.OpenEndedHours)) <= now;
 
-    [Pure]
-    private static PublicLiveLineDetails PublicLineOf(LiveLine line, PublicAct act) =>
-        new()
-        {
-            ActId = act.ActId,
-            Name = act.Name,
-            GroupName = act.GroupName,
-            State = line.State,
-        };
-
     private sealed record LinkedEvening(
         int EventId,
         string Title,
@@ -187,6 +162,4 @@ public sealed class LiveLinkService
         int Version,
         DateTimeOffset? EndedAt
     );
-
-    private sealed record PublicAct(int ActId, string Name, string? GroupName);
 }

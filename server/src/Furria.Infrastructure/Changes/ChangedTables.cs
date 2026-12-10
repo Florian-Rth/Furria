@@ -109,6 +109,7 @@ public static class ChangedTables
         [typeof(LiveEvening)] = [DomainChange.LiveEvening],
         [typeof(LiveEveningLine)] = [DomainChange.LiveEvening],
         [typeof(LiveCall)] = [DomainChange.LiveEvening],
+        [typeof(LiveMonitor)] = [DomainChange.LiveMonitor],
         [typeof(OutboxLivePush)] = [DomainChange.LiveEvening],
         [typeof(BeerListEnrollment)] = [DomainChange.BeerListEnrollment],
         [typeof(BeerPot)] = [DomainChange.BeerPot],

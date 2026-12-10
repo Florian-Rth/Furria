@@ -21,4 +21,6 @@ public sealed record LiveDirectionEventDetails
     public required LiveDirectionReviewDetails Review { get; init; }
 
     public required IReadOnlyList<LiveWaitingPushDetails> WaitingPushes { get; init; }
+
+    public required IReadOnlyList<LiveMonitorDetails> Monitors { get; init; }
 }

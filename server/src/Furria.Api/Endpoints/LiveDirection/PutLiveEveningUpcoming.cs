@@ -57,6 +57,7 @@ public sealed class PutLiveEveningUpcoming
             AddableActs = [.. details.AddableActs.Select(RunningOrderActDto.From)],
             Review = LiveDirectionReviewDto.From(details.Review),
             WaitingPushes = [.. details.WaitingPushes.Select(LiveWaitingPushDto.From)],
+            Monitors = [.. details.Monitors.Select(LiveMonitorDto.From)],
         };
 }
 
@@ -105,4 +106,6 @@ public sealed record PutLiveEveningUpcomingResponse
     public required LiveDirectionReviewDto Review { get; init; }
 
     public required IReadOnlyList<LiveWaitingPushDto> WaitingPushes { get; init; }
+
+    public required IReadOnlyList<LiveMonitorDto> Monitors { get; init; }
 }

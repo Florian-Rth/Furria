@@ -1,5 +1,3 @@
-using System.Collections.Frozen;
-using System.Diagnostics.Contracts;
 using Furria.Application.Changes;
 using Furria.Core.Club;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,18 +9,6 @@ namespace Furria.Infrastructure.LiveDirection;
 public sealed class LiveStageKeeper : BackgroundService
 {
     private static readonly TimeSpan DayCheckInterval = TimeSpan.FromMinutes(1);
-
-    private static readonly FrozenSet<DomainChange> StageChanges = new[]
-    {
-        DomainChange.LiveEvening,
-        DomainChange.RunningOrder,
-        DomainChange.Event,
-        DomainChange.CalendarEntry,
-        DomainChange.Act,
-        DomainChange.ActKind,
-        DomainChange.Group,
-        DomainChange.Venue,
-    }.ToFrozenSet();
 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ChangeFeed _changeFeed;
@@ -65,7 +51,7 @@ public sealed class LiveStageKeeper : BackgroundService
         while (true)
         {
             var batch = await subscription.ReadAsync(ct);
-            if (_stage.HasListeners && TouchesTheStage(batch))
+            if (_stage.HasListeners && LiveStageChanges.TouchesTheStage(batch))
                 _stage.RequestRebuild();
         }
     }
@@ -106,8 +92,4 @@ public sealed class LiveStageKeeper : BackgroundService
 
         return new LiveStageSnapshot(await liveLink.ReadEveningAsync(ct));
     }
-
-    [Pure]
-    private static bool TouchesTheStage(ChangeBatch batch) =>
-        batch.IsEverything || batch.Changes.Any(StageChanges.Contains);
 }

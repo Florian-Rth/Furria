@@ -124,3 +124,13 @@ public sealed record LiveWaitingPushDto
             DueAt = push.DueAt,
         };
 }
+
+public sealed record LiveMonitorDto
+{
+    public required int MonitorId { get; init; }
+
+    public required DateTimeOffset PairedAt { get; init; }
+
+    public static LiveMonitorDto From(LiveMonitorDetails monitor) =>
+        new() { MonitorId = monitor.MonitorId, PairedAt = monitor.PairedAt };
+}

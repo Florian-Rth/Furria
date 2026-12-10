@@ -157,6 +157,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<LivePushStaging>();
         services.AddScoped<LiveFollowService>();
         services.AddScoped<LiveLinkService>();
+        services.AddScoped<LiveMonitorService>();
         services.AddScoped<SeatingService>();
         services.AddScoped<HallService>();
         services.AddScoped<TablePlanService>();

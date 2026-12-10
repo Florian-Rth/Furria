@@ -218,6 +218,8 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<LiveCall> LiveCalls => Set<LiveCall>();
 
+    public DbSet<LiveMonitor> LiveMonitors => Set<LiveMonitor>();
+
     public DbSet<OutboxLivePush> OutboxLivePushes => Set<OutboxLivePush>();
 
     public DbSet<RunningOrderRule> RunningOrderRules => Set<RunningOrderRule>();

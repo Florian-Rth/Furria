@@ -423,11 +423,18 @@ public sealed class LiveEveningService
                 break;
             case LiveTransitionKind.Moved:
                 MoveTo(evening, transition.State);
+                if (!transition.State.IsLive)
+                    await UnpairMonitorsAsync(evening.Id, ct);
                 break;
         }
 
         await _dbContext.SaveChangesAsync(ct);
     }
+
+    private Task<int> UnpairMonitorsAsync(int liveEveningId, CancellationToken ct) =>
+        _dbContext
+            .LiveMonitors.Where(monitor => monitor.LiveEveningId == liveEveningId)
+            .ExecuteDeleteAsync(ct);
 
     private void MoveTo(LiveEvening evening, LiveState state)
     {
@@ -465,8 +472,25 @@ public sealed class LiveEveningService
             AddableActs = [.. reading.AddableActs.Select(ActDetailsOf)],
             Review = reading.Review,
             WaitingPushes = evening is null ? [] : await WaitingPushesAsync(evening.Id, ct),
+            Monitors = evening is null ? [] : await MonitorsAsync(evening.Id, ct),
         };
     }
+
+    private async Task<IReadOnlyList<LiveMonitorDetails>> MonitorsAsync(
+        int liveEveningId,
+        CancellationToken ct
+    ) =>
+        await _dbContext
+            .LiveMonitors.AsNoTracking()
+            .Where(monitor => monitor.LiveEveningId == liveEveningId)
+            .OrderBy(monitor => monitor.PairedAt)
+            .ThenBy(monitor => monitor.Id)
+            .Select(monitor => new LiveMonitorDetails
+            {
+                MonitorId = monitor.Id,
+                PairedAt = monitor.PairedAt!.Value,
+            })
+            .ToListAsync(ct);
 
     private async Task<IReadOnlyList<LiveWaitingPushDetails>> WaitingPushesAsync(
         int liveEveningId,

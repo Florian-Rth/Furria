@@ -123,7 +123,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
             + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
-            + "actKind liveEvening",
+            + "actKind liveEvening liveMonitor",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =

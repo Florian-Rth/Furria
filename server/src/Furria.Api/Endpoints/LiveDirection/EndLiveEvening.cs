@@ -48,6 +48,7 @@ public sealed class EndLiveEvening : Endpoint<EndLiveEveningRequest, EndLiveEven
             AddableActs = [.. details.AddableActs.Select(RunningOrderActDto.From)],
             Review = LiveDirectionReviewDto.From(details.Review),
             WaitingPushes = [.. details.WaitingPushes.Select(LiveWaitingPushDto.From)],
+            Monitors = [.. details.Monitors.Select(LiveMonitorDto.From)],
         };
 }
 
@@ -87,4 +88,6 @@ public sealed record EndLiveEveningResponse
     public required LiveDirectionReviewDto Review { get; init; }
 
     public required IReadOnlyList<LiveWaitingPushDto> WaitingPushes { get; init; }
+
+    public required IReadOnlyList<LiveMonitorDto> Monitors { get; init; }
 }

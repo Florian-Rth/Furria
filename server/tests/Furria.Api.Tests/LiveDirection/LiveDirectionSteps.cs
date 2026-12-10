@@ -1,6 +1,7 @@
 using FastEndpoints;
 using Furria.Api.Endpoints.LiveDirection;
 using Furria.Api.Endpoints.RunningOrders;
+using Xunit;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
 
 namespace Furria.Api.Tests.LiveDirection;
@@ -118,5 +119,50 @@ internal static class LiveDirectionSteps
     ) =>
         client.GETAsync<GetRunningOrder, GetRunningOrderRequest, GetRunningOrderResponse>(
             new() { EventId = eventId }
+        );
+
+    internal static async Task<PostPublicLiveMonitorResponse> MonitorPairingAsync(
+        HttpClient anonymousClient
+    )
+    {
+        var (response, result) = await anonymousClient.POSTAsync<
+            PostPublicLiveMonitor,
+            PostPublicLiveMonitorResponse
+        >();
+        response.EnsureSuccessStatusCode();
+
+        return result;
+    }
+
+    internal static Task<TestResult<PostLiveEveningMonitorResponse>> PairAsync(
+        HttpClient client,
+        LiveEveningDto evening,
+        string code
+    ) =>
+        client.POSTAsync<
+            PostLiveEveningMonitor,
+            PostLiveEveningMonitorRequest,
+            PostLiveEveningMonitorResponse
+        >(new() { LiveEveningId = evening.LiveEveningId, Code = code });
+
+    internal static async Task<LiveMonitorDto> PairedAsync(
+        HttpClient client,
+        LiveEveningDto evening,
+        string code
+    )
+    {
+        var (response, result) = await PairAsync(client, evening, code);
+        response.EnsureSuccessStatusCode();
+
+        return Assert.Single(result.Monitors);
+    }
+
+    internal static Task<HttpResponseMessage> RemoveMonitorAsync(
+        HttpClient client,
+        LiveEveningDto evening,
+        int monitorId
+    ) =>
+        client.DELETEAsync<DeleteLiveEveningMonitorById, DeleteLiveEveningMonitorByIdRequest>(
+            new() { LiveEveningId = evening.LiveEveningId, MonitorId = monitorId }
         );
 }

@@ -3689,6 +3689,71 @@ namespace Furria.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveMonitor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset?>("CodeExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("code_expires_at");
+
+                    b.Property<string>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(43)
+                        .HasColumnType("character varying(43)")
+                        .HasColumnName("key_hash");
+
+                    b.Property<int?>("LiveEveningId")
+                        .HasColumnType("integer")
+                        .HasColumnName("live_evening_id");
+
+                    b.Property<DateTimeOffset?>("PairedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paired_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_live_monitor");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_live_monitor_code")
+                        .HasFilter("code IS NOT NULL");
+
+                    b.HasIndex("CodeExpiresAt")
+                        .HasDatabaseName("ix_live_monitor_code_expires_at")
+                        .HasFilter("code_expires_at IS NOT NULL");
+
+                    b.HasIndex("KeyHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_live_monitor_key_hash");
+
+                    b.HasIndex("LiveEveningId")
+                        .HasDatabaseName("ix_live_monitor_live_evening_id");
+
+                    b.ToTable("live_monitor", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_live_monitor_code_expires_at", "(code IS NULL) = (code_expires_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_live_monitor_code_length", "code IS NULL OR char_length(code) = 6");
+
+                            t.HasCheckConstraint("ck_live_monitor_code_or_evening", "(code IS NULL) = (live_evening_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_live_monitor_key_hash_length", "char_length(key_hash) = 43");
+
+                            t.HasCheckConstraint("ck_live_monitor_paired_at", "(paired_at IS NULL) = (live_evening_id IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Media.MediaItem", b =>
                 {
                     b.Property<int>("Id")
@@ -8152,6 +8217,17 @@ namespace Furria.Infrastructure.Migrations
                         .HasConstraintName("fk_live_evening_line_live_evening_live_evening_id");
 
                     b.Navigation("Act");
+
+                    b.Navigation("LiveEvening");
+                });
+
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveMonitor", b =>
+                {
+                    b.HasOne("Furria.Core.LiveDirection.LiveEvening", "LiveEvening")
+                        .WithMany()
+                        .HasForeignKey("LiveEveningId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_live_monitor_live_evening_live_evening_id");
 
                     b.Navigation("LiveEvening");
                 });

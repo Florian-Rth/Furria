@@ -122,7 +122,8 @@ Decided in the session (Florian may veto):
   `PushTopic.Appearances` — or dropped. The dispatcher's wait honours the earliest `DueAt`.
 - `PushTopic.Appearances` (*Auftritte*), heard by `PushListener.PerformsInActs` (current member of a
   running group with an act in the running or a coming session) or `RunsLiveDirection`.
-- Change feed: `DomainChange.LiveEvening` for `live_evening`, `live_evening_line`, `live_monitor`;
+- Change feed: `DomainChange.LiveEvening` for `live_evening`, `live_evening_line`, `live_call`,
+  `outbox_live_push`; `DomainChange.LiveMonitor` for `live_monitor` (phase 5);
   appearance changes keep marking `RunningOrder`.
 
 ### Commands and reads (API)
@@ -288,16 +289,36 @@ link (the Regie ends it); an evening ending after midnight leaves the link with 
 
 ### Phase 5 — Backstage monitors (server)
 Goal: a screen without an account pairs to one evening and follows it.
-- [ ] 5.1 `live_monitor` (code, key hash, evening, expiry); `POST public/live-monitors`
+- [x] 5.1 `live_monitor` (code, key hash, evening, expiry); `POST public/live-monitors`
   (rate-limited), `POST live-evenings/{id}/monitors`, `DELETE …/monitors/{monitorId}`; monitors
   in the Regie read
-- [ ] 5.2 Stream with a monitor key: pairing code until paired, then that evening (Probelauf and
+- [x] 5.2 Stream with a monitor key: pairing code until paired, then that evening (Probelauf and
   never-shown evenings included); binding ends with the evening or on removal; expired codes swept
-- [ ] 5.3 Tests: pair, wrong/expired code, removal, end of evening, a key sees one evening only
+- [x] 5.3 Tests: pair, wrong/expired code, removal, end of evening, a key sees one evening only
+
+Decided in phase 5 (2026-12-10): `live_monitor` holds a pending row (code, SHA-256 key hash, code
+expiry) that pairing turns into a binding (code cleared, evening, paired at; cascade with the
+evening). The code is 6 characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, entered in any case with
+spaces or a hyphen, valid 10 minutes, consumed by pairing; a wrong, used or expired code answers
+422, an ended evening 404. `POST public/live-monitors` uses the signed-out per-IP limit and sweeps
+lapsed codes itself — no background job. *Live beenden* and *Ende des Abends* delete the evening's
+monitors, so *Zurück* after the end reopens without them (the screens show a new code). The
+monitor sends its key as `X-Live-Monitor-Key` on `public/live/stream`; the stream line gains
+`pairing` (`{ code, expiresAt }`) and the kinds `pairing` and `unpaired`; an unknown key, a lapsed
+code, a removal or the end sends `unpaired` and closes the stream, and the screen asks for a new
+code. A monitor stream re-reads its own evening on every change batch touching the stage and on
+the 20 s heartbeat (a handful of screens; guests keep the shared `LiveStage`). The Regie read and
+every Regie command answer `monitors` (`monitorId`, `pairedAt`). `live_monitor` notifies its own
+domain change `liveMonitor`, so an anonymous pairing request never reloads members' reads or the
+guests' stage; monitor streams and the Regie listen to it. Pairing is one conditional update (a
+code lapsing under it answers 422); the pending row's expiry is cleared on pairing. Replacing an
+evening (the real *Live starten* over a Probelauf, a restarted Probelauf) or taking a Probelauf
+back with *Zurück* drops its monitors with it — the binding ends with the evening (Florian may
+veto: carrying them over to the real evening is the alternative).
 
 ### Phase 6 — The Regie in the club app
 Goal: a holder runs an evening from the menu point and from Start.
-- [ ] 6.1 Schemas, requests, change-feed key `liveEvening`; menu point *Live-Regie*
+- [ ] 6.1 Schemas, requests, change-feed keys `liveEvening` and `liveMonitor`; menu point *Live-Regie*
   (`MANAGE_SECTIONS`, area handover); `LATER_ITEMS` without *Live-Regie*
 - [ ] 6.2 `/live-direction` list; `/live-direction/$eventId` Regie screen: *Live starten* /
   *Probelauf*, *Weiter*, *Zurück*, *Live beenden* (confirm), order with done / on stage / next,
