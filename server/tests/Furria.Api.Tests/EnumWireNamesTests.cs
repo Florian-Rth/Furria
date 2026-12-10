@@ -130,7 +130,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             "underTwelve twelveToThirteen fourteenToFifteen sixteenToSeventeen eighteenPlus",
         [typeof(GroupStatementState)] = "answered open new changed",
         [typeof(PushTopic)] =
-            "invitations changes reminders announcements beerTab beerStock intakes",
+            "invitations changes reminders announcements beerTab beerStock intakes appearances",
         [typeof(WhatsAppConnectionState)] =
             "off unreachable stopped starting scanQrCode working failed",
     };

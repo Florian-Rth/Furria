@@ -48,6 +48,7 @@ public sealed class AdvanceLiveEvening
             Lines = [.. details.Lines.Select(LiveDirectionLineDto.From)],
             AddableActs = [.. details.AddableActs.Select(RunningOrderActDto.From)],
             Review = LiveDirectionReviewDto.From(details.Review),
+            WaitingPushes = [.. details.WaitingPushes.Select(LiveWaitingPushDto.From)],
         };
 }
 
@@ -85,4 +86,6 @@ public sealed record AdvanceLiveEveningResponse
     public required IReadOnlyList<RunningOrderActDto> AddableActs { get; init; }
 
     public required LiveDirectionReviewDto Review { get; init; }
+
+    public required IReadOnlyList<LiveWaitingPushDto> WaitingPushes { get; init; }
 }

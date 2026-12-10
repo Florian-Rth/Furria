@@ -7,6 +7,9 @@ using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.BeerList.BeerListCast;
+using static Furria.Api.Tests.LiveDirection.LiveDirectionSeeds;
+using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
+using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
 
 namespace Furria.Api.Tests.Push;
 
@@ -65,6 +68,34 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
         var ctx = await BuildAsync(ct);
 
         Assert.Empty(await TopicsOfAsync(ctx, alias, ct));
+    }
+
+    [Fact]
+    public async Task Should_OfferAuftritte_When_ThePersonDancesInAGroupWithAnAct()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            RegieWithGala(_fixture.Today)
+                + (builder => builder.Identity(identity => identity.AddAccount(Anna))),
+            ct
+        );
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        await CreateActAsync(planner, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
+
+        var topics = await TopicsOfAsync(ctx, Anna, ct);
+
+        Assert.Contains(PushTopic.Appearances, topics.Select(setting => setting.Topic));
+    }
+
+    [Fact]
+    public async Task Should_OfferAuftritte_When_TheAccountRunsTheLiveDirection()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
+
+        var topics = await TopicsOfAsync(ctx, Regie, ct);
+
+        Assert.Equal([PushTopic.Appearances], [.. topics.Select(setting => setting.Topic)]);
     }
 
     private static async Task<IReadOnlyList<PushTopicSettingDto>> TopicsOfAsync(

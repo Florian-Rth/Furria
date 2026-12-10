@@ -107,3 +107,20 @@ public sealed record LiveDirectionReviewDto
             Findings = [.. review.Findings.Select(LiveDirectionFindingDto.From)],
         };
 }
+
+public sealed record LiveWaitingPushDto
+{
+    public required LivePushKind Kind { get; init; }
+
+    public required int ActId { get; init; }
+
+    public required DateTimeOffset DueAt { get; init; }
+
+    public static LiveWaitingPushDto From(LiveWaitingPushDetails push) =>
+        new()
+        {
+            Kind = push.Kind,
+            ActId = push.ActId,
+            DueAt = push.DueAt,
+        };
+}

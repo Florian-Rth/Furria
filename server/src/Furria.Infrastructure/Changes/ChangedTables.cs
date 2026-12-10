@@ -21,6 +21,7 @@ using Furria.Core.Studio;
 using Furria.Core.Website;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.Identity;
+using Furria.Infrastructure.LiveDirection;
 using Furria.Infrastructure.Logging;
 using Furria.Infrastructure.Mail;
 using Furria.Infrastructure.Media;
@@ -107,6 +108,8 @@ public static class ChangedTables
         [typeof(RunningOrderPausedKind)] = [DomainChange.RunningOrder],
         [typeof(LiveEvening)] = [DomainChange.LiveEvening],
         [typeof(LiveEveningLine)] = [DomainChange.LiveEvening],
+        [typeof(LiveCall)] = [DomainChange.LiveEvening],
+        [typeof(OutboxLivePush)] = [DomainChange.LiveEvening],
         [typeof(BeerListEnrollment)] = [DomainChange.BeerListEnrollment],
         [typeof(BeerPot)] = [DomainChange.BeerPot],
         [typeof(BeerDrink)] =

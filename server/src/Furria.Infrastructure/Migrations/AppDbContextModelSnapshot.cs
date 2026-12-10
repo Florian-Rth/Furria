@@ -3566,6 +3566,29 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("intake_group", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveCall", b =>
+                {
+                    b.Property<int>("LiveEveningId")
+                        .HasColumnType("integer")
+                        .HasColumnName("live_evening_id");
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<DateTimeOffset>("CalledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("called_at");
+
+                    b.HasKey("LiveEveningId", "ActId")
+                        .HasName("pk_live_call");
+
+                    b.HasIndex("ActId")
+                        .HasDatabaseName("ix_live_call_act_id");
+
+                    b.ToTable("live_call", (string)null);
+                });
+
             modelBuilder.Entity("Furria.Core.LiveDirection.LiveEvening", b =>
                 {
                     b.Property<int>("Id")
@@ -5959,6 +5982,58 @@ namespace Furria.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Furria.Infrastructure.LiveDirection.OutboxLivePush", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ActId")
+                        .HasColumnType("integer")
+                        .HasColumnName("act_id");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("LiveEveningId")
+                        .HasColumnType("integer")
+                        .HasColumnName("live_evening_id");
+
+                    b.Property<int?>("NumberBefore")
+                        .HasColumnType("integer")
+                        .HasColumnName("number_before");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outbox_live_push");
+
+                    b.HasIndex("ActId")
+                        .HasDatabaseName("ix_outbox_live_push_act_id");
+
+                    b.HasIndex("DueAt")
+                        .HasDatabaseName("ix_outbox_live_push_due_at");
+
+                    b.HasIndex("LiveEveningId", "Kind", "ActId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outbox_live_push_live_evening_id_kind_act_id");
+
+                    b.ToTable("outbox_live_push", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_outbox_live_push_kind", "kind IN ('Call', 'OrderChanged')");
+
+                            t.HasCheckConstraint("ck_outbox_live_push_number_before", "(number_before IS NULL OR number_before >= 1) AND (kind = 'OrderChanged' OR number_before IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Infrastructure.Logging.LogEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -8013,6 +8088,27 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Intake");
                 });
 
+            modelBuilder.Entity("Furria.Core.LiveDirection.LiveCall", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_live_call_act_act_id");
+
+                    b.HasOne("Furria.Core.LiveDirection.LiveEvening", "LiveEvening")
+                        .WithMany()
+                        .HasForeignKey("LiveEveningId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_live_call_live_evening_live_evening_id");
+
+                    b.Navigation("Act");
+
+                    b.Navigation("LiveEvening");
+                });
+
             modelBuilder.Entity("Furria.Core.LiveDirection.LiveEvening", b =>
                 {
                     b.HasOne("Furria.Core.Club.CalendarEntry", "CalendarEntry")
@@ -8882,6 +8978,27 @@ namespace Furria.Infrastructure.Migrations
                         .HasConstraintName("fk_refresh_token_account_account_id");
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("Furria.Infrastructure.LiveDirection.OutboxLivePush", b =>
+                {
+                    b.HasOne("Furria.Core.RunningOrders.Act", "Act")
+                        .WithMany()
+                        .HasForeignKey("ActId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_outbox_live_push_act_act_id");
+
+                    b.HasOne("Furria.Core.LiveDirection.LiveEvening", "LiveEvening")
+                        .WithMany()
+                        .HasForeignKey("LiveEveningId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_outbox_live_push_live_evening_live_evening_id");
+
+                    b.Navigation("Act");
+
+                    b.Navigation("LiveEvening");
                 });
 
             modelBuilder.Entity("Furria.Infrastructure.Push.MutedPushTopic", b =>

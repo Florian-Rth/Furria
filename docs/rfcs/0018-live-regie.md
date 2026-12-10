@@ -221,14 +221,40 @@ full Regie read (findings, cast, addable acts) so the screen needs no second fet
 
 ### Phase 3 — The two pushes (server)
 Goal: calls and order changes reach the right phones ten seconds later, if still true.
-- [ ] 3.1 `PushTopic.Appearances` + listener flags; club app `PushTopicSchema` + copy (*Auftritte*);
+- [x] 3.1 `PushTopic.Appearances` + listener flags; club app `PushTopicSchema` + copy (*Auftritte*);
   an older build's push-topic sheet still parses (checked against the last released build)
-- [ ] 3.2 `OutboxLivePush` + `live_call` ledger; staged by the phase 1–2 commands
-- [ ] 3.3 `LivePushRelease` in `PushDispatcher` (still-true check, muting, expansion to
+- [x] 3.2 `OutboxLivePush` + `live_call` ledger; staged by the phase 1–2 commands
+- [x] 3.3 `LivePushRelease` in `PushDispatcher` (still-true check, muting, expansion to
   `outbox_push`, wait until the earliest due time); Probelauf → its starter only, titled
   *Probelauf*; push URL → the member live view
-- [ ] 3.4 Tests: sent after 10 s, dropped after *Zurück* / an undone move, once per act, first act
+- [x] 3.4 Tests: sent after 10 s, dropped after *Zurück* / an undone move, once per act, first act
   at start, *Ablaufpunkt* silent, removed act's group told, muted topic, Probelauf target
+
+Decided in phase 3 (2026-12-10): pushes are staged per act (`outbox_live_push`: evening, kind,
+act, number before, due time; one waiting row per act and kind, a new change restarts its ten
+seconds and keeps the first baseline). A call is staged by *Live starten*, *Weiter* and every change
+of the order (Regie or planner) for the act that is then next and not yet called, so a group moved
+or moving up to next is called too; *Zurück* and *Live beenden* stage nothing. An act's number is
+its place in the whole order (1-based); an added act has none before, so its group is told. A
+group with two changed acts gets one push per act (tag per act). Recipients: current members
+(conferring membership) of the act's group listening to *Auftritte*; a Probelauf reaches its
+starting account (no person needed), muting honoured. *Auftritte* is heard by a current member of
+a live group with an unarchived act of the running or a coming session, and by holders of
+*Live-Regie führen*. Push texts: *Aufstellen: {Auftritt}* / *Als Nächstes auf der Bühne –
+{Veranstaltung}*; *Reihenfolge geändert* / *{Auftritt} ist jetzt an {n}. Stelle – …* or *… ist
+nicht mehr im Ablauf – …*; a Probelauf prefixes *Probelauf · *; both open
+`/calendar/{eventId}/live`, live 15 minutes. The Regie read carries `waitingPushes` (kind, act,
+due time) and `live_call` / `outbox_live_push` notify `liveEvening`. Old builds: the released
+build's topic schema is a closed enum, so its profile topic panel fails on *appearances* until the
+schema mismatch reloads it (ADR-0031: this release reworks that sheet); its first-login push ask
+treats the failure as done and the launch path is untouched. From this build on, unknown topics
+are dropped when parsed. After review: the planners' save and withdraw now run under the
+live-direction lock and stage in the same commit; a waiting call for any act but the one now to
+call is removed at once (also on *Zurück* / *Live beenden*), so `waitingPushes` shows no stale
+call; an order change is dropped once its act is on stage or done; a failing live push is dropped
+and logged and never holds up the other pushes; the release takes the lock only when a row is due;
+acts without a session count for *Auftritte*. Fixed on the way: `PUT live-evenings/{id}/upcoming`
+answered 500 to a null `actIds`.
 
 ### Phase 4 — Members and guests follow (server)
 Goal: members read the live evening; anonymous clients stream its public state.

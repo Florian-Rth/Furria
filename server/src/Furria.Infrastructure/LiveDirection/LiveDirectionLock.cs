@@ -26,4 +26,24 @@ internal static class LiveDirectionLock
 
         return result;
     }
+
+    public static async Task<Result> UnderLiveDirectionLockAsync(
+        this AppDbContext dbContext,
+        Func<Task<Result>> write,
+        CancellationToken ct
+    )
+    {
+        var result = await dbContext.UnderLiveDirectionLockAsync(
+            async () =>
+            {
+                var written = await write();
+                return written.IsSuccess
+                    ? Result<bool>.Success(true)
+                    : Result<bool>.Carrying(written);
+            },
+            ct
+        );
+
+        return result.IsSuccess ? Result.Success() : Result.Carrying(result);
+    }
 }

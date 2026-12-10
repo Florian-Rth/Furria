@@ -6,7 +6,9 @@ using Furria.Core.Club;
 using Furria.Core.LiveDirection;
 using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Club;
+using Furria.Infrastructure.LiveDirection;
 using Furria.Infrastructure.Persistence;
+using Furria.Infrastructure.Push;
 using Microsoft.EntityFrameworkCore;
 
 namespace Furria.Infrastructure.RunningOrders;
@@ -54,16 +56,22 @@ public sealed class RunningOrderService
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
+    private readonly LivePushStaging _livePushes;
+    private readonly PushOutboxSignal _pushSignal;
     private readonly TimeProvider _timeProvider;
 
     public RunningOrderService(
         AppDbContext dbContext,
         ActCatalogue catalogue,
+        LivePushStaging livePushes,
+        PushOutboxSignal pushSignal,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _catalogue = catalogue;
+        _livePushes = livePushes;
+        _pushSignal = pushSignal;
         _timeProvider = timeProvider;
     }
 
@@ -201,6 +209,21 @@ public sealed class RunningOrderService
         CancellationToken ct
     )
     {
+        var result = await _dbContext.UnderLiveDirectionLockAsync(
+            () => SaveLockedAsync(command, ct),
+            ct
+        );
+        if (result.IsSuccess)
+            _pushSignal.Ring();
+
+        return result;
+    }
+
+    private async Task<Result<RunningOrderDetails>> SaveLockedAsync(
+        SaveRunningOrderCommand command,
+        CancellationToken ct
+    )
+    {
         if (!await IsEventAsync(command.EventId, ct))
             return Result<RunningOrderDetails>.NotFound(UnknownEventMessage);
 
@@ -222,10 +245,16 @@ public sealed class RunningOrderService
             liveEvening.Version++;
         }
 
+        var placedBefore = PlacedActIdsOf(appearances);
         order ??= Created(command.EventId);
         Apply(order, command.State, KeptApartIdsOf(await SpreadKindsAsync(ct)));
         var kept = SyncAppearances(command.EventId, appearances, command.State.Lines);
         await _dbContext.SaveChangesAsync(ct);
+        if (liveEvening is not null)
+            await _livePushes.StageAsync(
+                LiveStageOf(liveEvening, placedBefore, PlacedActIdsOf(command.State.Lines)),
+                ct
+            );
 
         return Result<RunningOrderDetails>.Success(await DetailsOfAsync(order, kept, ct));
     }
@@ -333,6 +362,18 @@ public sealed class RunningOrderService
         CancellationToken ct
     )
     {
+        var result = await _dbContext.UnderLiveDirectionLockAsync(
+            () => WithdrawLockedAsync(actId, ct),
+            ct
+        );
+        if (result.IsSuccess)
+            _pushSignal.Ring();
+
+        return result;
+    }
+
+    private async Task<Result> WithdrawLockedAsync(int actId, CancellationToken ct)
+    {
         if (!await _dbContext.Acts.AnyAsync(act => act.Id == actId, ct))
             return Result.NotFound(UnknownActMessage);
 
@@ -350,11 +391,18 @@ public sealed class RunningOrderService
             .Select(wish => wish.Id)
             .ToListAsync(ct);
 
+        var liveStages = new List<LivePushStage>();
         foreach (
             var evening in evenings.Where(evening => ClubClock.DayOf(evening.StartsAt) >= today)
         )
-            await WithdrawAsync(evening.CalendarEntryId, actId, wishIds, ct);
+        {
+            if (await WithdrawAsync(evening.CalendarEntryId, actId, wishIds, ct) is { } liveStage)
+                liveStages.Add(liveStage);
+        }
+
         await _dbContext.SaveChangesAsync(ct);
+        foreach (var liveStage in liveStages)
+            await _livePushes.StageAsync(liveStage, ct);
 
         return Result.Success();
     }
@@ -468,7 +516,7 @@ public sealed class RunningOrderService
             .Select(appearance => appearance.ActId)
             .ToHashSetAsync(ct);
 
-    private async Task WithdrawAsync(
+    private async Task<LivePushStage?> WithdrawAsync(
         int eventId,
         int actId,
         IReadOnlyList<int> wishIds,
@@ -480,17 +528,25 @@ public sealed class RunningOrderService
         if (liveEvening is not null)
         {
             if (PlayedActIdsOf(liveEvening, appearances).Contains(actId))
-                return;
+                return null;
 
             liveEvening.Version++;
         }
 
+        var placedBefore = PlacedActIdsOf(appearances);
+        var liveStage = liveEvening is null
+            ? null
+            : LiveStageOf(
+                liveEvening,
+                placedBefore,
+                [.. placedBefore.Where(placedActId => placedActId != actId)]
+            );
         var leaving = appearances.Single(appearance => appearance.ActId == actId);
         _dbContext.Appearances.Remove(leaving);
         CloseGap([.. appearances.Where(appearance => appearance != leaving)], leaving);
 
         if (await LoadAsync(eventId, ct, tracked: true) is not { } order)
-            return;
+            return liveStage;
 
         MarkChanged(order);
         foreach (var rule in order.Rules.Where(rule => Names(rule, actId)).ToList())
@@ -501,6 +557,8 @@ public sealed class RunningOrderService
                 .ToList()
         )
             order.SuspendedWishes.Remove(suspended);
+
+        return liveStage;
     }
 
     private static void CloseGap(IReadOnlyList<Appearance> remaining, Appearance leaving)
@@ -533,12 +591,41 @@ public sealed class RunningOrderService
     ) =>
         LiveStateMachine.PlayedOf(
             new LiveState(liveEvening.Phase, liveEvening.StageActId),
-            [
-                .. InOrder(appearances)
-                    .Where(line => line.Position is not null)
-                    .Select(line => line.ActId),
-            ]
+            PlacedActIdsOf(appearances)
         );
+
+    [Pure]
+    private static IReadOnlyList<int> PlacedActIdsOf(IReadOnlyList<Appearance> appearances) =>
+        [
+            .. InOrder(appearances)
+                .Where(line => line.Position is not null)
+                .Select(line => line.ActId),
+        ];
+
+    [Pure]
+    private static IReadOnlyList<int> PlacedActIdsOf(IReadOnlyList<RunningOrderLineDraft> drafts) =>
+        [
+            .. drafts
+                .Where(draft => draft.Position is not null)
+                .OrderBy(draft => draft.Position)
+                .Select(draft => draft.ActId),
+        ];
+
+    [Pure]
+    private static LivePushStage LiveStageOf(
+        LiveEvening liveEvening,
+        IReadOnlyList<int> before,
+        IReadOnlyList<int> after
+    ) =>
+        new()
+        {
+            LiveEveningId = liveEvening.Id,
+            CalledActId = LivePushes.CalledActOf(
+                new LiveState(liveEvening.Phase, liveEvening.StageActId),
+                after
+            ),
+            NumberChanges = LivePushes.NumberChangesOf(before, after),
+        };
 
     [Pure]
     private static bool KeepsPlayedActs(

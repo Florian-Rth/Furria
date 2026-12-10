@@ -2,6 +2,7 @@ using Furria.Application.Authorization;
 using Furria.Application.Push;
 using Furria.Core.Club;
 using Furria.Core.Push;
+using Furria.Core.Ties;
 using Furria.Infrastructure.Authorization;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.Intakes;
@@ -88,10 +89,35 @@ public sealed class PushTopicService
                 ct
             ),
             RunsIntakes = await RunsIntakesAsync(accountId, ct),
+            PerformsInActs = await PerformsInActsAsync(personId, ct),
+            RunsLiveDirection = await _authorizer.IsGrantedAsync(
+                accountId,
+                FurriaPermissions.EventsLiveDirection,
+                ct
+            ),
         };
 
     private async Task<bool> RunsIntakesAsync(int accountId, CancellationToken ct) =>
         (await _authorizer.IntakeActorAsync(accountId, ct)).MayRunIntakes;
+
+    private Task<bool> PerformsInActsAsync(int personId, CancellationToken ct)
+    {
+        var today = ClubClock.Today(_timeProvider);
+        var sessionYear = ClubSession.YearOf(today);
+        var groupIds = _dbContext
+            .GroupMemberships.Where(Conferring.GroupMemberships(today))
+            .Where(membership => membership.PersonId == personId)
+            .Select(membership => membership.GroupId);
+
+        return _dbContext.Acts.AnyAsync(
+            act =>
+                act.ArchivedAt == null
+                && (act.SessionYear == null || act.SessionYear >= sessionYear)
+                && act.GroupId != null
+                && groupIds.Contains(act.GroupId.Value),
+            ct
+        );
+    }
 
     private Task<bool> IsCalendarAudienceAsync(int personId, CancellationToken ct) =>
         _dbContext

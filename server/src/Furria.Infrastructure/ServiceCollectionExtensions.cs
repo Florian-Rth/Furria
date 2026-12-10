@@ -154,6 +154,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SoundProfiles>();
         services.AddScoped<RunningOrderService>();
         services.AddScoped<LiveEveningService>();
+        services.AddScoped<LivePushStaging>();
         services.AddScoped<SeatingService>();
         services.AddScoped<HallService>();
         services.AddScoped<TablePlanService>();
@@ -222,6 +223,7 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<ActCastFreeze>();
         services.AddHostedService<BeerTabReminders>();
         services.AddHostedService<BeerStockWarnings>();
+        services.AddScoped<LivePushRelease>();
         services.AddScoped<CalendarPushExpansion>();
         services.AddScoped<PushOutboxDelivery>();
         services.AddHostedService<PushDispatcher>();

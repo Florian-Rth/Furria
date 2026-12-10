@@ -56,6 +56,7 @@ public sealed class PutLiveEveningUpcoming
             Lines = [.. details.Lines.Select(LiveDirectionLineDto.From)],
             AddableActs = [.. details.AddableActs.Select(RunningOrderActDto.From)],
             Review = LiveDirectionReviewDto.From(details.Review),
+            WaitingPushes = [.. details.WaitingPushes.Select(LiveWaitingPushDto.From)],
         };
 }
 
@@ -77,7 +78,10 @@ public sealed class PutLiveEveningUpcomingValidator : Validator<PutLiveEveningUp
     {
         RuleFor(request => request.LiveEveningId).GreaterThan(0);
         RuleFor(request => request.Version).GreaterThan(0);
-        RuleFor(request => request.ActIds).NotNull().Must(actIds => actIds.Count <= MostActIds);
+        RuleFor(request => request.ActIds)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(actIds => actIds.Count <= MostActIds);
         RuleForEach(request => request.ActIds).GreaterThan(0);
     }
 }
@@ -99,4 +103,6 @@ public sealed record PutLiveEveningUpcomingResponse
     public required IReadOnlyList<RunningOrderActDto> AddableActs { get; init; }
 
     public required LiveDirectionReviewDto Review { get; init; }
+
+    public required IReadOnlyList<LiveWaitingPushDto> WaitingPushes { get; init; }
 }

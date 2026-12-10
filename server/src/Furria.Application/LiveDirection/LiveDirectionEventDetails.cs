@@ -19,4 +19,6 @@ public sealed record LiveDirectionEventDetails
     public required IReadOnlyList<RunningOrderActDetails> AddableActs { get; init; }
 
     public required LiveDirectionReviewDetails Review { get; init; }
+
+    public required IReadOnlyList<LiveWaitingPushDetails> WaitingPushes { get; init; }
 }

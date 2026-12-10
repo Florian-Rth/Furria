@@ -18,6 +18,7 @@ using Furria.Core.Studio;
 using Furria.Core.Website;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.Identity;
+using Furria.Infrastructure.LiveDirection;
 using Furria.Infrastructure.Logging;
 using Furria.Infrastructure.Mail;
 using Furria.Infrastructure.Management;
@@ -214,6 +215,10 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
     public DbSet<LiveEvening> LiveEvenings => Set<LiveEvening>();
 
     public DbSet<LiveEveningLine> LiveEveningLines => Set<LiveEveningLine>();
+
+    public DbSet<LiveCall> LiveCalls => Set<LiveCall>();
+
+    public DbSet<OutboxLivePush> OutboxLivePushes => Set<OutboxLivePush>();
 
     public DbSet<RunningOrderRule> RunningOrderRules => Set<RunningOrderRule>();
 
