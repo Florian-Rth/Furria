@@ -14,13 +14,13 @@ On the night, the **Regie** — whoever holds the new right *Live-Regie führen*
 running order live: *Live starten*, *Weiter*, *Zurück*, *Live beenden*, and on-the-night changes
 (move, take out, add) that change the **real** running order. Members follow on one live view and
 from Start; performer groups get exactly two pushes, the **Aufstellen call** and **Reihenfolge
-geändert**, each held ten seconds so a slip can be taken back; guests follow on the website's
-event page, reached through one permanent **live link** (`/live`) whose QR code is printed once;
-backstage **monitors** pair by code without an account. A **Probelauf** runs everything for the
-Regie alone. Nothing is timed. Grilled 2026-12-09 (Florian) — rulings in CONTEXT.md **Live
+geändert**, each held ten seconds so a slip can be taken back; guests follow at one permanent **live
+link** (`/live`) whose QR code is printed once — no other website page goes live; backstage
+**monitors** pair by code without an account. A **Probelauf** runs everything for the Regie alone.
+Nothing is timed. Grilled 2026-12-09, amended 2026-12-10 (Florian) — rulings in CONTEXT.md **Live
 direction** and **Backstage monitor**,
-[ADR-0051](../adr/0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md).
-The design canvas of 2026-12-04 is direction only.
+[ADR-0051](../adr/0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md). The
+design canvas of 2026-12-04 is direction only.
 
 ## Motivation
 The running order is planned two to three weeks ahead, confirmed, and then lives on paper on the
@@ -40,14 +40,15 @@ Today (audit 2026-12-09):
    No due-time jobs exist.
 3. ADR-0037's change feed streams names only, to signed-in accounts; its NDJSON writing is
    private to `GetChanges` (copied once in `PostRunningOrderSuggestion`).
-4. The public event page shows no running order; `PublicFace.IsShownEventAt` drops an event once
-   it has ended (`EndsAt` or start + open-ended hours) — a live evening running late would vanish.
+4. The public event page shows no running order; `PublicFace.IsShownEventAt` drops an event once it
+   has ended (`EndsAt` or start + open-ended hours) — the live link needs its own rule, or an
+   evening running late would vanish from it.
 5. Start's panels come from the server (`StartPanelKind`, parsed by older installed builds against
    a closed list — ADR-0031), except the client-injected `beerDesk` tile.
 6. `KkQrCode` (uqr) and the print pattern of `KkLedgerPrintSheet` exist; `apiStream` in
    `@furria/api-client` reads NDJSON and works without a token.
 
-## Rulings (2026-12-09)
+## Rulings (2026-12-09, amended 2026-12-10)
 | Topic | Ruling |
 |---|---|
 | Regie | holders of *Live-Regie führen* (`events.live_direction`), a right of its own; any number of devices at once, all in step |
@@ -56,14 +57,14 @@ Today (audit 2026-12-09):
 | Mistakes | *Zurück* on *Als Erstes* takes *Live starten* back; *Live beenden* at any moment (confirm), unplayed acts stay unticked and unmarked, *Zurück* reopens |
 | One at a time | at most one evening live (a Probelauf doesn't count); *Live starten* refused naming the live one |
 | Probelauf | everything runs; only holders see it; its pushes go to its starter alone, every call as if in every group, titled *Probelauf*; moves act on a throwaway copy; an event members don't see can only run as one |
-| On the night | moves, take-outs and adds change the **real** running order (Ablauf, website, phones); only acts not yet on stage; a dropped act is taken out, no *fällt aus*; adds pick existing acts (group act or *Ablaufpunkt*), never create; a planner's edit while live changes the same order |
+| On the night | moves, take-outs and adds change the **real** running order (Ablauf, live link, phones); only acts not yet on stage; a dropped act is taken out, no *fällt aus*; adds pick existing acts (group act or *Ablaufpunkt*), never create; a planner's edit while live changes the same order |
 | Findings | while moving the Regie sees the planners' *Konflikt* / *Hinweis*, never blocking; no wishes, rules, *Vorschlag*; nobody else sees findings |
 | Pushes | exactly two: *Aufstellen* (once per act, to its group, when the act before goes on stage; act 1's at start; an *Ablaufpunkt* calls nobody) and *Reihenfolge geändert* (every group whose act number changed, a removed act's group included); every push waits 10 s and goes only if still true; *Zurück* sends nothing; no calling again by hand |
 | Push topic | one new topic *Auftritte*, heard by members of a group with an act; on by default; switchable |
 | Nothing timed | no clock times, durations, meeting points, readiness, changing calls, breaks (*Pause*, *Unterbrochen*) |
 | Members | every member who sees the event sees one live view, own acts marked; Start leads there while live; order only — nothing from the training material |
-| Guests | the website's event page turns live (*Jetzt*, *Als Nächstes*, the rest ticked); no login, no *Merken*, never a Probelauf; an evening the website never shows (a *Generalprobe*, RFC 0017) is for members and monitors only |
-| Live link | one permanent address; leads to the live event's page, else the next event's (today's included), else the events list; QR printed once and reused |
+| Guests | follow at the live link (*Jetzt*, *Als Nächstes*, the rest ticked); no other website page goes live, the event page stays as it is (2026-12-10); no login, no *Merken*, never a Probelauf; an evening the website never shows (a *Generalprobe*, RFC 0017) is for members and monitors only |
+| Live link | one permanent website address; shows the evening live now, else today's evening (nothing on stage yet / all done), else leads to the next event's page, else the events list; QR printed once and reused |
 | Monitor | no account; shows a code, a Regie device pairs it to one evening (Probelauf included); ends with the evening or when removed; sees what guests see; *Bühne frei* on every *Weiter* |
 | Not built | Präsident view, cue cards, WhatsApp posts or assistant answers about the live evening |
 | Prod | never changed by Claude; no release hold needed (state and waiting pushes are in Postgres, streams resync on reconnect) |
@@ -80,7 +81,10 @@ Decided in the session (Florian may veto):
 - **Start's live tile is injected by the client from its own read**, like `beerDesk`, so older
   builds never meet a new `StartPanelKind`. Everyone who sees a live evening gets it; holders get
   it also when nothing is live (the next event to run).
-- **The public event stays shown while its real evening is live**, even past its end time.
+- **A live evening stays at the live link past its event's end time**; the event page and the
+  events list keep their own rule.
+- **Today's evening at the live link**: with several events today, the next one not yet run, else
+  the one that ran last.
 - **Live link**: website route `/live`, resolved by an anonymous read (`GET public/live-link`); a
   monitor at website `/live/monitor`; neither is in the sitemap.
 - **Monitor pairing**: a 6-character code (no ambiguous letters) valid 10 minutes, rate-limited per
@@ -136,14 +140,17 @@ Decided in the session (Florian may veto):
 - Members: `GET calendar/entries/{id}/live` (sight as the evening's Ablauf; a Probelauf only for
   holders) and `GET live-evenings/current` (Start's tile: the live evening she sees; for holders also
   the next event to run).
-- Public (anonymous): `GET public/live/stream` (NDJSON per ADR-0051: `ready`, then the whole state
-  on connect and after every change, `ping` every 20 s; with a monitor key the paired evening or the
-  pairing code until paired), `GET public/live-link`, `POST public/live-monitors` (rate-limited) →
-  `{ code, key }`.
-- `LiveStage`: one in-process state per evening, rebuilt once per change-feed batch that marks
-  `LiveEvening` or `RunningOrder`, fanned out to every stream listener — never a query per client.
-  The NDJSON writer is extracted from `GetChanges` and shared by all three streams.
-- `PublicFace.IsShownEventAt` also shows an event while its real (non-trial) live evening runs.
+- Public (anonymous): `GET public/live/stream` (NDJSON per ADR-0051: `ready`, then the live link's
+  evening whole on connect and after every change, `ping` every 20 s; with a monitor key the paired
+  evening or the pairing code until paired), `GET public/live-link` (where `/live` goes: the live
+  link's evening, the next event's page or the events list), `POST public/live-monitors`
+  (rate-limited) → `{ code, key }`.
+- `LiveStage`: one in-process state per evening, rebuilt once per change-feed batch that touches the
+  live link's evening and when the day changes, fanned out to every stream listener — never a query
+  per client. The NDJSON writer is extracted from `GetChanges` and shared by all three streams.
+- `PublicFace` gains the live link's rule: an event the website shows when it begins stays at the
+  live link while its real evening is live, past its end time; `IsShownEventAt` (event page, events
+  list) is unchanged.
 
 ### Club app
 - Menu point **Live-Regie** (`/live-direction`, `events.live_direction`), the Regie screen
@@ -159,9 +166,11 @@ Decided in the session (Florian may veto):
   screen.
 
 ### Website
-- `/live` resolves through `public/live-link` and navigates to the event page or `/events`.
-- The event page subscribes to `public/live/stream` while its event is live: *Jetzt*, *Als
-  Nächstes*, the rest of the order with what is done ticked; back to the normal page when it ends.
+- `/live` is the guests' only live page: it resolves through `public/live-link` and either shows
+  the live link's evening, following `public/live/stream` — *Jetzt*, *Als Nächstes*, the rest of
+  the order with what is done ticked; before *Live starten* the order with nothing on stage, after
+  the end everything done — or navigates to the next event's page or `/events`.
+- No other website page follows the evening; the event page stays as it is (2026-12-10).
 - `/live/monitor`: shows its pairing code, then the evening very large — *Jetzt*, the call that is
   out, the next acts — and *Bühne frei* for a moment on every *Weiter*; no login, no install gate.
 
@@ -210,10 +219,11 @@ Goal: calls and order changes reach the right phones ten seconds later, if still
 Goal: members read the live evening; anonymous clients stream its public state.
 - [ ] 4.1 `GET calendar/entries/{id}/live`, `GET live-evenings/current`
 - [ ] 4.2 NDJSON writer extracted from `GetChanges` (also used by the suggestion stream)
-- [ ] 4.3 `LiveStage` hub fed by the change feed; `GET public/live/stream` (public evening only);
-  `GET public/live-link`; `PublicFace` shows an event while its real evening is live
+- [ ] 4.3 `LiveStage` hub fed by the change feed and the day change; `GET public/live/stream`
+  (the live link's evening only); `GET public/live-link`; `PublicFace`'s live link rule
 - [ ] 4.4 Tests: sight, Probelauf hidden from members and the public stream, a never-shown evening
-  (unpublished) absent from public, live link resolution (live / next today / none)
+  (unpublished) absent from public, live link resolution (live / today's before and after / next /
+  none), a live evening past its end time
 
 ### Phase 5 — Backstage monitors (server)
 Goal: a screen without an account pairs to one evening and follows it.
@@ -249,9 +259,10 @@ Goal: every member who sees the evening follows it; performers get their calls.
 - [ ] 8.3 *Auftritte* in *Benachrichtigungen › Themen*; help sheets
 
 ### Phase 9 — The website
-Goal: guests and monitors follow without an account.
-- [ ] 9.1 `/live` route (resolve, navigate); website client gets `apiStream`
-- [ ] 9.2 Event page live mode (*Jetzt*, *Als Nächstes*, ticked order), back to normal at the end
+Goal: guests and monitors follow without an account; no other website page changes.
+- [ ] 9.1 Website client gets `apiStream`; `/live` resolves and navigates when it shows no evening
+- [ ] 9.2 `/live` shows the evening (*Jetzt*, *Als Nächstes*, ticked order; nothing on stage
+  before the start, all done after the end) and follows the stream
 - [ ] 9.3 `/live/monitor` (pairing code → evening, *Bühne frei* on every *Weiter*); both routes out
   of the sitemap and prerender
 
@@ -279,7 +290,7 @@ Goal: checked end to end on the dev DB, documented.
   depending on the mark. Whichever RFC merges second rebases its listing checks on the other.
 - Rejected (grilling and ADR-0051): one fixed operator device; automatic start; readiness, timed
   calls, breaks; a *fällt aus* mark; SignalR; a QR code per evening; signing an account in on the
-  monitor; a WhatsApp post at *Live starten*.
+  monitor; a WhatsApp post at *Live starten*; the event page turning live (2026-12-10).
 
 ## Out of scope
 - Music playback from the Übungsraum on the night.
@@ -287,3 +298,5 @@ Goal: checked end to end on the dev DB, documented.
 - A Präsident or lectern view, cue cards, announcement texts.
 - Table cards printed from the Tischplan.
 - Live answers from the club assistant; WhatsApp posts about the evening.
+- Live updates on any other website page (event page, events list): the live link is the guests'
+  page in the first version (2026-12-10).

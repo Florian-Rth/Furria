@@ -1371,9 +1371,9 @@ A **Probelauf** is a live evening run for trying it out: everything runs, but on
 *Live-Regie führen* see it — members and guests see nothing; it ends like any live evening. Its
 pushes go to whoever started it alone, every call as if she were in every group, each marked
 *Probelauf* (ruled 2026-12-09).
-*Verschieben* on the night changes the **running order itself** — the planners' Ablauf, the website
-and every phone — and moves only acts not yet on stage, among themselves; a planner's edit while
-live changes the same order. A Probelauf moves acts on its own copy, gone when it ends.
+*Verschieben* on the night changes the **running order itself** — the planners' Ablauf and every
+screen that shows the evening — and moves only acts not yet on stage, among themselves; a planner's
+edit while live changes the same order. A Probelauf moves acts on its own copy, gone when it ends.
 Moving, the Regie sees the planners' **findings** — a *Konflikt* or *Hinweis* where the act would
 land, and on the rows after — and they never block; wishes, rules and *Vorschlag* stay with the
 planners, and nobody else sees the findings (ruled 2026-12-09).
@@ -1398,17 +1398,18 @@ Every member who sees the event sees its live evening on one screen, her own act
 performers get calls. While live, Start leads to it for everyone. An event *in Vorbereitung* is seen
 by no member, so it can only run as a Probelauf (ruled 2026-12-09). The live evening is the order
 only: nothing from a dance's training material — no spot, no Aufstellung, no free spots (ruled
-2026-12-09). Guests see it on the website's event page, which turns live while the evening runs —
-*Jetzt*, *Als Nächstes*, the rest of the order with what is done ticked; no login, no *Merken*,
-never a Probelauf (ruled 2026-12-09). An evening the website never shows — a *Generalprobe* — runs
-live for members and monitors only; the live link never leads to it. Guests reach it through the
-**live link**: one fixed website address that always leads to the evening running now, so one
-printed QR code serves every evening; the club prints its QR code once (*QR-Code drucken*) and
-reuses it (ruled 2026-12-09,
+2026-12-09). Guests follow it at the **live link**: one fixed website address that shows the
+evening running now — *Jetzt*, *Als Nächstes*, the rest of the order with what is done ticked; no
+login, no *Merken*, never a Probelauf (ruled 2026-12-09) — so one printed QR code serves every
+evening; the club prints its QR code once (*QR-Code drucken*) and reuses it (ruled 2026-12-09,
 [ADR-0051](docs/adr/0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md)).
-With no evening live that the website shows, the live link leads to the next event's page there,
-today's included, so a guest scanning before *Live starten* lands on tonight's evening and sees it
-turn live; with no event ahead, to the list of events. At most one evening is live at a time: *Live
+No other page of the website follows the evening; the event page stays as it is — guests in the
+hall have the live link, and nobody else opens the website then (ruled 2026-12-10). An evening the
+website never shows — a *Generalprobe* — runs live for members and monitors only; the live link
+never shows it. With no evening live that the website shows, the live link shows today's evening —
+its order with nothing on stage yet, so a guest scanning before *Live starten* sees it turn live,
+and everything done after its end; with no such evening today it leads to the next event's page,
+else to the list of events (2026-12-10). At most one evening is live at a time: *Live
 starten* is refused while another evening is live, naming it; a Probelauf does not count (ruled
 2026-12-09).
 _UI copy_: Live-Regie; Regie; *Live-Regie führen*; *Live starten*; *Live beenden*; *Probelauf*; *Weiter*;
