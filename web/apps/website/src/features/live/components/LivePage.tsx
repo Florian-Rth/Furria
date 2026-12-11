@@ -1,18 +1,16 @@
-import { KkLiveNow } from '@furria/ui/KkLiveNow';
-import { KkSection } from '@furria/ui/KkSection';
 import { PageLayout } from '@furria/ui/PageLayout';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
-import { liveNowOf, liveOrderOf } from '@/features/live/live-view';
+import { liveBadgeOf, liveProgressOf, liveRunOf } from '@/features/live/live-view';
 import type { PublicLiveEvening } from '@/features/live/schemas';
+import { LiveComingEvents } from './LiveComingEvents';
 import { LiveHeader } from './LiveHeader';
-import { LiveOrder } from './LiveOrder';
-import { LiveReconnecting } from './LiveReconnecting';
+import { LiveProgress } from './LiveProgress';
+import { LiveRun } from './LiveRun';
+import { LiveStatus } from './LiveStatus';
+import { LiveTrialStrip } from './LiveTrialStrip';
 
-const RECONNECTING = <LiveReconnecting />;
-const NOW_COLUMN = { xs: 12, md: 5 } as const;
-const ORDER_COLUMN = { xs: 12, md: 7 } as const;
+const TRIAL_STRIP = <LiveTrialStrip />;
 
 interface LivePageProps {
   evening: PublicLiveEvening;
@@ -20,36 +18,23 @@ interface LivePageProps {
 }
 
 export const LivePage: FC<LivePageProps> = ({ evening, connected }) => {
-  const now = liveNowOf(evening);
-  const rows = liveOrderOf(evening);
-  const reconnecting = connected ? null : RECONNECTING;
+  const badge = liveBadgeOf(evening);
+  const progress = liveProgressOf(evening);
+  const run = liveRunOf(evening);
+  const trial = evening.trial ? TRIAL_STRIP : null;
 
   return (
     <PageLayout>
-      <PageLayout.Body>
-        <KkSection>
-          <Stack sx={{ gap: 3, minWidth: 0 }}>
-            <LiveHeader evening={evening} />
-            {reconnecting}
-            <Grid container columnSpacing={3} rowSpacing={2} sx={{ minWidth: 0 }}>
-              <Grid size={NOW_COLUMN} sx={{ minWidth: 0 }}>
-                <KkLiveNow
-                  mode={now.mode}
-                  badge={now.badge}
-                  eyebrow={now.eyebrow}
-                  title={now.title}
-                  meta={now.meta}
-                  nextLabel={now.nextLabel}
-                  nextTitle={now.nextTitle}
-                />
-              </Grid>
-              <Grid size={ORDER_COLUMN} sx={{ minWidth: 0 }}>
-                <LiveOrder rows={rows} />
-              </Grid>
-            </Grid>
-          </Stack>
-        </KkSection>
-      </PageLayout.Body>
+      <PageLayout.Prose>
+        <Stack sx={{ gap: 2.5, minWidth: 0 }}>
+          {trial}
+          <LiveHeader evening={evening} badge={badge} />
+          <LiveProgress progress={progress} />
+          <LiveRun run={run} count={evening.lines.length} />
+          <LiveComingEvents evening={evening} />
+          <LiveStatus connected={connected} />
+        </Stack>
+      </PageLayout.Prose>
     </PageLayout>
   );
 };

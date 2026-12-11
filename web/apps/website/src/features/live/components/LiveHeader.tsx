@@ -1,34 +1,39 @@
-import { KkEyebrow } from '@furria/ui/KkEyebrow';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from '@tanstack/react-router';
 import type { FC } from 'react';
-import { LIVE_EVENT_LINK, LIVE_EYEBROW } from '@/features/live/live-copy';
-import { liveWhenOf } from '@/features/live/live-view';
+import type { LiveBadgeView } from '@/features/live/live-view';
+import { liveDateOf } from '@/features/live/live-view';
 import type { PublicLiveEvening } from '@/features/live/schemas';
+import { LiveBadge } from './LiveBadge';
 
 interface LiveHeaderProps {
   evening: PublicLiveEvening;
+  badge: LiveBadgeView;
 }
 
-export const LiveHeader: FC<LiveHeaderProps> = ({ evening }) => {
-  const when = liveWhenOf(evening);
+export const LiveHeader: FC<LiveHeaderProps> = ({ evening, badge }) => {
+  const date = liveDateOf(evening);
 
   return (
-    <Stack sx={{ gap: 1, minWidth: 0 }}>
-      <KkEyebrow>{LIVE_EYEBROW}</KkEyebrow>
-      <Typography variant="h1" sx={{ overflowWrap: 'anywhere' }}>
-        {evening.title}
-      </Typography>
-      <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap', alignItems: 'baseline' }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {when}
-        </Typography>
-        <Link component={RouterLink} to={evening.eventPath} variant="body2">
-          {LIVE_EVENT_LINK}
+    <Stack direction="row" sx={{ alignItems: 'center', gap: 2, minWidth: 0 }}>
+      <Stack sx={{ flex: 1, minWidth: 0 }}>
+        <Link
+          component={RouterLink}
+          to={evening.eventPath}
+          variant="h2"
+          underline="none"
+          color="inherit"
+          sx={{ overflowWrap: 'anywhere' }}
+        >
+          {evening.title}
         </Link>
+        <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>
+          {date}
+        </Typography>
       </Stack>
+      <LiveBadge badge={badge} />
     </Stack>
   );
 };
