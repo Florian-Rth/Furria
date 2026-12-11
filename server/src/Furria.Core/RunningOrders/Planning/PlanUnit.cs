@@ -6,12 +6,12 @@ internal sealed class PlanUnit
 
     public IReadOnlyList<PlanLine> Lines { get; }
 
-    public int FirstActId { get; }
+    public LineKey FirstKey { get; }
 
     public PlanUnit(int index, IReadOnlyList<PlanLine> lines)
     {
         Index = index;
         Lines = lines;
-        FirstActId = lines[0].Key.ActId;
+        FirstKey = lines[0].Key;
     }
 }

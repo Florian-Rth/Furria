@@ -51,6 +51,14 @@ public sealed class GroupExpectations
                 Assert.Equal(archivedOn, (await SingleAsync(dbContext, ct)).ArchivedOn)
         );
 
+    public Expected ToHaveNoActs() =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.False(
+                    await dbContext.Acts.AsNoTracking().AnyAsync(act => act.GroupId == _groupId, ct)
+                )
+        );
+
     private Task<Group> SingleAsync(AppDbContext dbContext, CancellationToken ct) =>
         dbContext.Groups.AsNoTracking().SingleAsync(row => row.Id == _groupId, ct);
 }

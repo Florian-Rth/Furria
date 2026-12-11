@@ -1,7 +1,7 @@
 ---
 rfc: 0019
 title: A group's act is made on first use
-status: draft
+status: in progress
 github_issue: 121
 branch: feat/rfc-121-group-act-on-first-use
 created: 2026-12-11
@@ -49,6 +49,12 @@ group meets **its Übungsraum**. Acts surface only for the rare group with two. 
   act named after the group if it has none, a refusal (*pick an act*) if it has several. Unknown,
   archived and management groups are refused. Creation and placing are one transaction; the group
   row is locked so two planners saving at once make one act. Old builds keep sending `ActId` only.
+- **Auto-plan with group lines:** the suggestion endpoint takes the same group lines and answers with
+  `group:{id}` line keys and takes `seedLineKeys` in the same form. A group with its one act is
+  planned as that act (wishes, cast); a group without one as its members with no wishes. Nothing is
+  created.
+- **Locks:** a save locks the evening, then the placed groups (`FOR NO KEY UPDATE`, READ COMMITTED);
+  a group rename takes the same group lock, so an act made meanwhile follows the rename too.
 - **Management-group gap closed:** the save path also refuses a *new* act line of a management group
   (today only the picker and creation keep them out).
 - **Picker feed:** `GET /acts?session=` gains `Groups` for planners — every non-archived,
@@ -82,19 +88,20 @@ Each phase leaves the system intact; old builds keep working (ADR-0031).
 
 ### Phase 1 — Server: groups in the running order
 Goal: the API accepts group lines and makes the act; the picker feed knows the groups.
-- [ ] `RunningOrderLineDataDto.GroupId?` with "exactly one of act/group" validation
-- [ ] `RunningOrderService.SaveAsync` resolves group lines: reuse the one act, create one named after the group (fresh, relevant session of the evening), refuse several / unknown / archived / management groups
-- [ ] Group row lock so concurrent saves create one act
-- [ ] Save refuses a newly placed act of a management group
-- [ ] `GET /acts` returns `Groups` for planners
-- [ ] Group rename carries over to running/coming acts still named after the group
-- [ ] Tests: `PutRunningOrderTests`, `GetActsTests`, group rename tests
+- [x] `RunningOrderLineDataDto.GroupId?` with "exactly one of act/group" validation
+- [x] `RunningOrderService.SaveAsync` resolves group lines: reuse the one act, create one named after the group (fresh, relevant session of the evening), refuse several / unknown / archived / management groups
+- [x] Group row lock so concurrent saves create one act
+- [x] Save refuses a newly placed act of a management group
+- [x] `GET /acts` returns `Groups` for planners
+- [x] Group rename carries over to running/coming acts still named after the group
+- [x] Suggestion (auto-plan) takes group lines as `group:{id}` keys (and `seedLineKeys`): the group's one act if it has one, else its members with no wishes — nothing is created
+- [x] Tests: `PutRunningOrderTests`, `GetActsTests`, group rename tests, `PostRunningOrderSuggestionTests`
 
 ### Phase 2 — Club app: planner places groups
 Goal: planners plan an evening without creating acts first.
 - [ ] Request/schema: group lines, `groups` in the acts feed
 - [ ] Picker rows per group (one act / none → one row; several → unfold), *Ablaufpunkte* unchanged
-- [ ] Plan state, checks and auto-plan handle group lines
+- [ ] Plan state, checks and auto-plan handle group lines (suggestion keys `group:{id}`, seed via `seedLineKeys`)
 - [ ] *Sessionsauftritte*: groups without an act shown quietly; links to the foot
 - [ ] Planner and *Sessionsauftritte* help follow
 - [ ] Browser check on dev data (an evening planned from groups only)

@@ -360,6 +360,67 @@ public sealed class PutGroupInfoTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_RenameTheRunningAndComingActsStillNamedAfterTheGroup_When_TheGroupIsRenamed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        SeededContext? ctx = null;
+        var ended = 0;
+        await _fixture.AtInstantAsync(
+            InTheRunningSession,
+            async () =>
+            {
+                ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+                var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+                ended = await CreateActAsync(planner, "Tanzgarde", ctx.Groups.Groups.IdOf(Garde));
+            }
+        );
+
+        await _fixture.AtInstantAsync(
+            AfterItsAshWednesday,
+            async () =>
+            {
+                var planner = await ctx!.Identity.SignInAgainAsync(Planner, ct);
+                var garde = ctx.Groups.Groups.IdOf(Garde);
+                var running = await CreateActAsync(planner, "Tanzgarde", garde);
+                var coming = await CreateActAsync(
+                    planner,
+                    "Tanzgarde",
+                    garde,
+                    sessionYear: RunningSessionYear + 2
+                );
+                var named = await CreateActAsync(planner, "Gardetanz", garde);
+                var manager = await ctx.Identity.ManagingLoginClientAsync(ct);
+
+                var response = await manager.PUTAsync<PutGroupInfo, PutGroupInfoRequest>(
+                    new()
+                    {
+                        GroupId = garde,
+                        Name = "Große Garde",
+                        Description = "",
+                        IsRecruiting = false,
+                        GroupKindId = ctx.Groups.GroupKinds.IdOf(DanceKind),
+                        FoundedYear = null,
+                        Tone = null,
+                        Icon = null,
+                    }
+                );
+
+                Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+                await ctx
+                    .Expected.Act(ended)
+                    .ToHaveName("Tanzgarde")
+                    .Act(running)
+                    .ToHaveName("Große Garde")
+                    .Act(coming)
+                    .ToHaveName("Große Garde")
+                    .Act(named)
+                    .ToHaveName("Gardetanz")
+                    .AssertAsync(ct);
+            }
+        );
+    }
+
     private Task<SeededContext> BuildWithTanzgardeAdminAsync(CancellationToken ct) =>
         _fixture.BuildAsync(
             builder =>

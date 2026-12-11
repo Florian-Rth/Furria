@@ -129,6 +129,11 @@ public sealed class ActExpectations
                 )
         );
 
+    public Expected ToFollowNoAct() =>
+        _expected.Enqueue(
+            async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).FollowsActId)
+        );
+
     public Expected ToBeArchived() =>
         _expected.Enqueue(
             async (dbContext, ct) => Assert.NotNull((await SingleAsync(dbContext, ct)).ArchivedAt)

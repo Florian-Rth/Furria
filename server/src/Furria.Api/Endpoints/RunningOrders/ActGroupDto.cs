@@ -19,15 +19,16 @@ public sealed record ActGroupDto
     public required PictureDto? Picture { get; init; }
 
     [Pure]
-    public static ActGroupDto? From(ActGroupReference? group) =>
-        group is null
-            ? null
-            : new ActGroupDto
-            {
-                GroupId = group.GroupId,
-                Name = group.Name,
-                Tone = group.Tone,
-                Icon = group.Icon,
-                Picture = PictureDto.From(group.Picture),
-            };
+    public static ActGroupDto? From(ActGroupReference? group) => group is null ? null : Of(group);
+
+    [Pure]
+    public static ActGroupDto Of(ActGroupReference group) =>
+        new()
+        {
+            GroupId = group.GroupId,
+            Name = group.Name,
+            Tone = group.Tone,
+            Icon = group.Icon,
+            Picture = PictureDto.From(group.Picture),
+        };
 }

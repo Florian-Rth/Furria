@@ -14,22 +14,88 @@ namespace Furria.Infrastructure.RunningOrders;
 
 public sealed class ActCatalogue
 {
+    private const int NoActId = 0;
+
     private readonly AppDbContext _dbContext;
     private readonly PictureLookup _pictures;
     private readonly GroupTools _groupTools;
+    private readonly ActKindService _actKinds;
     private readonly TimeProvider _timeProvider;
 
     public ActCatalogue(
         AppDbContext dbContext,
         PictureLookup pictures,
         GroupTools groupTools,
+        ActKindService actKinds,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _pictures = pictures;
         _groupTools = groupTools;
+        _actKinds = actKinds;
         _timeProvider = timeProvider;
+    }
+
+    public async Task<IReadOnlyList<ActGroupReference>> PlaceableGroupsAsync(CancellationToken ct)
+    {
+        var groups = await _dbContext
+            .Groups.AsNoTracking()
+            .Where(group => group.ArchivedOn == null && !group.IsManagementGroup)
+            .OrderBy(group => EF.Functions.Collate(group.Name, GermanCollation.Name))
+            .ThenBy(group => group.Id)
+            .Select(group => new GroupRow(group.Id, group.Name, group.Tone, group.Icon))
+            .ToListAsync(ct);
+        var pictures = await _pictures.GroupPicturesOfAsync(
+            [.. groups.Select(group => group.GroupId)],
+            ct
+        );
+
+        return
+        [
+            .. groups.Select(group =>
+                ReferenceOf(group, pictures.GetValueOrDefault(group.GroupId))
+            ),
+        ];
+    }
+
+    public async Task<IReadOnlyDictionary<int, ActSummary>> GroupStandInsOnAsync(
+        IReadOnlyCollection<int> groupIds,
+        DateOnly day,
+        CancellationToken ct
+    )
+    {
+        if (groupIds.Count == 0)
+            return new Dictionary<int, ActSummary>();
+
+        var groups = await _dbContext
+            .Groups.AsNoTracking()
+            .Where(group => groupIds.Contains(group.Id))
+            .Select(group => new GroupRow(group.Id, group.Name, group.Tone, group.Icon))
+            .ToListAsync(ct);
+        var memberships = await MembershipsOfAsync(groupIds, ct);
+        var casts = groups.ToDictionary(
+            group => group.GroupId,
+            group => MembersOn(group.GroupId, memberships, day)
+        );
+        var persons = await PersonsInNameOrderAsync(
+            casts.Values.SelectMany(cast => cast).ToHashSet(),
+            ct
+        );
+        var actKinds = await _actKinds.OfGroupsAsync(groupIds, ct);
+        var pictures = await _pictures.GroupPicturesOfAsync(groupIds, ct);
+
+        return groups.ToDictionary(
+            group => group.GroupId,
+            group =>
+                StandInOf(
+                    group,
+                    actKinds.GetValueOrDefault(group.GroupId),
+                    pictures.GetValueOrDefault(group.GroupId),
+                    InNameOrder(casts[group.GroupId], persons),
+                    day
+                )
+        );
     }
 
     public async Task<IReadOnlyList<ActSummary>> ActsOnAsync(
@@ -130,6 +196,50 @@ public sealed class ActCatalogue
         };
 
     [Pure]
+    private static ActSummary StandInOf(
+        GroupRow group,
+        ActKindReference? actKind,
+        PictureDetails? picture,
+        IReadOnlyList<CastMember> cast,
+        DateOnly day
+    ) =>
+        new()
+        {
+            ActId = NoActId,
+            Name = group.Name,
+            ActKind = actKind,
+            SessionYear = ClubSession.RelevantYearOf(day),
+            IsClosed = false,
+            IsArchived = false,
+            Group = ReferenceOf(group, picture),
+            HasRehearsalRoom = false,
+            Cast = cast,
+            Wishes = [],
+        };
+
+    [Pure]
+    private static ActGroupReference ReferenceOf(GroupRow group, PictureDetails? picture) =>
+        new()
+        {
+            GroupId = group.GroupId,
+            Name = group.Name,
+            Tone = group.Tone,
+            Icon = group.Icon,
+            Picture = picture,
+        };
+
+    [Pure]
+    private static IReadOnlySet<int> MembersOn(
+        int groupId,
+        IReadOnlyList<MembershipRow> memberships,
+        DateOnly day
+    ) =>
+        memberships
+            .Where(membership => membership.GroupId == groupId && membership.HeldOn(day))
+            .Select(membership => membership.PersonId)
+            .ToHashSet();
+
+    [Pure]
     private static DateOnly CastDayOf(ActRow act, DateOnly day, DateOnly today) =>
         act.SessionYear is { } sessionYear && ActSession.IsClosed(sessionYear, today)
             ? Earlier(day, ActSession.CastFreezeDayOf(sessionYear))
@@ -148,10 +258,9 @@ public sealed class ActCatalogue
         if (act.IsCastFrozen)
             return act.FrozenCast.ToHashSet();
 
-        return memberships
-            .Where(membership => membership.GroupId == act.GroupId && membership.HeldOn(castDay))
-            .Select(membership => membership.PersonId)
-            .ToHashSet();
+        return act.GroupId is { } groupId
+            ? MembersOn(groupId, memberships, castDay)
+            : new HashSet<int>();
     }
 
     [Pure]
@@ -237,6 +346,8 @@ public sealed class ActCatalogue
         List<int> FrozenCast,
         List<ActWishDetails> Wishes
     );
+
+    private sealed record GroupRow(int GroupId, string Name, GroupTone? Tone, ClubIcon? Icon);
 
     private sealed record MembershipRow(
         int GroupId,

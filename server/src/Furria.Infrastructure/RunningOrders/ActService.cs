@@ -103,6 +103,7 @@ public sealed class ActService
                 today,
                 ct
             ),
+            Groups = scope.PlacesGroups ? await _catalogue.PlaceableGroupsAsync(ct) : [],
         };
     }
 

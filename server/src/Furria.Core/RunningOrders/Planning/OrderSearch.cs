@@ -173,8 +173,13 @@ internal sealed class OrderSearch
             .Where(child => child.Bound < _limit);
 
         return _isCanonicalPass
-            ? [.. children.OrderBy(child => child.Unit.FirstActId)]
-            : [.. children.OrderBy(child => child.Bound).ThenBy(child => child.Unit.FirstActId)];
+            ? [.. children.OrderBy(child => child.Unit.FirstKey, LineKeyOrder.Instance)]
+            :
+            [
+                .. children
+                    .OrderBy(child => child.Bound)
+                    .ThenBy(child => child.Unit.FirstKey, LineKeyOrder.Instance),
+            ];
     }
 
     private bool IsTwinOrderKept(PlanUnit unit) =>

@@ -1,9 +1,11 @@
+using System.Data;
 using System.Diagnostics.Contracts;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
 using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Club;
+using Furria.Infrastructure.Groups;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +21,16 @@ public sealed class RunningOrderService
         "Ein archivierter Auftritt lässt sich nicht neu einplanen.";
     private const string UnknownWishMessage =
         "Dieser Wunsch gehört zu keinem Auftritt in diesem Ablauf.";
+    private const string UnknownGroupMessage = "Diese Gruppe gibt es nicht mehr im Verzeichnis.";
+    private const string ArchivedGroupMessage =
+        "Eine archivierte Gruppe lässt sich nicht einplanen.";
+    private const string ManagementGroupMessage =
+        "Eine Verwaltungsgruppe lässt sich nicht einplanen.";
+    private const string SeveralActsMessage =
+        "Diese Gruppe hat mehrere Auftritte in der Session. Wähle einen davon.";
+
+    private static readonly IReadOnlyDictionary<int, int> NoPlacedGroups =
+        new Dictionary<int, int>();
 
     private static readonly IReadOnlyDictionary<
         AppearanceSessionProblem,
@@ -50,16 +62,19 @@ public sealed class RunningOrderService
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
+    private readonly ActKindService _actKinds;
     private readonly TimeProvider _timeProvider;
 
     public RunningOrderService(
         AppDbContext dbContext,
         ActCatalogue catalogue,
+        ActKindService actKinds,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _catalogue = catalogue;
+        _actKinds = actKinds;
         _timeProvider = timeProvider;
     }
 
@@ -136,7 +151,7 @@ public sealed class RunningOrderService
             : InOrder(await AppearancesOfAsync(eventId, ct, tracked: false))
                 .Where(line => line.Position is not null)
                 .ToList();
-        var acts = await ActsOnEveningAsync(eventId, placed, ct);
+        var acts = await ActsOnEveningAsync(eventId, KeysOf(placed), ct);
         var viewerGroupIds = await _dbContext
             .TiedGroupIds(viewerPersonId, ClubClock.Today(_timeProvider))
             .ToHashSetAsync(ct);
@@ -150,9 +165,9 @@ public sealed class RunningOrderService
                 .. placed.Select(
                     (line, index) =>
                         EveningLineOf(
-                            acts[line.ActId],
+                            acts[KeyOf(line)],
                             index,
-                            IsOwn(acts[line.ActId], viewerPersonId, viewerGroupIds)
+                            IsOwn(acts[KeyOf(line)], viewerPersonId, viewerGroupIds)
                         )
                 ),
             ],
@@ -203,19 +218,36 @@ public sealed class RunningOrderService
         if (!await IsEventAsync(command.EventId, ct))
             return Result<RunningOrderDetails>.NotFound(UnknownEventMessage);
 
+        if (RunningOrderShape.ProblemOf(command.State.Lines, command.State.Rules) is { } problem)
+            return Result<RunningOrderDetails>.Validation(ShapeMessages[problem]);
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            ct
+        );
+        await LockEveningAsync(command.EventId, ct);
         var order = await LoadAsync(command.EventId, ct, tracked: true);
         if (order?.Version != command.Version)
             return Result<RunningOrderDetails>.Conflict(WriteConflictMessages.ChangedMeanwhile);
 
+        var placedGroups = await ActsOfPlacedGroupsAsync(command.EventId, command.State.Lines, ct);
+        if (!placedGroups.IsSuccess)
+            return Result<RunningOrderDetails>.Carrying(placedGroups);
+
+        var state = ResolvedState(command.State, placedGroups.Value);
         var appearances = await AppearancesOfAsync(command.EventId, ct, tracked: true);
-        var refusal = await RefusalOfAsync(command.EventId, command.State, appearances, ct);
+        var refusal = await RefusalOfAsync(command.EventId, state, appearances, ct);
         if (refusal is { } refused)
+        {
+            _dbContext.ChangeTracker.Clear();
             return Result<RunningOrderDetails>.Validation(refused);
+        }
 
         order ??= Created(command.EventId);
-        Apply(order, command.State, KeptApartIdsOf(await SpreadKindsAsync(ct)));
-        var kept = SyncAppearances(command.EventId, appearances, command.State.Lines);
+        Apply(order, state, KeptApartIdsOf(await SpreadKindsAsync(ct)));
+        var kept = SyncAppearances(command.EventId, appearances, state.Lines);
         await _dbContext.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return Result<RunningOrderDetails>.Success(await DetailsOfAsync(order, kept, ct));
     }
@@ -264,21 +296,37 @@ public sealed class RunningOrderService
         if (!await IsEventAsync(command.EventId, ct))
             return Result<RunningOrderProposal>.NotFound(UnknownEventMessage);
 
+        var groupIds = GroupIdsOf(command.State.Lines);
+        var sessionYear = ClubSession.RelevantYearOf(await EveningDayOfAsync(command.EventId, ct));
+        var currentActs = await CurrentActsOfAsync(groupIds, sessionYear, ct);
+        var actsOfGroups = SingleActsOf(groupIds, currentActs);
         var appearances = await AppearancesOfAsync(command.EventId, ct, tracked: false);
-        var refusal = await RefusalOfAsync(command.EventId, command.State, appearances, ct);
+        var hasActlessGroups = groupIds.Any(groupId => !currentActs[groupId].Any());
+        var refusal =
+            await GroupRefusalOfAsync(groupIds, ct)
+            ?? (
+                groupIds.Any(groupId => currentActs[groupId].Count() > 1)
+                    ? SeveralActsMessage
+                    : null
+            )
+            ?? await SessionRefusalOfAsync(
+                command.EventId,
+                hasActlessGroups ? [sessionYear] : [],
+                ct
+            )
+            ?? await RefusalOfAsync(
+                command.EventId,
+                ResolvedState(command.State, actsOfGroups),
+                appearances,
+                ct
+            );
         if (refusal is { } refused)
             return Result<RunningOrderProposal>.Validation(refused);
 
-        var lines = command
-            .State.Lines.Select(draft => new Appearance
-            {
-                CalendarEntryId = command.EventId,
-                ActId = draft.ActId,
-                Position = draft.Position,
-                IsPinned = draft.IsPinned,
-                BlockKey = draft.BlockKey,
-            })
-            .ToList();
+        var lines = ResolvedState(command.State, actsOfGroups).Lines;
+        var groupOfAct = GroupKeysOf(actsOfGroups);
+        var actOfGroup = groupOfAct.ToDictionary(pair => pair.Value, pair => pair.Key);
+
         var rules = command
             .State.Rules.Select(draft => new RunningOrderRule
             {
@@ -288,7 +336,11 @@ public sealed class RunningOrderService
                 OtherActId = draft.OtherActId,
             })
             .ToList();
-        var acts = await ActsOnEveningAsync(command.EventId, lines, ct);
+        var acts = await ActsOnEveningAsync(
+            command.EventId,
+            [.. lines.Select(line => line.Key)],
+            ct
+        );
         var spreadKinds = SpreadKindsOf(
             await SpreadKindsAsync(ct),
             command.State.PausedActKindIds.ToHashSet()
@@ -305,13 +357,13 @@ public sealed class RunningOrderService
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(searchTime.Token, ct);
         var search = new SuggestionSearch
         {
-            Seed = [.. command.SeedActIds.Select(LineKey.OfAct)],
+            Seed = [.. command.Seed.Select(key => actOfGroup.GetValueOrDefault(key, key))],
             Stop = stop.Token,
-            Improved = improved,
+            Improved = proposal => improved(proposal.WithKeysRenamed(groupOfAct)),
         };
 
         return Result<RunningOrderProposal>.Success(
-            RunningOrderSuggestion.ProposalFor(input, search)
+            RunningOrderSuggestion.ProposalFor(input, search).WithKeysRenamed(groupOfAct)
         );
     }
 
@@ -430,7 +482,7 @@ public sealed class RunningOrderService
         if (RunningOrderShape.ProblemOf(state.Lines, state.Rules) is { } problem)
             return ShapeMessages[problem];
 
-        var actIds = state.Lines.Select(line => line.ActId).ToHashSet();
+        var actIds = ActIdsOf(state.Lines);
         var acts = await _dbContext
             .Acts.AsNoTracking()
             .Where(act => actIds.Contains(act.Id))
@@ -439,6 +491,7 @@ public sealed class RunningOrderService
                 act.Id,
                 act.SessionYear,
                 IsArchived = act.ArchivedAt != null,
+                IsOfManagementGroup = act.Group != null && act.Group.IsManagementGroup,
             })
             .ToListAsync(ct);
         if (acts.Count != actIds.Count)
@@ -448,6 +501,8 @@ public sealed class RunningOrderService
         var newcomers = acts.Where(act => !appearingBefore.Contains(act.Id)).ToList();
         if (newcomers.Any(act => act.IsArchived))
             return ArchivedActMessage;
+        if (newcomers.Any(act => act.IsOfManagementGroup))
+            return ManagementGroupMessage;
 
         var newcomerSessions = newcomers.Select(act => act.SessionYear).ToList();
         if (await SessionRefusalOfAsync(eventId, newcomerSessions, ct) is { } refusedSession)
@@ -464,6 +519,111 @@ public sealed class RunningOrderService
         );
 
         return knownWishes == suspendedIds.Count ? null : UnknownWishMessage;
+    }
+
+    private async Task<Result<IReadOnlyDictionary<int, int>>> ActsOfPlacedGroupsAsync(
+        int eventId,
+        IReadOnlyList<RunningOrderLineDraft> lines,
+        CancellationToken ct
+    )
+    {
+        var groupIds = GroupIdsOf(lines);
+        if (groupIds.Count == 0)
+            return Result<IReadOnlyDictionary<int, int>>.Success(NoPlacedGroups);
+
+        await _dbContext.LockGroupsAsync(groupIds, ct);
+        if (await GroupRefusalOfAsync(groupIds, ct) is { } refusal)
+            return Result<IReadOnlyDictionary<int, int>>.Validation(refusal);
+
+        var sessionYear = ClubSession.RelevantYearOf(await EveningDayOfAsync(eventId, ct));
+        var currentActs = await CurrentActsOfAsync(groupIds, sessionYear, ct);
+        if (groupIds.Any(groupId => currentActs[groupId].Count() > 1))
+            return Result<IReadOnlyDictionary<int, int>>.Validation(SeveralActsMessage);
+
+        var actless = groupIds.Where(groupId => !currentActs[groupId].Any()).ToList();
+        var made = await MadeActsAsync(actless, sessionYear, ct);
+
+        return Result<IReadOnlyDictionary<int, int>>.Success(
+            groupIds.ToDictionary(
+                groupId => groupId,
+                groupId => made.GetValueOrDefault(groupId, currentActs[groupId].FirstOrDefault())
+            )
+        );
+    }
+
+    private Task LockEveningAsync(int eventId, CancellationToken ct) =>
+        _dbContext.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM calendar_entry WHERE id = {eventId} FOR NO KEY UPDATE",
+            ct
+        );
+
+    private async Task<string?> GroupRefusalOfAsync(
+        IReadOnlyList<int> groupIds,
+        CancellationToken ct
+    )
+    {
+        if (groupIds.Count == 0)
+            return null;
+
+        var groups = await _dbContext
+            .Groups.AsNoTracking()
+            .Where(group => groupIds.Contains(group.Id))
+            .Select(group => new { IsArchived = group.ArchivedOn != null, group.IsManagementGroup })
+            .ToListAsync(ct);
+
+        return groups.Count != groupIds.Count ? UnknownGroupMessage
+            : groups.Any(group => group.IsArchived) ? ArchivedGroupMessage
+            : groups.Any(group => group.IsManagementGroup) ? ManagementGroupMessage
+            : null;
+    }
+
+    private async Task<ILookup<int, int>> CurrentActsOfAsync(
+        IReadOnlyList<int> groupIds,
+        int sessionYear,
+        CancellationToken ct
+    )
+    {
+        var acts = await _dbContext
+            .Acts.AsNoTracking()
+            .Where(act =>
+                act.GroupId != null
+                && groupIds.Contains(act.GroupId.Value)
+                && act.SessionYear == sessionYear
+                && act.ArchivedAt == null
+            )
+            .Select(act => new { act.Id, GroupId = act.GroupId!.Value })
+            .ToListAsync(ct);
+
+        return acts.ToLookup(act => act.GroupId, act => act.Id);
+    }
+
+    private async Task<IReadOnlyDictionary<int, int>> MadeActsAsync(
+        IReadOnlyList<int> groupIds,
+        int sessionYear,
+        CancellationToken ct
+    )
+    {
+        if (groupIds.Count == 0)
+            return NoPlacedGroups;
+
+        var names = await _dbContext
+            .Groups.AsNoTracking()
+            .Where(group => groupIds.Contains(group.Id))
+            .ToDictionaryAsync(group => group.Id, group => group.Name, ct);
+        var actKinds = await _actKinds.OfGroupsAsync(groupIds, ct);
+        var made = groupIds
+            .Select(groupId => new Act
+            {
+                Name = names[groupId],
+                GroupId = groupId,
+                ActKindId = actKinds.GetValueOrDefault(groupId)?.ActKindId,
+                SessionYear = sessionYear,
+            })
+            .ToList();
+        _dbContext.Acts.AddRange(made);
+        await _dbContext.SaveChangesAsync(ct);
+
+        return made.ToDictionary(act => act.GroupId!.Value, act => act.Id);
     }
 
     private Task<int> CountActKindsAsync(IReadOnlySet<int> actKindIds, CancellationToken ct) =>
@@ -514,7 +674,7 @@ public sealed class RunningOrderService
         IReadOnlyList<RunningOrderLineDraft> drafts
     )
     {
-        var wanted = drafts.Select(draft => draft.ActId).ToHashSet();
+        var wanted = ActIdsOf(drafts);
         _dbContext.Appearances.RemoveRange(
             appearances.Where(appearance => !wanted.Contains(appearance.ActId))
         );
@@ -524,11 +684,12 @@ public sealed class RunningOrderService
 
         foreach (var draft in drafts)
         {
-            if (!kept.TryGetValue(draft.ActId, out var appearance))
+            var actId = draft.Key.ActId!.Value;
+            if (!kept.TryGetValue(actId, out var appearance))
             {
-                appearance = new Appearance { CalendarEntryId = eventId, ActId = draft.ActId };
+                appearance = new Appearance { CalendarEntryId = eventId, ActId = actId };
                 _dbContext.Appearances.Add(appearance);
-                kept.Add(draft.ActId, appearance);
+                kept.Add(actId, appearance);
             }
 
             appearance.Position = draft.Position;
@@ -602,10 +763,10 @@ public sealed class RunningOrderService
     )
     {
         var lines = InOrder(await AppearancesOfAsync(order.CalendarEntryId, ct, tracked: false));
-        var acts = await ActsOnEveningAsync(order.CalendarEntryId, lines, ct);
+        var acts = await ActsOnEveningAsync(order.CalendarEntryId, KeysOf(lines), ct);
         var input = ReviewInputOf(
             acts,
-            lines,
+            DraftsOf(lines),
             [.. order.Rules],
             SuspendedOf(order),
             SpreadKindsOf(spreadKinds, PausedOf(order))
@@ -631,13 +792,13 @@ public sealed class RunningOrderService
     )
     {
         var lines = InOrder(appearances);
-        var acts = await ActsOnEveningAsync(order.CalendarEntryId, lines, ct);
+        var acts = await ActsOnEveningAsync(order.CalendarEntryId, KeysOf(lines), ct);
         var suspended = SuspendedOf(order);
         var paused = PausedOf(order);
         var spreadKinds = await SpreadKindsAsync(ct);
         var input = ReviewInputOf(
             acts,
-            lines,
+            DraftsOf(lines),
             [.. order.Rules],
             suspended,
             SpreadKindsOf(spreadKinds, paused)
@@ -673,9 +834,9 @@ public sealed class RunningOrderService
         };
     }
 
-    private async Task<IReadOnlyDictionary<int, ActSummary>> ActsOnEveningAsync(
+    private async Task<IReadOnlyDictionary<LineKey, ActSummary>> ActsOnEveningAsync(
         int eventId,
-        IReadOnlyList<Appearance> lines,
+        IReadOnlyList<LineKey> keys,
         CancellationToken ct
     )
     {
@@ -686,16 +847,98 @@ public sealed class RunningOrderService
             )
             .Select(response => response.PersonId)
             .ToListAsync(ct);
-        var actIds = lines.Select(line => line.ActId).ToHashSet();
+        var actIds = keys.Where(key => key.ActId is not null)
+            .Select(key => key.ActId!.Value)
+            .ToHashSet();
         var acts = await _catalogue.ActsOnAsync(act => actIds.Contains(act.Id), eveningDay, ct);
-        var actsById = acts.ToDictionary(act => act.ActId);
+        var standIns = await _catalogue.GroupStandInsOnAsync(GroupIdsOf(keys), eveningDay, ct);
+        var summaries = acts.ToDictionary(act => LineKey.OfAct(act.ActId))
+            .Concat(
+                standIns.ToDictionary(
+                    standIn => LineKey.OfGroup(standIn.Key),
+                    standIn => standIn.Value
+                )
+            )
+            .ToDictionary();
         var absentIds = absent.ToHashSet();
 
-        return lines.ToDictionary(
-            line => line.ActId,
-            line => WithAbsences(actsById[line.ActId], absentIds)
-        );
+        return keys.Distinct()
+            .ToDictionary(key => key, key => WithAbsences(summaries[key], absentIds));
     }
+
+    [Pure]
+    private static RunningOrderStateCommand ResolvedState(
+        RunningOrderStateCommand state,
+        IReadOnlyDictionary<int, int> actsOfGroups
+    ) =>
+        state with
+        {
+            Lines =
+            [
+                .. state.Lines.Select(line =>
+                    line.Key.GroupId is { } groupId
+                    && actsOfGroups.TryGetValue(groupId, out var actId)
+                        ? line with
+                        {
+                            Key = LineKey.OfAct(actId),
+                        }
+                        : line
+                ),
+            ],
+        };
+
+    [Pure]
+    private static IReadOnlyDictionary<int, int> SingleActsOf(
+        IReadOnlyList<int> groupIds,
+        ILookup<int, int> currentActs
+    ) =>
+        groupIds
+            .Where(groupId => currentActs[groupId].Count() == 1)
+            .ToDictionary(groupId => groupId, groupId => currentActs[groupId].Single());
+
+    [Pure]
+    private static IReadOnlyDictionary<LineKey, LineKey> GroupKeysOf(
+        IReadOnlyDictionary<int, int> actsOfGroups
+    ) =>
+        actsOfGroups.ToDictionary(
+            groupAct => LineKey.OfAct(groupAct.Value),
+            groupAct => LineKey.OfGroup(groupAct.Key)
+        );
+
+    [Pure]
+    private static IReadOnlySet<int> ActIdsOf(IReadOnlyList<RunningOrderLineDraft> lines) =>
+        lines
+            .Where(line => line.Key.ActId is not null)
+            .Select(line => line.Key.ActId!.Value)
+            .ToHashSet();
+
+    [Pure]
+    private static IReadOnlyList<int> GroupIdsOf(IReadOnlyList<RunningOrderLineDraft> lines) =>
+        GroupIdsOf([.. lines.Select(line => line.Key)]);
+
+    [Pure]
+    private static IReadOnlyList<int> GroupIdsOf(IReadOnlyList<LineKey> keys) =>
+        [
+            .. keys.Where(key => key.GroupId is not null)
+                .Select(key => key.GroupId!.Value)
+                .Distinct(),
+        ];
+
+    [Pure]
+    private static IReadOnlyList<LineKey> KeysOf(IReadOnlyList<Appearance> lines) =>
+        [.. lines.Select(KeyOf)];
+
+    [Pure]
+    private static IReadOnlyList<RunningOrderLineDraft> DraftsOf(IReadOnlyList<Appearance> lines) =>
+        [
+            .. lines.Select(line => new RunningOrderLineDraft
+            {
+                Key = KeyOf(line),
+                Position = line.Position,
+                IsPinned = line.IsPinned,
+                BlockKey = line.BlockKey,
+            }),
+        ];
 
     [Pure]
     private static IReadOnlyList<Appearance> InOrder(IReadOnlyList<Appearance> appearances) =>
@@ -765,8 +1008,8 @@ public sealed class RunningOrderService
 
     [Pure]
     private static RunningOrderReviewInput ReviewInputOf(
-        IReadOnlyDictionary<int, ActSummary> acts,
-        IReadOnlyList<Appearance> lines,
+        IReadOnlyDictionary<LineKey, ActSummary> acts,
+        IReadOnlyList<RunningOrderLineDraft> lines,
         IReadOnlyList<RunningOrderRule> rules,
         IReadOnlySet<int> suspended,
         IReadOnlyList<SpreadKind> spreadKinds
@@ -803,15 +1046,15 @@ public sealed class RunningOrderService
 
     [Pure]
     private static ReviewLine ReviewLineOf(
-        Appearance line,
-        IReadOnlyDictionary<int, ActSummary> acts
+        RunningOrderLineDraft line,
+        IReadOnlyDictionary<LineKey, ActSummary> acts
     )
     {
-        var act = acts[line.ActId];
+        var act = acts[line.Key];
 
         return new ReviewLine
         {
-            Key = KeyOf(line),
+            Key = line.Key,
             ActKindId = act.ActKind?.ActKindId,
             HasGroup = act.Group is not null,
             Position = line.Position,
@@ -833,12 +1076,12 @@ public sealed class RunningOrderService
     [Pure]
     private static RunningOrderLineDetails LineDetailsOf(
         Appearance line,
-        IReadOnlyDictionary<int, ActSummary> acts
+        IReadOnlyDictionary<LineKey, ActSummary> acts
     ) =>
         new()
         {
             LineId = line.Id,
-            Act = ActDetailsOf(acts[line.ActId]),
+            Act = ActDetailsOf(acts[KeyOf(line)]),
             Position = line.Position,
             IsPinned = line.IsPinned,
             BlockKey = line.BlockKey,

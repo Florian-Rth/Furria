@@ -124,7 +124,7 @@ internal sealed class UnitLayout
         );
         foreach (var twins in interchangeable.GroupBy(TwinSignatureOf))
         {
-            var ascending = twins.OrderBy(unit => unit.FirstActId).ToList();
+            var ascending = twins.OrderBy(unit => unit.FirstKey, LineKeyOrder.Instance).ToList();
             for (var index = 1; index < ascending.Count; index++)
                 twinBefore[ascending[index].Index] = ascending[index - 1];
         }

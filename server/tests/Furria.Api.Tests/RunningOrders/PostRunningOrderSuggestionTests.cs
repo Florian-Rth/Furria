@@ -129,6 +129,59 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
         Assert.Equal((0, 0), (paused.ConflictsBefore, paused.ConflictsAfter));
     }
 
+    [Fact]
+    public async Task Should_PlanTheGroupsMembersWithoutMakingAnAct_When_AGroupWithoutActIsPlaced()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithGala(_fixture.Today) + SoloGroupsOf(Anna),
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var annaSolo = ctx.Groups.Groups.IdOf(SoloOf(Anna));
+        var gardetanz = await CreateActAsync(client, "Gardetanz", ctx.Groups.Groups.IdOf(Garde));
+        var lied = await CreateActAsync(client, "Lied");
+
+        var (response, result) = await SuggestAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            [Line(gardetanz, 0, pinned: true), GroupLine(annaSolo, 1), Line(lied, 2)]
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal((1, 0), (result.ConflictsBefore, result.ConflictsAfter));
+        Assert.Equal([$"act:{gardetanz}", $"act:{lied}", $"group:{annaSolo}"], result.Order);
+        await ctx.Expected.Group(annaSolo).ToHaveNoActs().AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_PlanTheGroupAsItsAct_When_TheGroupAlreadyHasOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var garde = ctx.Groups.Groups.IdOf(Garde);
+        await CreateActAsync(
+            client,
+            "Gardetanz",
+            garde,
+            wishes: [Wish(RunningOrderRuleKind.Early, RuleStrength.Must)]
+        );
+        var lied = await CreateActAsync(client, "Lied");
+        IReadOnlyList<string> seed = [$"group:{garde}", $"act:{lied}"];
+
+        var (response, result) = await SuggestAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            [Line(lied, 0), GroupLine(garde, 1)],
+            seedLineKeys: seed
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal((1, 0), (result.ConflictsBefore, result.ConflictsAfter));
+        Assert.Equal(seed, result.Order);
+    }
+
     private static async Task<(
         HttpResponseMessage Response,
         PostRunningOrderSuggestionResponse Result
@@ -136,10 +189,17 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
         HttpClient client,
         int eventId,
         IReadOnlyList<RunningOrderLineDataDto> lines,
-        IReadOnlyList<int>? pausedActKindIds = null
+        IReadOnlyList<int>? pausedActKindIds = null,
+        IReadOnlyList<string>? seedLineKeys = null
     )
     {
-        var (response, streamed) = await StreamAsync(client, eventId, lines, pausedActKindIds);
+        var (response, streamed) = await StreamAsync(
+            client,
+            eventId,
+            lines,
+            pausedActKindIds,
+            seedLineKeys
+        );
 
         return (response, streamed.LastOrDefault()!);
     }
@@ -151,7 +211,8 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
         HttpClient client,
         int eventId,
         IReadOnlyList<RunningOrderLineDataDto> lines,
-        IReadOnlyList<int>? pausedActKindIds = null
+        IReadOnlyList<int>? pausedActKindIds = null,
+        IReadOnlyList<string>? seedLineKeys = null
     )
     {
         var ct = TestContext.Current.CancellationToken;
@@ -164,6 +225,7 @@ public sealed class PostRunningOrderSuggestionTests : IClassFixture<ApiTestFixtu
                 Rules = [],
                 SuspendedActWishIds = [],
                 PausedActKindIds = pausedActKindIds ?? [],
+                SeedLineKeys = seedLineKeys ?? [],
             },
             LineJson,
             ct

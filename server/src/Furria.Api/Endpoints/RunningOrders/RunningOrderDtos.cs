@@ -153,7 +153,11 @@ public sealed record RunningOrderFindingDto
 
 public sealed record RunningOrderLineDataDto
 {
-    public required int ActId { get; init; }
+    public const string SubjectMessage = "Jede Zeile nennt genau einen Auftritt oder eine Gruppe.";
+
+    public int? ActId { get; init; }
+
+    public int? GroupId { get; init; }
 
     public required int? Position { get; init; }
 
@@ -162,10 +166,13 @@ public sealed record RunningOrderLineDataDto
     public required int? BlockKey { get; init; }
 
     [Pure]
+    public bool NamesActOrGroup() => ActId is null ? GroupId is > 0 : ActId > 0 && GroupId is null;
+
+    [Pure]
     public RunningOrderLineDraft ToDraft() =>
         new()
         {
-            ActId = ActId,
+            Key = GroupId is { } groupId ? LineKey.OfGroup(groupId) : LineKey.OfAct(ActId!.Value),
             Position = Position,
             IsPinned = Pinned,
             BlockKey = BlockKey,
