@@ -17,6 +17,10 @@ public static class PushTopics
         (PushTopic.BeerStock, listener => listener.ManagesBeerList),
         (PushTopic.Intakes, listener => listener.RunsIntakes),
         (PushTopic.Appearances, listener => listener.PerformsInActs || listener.RunsLiveDirection),
+        (
+            PushTopic.LiveEvenings,
+            listener => listener.IsCalendarAudience || listener.RunsLiveDirection
+        ),
     ];
 
     [Pure]

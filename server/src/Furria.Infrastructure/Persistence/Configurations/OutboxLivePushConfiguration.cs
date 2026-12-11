@@ -16,7 +16,11 @@ public sealed class OutboxLivePushConfiguration : IEntityTypeConfiguration<Outbo
             {
                 table.HasCheckConstraint(
                     "ck_outbox_live_push_kind",
-                    "kind IN ('Call', 'OrderChanged')"
+                    "kind IN ('Call', 'OrderChanged', 'Started')"
+                );
+                table.HasCheckConstraint(
+                    "ck_outbox_live_push_act",
+                    "(kind = 'Started') = (act_id IS NULL)"
                 );
                 table.HasCheckConstraint(
                     "ck_outbox_live_push_number_before",
@@ -50,7 +54,8 @@ public sealed class OutboxLivePushConfiguration : IEntityTypeConfiguration<Outbo
                 push.ActId,
             })
             .HasDatabaseName("ix_outbox_live_push_live_evening_id_kind_act_id")
-            .IsUnique();
+            .IsUnique()
+            .AreNullsDistinct(false);
         builder.HasIndex(push => push.DueAt).HasDatabaseName("ix_outbox_live_push_due_at");
         builder.HasIndex(push => push.ActId).HasDatabaseName("ix_outbox_live_push_act_id");
     }

@@ -1383,22 +1383,27 @@ up (ruled 2026-12-09 — no *fällt aus* mark, the evening's order keeps no trac
 The Regie may **add** an act on the night anywhere among the acts not yet on stage — any act the
 planners could put in this evening, a group's act or an *Ablaufpunkt* such as *Gastauftritt*;
 she never creates one (ruled 2026-12-09). An *Ablaufpunkt* has no group, so it calls nobody.
-A live evening pushes exactly two things: the **Aufstellen call** — once per act, to its group,
+A live evening pushes three things: **Jetzt live** — once, at *Live starten*, to everyone who
+sees the event, on its own topic *Live* (on by default, switchable; a Probelauf's only to whoever
+started it) (ruled 2026-12-11) —, the **Aufstellen call** — once per act, to its group,
 when the act before it goes on stage (the first act's at *Live starten*), or when a move on the
 night makes it the next act while one is on stage (built 2026-12-10, RFC 0018 phase 3) — and **Reihenfolge
 geändert**, to every group whose act's number changed, the group of a removed act included
 (ruled 2026-12-09). Every push waits ten seconds before it goes out, and goes out only if it is
 still true then, so the Regie can take back a slip (*Zurück*, a move undone) without anyone
-being buzzed; screens follow at once. The Regie sees every push still waiting, with its seconds
+being buzzed (*Zurück* at *Als Erstes* within the wait stops *Jetzt live* too); screens follow at once. The Regie sees every call and order change still waiting, with its seconds
 left (*Wartende Benachrichtigungen*). An act's call goes out at most once a night: *Weiter*
 again after *Zurück* sends nothing new, *Zurück* sends nothing, and there is no calling a group
-again by hand (ruled 2026-12-09). Both pushes are one topic, *Auftritte*, which members of a group
+again by hand (ruled 2026-12-09). The two performer pushes are one topic, *Auftritte*, which members of a group
 with an act hear, on by default and switched off like any other topic; a Probelauf's pushes
 come through it too (ruled 2026-12-09). Nothing is timed: no clock times, durations, meeting points,
 readiness or changing calls. A live evening has no breaks: like its running order, it knows no
 *Pause* and no interruption — an act stays on stage until the next *Weiter* (ruled 2026-12-09).
 Every member who sees the event sees its live evening on one screen, her own acts marked; only
-performers get calls. While live, Start leads to it for everyone. An event *in Vorbereitung* is seen
+performers get calls. While live, a **live bar** floats above the app's nav bar on every screen
+(*Jetzt*, *Als Nächstes*; red with *Aufstellen* when one's own act is next); tapping it opens the
+whole order in a drawer over the screen — there is no live screen of its own, and Start shows no
+live tile while live (ruled 2026-12-11). An event *in Vorbereitung* is seen
 by no member, so it can only run as a Probelauf (ruled 2026-12-09). The live evening is the order
 only: nothing from a dance's training material — no spot, no Aufstellung, no free spots (ruled
 2026-12-09). Guests follow it at the **live link**: one fixed website address that shows the
@@ -1418,7 +1423,7 @@ else to the list of events (2026-12-10). At most one evening is live at a time: 
 starten* is refused while another evening is live, naming it; a Probelauf does not count (ruled
 2026-12-09).
 _UI copy_: Live-Regie; Regie; *Live-Regie führen*; *Live starten*; *Live beenden*; *Probelauf*; *Weiter*;
-*Zurück*; *Als Erstes*; *Ende des Abends*; *Aufstellen*; *Reihenfolge geändert*; *Wartende Benachrichtigungen*; *Auftritte* (push topic); *QR-Code drucken*
+*Zurück*; *Als Erstes*; *Ende des Abends*; *Aufstellen*; *Reihenfolge geändert*; *Wartende Benachrichtigungen*; *Auftritte* (push topic); *Jetzt live*; *Live* (push topic); *QR-Code drucken*
 _Avoid_: direction (alone — too broad), show control, moderation; *Regisseur* or one fixed
 operator device (several devices run the Regie together); *Ich bin da*, *Bereit*, *Umziehen*,
 *Treffpunkt*, stage times, *Pause*, *Unterbrochen*; a Präsident's own view — the Präsident uses

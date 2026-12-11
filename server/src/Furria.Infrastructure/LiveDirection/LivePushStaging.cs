@@ -31,6 +31,16 @@ public sealed class LivePushStaging
         foreach (var change in stage.NumberChanges.Where(c => actsWithGroup.Contains(c.ActId)))
             StageOrderChange(stage.LiveEveningId, change, pending, dueAt);
 
+        if (stage.AnnouncesStart && !pending.Any(push => push.Kind == LivePushKind.Started))
+            _dbContext.OutboxLivePushes.Add(
+                new OutboxLivePush
+                {
+                    LiveEveningId = stage.LiveEveningId,
+                    Kind = LivePushKind.Started,
+                    DueAt = dueAt,
+                }
+            );
+
         await _dbContext.SaveChangesAsync(ct);
     }
 

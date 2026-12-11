@@ -32,7 +32,7 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_OfferOnlyTheCalendarTopics_When_ThePersonOnlyBelongsToAGroup()
+    public async Task Should_OfferOnlyTheCalendarAndLiveTopics_When_ThePersonOnlyBelongsToAGroup()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await BuildAsync(ct);
@@ -40,7 +40,7 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
         var topics = await TopicsOfAsync(ctx, GroupOnly, ct);
 
         Assert.Equal(
-            [PushTopic.Invitations, PushTopic.Changes, PushTopic.Reminders],
+            [PushTopic.Invitations, PushTopic.Changes, PushTopic.Reminders, PushTopic.LiveEvenings],
             [.. topics.Select(setting => setting.Topic)]
         );
     }
@@ -88,18 +88,21 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_OfferAuftritte_When_TheAccountRunsTheLiveDirection()
+    public async Task Should_OfferAuftritteAndLive_When_TheAccountRunsTheLiveDirection()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
 
         var topics = await TopicsOfAsync(ctx, Regie, ct);
 
-        Assert.Equal([PushTopic.Appearances], [.. topics.Select(setting => setting.Topic)]);
+        Assert.Equal(
+            [PushTopic.Appearances, PushTopic.LiveEvenings],
+            [.. topics.Select(setting => setting.Topic)]
+        );
     }
 
     [Fact]
-    public async Task Should_KeepAuftritteOutOfTheListReleasedBuildsRead_When_ItIsOffered()
+    public async Task Should_KeepAuftritteAndLiveOutOfTheListReleasedBuildsRead_When_TheyAreOffered()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
@@ -109,7 +112,7 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
 
         Assert.Empty(result.Topics);
         Assert.Equal(
-            [PushTopic.Appearances],
+            [PushTopic.Appearances, PushTopic.LiveEvenings],
             [.. result.NewerTopics.Select(setting => setting.Topic)]
         );
     }

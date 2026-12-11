@@ -15,16 +15,19 @@ namespace Furria.Infrastructure.LiveDirection;
 public sealed class LivePushRelease
 {
     private readonly AppDbContext _dbContext;
+    private readonly CalendarPushRecipients _recipients;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<LivePushRelease> _logger;
 
     public LivePushRelease(
         AppDbContext dbContext,
+        CalendarPushRecipients recipients,
         TimeProvider timeProvider,
         ILogger<LivePushRelease> logger
     )
     {
         _dbContext = dbContext;
+        _recipients = recipients;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -85,15 +88,18 @@ public sealed class LivePushRelease
     [Pure]
     private static bool IsStillTrue(OutboxLivePush push, LivePushFacts facts) =>
         facts.IsLive
-        && (
-            push.Kind == LivePushKind.Call
-                ? !facts.IsCalled && LivePushes.CalledActOf(facts.State, facts.Order) == push.ActId
-                : LivePushes.IsOrderChangeTrue(
+        && push.Kind switch
+        {
+            LivePushKind.Started => true,
+            LivePushKind.Call => !facts.IsCalled
+                && LivePushes.CalledActOf(facts.State, facts.Order) == push.ActId,
+            _ => push.ActId is { } actId
+                && LivePushes.IsOrderChangeTrue(
                     facts.State,
                     facts.Order,
-                    new LiveNumberChange(push.ActId, push.NumberBefore)
-                )
-        );
+                    new LiveNumberChange(actId, push.NumberBefore)
+                ),
+        };
 
     private Task<long?> DueIdAsync(DateTimeOffset now, CancellationToken ct) =>
         _dbContext
@@ -155,41 +161,14 @@ public sealed class LivePushRelease
         CancellationToken ct
     )
     {
-        if (push.Kind == LivePushKind.Call)
-            _dbContext.LiveCalls.Add(
-                new LiveCall
-                {
-                    LiveEveningId = push.LiveEveningId,
-                    ActId = push.ActId,
-                    CalledAt = now,
-                }
-            );
-
-        var act = await _dbContext
-            .Acts.AsNoTracking()
-            .Where(act => act.Id == push.ActId)
-            .Select(act => new
-            {
-                act.Name,
-                act.GroupId,
-                EventTitle = _dbContext
-                    .CalendarEntries.Where(entry => entry.Id == evening.CalendarEntryId)
-                    .Select(entry => entry.Title)
-                    .Single(),
-            })
+        var eventTitle = await _dbContext
+            .CalendarEntries.AsNoTracking()
+            .Where(entry => entry.Id == evening.CalendarEntryId)
+            .Select(entry => entry.Title)
             .SingleAsync(ct);
-        var notice = new LivePushNotice
-        {
-            LiveEveningId = evening.Id,
-            EventId = evening.CalendarEntryId,
-            IsTrial = evening.IsTrial,
-            Kind = push.Kind,
-            ActId = push.ActId,
-            ActName = act.Name,
-            EventTitle = act.EventTitle,
-            NumberNow = LivePushes.NumberOf(order, push.ActId),
-        };
-        var recipients = await RecipientsAsync(evening, act.GroupId, ct);
+        var (notice, recipients) = push.ActId is { } actId
+            ? await ActPushAsync(push, actId, evening, order, eventTitle, now, ct)
+            : (StartNoticeOf(evening, eventTitle), await StartRecipientsAsync(evening, ct));
 
         _dbContext.OutboxPushes.AddRange(
             recipients.Select(accountId => LivePushMessages.For(notice, accountId, now))
@@ -203,14 +182,83 @@ public sealed class LivePushRelease
         );
     }
 
-    private Task<List<int>> RecipientsAsync(LiveEvening evening, int? groupId, CancellationToken ct)
+    [Pure]
+    private static LivePushNotice StartNoticeOf(LiveEvening evening, string eventTitle) =>
+        new()
+        {
+            LiveEveningId = evening.Id,
+            EventId = evening.CalendarEntryId,
+            IsTrial = evening.IsTrial,
+            Kind = LivePushKind.Started,
+            ActId = null,
+            ActName = null,
+            EventTitle = eventTitle,
+            NumberNow = null,
+        };
+
+    private async Task<(LivePushNotice Notice, IReadOnlyList<int> Recipients)> ActPushAsync(
+        OutboxLivePush push,
+        int actId,
+        LiveEvening evening,
+        IReadOnlyList<int> order,
+        string eventTitle,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        if (push.Kind == LivePushKind.Call)
+            _dbContext.LiveCalls.Add(
+                new LiveCall
+                {
+                    LiveEveningId = push.LiveEveningId,
+                    ActId = actId,
+                    CalledAt = now,
+                }
+            );
+
+        var act = await _dbContext
+            .Acts.AsNoTracking()
+            .Where(act => act.Id == actId)
+            .Select(act => new { act.Name, act.GroupId })
+            .SingleAsync(ct);
+        var notice = new LivePushNotice
+        {
+            LiveEveningId = evening.Id,
+            EventId = evening.CalendarEntryId,
+            IsTrial = evening.IsTrial,
+            Kind = push.Kind,
+            ActId = actId,
+            ActName = act.Name,
+            EventTitle = eventTitle,
+            NumberNow = LivePushes.NumberOf(order, actId),
+        };
+
+        return (notice, await ActRecipientsAsync(evening, act.GroupId, ct));
+    }
+
+    private async Task<IReadOnlyList<int>> StartRecipientsAsync(
+        LiveEvening evening,
+        CancellationToken ct
+    ) =>
+        evening.IsTrial
+            ? await StarterAsync(evening.StartedByAccountId, PushTopic.LiveEvenings, ct)
+            : await _recipients.SeersAsync(
+                evening.CalendarEntryId,
+                PushTopic.LiveEvenings,
+                ClubClock.Today(_timeProvider),
+                ct
+            );
+
+    private async Task<IReadOnlyList<int>> ActRecipientsAsync(
+        LiveEvening evening,
+        int? groupId,
+        CancellationToken ct
+    )
     {
         if (evening.IsTrial)
-            return StarterAsync(evening.StartedByAccountId, ct);
+            return await StarterAsync(evening.StartedByAccountId, PushTopic.Appearances, ct);
 
-        return groupId is { } performingGroupId
-            ? MembersAsync(performingGroupId, ct)
-            : Task.FromResult(new List<int>());
+        return groupId is { } performingGroupId ? await MembersAsync(performingGroupId, ct) : [];
     }
 
     private Task<List<int>> MembersAsync(int groupId, CancellationToken ct)
@@ -229,9 +277,13 @@ public sealed class LivePushRelease
             .ToListAsync(ct);
     }
 
-    private Task<List<int>> StarterAsync(int? starterAccountId, CancellationToken ct) =>
+    private Task<List<int>> StarterAsync(
+        int? starterAccountId,
+        PushTopic topic,
+        CancellationToken ct
+    ) =>
         _dbContext
-            .PushableLogins(PushTopic.Appearances)
+            .PushableLogins(topic)
             .Where(account => account.Id == starterAccountId)
             .Select(account => account.Id)
             .ToListAsync(ct);

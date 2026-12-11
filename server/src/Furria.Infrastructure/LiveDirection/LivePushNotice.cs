@@ -12,9 +12,9 @@ internal sealed record LivePushNotice
 
     public required LivePushKind Kind { get; init; }
 
-    public required int ActId { get; init; }
+    public required int? ActId { get; init; }
 
-    public required string ActName { get; init; }
+    public required string? ActName { get; init; }
 
     public required string EventTitle { get; init; }
 

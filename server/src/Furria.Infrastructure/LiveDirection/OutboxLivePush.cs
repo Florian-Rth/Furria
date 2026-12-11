@@ -11,7 +11,7 @@ public sealed class OutboxLivePush
 
     public LivePushKind Kind { get; set; }
 
-    public int ActId { get; set; }
+    public int? ActId { get; set; }
 
     public int? NumberBefore { get; set; }
 

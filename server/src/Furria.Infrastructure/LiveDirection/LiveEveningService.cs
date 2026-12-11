@@ -299,6 +299,7 @@ public sealed class LiveEveningService
                 LiveEveningId = started.Id,
                 CalledActId = LivePushes.CalledActOf(LiveState.Started, order),
                 NumberChanges = [],
+                AnnouncesStart = true,
             },
             ct
         );
@@ -499,12 +500,13 @@ public sealed class LiveEveningService
         await _dbContext
             .OutboxLivePushes.AsNoTracking()
             .Where(push => push.LiveEveningId == liveEveningId)
+            .Where(push => push.Kind != LivePushKind.Started)
             .OrderBy(push => push.DueAt)
             .ThenBy(push => push.Id)
             .Select(push => new LiveWaitingPushDetails
             {
                 Kind = push.Kind,
-                ActId = push.ActId,
+                ActId = push.ActId!.Value,
                 ActName = push.Act!.Name,
                 GroupName = push.Act.Group == null ? null : push.Act.Group.Name,
                 DueAt = push.DueAt,

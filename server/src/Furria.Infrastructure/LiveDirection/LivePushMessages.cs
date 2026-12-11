@@ -8,6 +8,7 @@ namespace Furria.Infrastructure.LiveDirection;
 internal static class LivePushMessages
 {
     private const string TrialPrefix = "Probelauf · ";
+    private const string StartedBody = "Den Ablauf kannst du live in der App verfolgen.";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
@@ -20,21 +21,23 @@ internal static class LivePushMessages
             AccountId = accountId,
             Title = Truncated(TitleOf(notice), OutboxPush.TitleLength),
             Body = Truncated(BodyOf(notice), OutboxPush.BodyLength),
-            Url = string.Create(CultureInfo.InvariantCulture, $"/calendar/{notice.EventId}/live"),
-            Tag = string.Create(
+            Url = string.Create(
                 CultureInfo.InvariantCulture,
-                $"live-{notice.LiveEveningId}-{TagKindOf(notice.Kind)}-{notice.ActId}"
+                $"/calendar/{notice.EventId}?sheet=live"
             ),
+            Tag = TagOf(notice),
             ExpiresAt = now + TimeToLive,
         };
 
     [Pure]
     private static string TitleOf(LivePushNotice notice)
     {
-        var title =
-            notice.Kind == LivePushKind.Call
-                ? $"Aufstellen: {notice.ActName}"
-                : "Reihenfolge geändert";
+        var title = notice.Kind switch
+        {
+            LivePushKind.Call => $"Aufstellen: {notice.ActName}",
+            LivePushKind.Started => $"Jetzt live: {notice.EventTitle}",
+            _ => "Reihenfolge geändert",
+        };
 
         return notice.IsTrial ? TrialPrefix + title : title;
     }
@@ -43,6 +46,7 @@ internal static class LivePushMessages
     private static string BodyOf(LivePushNotice notice) =>
         notice switch
         {
+            { Kind: LivePushKind.Started } => StartedBody,
             { Kind: LivePushKind.Call } => $"Als Nächstes auf der Bühne – {notice.EventTitle}",
             { NumberNow: { } number } => string.Create(
                 German,
@@ -50,6 +54,15 @@ internal static class LivePushMessages
             ),
             _ => $"{notice.ActName} ist nicht mehr im Ablauf – {notice.EventTitle}",
         };
+
+    [Pure]
+    private static string TagOf(LivePushNotice notice) =>
+        notice.Kind == LivePushKind.Started
+            ? string.Create(CultureInfo.InvariantCulture, $"live-{notice.LiveEveningId}-start")
+            : string.Create(
+                CultureInfo.InvariantCulture,
+                $"live-{notice.LiveEveningId}-{TagKindOf(notice.Kind)}-{notice.ActId}"
+            );
 
     [Pure]
     private static string TagKindOf(LivePushKind kind) =>

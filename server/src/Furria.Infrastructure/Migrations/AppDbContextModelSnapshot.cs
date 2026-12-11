@@ -6056,7 +6056,7 @@ namespace Furria.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<int>("ActId")
+                    b.Property<int?>("ActId")
                         .HasColumnType("integer")
                         .HasColumnName("act_id");
 
@@ -6091,9 +6091,13 @@ namespace Furria.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_outbox_live_push_live_evening_id_kind_act_id");
 
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("LiveEveningId", "Kind", "ActId"), false);
+
                     b.ToTable("outbox_live_push", null, t =>
                         {
-                            t.HasCheckConstraint("ck_outbox_live_push_kind", "kind IN ('Call', 'OrderChanged')");
+                            t.HasCheckConstraint("ck_outbox_live_push_act", "(kind = 'Started') = (act_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_outbox_live_push_kind", "kind IN ('Call', 'OrderChanged', 'Started')");
 
                             t.HasCheckConstraint("ck_outbox_live_push_number_before", "(number_before IS NULL OR number_before >= 1) AND (kind = 'OrderChanged' OR number_before IS NULL)");
                         });
@@ -9062,7 +9066,6 @@ namespace Furria.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ActId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_outbox_live_push_act_act_id");
 
                     b.HasOne("Furria.Core.LiveDirection.LiveEvening", "LiveEvening")

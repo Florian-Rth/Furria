@@ -59,10 +59,10 @@ Today (audit 2026-12-09):
 | Probelauf | everything runs; only holders see it; its pushes go to its starter alone, every call as if in every group, titled *Probelauf*; moves act on a throwaway copy; an event members don't see can only run as one |
 | On the night | moves, take-outs and adds change the **real** running order (Ablauf, live link, phones); only acts not yet on stage; a dropped act is taken out, no *fällt aus*; adds pick existing acts (group act or *Ablaufpunkt*), never create; a planner's edit while live changes the same order |
 | Findings | while moving the Regie sees the planners' *Konflikt* / *Hinweis*, never blocking; no wishes, rules, *Vorschlag*; nobody else sees findings |
-| Pushes | exactly two: *Aufstellen* (once per act, to its group, when the act before goes on stage; act 1's at start; an *Ablaufpunkt* calls nobody) and *Reihenfolge geändert* (every group whose act number changed, a removed act's group included); every push waits 10 s and goes only if still true; *Zurück* sends nothing; no calling again by hand |
+| Pushes | *Jetzt live* (amended 2026-12-11: once at *Live starten*, to everyone who sees the event, topic *Live*; Probelauf → its starter) plus the two performer pushes: *Aufstellen* (once per act, to its group, when the act before goes on stage; act 1's at start; an *Ablaufpunkt* calls nobody) and *Reihenfolge geändert* (every group whose act number changed, a removed act's group included); every push waits 10 s and goes only if still true; *Zurück* sends nothing; no calling again by hand |
 | Push topic | one new topic *Auftritte*, heard by members of a group with an act; on by default; switchable |
 | Nothing timed | no clock times, durations, meeting points, readiness, changing calls, breaks (*Pause*, *Unterbrochen*) |
-| Members | every member who sees the event sees one live view, own acts marked; Start leads there while live; order only — nothing from the training material |
+| Members | every member who sees the event sees one live view, own acts marked; a live bar above the nav bar on every screen opens it as a drawer (amended 2026-12-11); order only — nothing from the training material |
 | Guests | follow at the live link (*Jetzt*, *Als Nächstes*, the rest ticked); no other website page goes live, the event page stays as it is (2026-12-10); no login, no *Merken*; a running Probelauf shows there marked as one while no real evening is live (2026-12-11); an evening the website never shows (a *Generalprobe*, RFC 0017) is for members and monitors only |
 | Live link | one permanent website address; shows the evening live now, else today's evening (nothing on stage yet / all done), else leads to the next event's page, else the events list; QR printed once and reused |
 | Monitor | no account; shows a code, a Regie device pairs it to one evening (Probelauf included); ends with the evening or when removed; sees what guests see; *Bühne frei* on every *Weiter* |
@@ -383,6 +383,25 @@ Nächstes* (own acts marked, the tile on attention when hers is called), opening
 members and the Regie for holders; with nothing live holders see *LIVE-REGIE* with the next
 event to run. The *Auftritte* topic itself came with phase 3; phase 8 adds help (Start, live view,
 Profil › Themen). Browser check owed with phase 10.1.
+
+Amended 2026-12-11 (Florian): the live view is no screen any more. While an evening is live a
+**live bar** (`KkLiveBar`, the shell's new `live` slot) floats above the nav bar on every screen
+except fullscreen ones, screens with their own foot action and while the keyboard is up: *LIVE* (or
+*PROBELAUF*), the act on stage and *Als Nächstes*; red *Aufstellen: …* when the viewer's own act is
+next. Tapping it opens `?sheet=live` — the same `KkLiveFollow` order in a full-height sheet, with
+*Zur Regie* for holders. The *Deine Auftritte* panel (and its *Aufstellen* / *Danach für dich*
+states) is gone too: own acts are only marked in the order, the call lives in the bar.
+`/calendar/$calendarEntryId/live` is gone; pushes open
+`/calendar/{id}?sheet=live`, the calendar entry's *Live verfolgen* opens the sheet, and Start's
+tile is left only for holders with nothing live (*LIVE-REGIE*, next event to run).
+
+Amended 2026-12-11 (Florian): a third push, **Jetzt live** (`LivePushKind.Started`, no act —
+`outbox_live_push.act_id` nullable, migration `LiveStartPush`), staged at *Live starten* with the
+same 10 s wait and dropped if the evening is no longer live then. A real evening reaches every
+account whose person sees the event (`CalendarPushRecipients.SeersAsync`) on the new topic *Live*
+(`PushTopic.LiveEvenings`, heard by the calendar audience and Regie holders, served in
+`newerTopics`); a Probelauf only its starter, *Probelauf · *-prefixed. It opens
+`/calendar/{id}?sheet=live`; the Regie's waiting pushes leave it out.
 
 ### Phase 9 — The website
 Goal: guests and monitors follow without an account; no other website page changes.

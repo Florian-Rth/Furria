@@ -43,14 +43,14 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
             [(LivePushKind.Call, evening.GardetanzId)],
             started.WaitingPushes.Select(push => (push.Kind, push.ActId))
         );
-        Assert.Empty(PushesAt(_fixture, evening.AnnaDevice));
+        Assert.Empty(ActPushesAt(evening.AnnaDevice));
 
         await _fixture.LivePushesReleasedAsync(ct);
 
-        var push = Assert.Single(PushesAt(_fixture, evening.AnnaDevice));
+        var push = Assert.Single(ActPushesAt(evening.AnnaDevice));
         Assert.Equal("Aufstellen: Gardetanz", TitleOf(push));
-        Assert.Equal($"/calendar/{evening.GalaId}/live", UrlOf(push));
-        Assert.Empty(PushesAt(_fixture, evening.ClaraDevice));
+        Assert.Equal($"/calendar/{evening.GalaId}?sheet=live", UrlOf(push));
+        Assert.Empty(ActPushesAt(evening.ClaraDevice));
     }
 
     [Fact]
@@ -64,16 +64,13 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         var advanced = await AdvancedAsync(evening.Regie, started);
         await _fixture.LivePushesReleasedAsync(ct);
 
-        Assert.Single(PushesAt(_fixture, evening.AnnaDevice));
-        Assert.Empty(PushesAt(_fixture, evening.ClaraDevice));
+        Assert.Single(ActPushesAt(evening.AnnaDevice));
+        Assert.Empty(ActPushesAt(evening.ClaraDevice));
 
         await AdvancedAsync(evening.Regie, advanced);
         await _fixture.LivePushesReleasedAsync(ct);
 
-        Assert.Equal(
-            ["Aufstellen: Büttenrede"],
-            PushesAt(_fixture, evening.ClaraDevice).Select(TitleOf)
-        );
+        Assert.Equal(["Aufstellen: Büttenrede"], ActPushesAt(evening.ClaraDevice).Select(TitleOf));
     }
 
     [Fact]
@@ -86,7 +83,7 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         await _fixture.LivePushesReleasedAsync(ct);
 
         Assert.Empty(started.WaitingPushes);
-        Assert.Empty(PushesAt(_fixture, evening.AnnaDevice));
+        Assert.Empty(ActPushesAt(evening.AnnaDevice));
     }
 
     [Fact]
@@ -101,7 +98,7 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         await BackAsync(evening.Regie, advanced);
         await _fixture.LivePushesReleasedAsync(ct);
 
-        Assert.Empty(PushesAt(_fixture, evening.AnnaDevice));
+        Assert.Empty(ActPushesAt(evening.AnnaDevice));
     }
 
     [Fact]
@@ -118,7 +115,7 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         await _fixture.LivePushesReleasedAsync(ct);
 
         Assert.Empty(again.WaitingPushes);
-        Assert.Single(PushesAt(_fixture, evening.AnnaDevice));
+        Assert.Single(ActPushesAt(evening.AnnaDevice));
     }
 
     [Fact]
@@ -134,17 +131,14 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         await ReplaceUpcomingAsync(evening.Regie, onStage, evening.RedeId, evening.GardetanzId);
         await _fixture.LivePushesReleasedAsync(ct);
 
-        Assert.Equal(
-            ["Reihenfolge geändert"],
-            PushesAt(_fixture, evening.AnnaDevice).Select(TitleOf)
-        );
+        Assert.Equal(["Reihenfolge geändert"], ActPushesAt(evening.AnnaDevice).Select(TitleOf));
         Assert.Equal(
             ["Gardetanz ist jetzt an 3. Stelle – 1. Prunksitzung"],
-            PushesAt(_fixture, evening.AnnaDevice).Select(BodyOf)
+            ActPushesAt(evening.AnnaDevice).Select(BodyOf)
         );
         Assert.Equal(
             ["Aufstellen: Büttenrede", "Reihenfolge geändert"],
-            PushesAt(_fixture, evening.ClaraDevice).Select(TitleOf).Order()
+            ActPushesAt(evening.ClaraDevice).Select(TitleOf).Order()
         );
     }
 
@@ -174,8 +168,8 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         );
         await _fixture.LivePushesReleasedAsync(ct);
 
-        Assert.Empty(PushesAt(_fixture, evening.AnnaDevice));
-        Assert.Empty(PushesAt(_fixture, evening.ClaraDevice));
+        Assert.Empty(ActPushesAt(evening.AnnaDevice));
+        Assert.Empty(ActPushesAt(evening.ClaraDevice));
     }
 
     [Fact]
@@ -193,11 +187,11 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(
             ["Büttenrede ist nicht mehr im Ablauf – 1. Prunksitzung"],
-            PushesAt(_fixture, evening.ClaraDevice).Select(BodyOf)
+            ActPushesAt(evening.ClaraDevice).Select(BodyOf)
         );
         Assert.Equal(
             ["Aufstellen: Gardetanz", "Reihenfolge geändert"],
-            PushesAt(_fixture, evening.AnnaDevice).Select(TitleOf).Order()
+            ActPushesAt(evening.AnnaDevice).Select(TitleOf).Order()
         );
     }
 
@@ -228,7 +222,7 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         await StartAsync(evening.Regie, evening.GalaId);
         await _fixture.LivePushesReleasedAsync(ct);
 
-        Assert.Empty(PushesAt(_fixture, evening.AnnaDevice));
+        Assert.Empty(ActPushesAt(evening.AnnaDevice));
     }
 
     [Fact]
@@ -251,10 +245,10 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(
             ["Probelauf · Aufstellen: Büttenrede", "Probelauf · Aufstellen: Gardetanz"],
-            PushesAt(_fixture, regieDevice).Select(TitleOf)
+            ActPushesAt(regieDevice).Select(TitleOf)
         );
-        Assert.Empty(PushesAt(_fixture, evening.AnnaDevice));
-        Assert.Empty(PushesAt(_fixture, evening.ClaraDevice));
+        Assert.Empty(ActPushesAt(evening.AnnaDevice));
+        Assert.Empty(ActPushesAt(evening.ClaraDevice));
     }
 
     [Fact]
@@ -279,7 +273,7 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(
             ["Gardetanz ist jetzt an 3. Stelle – 1. Prunksitzung"],
-            PushesAt(_fixture, evening.AnnaDevice).Select(BodyOf)
+            ActPushesAt(evening.AnnaDevice).Select(BodyOf)
         );
     }
 
@@ -302,11 +296,11 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(
             ["Gardetanz ist nicht mehr im Ablauf – 1. Prunksitzung"],
-            PushesAt(_fixture, evening.AnnaDevice).Select(BodyOf)
+            ActPushesAt(evening.AnnaDevice).Select(BodyOf)
         );
         Assert.Equal(
             ["Aufstellen: Büttenrede", "Reihenfolge geändert"],
-            PushesAt(_fixture, evening.ClaraDevice).Select(TitleOf).Order()
+            ActPushesAt(evening.ClaraDevice).Select(TitleOf).Order()
         );
     }
 
@@ -344,9 +338,97 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
 
         Assert.DoesNotContain(
             "Reihenfolge geändert",
-            PushesAt(_fixture, evening.AnnaDevice).Select(TitleOf)
+            ActPushesAt(evening.AnnaDevice).Select(TitleOf)
         );
     }
+
+    [Fact]
+    public async Task Should_TellEveryoneWhoSeesTheEvening_When_ItGoesLive()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var evening = await EveningAsync(ct);
+
+        await StartAsync(evening.Regie, evening.GalaId);
+        await _fixture.PushesDrainedAsync(ct);
+
+        Assert.Empty(StartPushesAt(evening.MiaDevice));
+
+        await _fixture.LivePushesReleasedAsync(ct);
+
+        var push = Assert.Single(StartPushesAt(evening.MiaDevice));
+        Assert.Equal("Jetzt live: 1. Prunksitzung", TitleOf(push));
+        Assert.Equal($"/calendar/{evening.GalaId}?sheet=live", UrlOf(push));
+        Assert.Single(StartPushesAt(evening.AnnaDevice));
+    }
+
+    [Fact]
+    public async Task Should_TellNobodyTheEveningIsLive_When_ZurueckTakesTheStartBackWithinTheWait()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var evening = await EveningAsync(ct);
+        var started = await StartedAsync(evening.Regie, evening.GalaId);
+
+        await BackAsync(evening.Regie, started);
+        await _fixture.LivePushesReleasedAsync(ct);
+
+        Assert.Empty(StartPushesAt(evening.MiaDevice));
+    }
+
+    [Fact]
+    public async Task Should_SkipTheMember_When_SheMutedLive()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var evening = await EveningAsync(ct);
+        await MutedAsync(evening.Ctx, Mia, PushTopic.LiveEvenings, ct);
+
+        await StartAsync(evening.Regie, evening.GalaId);
+        await _fixture.LivePushesReleasedAsync(ct);
+
+        Assert.Empty(StartPushesAt(evening.MiaDevice));
+        Assert.Single(StartPushesAt(evening.AnnaDevice));
+    }
+
+    [Fact]
+    public async Task Should_TellOnlyItsStarterTheEveningIsLive_When_TheEveningIsAProbelauf()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var evening = await EveningAsync(ct);
+        var regieDevice = await SubscribedDeviceAsync(
+            evening.Ctx,
+            Regie,
+            $"rita-{Guid.NewGuid():N}",
+            ct
+        );
+
+        await StartAsync(evening.Regie, evening.GalaId, trial: true);
+        await _fixture.LivePushesReleasedAsync(ct);
+
+        Assert.Equal(
+            ["Probelauf · Jetzt live: 1. Prunksitzung"],
+            StartPushesAt(regieDevice).Select(TitleOf)
+        );
+        Assert.Empty(StartPushesAt(evening.MiaDevice));
+    }
+
+    [Fact]
+    public async Task Should_ShowOnlyCallsAsWaiting_When_TheEveningGoesLive()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var evening = await EveningAsync(ct);
+
+        var (_, started) = await StartAsync(evening.Regie, evening.GalaId);
+
+        Assert.All(started.WaitingPushes, push => Assert.Equal(LivePushKind.Call, push.Kind));
+    }
+
+    private IReadOnlyList<JsonElement> ActPushesAt(string device) =>
+        [.. PushesAt(_fixture, device).Where(push => !IsStartPush(push))];
+
+    private IReadOnlyList<JsonElement> StartPushesAt(string device) =>
+        [.. PushesAt(_fixture, device).Where(IsStartPush)];
+
+    private static bool IsStartPush(JsonElement push) =>
+        (push.GetProperty("tag").GetString() ?? "").EndsWith("-start", StringComparison.Ordinal);
 
     private static string TitleOf(JsonElement push) => push.GetProperty("title").GetString() ?? "";
 
@@ -356,11 +438,11 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
     {
         IReadOnlyList<string> acts = names.Length == 0 ? [Gardetanz, "Finale"] : names;
         var ctx = await _fixture.BuildAsync(
-            RegieWithGala(_fixture.Today)
+            RegieWithFollowers(_fixture.Today)
                 + (
                     builder =>
                         builder
-                            .Identity(identity => identity.AddAccount(Anna).AddAccount(Clara))
+                            .Identity(identity => identity.AddAccount(Clara))
                             .Groups(groups =>
                                 groups
                                     .AddGroup(Redner, "Redner")
@@ -407,6 +489,7 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
             ActNames = acts,
             AnnaDevice = await SubscribedDeviceAsync(ctx, Anna, $"anna-{Guid.NewGuid():N}", ct),
             ClaraDevice = await SubscribedDeviceAsync(ctx, Clara, $"clara-{Guid.NewGuid():N}", ct),
+            MiaDevice = await SubscribedDeviceAsync(ctx, Mia, $"mia-{Guid.NewGuid():N}", ct),
         };
     }
 
@@ -427,6 +510,8 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
         public required string AnnaDevice { get; init; }
 
         public required string ClaraDevice { get; init; }
+
+        public required string MiaDevice { get; init; }
 
         public int GardetanzId => IdOf(Gardetanz);
 

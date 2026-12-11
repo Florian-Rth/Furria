@@ -10,4 +10,5 @@ public enum PushTopic
     BeerStock = 6,
     Intakes = 7,
     Appearances = 8,
+    LiveEvenings = 9,
 }
