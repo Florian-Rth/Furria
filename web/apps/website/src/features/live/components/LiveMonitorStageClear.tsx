@@ -54,7 +54,7 @@ export const LiveMonitorStageClear: FC<LiveMonitorStageClearProps> = ({ evening,
             {number}
           </Typography>
           <Typography
-            variant="poster"
+            variant="display"
             component="p"
             sx={{ flex: 1, minWidth: 0, textTransform: 'uppercase', overflowWrap: 'anywhere' }}
           >
@@ -63,7 +63,7 @@ export const LiveMonitorStageClear: FC<LiveMonitorStageClearProps> = ({ evening,
         </Stack>
         <LiveMonitorStageLine />
         <Typography
-          variant="display"
+          variant="h1"
           component="p"
           sx={{ ...MONITOR_TEXT_PAINT, fontWeight: 700, color: 'text.secondary', pl: 20.5, pr: 6 }}
         >
@@ -83,7 +83,7 @@ export const LiveMonitorStageClear: FC<LiveMonitorStageClearProps> = ({ evening,
         </Box>
         <Stack direction="row" sx={{ alignItems: 'center', gap: 4, px: 6, py: 4 }}>
           <Typography
-            variant="h1"
+            variant="h2"
             component="p"
             noWrap
             sx={{ ...FOLLOWING_PAINT, flex: 1, minWidth: 0 }}

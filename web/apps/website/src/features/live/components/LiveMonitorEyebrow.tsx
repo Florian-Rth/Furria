@@ -6,7 +6,7 @@ import type { FC, PropsWithChildren } from 'react';
 type LiveMonitorEyebrowTone = 'call' | 'ink' | 'muted';
 type LiveMonitorEyebrowSize = 'large' | 'small';
 
-const SIZE_VARIANTS = { large: 'h2', small: 'subtitle1' } as const;
+const SIZE_VARIANTS = { large: 'h3', small: 'subtitle2' } as const;
 
 const TONE_PAINTS = {
   call: { color: 'primary.main' },

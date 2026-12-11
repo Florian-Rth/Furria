@@ -22,7 +22,7 @@ export const LiveMonitorRow: FC<LiveMonitorRowProps> = ({ act, trailing }) => {
       sx={{
         alignItems: 'center',
         gap: 3,
-        py: 2,
+        py: 1.5,
         px: 4,
         borderBottom: 1,
         borderColor: 'divider',
@@ -31,7 +31,7 @@ export const LiveMonitorRow: FC<LiveMonitorRowProps> = ({ act, trailing }) => {
     >
       <LiveMonitorMark done={done} />
       <Typography
-        variant="h1"
+        variant="h2"
         component="span"
         sx={{ minWidth: (theme) => theme.spacing(6), textAlign: 'right', color: 'text.disabled' }}
       >
@@ -39,7 +39,7 @@ export const LiveMonitorRow: FC<LiveMonitorRowProps> = ({ act, trailing }) => {
       </Typography>
       <Stack sx={{ flex: 1, minWidth: 0 }}>
         <Typography
-          variant="h1"
+          variant="h2"
           component="p"
           noWrap
           sx={{ ...MONITOR_TEXT_PAINT, color: nameColor }}
@@ -47,7 +47,7 @@ export const LiveMonitorRow: FC<LiveMonitorRowProps> = ({ act, trailing }) => {
           {act.name}
         </Typography>
         <Typography
-          variant="h2"
+          variant="h4"
           component="p"
           noWrap
           sx={{ ...MONITOR_TEXT_PAINT, fontWeight: 700, color: 'text.secondary' }}

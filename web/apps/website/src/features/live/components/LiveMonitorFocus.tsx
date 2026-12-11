@@ -45,7 +45,7 @@ export const LiveMonitorFocus: FC<LiveMonitorFocusProps> = ({ focus }) => {
       data-live-monitor-focus
       sx={[{ gap: 1.5, pt: 3.5, pb: 3.5, px: 4, minWidth: 0 }, FOCUS_PAINT]}
     >
-      <LiveMonitorEyebrow tone="ink" sx={{ pl: 12, mb: 2.5 }}>
+      <LiveMonitorEyebrow tone="ink" sx={{ pl: 12, mb: 1.5 }}>
         {focus.eyebrow}
       </LiveMonitorEyebrow>
       <Stack direction="row" sx={{ alignItems: 'baseline', gap: 3, minWidth: 0 }}>
@@ -58,7 +58,7 @@ export const LiveMonitorFocus: FC<LiveMonitorFocusProps> = ({ focus }) => {
           {number}
         </Typography>
         <Typography
-          variant="poster"
+          variant="display"
           component="p"
           aria-live="polite"
           sx={{ flex: 1, minWidth: 0, textTransform: 'uppercase', overflowWrap: 'anywhere' }}
@@ -67,7 +67,7 @@ export const LiveMonitorFocus: FC<LiveMonitorFocusProps> = ({ focus }) => {
         </Typography>
       </Stack>
       <Typography
-        variant="h1"
+        variant="h2"
         component="p"
         sx={{ ...MONITOR_TEXT_PAINT, fontWeight: 700, color: 'text.secondary', pl: 12 }}
       >

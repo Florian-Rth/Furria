@@ -15,7 +15,7 @@ export const LiveMonitorConnecting: FC<LiveMonitorConnectingProps> = ({ connecte
     <LiveMonitorTop title={MONITOR_PAIRING_EYEBROW} detail={null} trailing={null} />
     <Stack role="status" sx={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <Typography
-        variant="display"
+        variant="h1"
         component="p"
         sx={{ ...MONITOR_TEXT_PAINT, fontWeight: 700, color: 'text.secondary' }}
       >
