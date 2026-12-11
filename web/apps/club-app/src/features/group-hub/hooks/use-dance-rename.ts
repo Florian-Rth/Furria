@@ -2,25 +2,28 @@ import { useKkSheetCommands } from '@furria/ui/sheet-store';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { draftOfAct, nameIssueOf } from '@/features/acts/act-editor';
+import { useActStudioQuery } from '@/features/acts/api';
 import type { ActUpdateInput } from '@/features/running-order/api';
-import type { CatalogueAct } from '@/features/running-order/schemas';
-import { NAME_SHEET_ID } from '../settings-copy';
+import { DANCES_SHEET_ID, RENAME_SHEET_ID } from '../hub-dances-copy';
+import type { GroupDance } from '../schemas';
 
-export interface SettingsName {
+export interface DanceRename {
   draft: string;
   canSave: boolean;
   busy: boolean;
-  start: () => void;
-  rename: (name: string) => void;
+  start: (dance: GroupDance) => void;
+  changeName: (name: string) => void;
   save: () => void;
 }
 
-export const useSettingsName = (
-  act: CatalogueAct | null,
+export const useDanceRename = (
   update: UseMutationResult<void, Error, ActUpdateInput>,
-): SettingsName => {
+): DanceRename => {
   const sheets = useKkSheetCommands();
+  const [target, setTarget] = useState<GroupDance | null>(null);
   const [draft, setDraft] = useState('');
+  const studio = useActStudioQuery(target?.actId ?? null);
+  const act = studio.isFetching ? null : (studio.data?.act ?? null);
   const trimmed = draft.trim();
   const valid = act !== null && trimmed !== act.name && nameIssueOf(draft) === null;
 
@@ -28,11 +31,12 @@ export const useSettingsName = (
     draft,
     canSave: valid && !update.isPending,
     busy: update.isPending,
-    start: () => {
-      setDraft(act?.name ?? '');
-      sheets.open(NAME_SHEET_ID);
+    start: (dance) => {
+      setTarget(dance);
+      setDraft(dance.name);
+      sheets.open(RENAME_SHEET_ID);
     },
-    rename: setDraft,
+    changeName: setDraft,
     save: () => {
       if (act === null || !valid) {
         return;
@@ -41,7 +45,7 @@ export const useSettingsName = (
         { actId: act.actId, form: { ...draftOfAct(act), name: trimmed } },
         {
           onSuccess: () => {
-            sheets.close();
+            sheets.open(DANCES_SHEET_ID);
           },
         },
       );

@@ -12,7 +12,9 @@ import { toHubPeople } from '../hub-people';
 import type { GroupHub } from '../schemas';
 import { HubCalendarEntriesPanel } from './HubCalendarEntriesPanel';
 import { HubDancesPanel } from './HubDancesPanel';
+import { HubDanceTools } from './HubDanceTools';
 import { HubDescriptionLead } from './HubDescriptionLead';
+import { HubMoreSheet } from './HubMoreSheet';
 import { HubPeoplePanel } from './HubPeoplePanel';
 import { HubUsualTrainingTimesPanel } from './HubUsualTrainingTimesPanel';
 
@@ -37,6 +39,13 @@ export const HubView: FC<HubViewProps> = ({ hub }) => {
     <HubDancesPanel hub={hub} canCreate={dancesAccess.creates} />
   ) : null;
 
+  const danceTools = dancesAccess.creates ? (
+    <>
+      <HubMoreSheet hub={hub} />
+      <HubDanceTools hub={hub} />
+    </>
+  ) : null;
+
   const calendarEntries = seesCalendarEntries ? (
     <HubCalendarEntriesPanel
       groupId={hub.groupId}
@@ -57,26 +66,29 @@ export const HubView: FC<HubViewProps> = ({ hub }) => {
     ) : null;
 
   return (
-    <KkPanelStack>
-      <HubDescriptionLead description={hub.description} />
-      {dances}
-      <HubUsualTrainingTimesPanel
-        groupId={hub.groupId}
-        tone={tone}
-        usualTimes={hub.usualTrainingTimes}
-        canManage={hub.viewerMayManage}
-      />
-      {calendarEntries}
-      <HubPeoplePanel
-        tone={tone}
-        people={people}
-        groupId={hub.groupId}
-        groupName={hub.name}
-        canManage={hub.viewerMayManage}
-        canStartIntake={canStartIntake}
-        highlightedKey={highlightedKey}
-      />
-      {history}
-    </KkPanelStack>
+    <>
+      <KkPanelStack>
+        <HubDescriptionLead description={hub.description} />
+        {dances}
+        <HubUsualTrainingTimesPanel
+          groupId={hub.groupId}
+          tone={tone}
+          usualTimes={hub.usualTrainingTimes}
+          canManage={hub.viewerMayManage}
+        />
+        {calendarEntries}
+        <HubPeoplePanel
+          tone={tone}
+          people={people}
+          groupId={hub.groupId}
+          groupName={hub.name}
+          canManage={hub.viewerMayManage}
+          canStartIntake={canStartIntake}
+          highlightedKey={highlightedKey}
+        />
+        {history}
+      </KkPanelStack>
+      {danceTools}
+    </>
   );
 };

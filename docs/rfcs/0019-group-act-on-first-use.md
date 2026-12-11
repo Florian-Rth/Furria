@@ -1,7 +1,7 @@
 ---
 rfc: 0019
 title: A group's act is made on first use
-status: in progress
+status: done
 github_issue: 121
 branch: feat/rfc-121-group-act-on-first-use
 created: 2026-12-11
@@ -108,11 +108,11 @@ Goal: planners plan an evening without creating acts first.
 
 ### Phase 3 — Club app: the group's one Übungsraum
 Goal: groups never see "act" unless they have two.
-- [ ] Empty Übungsraum start creates the act with the group's name and opens the editor; name + spots sheets dropped from the first dance
-- [ ] Single current dance → one room without dance name
-- [ ] *Mehr → Tänze* sheet: acts list, rename, archive, *Weiteren Tanz anlegen*
-- [ ] Rename removed from Übungsraum *Einstellungen* and editor
-- [ ] Hub help follows; browser check (empty group, one dance, two dances)
+- [x] Empty Übungsraum start creates the act with the group's name and opens the editor; name + spots sheets dropped from the first dance
+- [x] Single current dance → one room without dance name
+- [x] *Mehr → Tänze* sheet: acts list, rename, archive, *Weiteren Tanz anlegen*
+- [x] Rename removed from Übungsraum *Einstellungen* and editor (the editor had none); archive leaves *Einstellungen* too, per ruling 4
+- [x] Hub help follows; browser check (empty group, one dance, two dances)
 
 ## Risks & alternatives
 - **Eager acts at session start** — rejected: kitchen/tech-like groups would collect empty acts and

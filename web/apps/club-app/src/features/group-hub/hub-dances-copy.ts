@@ -6,7 +6,7 @@ const FACT_SEPARATOR = ' · ';
 export const ROOMS_LABEL = 'Übungsraum';
 export const BETA_BADGE = 'Beta';
 export const EMPTY_ROOM_NAME = 'Noch leer';
-export const NEW_DANCE_LABEL = 'Neu anlegen';
+export const START_ROOM_LABEL = 'Einrichten';
 export const ANOTHER_DANCE_LABEL = 'Weiteren Tanz anlegen';
 export const EARLIER_LABEL = 'Frühere Sessionen';
 export const INFO_LABEL = 'Was ist der Übungsraum?';
@@ -36,11 +36,8 @@ export const NAME_SHEET_ID = 'new-dance-name';
 export const NAME_SHEET_TITLE = 'Neuer Tanz';
 export const NAME_FIELD_LABEL = 'Name';
 export const NAME_PLACEHOLDER = 'z. B. Gardemarsch';
-export const NAME_NEXT_LABEL = 'Weiter';
-export const SPOTS_SHEET_ID = 'new-dance-spots';
-export const SPOTS_SHEET_TITLE = 'Wer tanzt mit?';
+export const NAME_CREATE_LABEL = 'Anlegen';
 export const SPOTS_LIST_LABEL = 'Gruppenmitglieder in Platz-Reihenfolge';
-export const SPOTS_LATER_LABEL = 'Später';
 export const SPOTS_NO_MEMBERS = 'Die Gruppe hat noch keine Mitglieder.';
 export const SHEET_CLOSE = 'Schließen';
 
@@ -85,13 +82,28 @@ export const toPastFact = (dance: GroupDance): string =>
 export const toNameSheetLead = (groupName: string, sessionYear: number): string =>
   `${groupName}${FACT_SEPARATOR}Session ${sessionYearsLabelOf(sessionYear)}`;
 
-export const toSpotsSheetLead = (danceName: string): string =>
-  `${danceName}${FACT_SEPARATOR}in Platz-Reihenfolge antippen`;
-
 export const toSpotLabel = (spot: number): string => `Platz ${spot}`;
-
-export const toCreateLabel = (holders: number): string =>
-  holders === 0 ? 'Anlegen' : `Anlegen${FACT_SEPARATOR}${holders}`;
 
 export const toDanceInfoLabel = (danceName: string): string =>
   `${INFO_LABEL}${FACT_SEPARATOR}${danceName}`;
+
+export const MORE_SHEET_ID = 'group-hub-more';
+export const MORE_LABEL = 'Mehr';
+export const DANCES_LABEL = 'Tänze';
+export const DANCES_SHEET_ID = 'group-hub-dances';
+export const DANCES_EMPTY = 'Noch kein Tanz.';
+export const DANCE_ARCHIVED_HINT = 'archiviert';
+export const RENAME_SHEET_ID = 'group-hub-dance-rename';
+export const RENAME_SHEET_TITLE = 'Tanz umbenennen';
+export const RENAME_SAVE_LABEL = 'Speichern';
+
+export const toDanceListFact = (dance: GroupDance): string =>
+  [`Session ${sessionYearsLabelOf(dance.sessionYear)}`, stepFactOf(dance.stepCount)].join(
+    FACT_SEPARATOR,
+  );
+
+export const toRenameAriaLabel = (danceName: string): string => `${danceName} umbenennen`;
+
+export const toArchiveAriaLabel = (danceName: string): string => `${danceName} archivieren`;
+
+export const toRestoreAriaLabel = (danceName: string): string => `${danceName} wiederherstellen`;

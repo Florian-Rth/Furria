@@ -11,8 +11,4 @@ export const SETTINGS_HELP = {
     title: 'Darf bearbeiten',
     text: 'Tippe auf eine Person und schalte „Darf bearbeiten“ ein: Sie bearbeitet den Tanz mit. Die Gruppenleitung bearbeitet immer.',
   },
-  archive: {
-    title: 'Archivieren',
-    text: 'Ein archivierter Tanz verschwindet aus dem Übungsraum der Gruppe. Die Gruppenleitung findet ihn unter „Frühere Sessionen“ und kann ihn wiederherstellen.',
-  },
 } as const;

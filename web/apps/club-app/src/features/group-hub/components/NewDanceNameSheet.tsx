@@ -6,8 +6,8 @@ import type { ChangeEvent, FC } from 'react';
 import { ACT_NAME_MAX_LENGTH } from '@/features/running-order/schemas';
 import type { NewDanceFlow } from '../hooks/use-new-dance';
 import {
+  NAME_CREATE_LABEL,
   NAME_FIELD_LABEL,
-  NAME_NEXT_LABEL,
   NAME_PLACEHOLDER,
   NAME_SHEET_ID,
   NAME_SHEET_TITLE,
@@ -22,14 +22,15 @@ interface NewDanceNameSheetProps {
 }
 
 export const NewDanceNameSheet: FC<NewDanceNameSheetProps> = ({ flow, groupName, sessionYear }) => {
-  const next: KkSheetAction = {
-    label: NAME_NEXT_LABEL,
-    onClick: flow.proceed,
-    disabled: !flow.canContinue,
+  const create: KkSheetAction = {
+    label: NAME_CREATE_LABEL,
+    onClick: flow.create,
+    disabled: !flow.canCreate,
+    loading: flow.isCreating,
   };
   const lead = toNameSheetLead(groupName, sessionYear);
-  const rename = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-    flow.rename(event.target.value);
+  const changeName = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    flow.changeName(event.target.value);
   };
 
   return (
@@ -42,12 +43,12 @@ export const NewDanceNameSheet: FC<NewDanceNameSheetProps> = ({ flow, groupName,
           placeholder={NAME_PLACEHOLDER}
           maxLength={ACT_NAME_MAX_LENGTH}
           value={flow.name}
-          onChange={rename}
+          onChange={changeName}
           autoFocus
           required
         />
       </KkSheet.Body>
-      <KkSheet.Actions primary={next} />
+      <KkSheet.Actions primary={create} />
     </KkSheet>
   );
 };

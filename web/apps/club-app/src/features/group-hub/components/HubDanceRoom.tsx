@@ -7,6 +7,7 @@ import type { GroupDance } from '../schemas';
 
 interface HubDanceRoomProps {
   dance: GroupDance;
+  name: string;
   groupId: number;
   relevantSessionYear: number;
   onInfo: (dance: GroupDance) => void;
@@ -14,13 +15,14 @@ interface HubDanceRoomProps {
 
 export const HubDanceRoom: FC<HubDanceRoomProps> = ({
   dance,
+  name,
   groupId,
   relevantSessionYear,
   onInfo,
 }) => {
   const link = { component: Link, ...danceLinkOf(dance.actId, groupId) };
   const info = {
-    label: toDanceInfoLabel(dance.name),
+    label: toDanceInfoLabel(name),
     onClick: () => {
       onInfo(dance);
     },
@@ -34,7 +36,7 @@ export const HubDanceRoom: FC<HubDanceRoomProps> = ({
     <KkRehearsalRooms.Room
       eyebrow={eyebrow}
       badge={BETA_BADGE}
-      name={dance.name}
+      name={name}
       fact={fact}
       holdsSpot={holdsSpot}
       link={link}

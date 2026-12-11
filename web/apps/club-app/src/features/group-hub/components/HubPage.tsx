@@ -7,8 +7,9 @@ import { usePermissions } from '@/features/session/hooks/use-permissions';
 import { parsePositiveId } from '@/lib/positive-id';
 import { useGroupHubQuery } from '../api';
 import { toHubOrigin, toHubTitle } from '../group-hub-labels';
+import { useHubActions } from '../hooks/use-hub-actions';
+import { useHubDancesAccess } from '../hooks/use-hub-dances-access';
 import { useHubHelpViewer } from '../hooks/use-hub-help-viewer';
-import { useHubSettingsEntry } from '../hooks/use-hub-settings-entry';
 import { GroupHubHelp } from './GroupHubHelp';
 import { HubBody } from './HubBody';
 import { HubStage } from './HubStage';
@@ -20,7 +21,8 @@ export const HubPage: FC = () => {
   const { isAffiliated, isManagingLogin, isUndecided } = usePermissions();
   const id = parsePositiveId(groupId);
   const hub = useGroupHubQuery(id);
-  const actions = useHubSettingsEntry(hub.data);
+  const dancesAccess = useHubDancesAccess(hub.data);
+  const actions = useHubActions(hub.data, dancesAccess.creates);
   const helpViewer = useHubHelpViewer(hub.data);
   const help =
     helpViewer === undefined ? undefined : toScreenHelp(<GroupHubHelp viewer={helpViewer} />);
