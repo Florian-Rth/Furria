@@ -4,6 +4,7 @@ import type { LineKey } from '@/features/running-order/schemas';
 import type { DraftLine, ReviewFinding, RunningOrderDraft } from '@/features/running-order/types';
 import { LIVE_DIRECTION_TITLE } from '@/features/session/app-sections';
 import { isNotFoundError } from '@/lib/query-error';
+import { toPlayedFoldLabel } from './live-direction-copy';
 import { isPlayedState } from './live-order';
 import type {
   AddableAct,
@@ -95,6 +96,27 @@ export const liveRowsOf = (
   return {
     played: rows.filter((row) => isPlayedState(row.state)),
     upcoming: rows.filter((row) => !isPlayedState(row.state)),
+  };
+};
+
+export interface PlayedFold {
+  done: LiveRowView[];
+  onStage: LiveRowView | undefined;
+  label: string | null;
+}
+
+export const playedFoldOf = (played: readonly LiveRowView[]): PlayedFold => {
+  const done = played.filter((row) => row.state === 'done');
+  const first = done.at(0);
+  const last = done.at(-1);
+
+  return {
+    done,
+    onStage: played.find((row) => row.state === 'onStage'),
+    label:
+      first === undefined || last === undefined
+        ? null
+        : toPlayedFoldLabel(first.index + 1, last.index + 1, done.length),
   };
 };
 

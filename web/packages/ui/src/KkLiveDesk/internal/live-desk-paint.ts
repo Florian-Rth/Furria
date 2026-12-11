@@ -1,8 +1,8 @@
 import type { CSSObject, Theme } from '@mui/material/styles';
-import { inkWash } from '../../internal/ink-wash';
+import { redInk } from '../../internal/red-ink';
 import { applyScheme, schemeEdge } from '../../internal/scheme-paint';
 import { kkTokens } from '../../tokens';
-import type { KkLiveDeskMode } from '../live-desk-types';
+import type { KkLiveDeskCallTone, KkLiveDeskMode } from '../live-desk-types';
 
 const { light, dark } = kkTokens.color;
 
@@ -38,8 +38,6 @@ export const deskEyebrowPaint: CSSObject = {
   color: 'text.disabled',
 };
 
-export const deskInkWash = (theme: Theme, amount: string): string => inkWash(theme, amount);
-
 export const DOT_SIZE = '0.625rem';
 
 export const liveDotPaintOf =
@@ -62,3 +60,8 @@ export const liveDotPaintOf =
       animation: mode === 'quiet' ? 'none' : kkTokens.motion.breath,
     };
   };
+
+export const callInkOf =
+  (tone: KkLiveDeskCallTone) =>
+  (theme: Theme): CSSObject =>
+    tone === 'quiet' ? { color: 'text.secondary' } : redInk(theme);

@@ -58,21 +58,10 @@ export const NOTHING_PLAYED = 'Kein Auftritt gelaufen';
 export const LAST_ON_STAGE_EYEBROW = 'Zuletzt auf der Bühne';
 export const NO_GROUP_META = 'Ablaufpunkt';
 
-export const toActCountMeta = (count: number): string =>
-  count === 1 ? '1 Auftritt im Ablauf' : `${count} Auftritte im Ablauf`;
-
 export const toPlayedMeta = (played: number, count: number): string =>
   `${played} von ${count} gelaufen`;
 
 export const ORDER_HEAD = 'Ablauf';
-
-export const WAITING_HEAD = 'Wartende Benachrichtigungen';
-export const WAITING_NONE = 'Keine';
-export const WAITING_TITLES = {
-  call: 'Aufstellen',
-  orderChanged: 'Reihenfolge geändert',
-} as const;
-export const WAITING_SENDING = 'wird gesendet';
 
 export const END_DIALOG = {
   eyebrow: 'Live-Regie',
@@ -98,7 +87,7 @@ export const UPCOMING_EMPTY = 'Kein Auftritt mehr im Ablauf.';
 export const ORDER_LIST_LABEL = 'Ablauf des Abends';
 export const PLAYED_LIST_LABEL = 'Gelaufene Auftritte';
 export const DRAG_LABEL = 'Ziehen zum Verschieben';
-export const TAKE_OUT_LABEL = 'Herausnehmen';
+export const TAKE_OUT_HINT = 'Herausnehmen';
 export const ADD_LABEL = 'Hinzufügen';
 export const UNDO_LABEL = 'Rückgängig';
 export const OPEN_LABEL = 'Auftritt';
@@ -147,65 +136,38 @@ export const QR_LIVE_PATH = '/live';
 export const DESK_LABEL = 'Regie';
 export const NOW_TAG = 'Jetzt';
 export const ORDER_END = 'Ende des Ablaufs';
-export const CALLS_HEAD = 'Aufstellen';
 export const STAGE_EYEBROW = 'Jetzt auf der Bühne';
 export const FIRST_EYEBROW = 'Als Erstes';
 export const NOBODY_ON_STAGE = 'Noch kein Auftritt';
-export const NOT_LIVE_TITLE = 'Noch nicht live';
 export const NO_MORE_ACTS = 'Kein Auftritt mehr';
 export const ENDED_BADGES = { live: 'Beendet', trial: 'Probelauf beendet' } as const;
-export const MONITORS_CONNECT_SHORT = 'Verbinden';
-export const REOPEN_EFFECT = 'Abend wieder öffnen';
-export const NO_CALL_OPEN = 'Kein Aufruf offen';
-
-export const EFFECT_HEADS = {
-  running: 'Mit Weiter',
-  idle: 'Mit dem Start',
-  ended: 'Mit Zurück',
-} as const;
+export const AFTER_EYEBROW = 'Danach';
+export const MORE_LABEL = 'Mehr';
+export const MORE_CLOSE_LABEL = 'Schließen';
 
 export const CALL_TEXTS = {
   called: 'Aufstellen gerufen',
-  sending: 'Aufstellen wird gesendet',
+  sending: 'Aufruf wird gesendet',
   atStart: 'Aufstellen beim Start',
   silent: 'Ruft niemanden',
   none: 'Kein Aufruf',
   withNext: 'Aufstellen mit Weiter',
 } as const;
 
-export const CALL_KICKERS = {
-  called: 'Gerufen',
-  sending: 'Wird gesendet',
-  atStart: 'Beim Start',
-  silent: 'Ruft niemanden',
-  withNext: 'Mit Weiter',
-  after: 'Danach',
-} as const;
-
-export const toWaitingCallText = (seconds: number): string => `Aufstellen in ${seconds} s`;
-export const toWaitingKicker = (seconds: number): string => `In ${seconds} s`;
-export const toPositionLabel = (position: number): string => `Auftritt ${position}`;
+export const toWaitingCallText = (seconds: number): string => `Aufruf in ${seconds} s`;
 export const toProgressLabel = (position: number, count: number): string =>
   `Auftritt ${position} von ${count}`;
+export const toProgressShort = (position: number, count: number): string => `${position}/${count}`;
 export const toActsMeta = (count: number): string =>
   count === 1 ? '1 Auftritt' : `${count} Auftritte`;
-export const toDoneLabel = (count: number): string => `${count} gelaufen`;
-export const toRestAfterLabel = (count: number): string => `noch ${count} danach`;
-export const toOpenLabel = (count: number): string => `${count} offen`;
-export const toStageEffect = (name: string): string => `Auf die Bühne: ${name}`;
-export const toCallEffect = (groupName: string): string => `Aufstellen an ${groupName}`;
-export const toSilentEffect = (name: string): string => `${name} ruft niemanden`;
+export const toAfterCallDetail = (name: string): string => `Danach aufstellen: ${name}`;
+export const toAfterDetail = (name: string): string => `Danach: ${name}`;
+export const toPlayedFoldLabel = (first: number, last: number, count: number): string =>
+  first === last ? `${first} · ${count} gelaufen` : `${first}–${last} · ${count} gelaufen`;
 export const toMonitorsFact = (count: number): string => {
   if (count === 0) {
-    return 'kein Monitor';
+    return 'Kein Monitor';
   }
 
   return count === 1 ? '1 Monitor' : `${count} Monitore`;
-};
-export const toMonitorsStatus = (count: number): string => {
-  if (count === 0) {
-    return MONITORS_NONE;
-  }
-
-  return count === 1 ? '1 Monitor verbunden' : `${count} Monitore verbunden`;
 };

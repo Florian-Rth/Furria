@@ -1,9 +1,11 @@
+import { KkLiveDesk } from '@furria/ui/KkLiveDesk';
 import { KkScreen } from '@furria/ui/KkScreen';
 import { useIsMobile } from '@furria/ui/use-is-mobile';
 import type { FC } from 'react';
 import { toScreenHelp } from '@/features/help/screen-help';
 import { LIVE_DIRECTION_ORIGIN } from '@/features/session/app-sections';
 import { useLiveDesk } from '../hooks/use-live-desk';
+import { MORE_CLOSE_LABEL, MORE_LABEL } from '../live-direction-copy';
 import { LiveDirectionBody } from './LiveDirectionBody';
 import { LiveDirectionControls } from './LiveDirectionControls';
 import { LiveDirectionEndDialog } from './LiveDirectionEndDialog';
@@ -18,7 +20,7 @@ interface LiveDirectionScreenProps {
 export const LiveDirectionScreen: FC<LiveDirectionScreenProps> = ({ eventId }) => {
   const control = useLiveDesk(eventId);
   const compact = useIsMobile();
-  const { controls } = control;
+  const { controls, more } = control;
   const foot =
     compact && controls !== undefined ? (
       <LiveDirectionControls controls={controls} placement="foot" />
@@ -34,6 +36,13 @@ export const LiveDirectionScreen: FC<LiveDirectionScreenProps> = ({ eventId }) =
       help={HELP}
     >
       <LiveDirectionBody control={control} compact={compact} />
+      <KkLiveDesk.More
+        label={MORE_LABEL}
+        closeLabel={MORE_CLOSE_LABEL}
+        open={more.open}
+        items={more.items}
+        onClose={more.close}
+      />
       <LiveDirectionEndDialog dialog={control.endDialog} />
     </KkScreen>
   );

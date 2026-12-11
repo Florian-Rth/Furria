@@ -24,7 +24,8 @@ const goPaintOf =
       minWidth: 0,
       justifyContent: 'flex-start',
       gap: 1.75,
-      minHeight: placement === 'column' ? '4.5rem' : '4rem',
+      minHeight: placement === 'column' ? '5rem' : '4rem',
+      py: 1,
       pl: placement === 'column' ? 3 : 2.5,
       pr: 2,
       borderRadius: `${kkTokens.radius.pill}px`,
@@ -61,7 +62,24 @@ export const KkLiveDeskGoButton: FC<KkLiveDeskGoButtonProps> = ({ go, placement 
         {go.eyebrow}
       </Typography>
     );
-  const accessibleLabel = go.eyebrow === null ? go.label : `${go.eyebrow}: ${go.label}`;
+  const detail =
+    go.detail === null ? null : (
+      <Typography
+        component="span"
+        noWrap
+        sx={{
+          typography: 'caption',
+          fontWeight: 700,
+          lineHeight: 1.2,
+          color: 'inherit',
+          opacity: kkTokens.opacity.onAccent,
+        }}
+      >
+        {go.detail}
+      </Typography>
+    );
+  const named = go.eyebrow === null ? go.label : `${go.eyebrow}: ${go.label}`;
+  const accessibleLabel = go.detail === null ? named : `${named}. ${go.detail}`;
 
   return (
     <ButtonBase
@@ -75,7 +93,7 @@ export const KkLiveDeskGoButton: FC<KkLiveDeskGoButtonProps> = ({ go, placement 
       <Stack component="span" sx={{ flexShrink: 0 }}>
         {glyph}
       </Stack>
-      <Stack component="span" sx={{ minWidth: 0, gap: 0.75 }}>
+      <Stack component="span" sx={{ minWidth: 0, gap: 0.625 }}>
         {eyebrow}
         <Typography
           component="span"
@@ -84,6 +102,7 @@ export const KkLiveDeskGoButton: FC<KkLiveDeskGoButtonProps> = ({ go, placement 
         >
           {go.label}
         </Typography>
+        {detail}
       </Stack>
     </ButtonBase>
   );

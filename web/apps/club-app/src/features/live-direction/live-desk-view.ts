@@ -1,49 +1,35 @@
 import type {
-  KkLiveDeskCallTone,
-  KkLiveDeskEffect,
-  KkLiveDeskFact,
+  KkLiveDeskCall,
   KkLiveDeskMode,
   KkLiveDeskSegment,
   KkLiveDeskSegmentCell,
 } from '@furria/ui/live-desk-types';
 import {
+  AFTER_EYEBROW,
   BADGES,
-  CALL_KICKERS,
   CALL_TEXTS,
-  EFFECT_HEADS,
   END_OF_EVENING,
   ENDED_BADGES,
   FINISH_LABEL,
   FIRST_EYEBROW,
   LAST_ON_STAGE_EYEBROW,
   NEXT_EYEBROW,
-  NO_CALL_OPEN,
   NO_GROUP_META,
   NO_MORE_ACTS,
   NOBODY_ON_STAGE,
-  NOT_LIVE_TITLE,
   NOTHING_PLACED,
   NOTHING_PLAYED,
   PHASE_EYEBROWS,
-  REOPEN_EFFECT,
   STAGE_EYEBROW,
   STATUS_EYEBROW,
-  toActCountMeta,
-  toCallEffect,
-  toDoneLabel,
+  toActsMeta,
+  toAfterCallDetail,
+  toAfterDetail,
   toMonitorsFact,
-  toMonitorsStatus,
-  toOpenLabel,
   toPlayedMeta,
-  toPositionLabel,
   toProgressLabel,
-  toRestAfterLabel,
-  toSilentEffect,
-  toStageEffect,
+  toProgressShort,
   toWaitingCallText,
-  toWaitingKicker,
-  WAITING_SENDING,
-  WAITING_TITLES,
 } from './live-direction-copy';
 import { isRunning } from './live-direction-view';
 import type { LiveDirectionEvent, LiveDirectionLine, LiveEvening, LiveLineState } from './schemas';
@@ -52,61 +38,40 @@ export interface DeskStatusView {
   mode: KkLiveDeskMode;
   badge: string;
   progress: string;
-  facts: KkLiveDeskFact[];
-}
-
-export interface DeskNowView {
-  mode: KkLiveDeskMode;
-  eyebrow: string;
-  position: string | null;
-  title: string;
-  meta: string;
-  quiet: boolean;
+  progressShort: string;
   segments: KkLiveDeskSegmentCell[];
-  doneLabel: string;
-  restLabel: string;
+  monitorLabel: string;
+  monitorShort: string;
 }
 
-export interface DeskCallView {
-  tone: KkLiveDeskCallTone;
-  text: string;
-}
-
-export interface DeskNextView {
+export interface DeskCardView {
   eyebrow: string;
-  position: string | null;
   title: string;
   meta: string;
   quiet: boolean;
-  call: DeskCallView;
-  effectsLabel: string;
-  effects: KkLiveDeskEffect[];
 }
 
-export interface DeskCallRowView {
-  key: string;
-  number: string | undefined;
-  kicker: string | undefined;
-  accent: boolean;
-  title: string;
-  meta: string | undefined;
-  quiet: boolean;
+export interface DeskNowView extends DeskCardView {
+  mode: KkLiveDeskMode;
+  call: KkLiveDeskCall | null;
 }
 
-export interface DeskWaitingRowView {
-  key: string;
-  title: string;
-  meta: string;
+export interface DeskNextView extends DeskCardView {
+  call: KkLiveDeskCall;
+}
+
+export interface DeskRowCall {
+  actId: number;
+  call: KkLiveDeskCall;
 }
 
 export interface DeskView {
   status: DeskStatusView;
   now: DeskNowView;
   next: DeskNextView;
-  calls: DeskCallRowView[];
-  waiting: DeskWaitingRowView[];
-  rowCalls: Map<number, DeskCallView>;
+  rowCall: DeskRowCall | null;
   goLabel: string;
+  goDetail: string | null;
 }
 
 type DeskStage =
@@ -118,6 +83,7 @@ type CallState =
   | { kind: 'called' }
   | { kind: 'waiting'; seconds: number }
   | { kind: 'atStart' }
+  | { kind: 'withNext' }
   | { kind: 'silent' }
   | { kind: 'none' };
 
@@ -164,6 +130,9 @@ const targetOf = (event: LiveDirectionEvent, stage: DeskStage): LiveDirectionLin
   }
 };
 
+const isBeforeFirst = (stage: DeskStage): boolean =>
+  stage.kind === 'idle' || (stage.kind === 'running' && stage.evening.phase === 'beforeFirst');
+
 const waitingSecondsOf = (event: LiveDirectionEvent, actId: number, now: number): number | null => {
   const push = event.waitingPushes.find(
     (candidate) => candidate.kind === 'call' && candidate.actId === actId,
@@ -174,7 +143,7 @@ const waitingSecondsOf = (event: LiveDirectionEvent, actId: number, now: number)
     : Math.max(0, Math.ceil((Date.parse(push.dueAt) - now) / MS_PER_SECOND));
 };
 
-const callStateOf = (
+const targetCallOf = (
   event: LiveDirectionEvent,
   stage: DeskStage,
   target: LiveDirectionLine | undefined,
@@ -194,7 +163,15 @@ const callStateOf = (
   return seconds === null ? { kind: 'called' } : { kind: 'waiting', seconds };
 };
 
-const callViewOf = (state: CallState): DeskCallView => {
+const laterCallOf = (line: LiveDirectionLine | undefined): CallState => {
+  if (line === undefined) {
+    return { kind: 'none' };
+  }
+
+  return line.group === null ? { kind: 'silent' } : { kind: 'withNext' };
+};
+
+const callOf = (state: CallState): KkLiveDeskCall => {
   switch (state.kind) {
     case 'called':
       return { tone: 'called', text: CALL_TEXTS.called };
@@ -205,24 +182,12 @@ const callViewOf = (state: CallState): DeskCallView => {
       };
     case 'atStart':
       return { tone: 'quiet', text: CALL_TEXTS.atStart };
+    case 'withNext':
+      return { tone: 'quiet', text: CALL_TEXTS.withNext };
     case 'silent':
       return { tone: 'quiet', text: CALL_TEXTS.silent };
     case 'none':
       return { tone: 'quiet', text: CALL_TEXTS.none };
-  }
-};
-
-const callKickerOf = (state: CallState): string => {
-  switch (state.kind) {
-    case 'called':
-      return CALL_KICKERS.called;
-    case 'waiting':
-      return state.seconds > 0 ? toWaitingKicker(state.seconds) : CALL_KICKERS.sending;
-    case 'atStart':
-      return CALL_KICKERS.atStart;
-    case 'silent':
-    case 'none':
-      return CALL_KICKERS.silent;
   }
 };
 
@@ -239,124 +204,85 @@ const segmentsOf = (event: LiveDirectionEvent, stage: DeskStage): KkLiveDeskSegm
     state: line.state === 'next' && stage.kind !== 'running' ? 'coming' : SEGMENTS[line.state],
   }));
 
-const countOf = (event: LiveDirectionEvent, states: readonly LiveLineState[]): number =>
-  event.lines.filter((line) => states.includes(line.state)).length;
+const playedCountOf = (event: LiveDirectionEvent): number =>
+  event.lines.filter((line) => line.state === 'done' || line.state === 'onStage').length;
 
-const statusOf = (event: LiveDirectionEvent, stage: DeskStage): DeskStatusView => {
+const progressOf = (
+  event: LiveDirectionEvent,
+  stage: DeskStage,
+): Pick<DeskStatusView, 'progress' | 'progressShort'> => {
   const total = event.lines.length;
   const stageLine = event.lines.find((line) => line.state === 'onStage');
-  const facts: KkLiveDeskFact[] = [
-    { key: 'monitors', icon: 'monitor', text: toMonitorsStatus(event.monitors.length) },
-  ];
 
+  if (stage.kind === 'ended') {
+    const played = playedCountOf(event);
+
+    return { progress: toPlayedMeta(played, total), progressShort: toProgressShort(played, total) };
+  }
+  if (stage.kind === 'idle' || stageLine === undefined) {
+    return { progress: toActsMeta(total), progressShort: toActsMeta(total) };
+  }
+  const position = positionOf(event, stageLine);
+
+  return {
+    progress: toProgressLabel(position, total),
+    progressShort: toProgressShort(position, total),
+  };
+};
+
+const badgeOf = (stage: DeskStage): string => {
   switch (stage.kind) {
     case 'idle':
-      return { mode: 'quiet', badge: BADGES.idle, progress: toActCountMeta(total), facts };
+      return BADGES.idle;
     case 'ended':
-      return {
-        mode: 'quiet',
-        badge: stage.evening.trial ? ENDED_BADGES.trial : ENDED_BADGES.live,
-        progress: toPlayedMeta(countOf(event, ['done', 'onStage']), total),
-        facts,
-      };
+      return stage.evening.trial ? ENDED_BADGES.trial : ENDED_BADGES.live;
     case 'running':
-      return {
-        mode: modeOf(stage),
-        badge: stage.evening.trial ? BADGES.trial : BADGES.live,
-        progress:
-          stageLine === undefined
-            ? toActCountMeta(total)
-            : toProgressLabel(positionOf(event, stageLine), total),
-        facts,
-      };
+      return stage.evening.trial ? BADGES.trial : BADGES.live;
   }
 };
 
-const nowOf = (event: LiveDirectionEvent, stage: DeskStage): DeskNowView => {
-  const open = countOf(event, ['next', 'coming']);
-  const base = {
-    mode: modeOf(stage),
-    segments: segmentsOf(event, stage),
-    doneLabel: toDoneLabel(countOf(event, ['done'])),
-    restLabel: toOpenLabel(open),
-  };
-  const total = toActCountMeta(event.lines.length);
+const statusOf = (event: LiveDirectionEvent, stage: DeskStage): DeskStatusView => ({
+  mode: modeOf(stage),
+  badge: badgeOf(stage),
+  ...progressOf(event, stage),
+  segments: segmentsOf(event, stage),
+  monitorLabel: toMonitorsFact(event.monitors.length),
+  monitorShort: String(event.monitors.length),
+});
+
+const cardOf = (
+  eyebrow: string,
+  line: LiveDirectionLine | undefined,
+  empty: string,
+): DeskCardView =>
+  line === undefined
+    ? { eyebrow, title: empty, meta: '', quiet: true }
+    : { eyebrow, title: line.name, meta: metaOf(line), quiet: false };
+
+const nowOf = (
+  event: LiveDirectionEvent,
+  stage: DeskStage,
+  target: LiveDirectionLine | undefined,
+  call: CallState,
+): DeskNowView => {
+  const mode = modeOf(stage);
 
   if (stage.kind === 'ended') {
     const last = event.lines
       .filter((line) => line.state === 'done' || line.state === 'onStage')
       .at(-1);
 
-    return {
-      ...base,
-      eyebrow: LAST_ON_STAGE_EYEBROW,
-      position: last === undefined ? null : toPositionLabel(positionOf(event, last)),
-      title: last?.name ?? NOTHING_PLAYED,
-      meta: last === undefined ? total : metaOf(last),
-      quiet: last === undefined,
-    };
+    return { mode, call: null, ...cardOf(LAST_ON_STAGE_EYEBROW, last, NOTHING_PLAYED) };
   }
+  if (isBeforeFirst(stage)) {
+    const card = cardOf(FIRST_EYEBROW, target, NOTHING_PLACED);
 
+    return { mode, call: target === undefined ? null : callOf(call), ...card };
+  }
   const stageLine = event.lines.find((line) => line.state === 'onStage');
 
-  if (stage.kind === 'idle' || stageLine === undefined) {
-    return {
-      ...base,
-      eyebrow: STAGE_EYEBROW,
-      position: null,
-      title: stage.kind === 'idle' ? NOT_LIVE_TITLE : NOBODY_ON_STAGE,
-      meta: total,
-      quiet: true,
-    };
-  }
-
-  return {
-    ...base,
-    eyebrow: STAGE_EYEBROW,
-    position: toPositionLabel(positionOf(event, stageLine)),
-    title: stageLine.name,
-    meta: metaOf(stageLine),
-    quiet: false,
-    restLabel: toRestAfterLabel(open),
-  };
+  return { mode, call: null, ...cardOf(STAGE_EYEBROW, stageLine, NOBODY_ON_STAGE) };
 };
-
-const effectsOf = (
-  event: LiveDirectionEvent,
-  stage: DeskStage,
-  target: LiveDirectionLine | undefined,
-): KkLiveDeskEffect[] => {
-  const monitorsFact = toMonitorsFact(event.monitors.length);
-  const callEffect = (line: LiveDirectionLine | undefined): KkLiveDeskEffect => {
-    if (line === undefined) {
-      return { key: 'call', icon: 'campaign', text: CALL_TEXTS.none };
-    }
-
-    return {
-      key: 'call',
-      icon: 'campaign',
-      text: line.group === null ? toSilentEffect(line.name) : toCallEffect(line.group.name),
-    };
-  };
-
-  switch (stage.kind) {
-    case 'ended':
-      return [{ key: 'reopen', icon: 'stepBack', text: REOPEN_EFFECT }];
-    case 'idle':
-      return target === undefined
-        ? [{ key: 'empty', icon: 'list', text: NOTHING_PLACED }]
-        : [callEffect(target)];
-    case 'running':
-      return target === undefined
-        ? [{ key: 'end', icon: 'flag', text: END_OF_EVENING, fact: monitorsFact }]
-        : [
-            { key: 'stage', icon: 'stage', text: toStageEffect(target.name), fact: monitorsFact },
-            callEffect(lineAfter(event, target)),
-          ];
-  }
-};
-
-const effectsLabelOf = (stage: DeskStage): string => EFFECT_HEADS[stage.kind];
 
 const nextOf = (
   event: LiveDirectionEvent,
@@ -364,145 +290,59 @@ const nextOf = (
   target: LiveDirectionLine | undefined,
   call: CallState,
 ): DeskNextView => {
-  const shared = {
-    call: callViewOf(call),
-    effectsLabel: effectsLabelOf(stage),
-    effects: effectsOf(event, stage, target),
-  };
-
   if (stage.kind === 'ended') {
     return {
-      ...shared,
       eyebrow: STATUS_EYEBROW,
-      position: null,
       title: PHASE_EYEBROWS[stage.evening.phase],
-      meta: toPlayedMeta(countOf(event, ['done', 'onStage']), event.lines.length),
+      meta: toPlayedMeta(playedCountOf(event), event.lines.length),
       quiet: false,
+      call: callOf({ kind: 'none' }),
     };
   }
+  if (isBeforeFirst(stage)) {
+    const after = lineAfter(event, target);
 
-  const first = stage.kind === 'idle' || stage.evening.phase === 'beforeFirst';
-  const eyebrow = first ? FIRST_EYEBROW : NEXT_EYEBROW;
-
-  if (target === undefined) {
-    return {
-      ...shared,
-      eyebrow,
-      position: null,
-      title: first ? NOTHING_PLACED : END_OF_EVENING,
-      meta: NO_MORE_ACTS,
-      quiet: true,
-    };
+    return { ...cardOf(AFTER_EYEBROW, after, NO_MORE_ACTS), call: callOf(laterCallOf(after)) };
   }
 
-  return {
-    ...shared,
-    eyebrow,
-    position: toPositionLabel(positionOf(event, target)),
-    title: target.name,
-    meta: metaOf(target),
-    quiet: false,
-  };
+  return { ...cardOf(NEXT_EYEBROW, target, END_OF_EVENING), call: callOf(call) };
 };
 
-const callRowOf = (
-  event: LiveDirectionEvent,
-  line: LiveDirectionLine,
-  kicker: string,
-  accent: boolean,
-): DeskCallRowView => ({
-  key: String(line.actId),
-  number: String(positionOf(event, line)),
-  kicker,
-  accent,
-  title: line.group?.name ?? line.name,
-  meta: line.group === null ? NO_GROUP_META : line.name,
-  quiet: line.group === null,
-});
-
-const callsOf = (
-  event: LiveDirectionEvent,
+const rowCallOf = (
   stage: DeskStage,
   target: LiveDirectionLine | undefined,
   call: CallState,
-): DeskCallRowView[] => {
-  if (target === undefined) {
-    return [
-      {
-        key: 'none',
-        number: undefined,
-        kicker: undefined,
-        accent: false,
-        title: NO_CALL_OPEN,
-        meta: undefined,
-        quiet: true,
-      },
-    ];
-  }
-  const after = lineAfter(event, target);
-  const accent = call.kind === 'called' || call.kind === 'waiting';
-  const targetRow = callRowOf(event, target, callKickerOf(call), accent);
+): DeskRowCall | null =>
+  stage.kind !== 'running' || target === undefined
+    ? null
+    : { actId: target.actId, call: callOf(call) };
+
+const goDetailOf = (
+  event: LiveDirectionEvent,
+  stage: DeskStage,
+  target: LiveDirectionLine | undefined,
+): string | null => {
+  const after =
+    stage.kind === 'running' && !isBeforeFirst(stage) ? lineAfter(event, target) : undefined;
 
   if (after === undefined) {
-    return [targetRow];
+    return null;
   }
-  const afterKicker =
-    stage.kind !== 'running'
-      ? CALL_KICKERS.after
-      : after.group === null
-        ? CALL_KICKERS.silent
-        : CALL_KICKERS.withNext;
 
-  return [targetRow, callRowOf(event, after, afterKicker, false)];
+  return after.group === null ? toAfterDetail(after.name) : toAfterCallDetail(after.name);
 };
-
-const waitingOf = (event: LiveDirectionEvent, now: number): DeskWaitingRowView[] =>
-  event.waitingPushes.map((push) => {
-    const seconds = Math.ceil((Date.parse(push.dueAt) - now) / MS_PER_SECOND);
-    const due = seconds > 0 ? toWaitingKicker(seconds).toLowerCase() : WAITING_SENDING;
-
-    return {
-      key: `${push.kind}:${push.actId}`,
-      title: `${WAITING_TITLES[push.kind]} · ${push.actName}`,
-      meta: [due, push.groupName ?? NO_GROUP_META].join(' · '),
-    };
-  });
-
-const rowCallsOf = (
-  event: LiveDirectionEvent,
-  stage: DeskStage,
-  target: LiveDirectionLine | undefined,
-  call: CallState,
-): Map<number, DeskCallView> => {
-  const calls = new Map<number, DeskCallView>();
-
-  if (stage.kind !== 'running' || target === undefined) {
-    return calls;
-  }
-  calls.set(target.actId, callViewOf(call));
-  const after = lineAfter(event, target);
-
-  if (after !== undefined && after.group !== null) {
-    calls.set(after.actId, { tone: 'quiet', text: CALL_TEXTS.withNext });
-  }
-
-  return calls;
-};
-
-const goLabelOf = (target: LiveDirectionLine | undefined): string => target?.name ?? FINISH_LABEL;
 
 export const deskViewOf = (event: LiveDirectionEvent, now: number): DeskView => {
   const stage = stageOf(event.evening);
   const target = targetOf(event, stage);
-  const call = callStateOf(event, stage, target, now);
+  const call = targetCallOf(event, stage, target, now);
 
   return {
     status: statusOf(event, stage),
-    now: nowOf(event, stage),
+    now: nowOf(event, stage, target, call),
     next: nextOf(event, stage, target, call),
-    calls: callsOf(event, stage, target, call),
-    waiting: waitingOf(event, now),
-    rowCalls: rowCallsOf(event, stage, target, call),
-    goLabel: goLabelOf(target),
+    rowCall: rowCallOf(stage, target, call),
+    goLabel: target?.name ?? FINISH_LABEL,
+    goDetail: goDetailOf(event, stage, target),
   };
 };

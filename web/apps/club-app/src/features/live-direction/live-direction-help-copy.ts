@@ -5,8 +5,8 @@ const MONITOR_ADDRESS = websiteAddressOf(MONITOR_PATH);
 const LIVE_ADDRESS = websiteAddressOf(QR_LIVE_PATH);
 
 export const LIVE_DIRECTION_HELP_SPOTS = {
+  stage: 'help-live-direction-stage',
   order: 'help-live-direction-order',
-  monitors: 'help-live-direction-monitors',
 } as const;
 
 export const LIST_HELP_COPY = {
@@ -18,7 +18,7 @@ export const LIST_HELP_COPY = {
   },
   trial: {
     title: 'Probelauf',
-    text: 'Ein Probelauf spielt den Abend komplett durch. Nur wer Live-Regie führen darf, sieht ihn; Benachrichtigungen gehen nur an dich. Ist er beendet, startet „Probelauf“ oben einen neuen von vorn.',
+    text: 'Ein Probelauf spielt den Abend komplett durch. Nur wer Live-Regie führen darf, sieht ihn; Benachrichtigungen gehen nur an dich. Ist er beendet, startet „Probelauf“ unter „Mehr“ einen neuen von vorn.',
   },
   qr: {
     title: 'QR-Code drucken',
@@ -27,43 +27,46 @@ export const LIST_HELP_COPY = {
 } as const;
 
 export const DESK_HELP_COPY = {
+  stage: {
+    title: 'Stand, Jetzt und Als Nächstes',
+    text: 'Die Zeile über „Jetzt“ zeigt, ob der Abend live oder als Probelauf läuft, welcher Auftritt gerade dran ist und einen Balken je Auftritt.',
+    cards:
+      '„Jetzt“ steht groß für den Auftritt auf der Bühne. „Als Nächstes“ zeigt den folgenden Auftritt und, ob seine Gruppe schon zum Aufstellen gerufen ist.',
+  },
   start: {
     title: 'Live starten',
-    text: '„Live starten“ beginnt den Abend mit noch niemandem auf der Bühne. Die erste Gruppe bekommt dabei ihren Aufstellen-Ruf.',
+    text: 'Vor dem Start steht unter „Als Erstes“ der erste Auftritt. „Live starten“ beginnt den Abend mit noch niemandem auf der Bühne; die erste Gruppe bekommt dabei ihren Aufstellen-Ruf.',
     one: 'Es kann immer nur ein Abend live sein. „Probelauf“ geht immer, auch neben einem Abend, der live ist.',
   },
   next: {
     title: 'Weiter und Zurück',
-    text: '„Weiter“ holt den nächsten Auftritt auf die Bühne, beim letzten heißt der Knopf „Ende des Abends“. „Zurück“ nimmt den letzten Schritt zurück.',
+    text: '„Weiter“ holt den Auftritt auf die Bühne, der auf dem Knopf steht. Darunter steht, wer danach zum Aufstellen gerufen wird. Beim letzten Auftritt heißt der Knopf „Ende des Abends“. „Zurück“ nimmt den letzten Schritt zurück.',
     devices:
       'Mehrere Geräte können gleichzeitig Regie führen und zeigen immer denselben Stand. Tippen zwei gleichzeitig auf „Weiter“, geht es nur einen Schritt weiter.',
   },
   calls: {
     title: 'Aufstellen',
-    text: '„Als Nächstes“ und „Aufstellen“ zeigen, ob die Gruppe, die als Nächstes auf die Bühne geht, schon gerufen ist. Ein Ablaufpunkt ruft niemanden.',
-    effects:
-      '„Mit Weiter“ zeigt, was der nächste Tipp auf „Weiter“ auslöst: wer auf die Bühne kommt und welche Gruppe danach ihren Aufstellen-Ruf bekommt.',
-  },
-  waiting: {
-    title: 'Wartende Benachrichtigungen',
-    text: 'Aufstellen-Rufe und „Reihenfolge geändert“ warten zehn Sekunden, bevor sie rausgehen. Stimmen sie dann nicht mehr – etwa nach „Zurück“ –, gehen sie gar nicht raus.',
+    text: 'Ein Aufstellen-Ruf wartet zehn Sekunden, bevor er rausgeht; so lange zählt „Als Nächstes“ herunter. Stimmt er dann nicht mehr – etwa nach „Zurück“ –, geht er gar nicht raus. Ein Ablaufpunkt ruft niemanden.',
+    mark: 'Im Ablauf trägt nur der nächste Auftritt das Zeichen für den Ruf.',
   },
   moves: {
     title: 'Ablauf ändern',
     text: 'Solange der Abend läuft, ziehst du kommende Auftritte am Griff an eine neue Stelle. Beim Ziehen siehst du, ob an der Stelle ein Konflikt entsteht – verschieben geht trotzdem.',
-    real: 'Jede Änderung gilt für den echten Ablauf: im Ablauf der Planer, auf dem Live-Link und auf allen Handys. Gruppen, deren Nummer sich ändert, bekommen „Reihenfolge geändert“.',
-    out: '„Herausnehmen“ nimmt einen Auftritt aus dem Ablauf, etwa wenn er ausfällt. Direkt danach kannst du es rückgängig machen. „Hinzufügen“ holt einen vorhandenen Auftritt ans Ende des Ablaufs.',
-    played: 'Was schon gelaufen ist oder gerade auf der Bühne steht, bleibt an seinem Platz.',
+    real: 'Jede Änderung gilt für den echten Ablauf: im Ablauf der Planer, auf dem Live-Link und auf allen Handys. Gruppen, deren Nummer sich ändert, bekommen nach zehn Sekunden „Reihenfolge geändert“.',
+    out: 'Das Kreuz nimmt einen Auftritt aus dem Ablauf, etwa wenn er ausfällt. Direkt danach kannst du es rückgängig machen. „Hinzufügen“ holt einen vorhandenen Auftritt ans Ende des Ablaufs.',
+    played:
+      'Gelaufene Auftritte sind oben zusammengeklappt; ein Tipp klappt sie auf. Was gelaufen ist oder gerade auf der Bühne steht, bleibt an seinem Platz.',
   },
   monitors: {
     title: 'Monitore',
     text: `Ein Monitor hinter der Bühne zeigt den Abend groß an, ganz ohne Anmeldung. Öffne auf dem Gerät ${MONITOR_ADDRESS} und gib den Code, der dort steht, unter „Monitor verbinden“ ein.`,
+    find: 'Wie viele Monitore verbunden sind, steht rechts in der Zeile über „Jetzt“. Ein Tipp darauf – oder „Monitore“ unter „Mehr“ – führt zu den Monitoren.',
     ends: 'Ein Monitor bleibt verbunden, bis der Abend endet oder du ihn trennst.',
   },
-  end: {
-    title: 'Live beenden',
-    text: '„Live beenden“ oben beendet den Abend sofort. Nicht gelaufene Auftritte bleiben offen. „Zurück“ öffnet den Abend wieder.',
-    qr: 'Oben rechts druckst du auch hier den QR-Code für die Gäste.',
+  more: {
+    title: 'Mehr',
+    text: 'Unter „Mehr“ oben rechts liegen „Monitore“, „QR-Code drucken“ und, solange der Abend läuft, „Live beenden“. Nach einem beendeten Probelauf startet dort „Probelauf“ einen neuen.',
+    end: '„Live beenden“ beendet den Abend sofort. Nicht gelaufene Auftritte bleiben offen. „Zurück“ öffnet den Abend wieder.',
   },
 } as const;
 

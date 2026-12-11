@@ -1,5 +1,10 @@
-import type { KkLiveDeskContext, KkLiveDeskDeed, KkLiveDeskGo } from '@furria/ui/live-desk-types';
-import type { KkQuietScreenAction, KkScreenActions } from '@furria/ui/screen-declaration';
+import type {
+  KkLiveDeskContext,
+  KkLiveDeskDeed,
+  KkLiveDeskGo,
+  KkLiveDeskMoreItem,
+} from '@furria/ui/live-desk-types';
+import type { KkScreenActions } from '@furria/ui/screen-declaration';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { LIVE_DIRECTION_TITLE } from '@/features/session/app-sections';
@@ -12,6 +17,8 @@ import {
   BACK_LABEL,
   END_LABEL,
   LIVE_START_LABEL,
+  MONITORS_HEAD,
+  MORE_LABEL,
   NEXT_LABEL,
   QR_TITLE,
   START_REFUSALS,
@@ -36,12 +43,19 @@ export interface LiveDeskControls {
   secondary?: KkLiveDeskDeed;
 }
 
+export interface LiveDeskMore {
+  open: boolean;
+  items: KkLiveDeskMoreItem[];
+  close: () => void;
+}
+
 export interface LiveDeskControl {
   read: LiveDeskRead;
   title: string;
   desk: DeskView | undefined;
   controls: LiveDeskControls | undefined;
   actions: KkScreenActions;
+  more: LiveDeskMore;
   endDialog: LiveEndDialog;
   isRetrying: boolean;
   retry: () => void;
@@ -60,6 +74,7 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
   const query = useLiveDirectionEventQuery(eventId);
   const deskWrite = useLiveDeskMutation(eventId);
   const [isEndOpen, setEndOpen] = useState(false);
+  const [isMoreOpen, setMoreOpen] = useState(false);
   const [refusedVersion, setRefusedVersion] = useState<number | null>(null);
   const navigate = useNavigate();
   const event = query.data;
@@ -103,6 +118,7 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
   const startGo = (trial: boolean, disabled: boolean): KkLiveDeskGo => ({
     ...startDeed(trial, disabled),
     eyebrow: null,
+    detail: null,
   });
 
   const backDeed: KkLiveDeskDeed = {
@@ -115,9 +131,10 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
     },
   };
 
-  const nextGo = (label: string): KkLiveDeskGo => ({
+  const nextGo = (view: DeskView): KkLiveDeskGo => ({
     eyebrow: NEXT_LABEL,
-    label,
+    label: view.goLabel,
+    detail: view.goDetail,
     icon: 'stepNext',
     loading: busy,
     disabled: false,
@@ -138,7 +155,7 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
           : undefined;
 
     if (running) {
-      return { context, go: nextGo(view.goLabel), secondary: backDeed };
+      return { context, go: nextGo(view), secondary: backDeed };
     }
 
     const canGoLive = startRefusal === undefined;
@@ -153,48 +170,66 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
     };
   };
 
-  const qrAction: KkQuietScreenAction = {
-    id: 'qr-code',
-    label: QR_TITLE,
-    icon: 'qr',
-    link: { to: QR_PATH },
-    onSelect: () => {
-      void navigate({ to: QR_PATH });
-    },
-  };
-
-  const endAction: KkScreenActions = [
-    qrAction,
+  const moreAction: KkScreenActions = [
     {
-      id: 'end',
-      label: END_LABEL,
-      icon: 'close',
+      id: 'more',
+      label: MORE_LABEL,
+      icon: 'actions',
       onSelect: () => {
-        setEndOpen(true);
+        setMoreOpen(true);
       },
     },
   ];
 
-  const trialAgainAction: KkScreenActions = [
-    qrAction,
-    {
+  const moreItemsOf = (shown: LiveDirectionEvent | undefined): KkLiveDeskMoreItem[] => {
+    const evening = shown?.evening ?? null;
+    const monitors: KkLiveDeskMoreItem = {
+      id: 'monitors',
+      label: MONITORS_HEAD,
+      icon: 'monitor',
+      tone: 'default',
+      onSelect: () => {
+        void navigate({
+          to: '/live-direction/$eventId/monitors',
+          params: { eventId: String(eventId) },
+        });
+      },
+    };
+    const qr: KkLiveDeskMoreItem = {
+      id: 'qr-code',
+      label: QR_TITLE,
+      icon: 'qr',
+      tone: 'default',
+      onSelect: () => {
+        void navigate({ to: QR_PATH });
+      },
+    };
+    const trialAgain: KkLiveDeskMoreItem = {
       id: 'trial-again',
       label: TRIAL_START_LABEL,
       icon: 'replay',
+      tone: 'default',
       onSelect: () => {
         deskWrite.mutate({ kind: 'start', eventId, trial: true }, markRefused);
       },
-    },
-  ];
-
-  const actionsOf = (shown: LiveDirectionEvent | undefined): KkScreenActions => {
-    const evening = shown?.evening ?? null;
+    };
+    const end: KkLiveDeskMoreItem = {
+      id: 'end',
+      label: END_LABEL,
+      icon: 'close',
+      tone: 'danger',
+      onSelect: () => {
+        setEndOpen(true);
+      },
+    };
+    const offersTrialAgain =
+      shown !== undefined && isEndedTrial(evening) && START_REFUSALS[shown.state] === undefined;
 
     if (isRunning(evening)) {
-      return endAction;
+      return [monitors, qr, end];
     }
 
-    return isEndedTrial(evening) ? trialAgainAction : [qrAction];
+    return offersTrialAgain ? [monitors, qr, trialAgain] : [monitors, qr];
   };
 
   return {
@@ -202,7 +237,14 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
     title: event?.title ?? LIVE_DIRECTION_TITLE,
     desk,
     controls: event === undefined || desk === undefined ? undefined : controlsOf(event, desk),
-    actions: actionsOf(event),
+    actions: moreAction,
+    more: {
+      open: isMoreOpen,
+      items: moreItemsOf(event),
+      close: () => {
+        setMoreOpen(false);
+      },
+    },
     endDialog: {
       open: isEndOpen,
       played: event === undefined ? '' : playedOf(event),

@@ -3,15 +3,13 @@ import type { FC } from 'react';
 import type { LiveDeskControls } from '../hooks/use-live-desk';
 import type { DeskView } from '../live-desk-view';
 import { DESK_LABEL } from '../live-direction-copy';
+import { LIVE_DIRECTION_HELP_SPOTS } from '../live-direction-help-copy';
 import type { LiveDirectionEvent } from '../schemas';
-import { LiveDirectionCalls } from './LiveDirectionCalls';
 import { LiveDirectionControls } from './LiveDirectionControls';
-import { LiveDirectionMonitors } from './LiveDirectionMonitors';
 import { LiveDirectionNext } from './LiveDirectionNext';
 import { LiveDirectionNow } from './LiveDirectionNow';
 import { LiveDirectionOrder } from './LiveDirectionOrder';
 import { LiveDirectionStatus } from './LiveDirectionStatus';
-import { LiveDirectionWaiting } from './LiveDirectionWaiting';
 
 interface LiveDirectionDeskProps {
   event: LiveDirectionEvent;
@@ -25,21 +23,14 @@ export const LiveDirectionDesk: FC<LiveDirectionDeskProps> = ({ event, desk, con
 
   return (
     <KkLiveDesk label={DESK_LABEL}>
-      <KkLiveDesk.Area area="status">
-        <LiveDirectionStatus status={desk.status} />
-      </KkLiveDesk.Area>
-      <KkLiveDesk.Area area="center">
+      <KkLiveDesk.Area area="stage" landing={LIVE_DIRECTION_HELP_SPOTS.stage}>
+        <LiveDirectionStatus eventId={event.eventId} status={desk.status} />
         <LiveDirectionNow now={desk.now} />
         <LiveDirectionNext next={desk.next} />
         {columnControls}
       </KkLiveDesk.Area>
       <KkLiveDesk.Area area="order">
-        <LiveDirectionOrder event={event} rowCalls={desk.rowCalls} />
-      </KkLiveDesk.Area>
-      <KkLiveDesk.Area area="side">
-        <LiveDirectionCalls calls={desk.calls} />
-        <LiveDirectionWaiting waiting={desk.waiting} />
-        <LiveDirectionMonitors event={event} />
+        <LiveDirectionOrder event={event} rowCall={desk.rowCall} />
       </KkLiveDesk.Area>
     </KkLiveDesk>
   );

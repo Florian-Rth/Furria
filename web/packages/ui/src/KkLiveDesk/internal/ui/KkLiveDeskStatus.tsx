@@ -3,74 +3,89 @@ import Stack from '@mui/material/Stack';
 import type { CSSObject, Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
+import { KkButton } from '../../../KkButton';
 import { KkIcon } from '../../../KkIcon';
-import { kkTokens } from '../../../tokens';
-import type { KkLiveDeskFact, KkLiveDeskMode } from '../../live-desk-types';
-import { deskPanelPaint, deskRulePaint } from '../live-desk-paint';
+import type { KkLiveDeskLink, KkLiveDeskMode, KkLiveDeskSegmentCell } from '../../live-desk-types';
+import { deskPanelPaint, LIVE_DESK_WIDE } from '../live-desk-paint';
 import { KkLiveDeskBadge } from './KkLiveDeskBadge';
+import { KkLiveDeskSegments } from './KkLiveDeskSegments';
 
-const stripPaint = (theme: Theme): CSSObject => ({
+const linePaint = (theme: Theme): CSSObject => ({
   ...deskPanelPaint(theme),
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  columnGap: 1.5,
-  rowGap: 0.75,
-  minHeight: '3rem',
-  px: 1.5,
-  py: 0.75,
-});
-
-const dividerPaint = (theme: Theme): CSSObject => ({
-  ...deskRulePaint(theme),
-  alignSelf: 'stretch',
   flexShrink: 0,
-  my: 0.5,
-  borderLeftWidth: kkTokens.line.hair,
+  gap: 0.75,
+  pt: 0.5,
+  pb: 1.25,
+  pl: 1.5,
+  pr: 0.5,
 });
 
-const FACT_PAINT: CSSObject = {
-  alignItems: 'center',
-  gap: 0.75,
-  minWidth: 0,
-  typography: 'caption',
-  fontWeight: 600,
-  color: 'text.secondary',
-  whiteSpace: 'nowrap',
-};
+const wideOnly = (theme: Theme): CSSObject => ({
+  display: 'none',
+  [theme.breakpoints.up(LIVE_DESK_WIDE)]: { display: 'inline' },
+});
+
+const narrowOnly = (theme: Theme): CSSObject => ({
+  display: 'inline',
+  [theme.breakpoints.up(LIVE_DESK_WIDE)]: { display: 'none' },
+});
 
 interface KkLiveDeskStatusProps {
   mode: KkLiveDeskMode;
   badge: string;
   progress: string;
-  facts: readonly KkLiveDeskFact[];
+  progressShort: string;
+  segments: readonly KkLiveDeskSegmentCell[];
+  monitor: KkLiveDeskLink;
 }
 
-export const KkLiveDeskStatus: FC<KkLiveDeskStatusProps> = ({ mode, badge, progress, facts }) => {
-  const factItems = facts.map((fact) => (
-    <Stack key={fact.key} direction="row" component="li" sx={FACT_PAINT}>
-      <KkIcon name={fact.icon} size="small" />
-      <span>{fact.text}</span>
-    </Stack>
-  ));
-
-  return (
-    <Stack direction="row" data-kk-live-desk-status={mode} sx={stripPaint}>
+export const KkLiveDeskStatus: FC<KkLiveDeskStatusProps> = ({
+  mode,
+  badge,
+  progress,
+  progressShort,
+  segments,
+  monitor,
+}) => (
+  <Stack data-kk-live-desk-status={mode} sx={linePaint}>
+    <Stack
+      direction="row"
+      sx={{ alignItems: 'center', gap: 1.5, minWidth: 0, minHeight: '2.25rem' }}
+    >
       <KkLiveDeskBadge mode={mode} label={badge} />
-      <Box aria-hidden sx={dividerPaint} />
       <Typography
         component="p"
         aria-live="polite"
+        aria-label={progress}
         sx={{ m: 0, typography: 'subtitle2', fontWeight: 800, whiteSpace: 'nowrap' }}
       >
-        {progress}
+        <Box component="span" aria-hidden sx={wideOnly}>
+          {progress}
+        </Box>
+        <Box component="span" aria-hidden sx={narrowOnly}>
+          {progressShort}
+        </Box>
       </Typography>
-      <Stack
-        direction="row"
-        component="ul"
-        sx={{ listStyle: 'none', m: 0, p: 0, ml: 'auto', gap: 2, minWidth: 0 }}
+      <KkButton
+        size="small"
+        variant="text"
+        startIcon={<KkIcon name={monitor.icon} size="small" />}
+        component={monitor.component}
+        to={monitor.to}
+        params={monitor.params}
+        ariaLabel={monitor.label}
+        sx={{ flexShrink: 0, ml: 'auto', color: 'text.secondary', whiteSpace: 'nowrap' }}
       >
-        {factItems}
-      </Stack>
+        <Box component="span" sx={wideOnly}>
+          {monitor.label}
+        </Box>
+        <Box component="span" sx={narrowOnly}>
+          {monitor.shortLabel}
+        </Box>
+      </KkButton>
     </Stack>
-  );
-};
+    <Stack direction="row" sx={{ pr: 1 }}>
+      <KkLiveDeskSegments segments={segments} />
+    </Stack>
+  </Stack>
+);

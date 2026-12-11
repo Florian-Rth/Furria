@@ -18,12 +18,12 @@ export const KkLiveDeskRoot: FC<KkLiveDeskRootProps> = ({ label, children }) => 
       minWidth: 0,
       gap: LIVE_DESK_GAP,
       gridTemplateColumns: 'minmax(0, 1fr)',
-      gridTemplateAreas: '"status" "center" "order" "side"',
+      gridTemplateAreas: '"stage" "order"',
       [theme.breakpoints.up(LIVE_DESK_WIDE)]: {
         height: `calc(100dvh - ${trackEdgeOf('top')} - ${trackEdgeOf('bottom')})`,
-        gridTemplateColumns: 'minmax(0, 4.4fr) minmax(0, 4.3fr) minmax(0, 3.3fr)',
-        gridTemplateRows: 'auto minmax(0, 1fr)',
-        gridTemplateAreas: '"status status status" "order center side"',
+        gridTemplateColumns: 'minmax(0, 7fr) minmax(0, 5fr)',
+        gridTemplateRows: 'minmax(0, 1fr)',
+        gridTemplateAreas: '"order stage"',
       },
     })}
   >

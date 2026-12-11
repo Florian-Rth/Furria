@@ -2,66 +2,58 @@ import Stack from '@mui/material/Stack';
 import type { CSSObject, Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
-import type { KkLiveDeskCallTone, KkLiveDeskEffect } from '../../live-desk-types';
+import type { KkLiveDeskCall } from '../../live-desk-types';
 import { deskPanelPaint, LIVE_DESK_INSET, LIVE_DESK_WIDE } from '../live-desk-paint';
-import { KkLiveDeskCallChip } from './KkLiveDeskCallChip';
+import { KkLiveDeskCallLine } from './KkLiveDeskCallLine';
 import { KkLiveDeskCardHead } from './KkLiveDeskCardHead';
-import { KkLiveDeskEffects } from './KkLiveDeskEffects';
 
 const cardPaint = (theme: Theme): CSSObject => ({
   ...deskPanelPaint(theme),
-  gap: 1.75,
-  p: LIVE_DESK_INSET,
-  [theme.breakpoints.up(LIVE_DESK_WIDE)]: { flexShrink: 0 },
+  flexShrink: 0,
+  gap: 1,
+  p: 1.75,
+  [theme.breakpoints.up(LIVE_DESK_WIDE)]: { p: LIVE_DESK_INSET, gap: 1.5 },
 });
 
 interface KkLiveDeskNextProps {
   eyebrow: string;
-  position: string | null;
   title: string;
   meta: string;
   quiet: boolean;
-  callTone: KkLiveDeskCallTone;
-  callText: string;
-  effectsLabel: string;
-  effects: readonly KkLiveDeskEffect[];
+  call: KkLiveDeskCall;
 }
 
-export const KkLiveDeskNext: FC<KkLiveDeskNextProps> = ({
-  eyebrow,
-  position,
-  title,
-  meta,
-  quiet,
-  callTone,
-  callText,
-  effectsLabel,
-  effects,
-}) => (
-  <Stack component="section" data-kk-live-desk-next sx={cardPaint}>
-    <KkLiveDeskCardHead eyebrow={eyebrow} position={position} />
-    <Stack sx={{ gap: 0.5, minWidth: 0 }}>
-      <Typography
-        component="p"
-        lang="de"
-        sx={{
-          m: 0,
-          typography: 'h1',
-          overflowWrap: 'break-word',
-          hyphens: 'auto',
-          color: quiet ? 'text.secondary' : 'text.primary',
-        }}
-      >
-        {title}
-      </Typography>
+export const KkLiveDeskNext: FC<KkLiveDeskNextProps> = ({ eyebrow, title, meta, quiet, call }) => {
+  const metaPart =
+    meta === '' ? null : (
       <Typography
         component="p"
         sx={{ m: 0, typography: 'body2', fontWeight: 600, color: 'text.secondary' }}
       >
         {meta}
       </Typography>
+    );
+
+  return (
+    <Stack component="section" data-kk-live-desk-next sx={cardPaint}>
+      <KkLiveDeskCardHead eyebrow={eyebrow} />
+      <Stack sx={{ gap: 0.5, minWidth: 0 }}>
+        <Typography
+          component="p"
+          lang="de"
+          sx={{
+            m: 0,
+            typography: { xs: 'h3', [LIVE_DESK_WIDE]: 'h2' },
+            overflowWrap: 'break-word',
+            hyphens: 'auto',
+            color: quiet ? 'text.secondary' : 'text.primary',
+          }}
+        >
+          {title}
+        </Typography>
+        {metaPart}
+      </Stack>
+      <KkLiveDeskCallLine call={call} />
     </Stack>
-    <KkLiveDeskCallChip tone={callTone} text={callText} size="large" />
-    <KkLiveDeskEffects label={effectsLabel} effects={effects} />
-  </Stack>
-);
+  );
+};

@@ -1,18 +1,23 @@
 import { KkDragGrip } from '@furria/ui/KkDragGrip';
-import { KkIconButton } from '@furria/ui/KkIconButton';
+import { KkLiveDesk } from '@furria/ui/KkLiveDesk';
+import type { KkLiveDeskCall } from '@furria/ui/live-desk-types';
 import type { FC, KeyboardEvent, PointerEvent } from 'react';
 import type { LiveMoves } from '../hooks/use-live-moves';
-import { DRAG_LABEL, toTakeOutLabel } from '../live-direction-copy';
+import { DRAG_LABEL, TAKE_OUT_HINT, toTakeOutLabel } from '../live-direction-copy';
 import type { LiveRowView } from '../live-direction-view';
 
 interface LiveDirectionUpcomingTrailingProps {
   row: LiveRowView;
   moves: LiveMoves;
+  call: KkLiveDeskCall | null;
+  editable: boolean;
 }
 
 export const LiveDirectionUpcomingTrailing: FC<LiveDirectionUpcomingTrailingProps> = ({
   row,
   moves,
+  call,
+  editable,
 }) => {
   const takeOutLabel = toTakeOutLabel(row.line.act.name);
   const takeOut = (): void => {
@@ -24,15 +29,14 @@ export const LiveDirectionUpcomingTrailing: FC<LiveDirectionUpcomingTrailingProp
   const nudge = (event: KeyboardEvent<HTMLButtonElement>): void => {
     moves.drag.nudge(row.key, event);
   };
-
-  return (
+  const callMark = call === null ? null : <KkLiveDesk.CallMark call={call} />;
+  const edits = editable ? (
     <>
-      <KkIconButton
+      <KkLiveDesk.TakeOut
+        hint={TAKE_OUT_HINT}
         label={takeOutLabel}
-        icon="subtract"
-        size="small"
         disabled={moves.busy}
-        onClick={takeOut}
+        onSelect={takeOut}
       />
       <KkDragGrip
         icon="drag"
@@ -41,6 +45,13 @@ export const LiveDirectionUpcomingTrailing: FC<LiveDirectionUpcomingTrailingProp
         onPointerDown={startDrag}
         onKeyDown={nudge}
       />
+    </>
+  ) : null;
+
+  return (
+    <>
+      {callMark}
+      {edits}
     </>
   );
 };

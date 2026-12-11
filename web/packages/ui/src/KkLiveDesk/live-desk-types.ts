@@ -1,3 +1,4 @@
+import type { ElementType } from 'react';
 import type { KkIconName } from '../KkIcon';
 
 export type KkLiveDeskMode = 'live' | 'trial' | 'quiet';
@@ -11,26 +12,28 @@ export interface KkLiveDeskSegmentCell {
 
 export type KkLiveDeskCallTone = 'called' | 'waiting' | 'quiet';
 
-export type KkLiveDeskArea = 'status' | 'order' | 'center' | 'side';
-
-export type KkLiveDeskPlacement = 'column' | 'foot';
-
-export interface KkLiveDeskFact {
-  key: string;
-  icon: KkIconName;
+export interface KkLiveDeskCall {
+  tone: KkLiveDeskCallTone;
   text: string;
 }
 
-export interface KkLiveDeskEffect {
-  key: string;
+export type KkLiveDeskArea = 'order' | 'stage';
+
+export type KkLiveDeskPlacement = 'column' | 'foot';
+
+export interface KkLiveDeskLink {
+  label: string;
+  shortLabel: string;
   icon: KkIconName;
-  text: string;
-  fact?: string;
+  component: ElementType;
+  to: string;
+  params?: Record<string, string>;
 }
 
 export interface KkLiveDeskGo {
   eyebrow: string | null;
   label: string;
+  detail: string | null;
   icon: KkIconName;
   loading: boolean;
   disabled: boolean;
@@ -50,4 +53,14 @@ export type KkLiveDeskContextTone = 'quiet' | 'consequence';
 export interface KkLiveDeskContext {
   text: string;
   tone: KkLiveDeskContextTone;
+}
+
+export type KkLiveDeskMoreTone = 'default' | 'danger';
+
+export interface KkLiveDeskMoreItem {
+  id: string;
+  label: string;
+  icon: KkIconName;
+  tone: KkLiveDeskMoreTone;
+  onSelect: () => void;
 }
