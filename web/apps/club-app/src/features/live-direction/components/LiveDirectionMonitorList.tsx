@@ -10,7 +10,7 @@ export const LiveDirectionMonitorList: FC<LiveDirectionMonitorListProps> = ({
   headId,
   children,
 }) => (
-  <KkDensePanel material="club" labelledBy={headId}>
+  <KkDensePanel material="own" labelledBy={headId}>
     <KkDensePanel.Head id={headId} label={MONITORS_HEAD} />
     <KkDensePanel.Lines>{children}</KkDensePanel.Lines>
   </KkDensePanel>

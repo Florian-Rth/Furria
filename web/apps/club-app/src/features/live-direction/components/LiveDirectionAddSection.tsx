@@ -24,7 +24,7 @@ export const LiveDirectionAddSection: FC<LiveDirectionAddSectionProps> = ({
   ));
 
   return (
-    <KkDensePanel material="club" labelledBy={headId}>
+    <KkDensePanel material="own" labelledBy={headId}>
       <KkDensePanel.Head id={headId} label={HEADS[section.key]} />
       <KkDensePanel.Lines>{lines}</KkDensePanel.Lines>
     </KkDensePanel>

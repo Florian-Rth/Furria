@@ -25,6 +25,11 @@ export const LiveDirectionHelp: FC = () => (
       <ScreenHelpShow spot={LIVE_DIRECTION_HELP_SPOTS.order} />
     </KkHelp.Hint>
     <KkHelp.Hint>
+      <KkHelp.Title>{DESK_HELP_COPY.calls.title}</KkHelp.Title>
+      <KkHelp.Text>{DESK_HELP_COPY.calls.text}</KkHelp.Text>
+      <KkHelp.Text>{DESK_HELP_COPY.calls.effects}</KkHelp.Text>
+    </KkHelp.Hint>
+    <KkHelp.Hint>
       <KkHelp.Title>{DESK_HELP_COPY.waiting.title}</KkHelp.Title>
       <KkHelp.Text>{DESK_HELP_COPY.waiting.text}</KkHelp.Text>
     </KkHelp.Hint>
@@ -37,6 +42,7 @@ export const LiveDirectionHelp: FC = () => (
     <KkHelp.Hint>
       <KkHelp.Title>{DESK_HELP_COPY.end.title}</KkHelp.Title>
       <KkHelp.Text>{DESK_HELP_COPY.end.text}</KkHelp.Text>
+      <KkHelp.Text>{DESK_HELP_COPY.end.qr}</KkHelp.Text>
     </KkHelp.Hint>
   </ScreenHelp>
 );

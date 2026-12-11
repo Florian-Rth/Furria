@@ -3,7 +3,7 @@ import type { FC, ReactNode } from 'react';
 import { toMonitorTitle, toPairedMeta } from '../live-direction-copy';
 import type { LiveMonitor } from '../schemas';
 
-const ANCHOR = <KkDensePanel.Icon name="monitor" tone="info" />;
+const ANCHOR = <KkDensePanel.Icon name="monitor" tone="muted" />;
 
 interface LiveDirectionMonitorLineProps {
   monitor: LiveMonitor;

@@ -50,10 +50,8 @@ export const PHASE_EYEBROWS: Record<LiveEveningPhase, string> = {
   finished: 'Ende des Abends',
   endedEarly: 'Live beendet',
 };
-export const IDLE_EYEBROW = 'Noch nicht live';
 export const NEXT_EYEBROW = 'Als Nächstes';
 export const STATUS_EYEBROW = 'Stand';
-export const AFTER_FIRST_EYEBROW = 'Danach';
 export const END_OF_EVENING = 'Ende des Abends';
 export const NOTHING_PLACED = 'Kein Auftritt im Ablauf';
 export const NOTHING_PLAYED = 'Kein Auftritt gelaufen';
@@ -75,7 +73,6 @@ export const WAITING_TITLES = {
   orderChanged: 'Reihenfolge geändert',
 } as const;
 export const WAITING_SENDING = 'wird gesendet';
-export const toWaitingMeta = (seconds: number): string => `in ${seconds} s`;
 
 export const END_DIALOG = {
   eyebrow: 'Live-Regie',
@@ -100,8 +97,6 @@ export const toEventDayLabel = (startsAt: string): string =>
 export const UPCOMING_EMPTY = 'Kein Auftritt mehr im Ablauf.';
 export const ORDER_LIST_LABEL = 'Ablauf des Abends';
 export const PLAYED_LIST_LABEL = 'Gelaufene Auftritte';
-export const ON_STAGE_FACT = 'Auf der Bühne';
-export const NEXT_FACT = 'Als Nächstes';
 export const DRAG_LABEL = 'Ziehen zum Verschieben';
 export const TAKE_OUT_LABEL = 'Herausnehmen';
 export const ADD_LABEL = 'Hinzufügen';
@@ -148,3 +143,69 @@ export const QR_CLUB_NAME = 'Furrscher Carnevals Club e.V.';
 export const QR_SHEET_TITLE = 'Den Abend live verfolgen';
 export const QR_PRINT_LABEL = 'Drucken';
 export const QR_LIVE_PATH = '/live';
+
+export const DESK_LABEL = 'Regie';
+export const NOW_TAG = 'Jetzt';
+export const ORDER_END = 'Ende des Ablaufs';
+export const CALLS_HEAD = 'Aufstellen';
+export const STAGE_EYEBROW = 'Jetzt auf der Bühne';
+export const FIRST_EYEBROW = 'Als Erstes';
+export const NOBODY_ON_STAGE = 'Noch kein Auftritt';
+export const NOT_LIVE_TITLE = 'Noch nicht live';
+export const NO_MORE_ACTS = 'Kein Auftritt mehr';
+export const ENDED_BADGES = { live: 'Beendet', trial: 'Probelauf beendet' } as const;
+export const MONITORS_CONNECT_SHORT = 'Verbinden';
+export const REOPEN_EFFECT = 'Abend wieder öffnen';
+export const NO_CALL_OPEN = 'Kein Aufruf offen';
+
+export const EFFECT_HEADS = {
+  running: 'Mit Weiter',
+  idle: 'Mit dem Start',
+  ended: 'Mit Zurück',
+} as const;
+
+export const CALL_TEXTS = {
+  called: 'Aufstellen gerufen',
+  sending: 'Aufstellen wird gesendet',
+  atStart: 'Aufstellen beim Start',
+  silent: 'Ruft niemanden',
+  none: 'Kein Aufruf',
+  withNext: 'Aufstellen mit Weiter',
+} as const;
+
+export const CALL_KICKERS = {
+  called: 'Gerufen',
+  sending: 'Wird gesendet',
+  atStart: 'Beim Start',
+  silent: 'Ruft niemanden',
+  withNext: 'Mit Weiter',
+  after: 'Danach',
+} as const;
+
+export const toWaitingCallText = (seconds: number): string => `Aufstellen in ${seconds} s`;
+export const toWaitingKicker = (seconds: number): string => `In ${seconds} s`;
+export const toPositionLabel = (position: number): string => `Auftritt ${position}`;
+export const toProgressLabel = (position: number, count: number): string =>
+  `Auftritt ${position} von ${count}`;
+export const toActsMeta = (count: number): string =>
+  count === 1 ? '1 Auftritt' : `${count} Auftritte`;
+export const toDoneLabel = (count: number): string => `${count} gelaufen`;
+export const toRestAfterLabel = (count: number): string => `noch ${count} danach`;
+export const toOpenLabel = (count: number): string => `${count} offen`;
+export const toStageEffect = (name: string): string => `Auf die Bühne: ${name}`;
+export const toCallEffect = (groupName: string): string => `Aufstellen an ${groupName}`;
+export const toSilentEffect = (name: string): string => `${name} ruft niemanden`;
+export const toMonitorsFact = (count: number): string => {
+  if (count === 0) {
+    return 'kein Monitor';
+  }
+
+  return count === 1 ? '1 Monitor' : `${count} Monitore`;
+};
+export const toMonitorsStatus = (count: number): string => {
+  if (count === 0) {
+    return MONITORS_NONE;
+  }
+
+  return count === 1 ? '1 Monitor verbunden' : `${count} Monitore verbunden`;
+};

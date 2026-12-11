@@ -38,6 +38,12 @@ export const DESK_HELP_COPY = {
     devices:
       'Mehrere Geräte können gleichzeitig Regie führen und zeigen immer denselben Stand. Tippen zwei gleichzeitig auf „Weiter“, geht es nur einen Schritt weiter.',
   },
+  calls: {
+    title: 'Aufstellen',
+    text: '„Als Nächstes“ und „Aufstellen“ zeigen, ob die Gruppe, die als Nächstes auf die Bühne geht, schon gerufen ist. Ein Ablaufpunkt ruft niemanden.',
+    effects:
+      '„Mit Weiter“ zeigt, was der nächste Tipp auf „Weiter“ auslöst: wer auf die Bühne kommt und welche Gruppe danach ihren Aufstellen-Ruf bekommt.',
+  },
   waiting: {
     title: 'Wartende Benachrichtigungen',
     text: 'Aufstellen-Rufe und „Reihenfolge geändert“ warten zehn Sekunden, bevor sie rausgehen. Stimmen sie dann nicht mehr – etwa nach „Zurück“ –, gehen sie gar nicht raus.',
@@ -57,6 +63,7 @@ export const DESK_HELP_COPY = {
   end: {
     title: 'Live beenden',
     text: '„Live beenden“ oben beendet den Abend sofort. Nicht gelaufene Auftritte bleiben offen. „Zurück“ öffnet den Abend wieder.',
+    qr: 'Oben rechts druckst du auch hier den QR-Code für die Gäste.',
   },
 } as const;
 

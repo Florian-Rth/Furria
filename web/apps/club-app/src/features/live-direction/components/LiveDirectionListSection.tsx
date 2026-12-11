@@ -15,7 +15,7 @@ export const LiveDirectionListSection: FC<LiveDirectionListSectionProps> = ({ se
   ));
 
   return (
-    <KkDensePanel material="club" labelledBy={headId}>
+    <KkDensePanel material="own" labelledBy={headId}>
       <KkDensePanel.Head id={headId} label={LIST_HEADS[section.key]} />
       <KkDensePanel.Lines>{lines}</KkDensePanel.Lines>
     </KkDensePanel>

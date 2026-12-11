@@ -1,42 +1,46 @@
-import { KkLiveNow } from '@furria/ui/KkLiveNow';
-import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
+import { KkLiveDesk } from '@furria/ui/KkLiveDesk';
 import type { FC } from 'react';
-import { nowViewOf } from '../live-direction-view';
+import type { LiveDeskControls } from '../hooks/use-live-desk';
+import type { DeskView } from '../live-desk-view';
+import { DESK_LABEL } from '../live-direction-copy';
 import type { LiveDirectionEvent } from '../schemas';
+import { LiveDirectionCalls } from './LiveDirectionCalls';
+import { LiveDirectionControls } from './LiveDirectionControls';
 import { LiveDirectionMonitors } from './LiveDirectionMonitors';
+import { LiveDirectionNext } from './LiveDirectionNext';
+import { LiveDirectionNow } from './LiveDirectionNow';
 import { LiveDirectionOrder } from './LiveDirectionOrder';
+import { LiveDirectionStatus } from './LiveDirectionStatus';
 import { LiveDirectionWaiting } from './LiveDirectionWaiting';
-
-const COLUMN_SIZE = { xs: 12, md: 6 } as const;
 
 interface LiveDirectionDeskProps {
   event: LiveDirectionEvent;
+  desk: DeskView;
+  controls: LiveDeskControls | null;
 }
 
-export const LiveDirectionDesk: FC<LiveDirectionDeskProps> = ({ event }) => {
-  const now = nowViewOf(event);
+export const LiveDirectionDesk: FC<LiveDirectionDeskProps> = ({ event, desk, controls }) => {
+  const columnControls =
+    controls === null ? null : <LiveDirectionControls controls={controls} placement="column" />;
 
   return (
-    <Grid container columnSpacing={3} rowSpacing={2} sx={{ minWidth: 0 }}>
-      <Grid size={COLUMN_SIZE} sx={{ minWidth: 0 }}>
-        <Stack sx={{ gap: 2, minWidth: 0 }}>
-          <KkLiveNow
-            mode={now.mode}
-            badge={now.badge}
-            eyebrow={now.eyebrow}
-            title={now.title}
-            meta={now.meta}
-            nextLabel={now.nextLabel}
-            nextTitle={now.nextTitle}
-          />
-          <LiveDirectionWaiting event={event} />
-          <LiveDirectionMonitors event={event} />
-        </Stack>
-      </Grid>
-      <Grid size={COLUMN_SIZE} sx={{ minWidth: 0 }}>
-        <LiveDirectionOrder event={event} />
-      </Grid>
-    </Grid>
+    <KkLiveDesk label={DESK_LABEL}>
+      <KkLiveDesk.Area area="status">
+        <LiveDirectionStatus status={desk.status} />
+      </KkLiveDesk.Area>
+      <KkLiveDesk.Area area="center">
+        <LiveDirectionNow now={desk.now} />
+        <LiveDirectionNext next={desk.next} />
+        {columnControls}
+      </KkLiveDesk.Area>
+      <KkLiveDesk.Area area="order">
+        <LiveDirectionOrder event={event} rowCalls={desk.rowCalls} />
+      </KkLiveDesk.Area>
+      <KkLiveDesk.Area area="side">
+        <LiveDirectionCalls calls={desk.calls} />
+        <LiveDirectionWaiting waiting={desk.waiting} />
+        <LiveDirectionMonitors event={event} />
+      </KkLiveDesk.Area>
+    </KkLiveDesk>
   );
 };

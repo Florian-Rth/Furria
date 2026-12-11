@@ -13,10 +13,11 @@ import { LiveDirectionDesk } from './LiveDirectionDesk';
 
 interface LiveDirectionBodyProps {
   control: LiveDeskControl;
+  compact: boolean;
 }
 
-export const LiveDirectionBody: FC<LiveDirectionBodyProps> = ({ control }) => {
-  const { read } = control;
+export const LiveDirectionBody: FC<LiveDirectionBodyProps> = ({ control, compact }) => {
+  const { read, desk, controls } = control;
 
   switch (read.kind) {
     case 'loading':
@@ -38,7 +39,12 @@ export const LiveDirectionBody: FC<LiveDirectionBodyProps> = ({ control }) => {
           retryLabel={RETRY_LABEL}
         />
       );
-    case 'shown':
-      return <LiveDirectionDesk event={read.event} />;
+    case 'shown': {
+      const column = compact || controls === undefined ? null : controls;
+
+      return desk === undefined ? null : (
+        <LiveDirectionDesk event={read.event} desk={desk} controls={column} />
+      );
+    }
   }
 };
