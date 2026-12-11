@@ -17,6 +17,7 @@ public static class FurriaPermissions
     public const string EventsManage = "events.manage";
     public const string EventsRunningOrder = "events.running_order";
     public const string EventsHall = "events.hall";
+    public const string EventsLiveDirection = "events.live_direction";
     public const string GalleryUpload = "gallery.upload";
     public const string GalleryManage = "gallery.manage";
     public const string GalleryPublish = "gallery.publish";
@@ -46,6 +47,7 @@ public static class FurriaPermissions
         EventsManage,
         EventsRunningOrder,
         EventsHall,
+        EventsLiveDirection,
         GalleryUpload,
         GalleryManage,
         GalleryPublish,

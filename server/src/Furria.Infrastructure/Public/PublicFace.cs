@@ -18,6 +18,9 @@ public sealed class PublicFace
     private static readonly Expression<Func<Group, bool>> IsShownGroup = group =>
         group.ArchivedOn == null && !group.IsManagementGroup;
 
+    private static readonly Expression<Func<Event, bool>> IsShownWhenItBegins = row =>
+        row.PublishedAt != null && row.CalendarEntry!.Venue != null;
+
     private static readonly Expression<Func<Album, bool>> IsPublishedAlbum = album =>
         album.PublishedAt != null && album.BinnedAt == null;
 
@@ -41,7 +44,10 @@ public sealed class PublicFace
     private readonly TimeProvider _timeProvider;
 
     public IQueryable<Event> Events =>
-        _dbContext.Events.AsNoTracking().Where(IsShownEventAt(_timeProvider.GetUtcNow()));
+        LiveLinkEvents.Where(IsRunningOrComingAt(_timeProvider.GetUtcNow()));
+
+    public IQueryable<Event> LiveLinkEvents =>
+        _dbContext.Events.AsNoTracking().Where(IsShownWhenItBegins);
 
     public IQueryable<Group> Groups => _dbContext.Groups.AsNoTracking().Where(IsShownGroup);
 
@@ -79,17 +85,13 @@ public sealed class PublicFace
     }
 
     [Pure]
-    private static Expression<Func<Event, bool>> IsShownEventAt(DateTimeOffset now)
+    private static Expression<Func<Event, bool>> IsRunningOrComingAt(DateTimeOffset now)
     {
         var openEndedCutoff = now.AddHours(-CalendarDefaults.OpenEndedHours);
 
         return row =>
-            row.PublishedAt != null
-            && row.CalendarEntry!.Venue != null
-            && (
-                row.CalendarEntry.EndsAt == null
-                    ? row.CalendarEntry.StartsAt > openEndedCutoff
-                    : row.CalendarEntry.EndsAt > now
-            );
+            row.CalendarEntry!.EndsAt == null
+                ? row.CalendarEntry.StartsAt > openEndedCutoff
+                : row.CalendarEntry.EndsAt > now;
     }
 }

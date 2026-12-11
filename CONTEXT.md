@@ -1111,7 +1111,8 @@ enough to publish, the clock is not. Inside the club app everyone who sees the e
 placed acts read-only, her own group's and her own acts marked, each with its **position only**
 (*Nr. 5*) — the club app shows no stage times either (ruling 2026-10-30, RFC #53 phase 10). An
 order still being planned stays visible with a note that it can change. Planner wishes, rules and
-findings stay with the planners.
+findings stay with the planners — the Regie alone sees the findings too, on the night (see
+**Live direction**).
 _UI copy_: Ablauf
 _Avoid_: **programme** (retired), setlist
 
@@ -1374,12 +1375,97 @@ _Avoid_: key number, counting keys as a club statistic, access, access right (a 
 **permission** is a right in the app — never the same word)
 
 **Live direction**:
-Running an event's running order on the night itself: one operator advances the running order
+Running an event's running order on the night itself: the **Regie** advances the running order
 and everyone else sees what is on stage now and who is next. It is the running order in its live
 state, not a second ordering — the running order stays the one truth, live direction moves a
 pointer through it. Confirmed as a real club domain 2026-09-08 (app-shell design handoff).
-_UI copy_: Live-Regie
-_Avoid_: direction (alone — too broad), show control, moderation
+The **Regie** is whoever holds *Live-Regie führen* (`events.live_direction`) — a right of its own,
+so stage crew can run the night without planning rights; any number of devices may run it at
+once and all stay in step (ruled 2026-12-09, Live-Regie grilling). For its holders *Live-Regie*
+is a menu point of its own and a feature on Start: it leads to the evening live now, otherwise to
+the events to run, the next one first — events *in Vorbereitung* among them, for a Probelauf only;
+*QR-Code drucken* is found there too (ruled 2026-12-09).
+An evening goes **live** only when the Regie presses *Live starten* — for any event, on any day;
+nothing starts it by itself. Live begins with nothing on stage (*Als Erstes* …); each *Weiter*
+puts the next act on stage, and *Weiter* on the last act ends it (*Ende des Abends*), which
+*Zurück* reopens. Afterwards the evening is its running order again, every act done.
+*Zurück* while still *Als Erstes* takes *Live starten* back: the event is no longer live. *Live
+beenden* ends the evening at any moment, like *Ende des Abends*: acts that did not perform stay
+in the running order, unticked and unmarked, and *Zurück* reopens it with the act that was on stage
+(ruled 2026-12-09).
+A **Probelauf** is a live evening run for trying it out: everything runs, but only holders of
+*Live-Regie führen* see it — members and guests see nothing; it ends like any live evening, and
+once ended a new Probelauf starts it over from the top (2026-12-11). Its
+pushes go to whoever started it alone, every call as if she were in every group, each marked
+*Probelauf* (ruled 2026-12-09).
+*Verschieben* on the night changes the **running order itself** — the planners' Ablauf and every
+screen that shows the evening — and moves only acts not yet on stage, among themselves; a planner's
+edit while live changes the same order. A Probelauf moves acts on its own copy, gone when it ends.
+Moving, the Regie sees the planners' **findings** — a *Konflikt* or *Hinweis* where the act would
+land, and on the rows after — and they never block; wishes, rules and *Vorschlag* stay with the
+planners, and nobody else sees the findings (ruled 2026-12-09).
+An act that drops out on the night is **taken out of the running order**; the acts after it move
+up (ruled 2026-12-09 — no *fällt aus* mark, the evening's order keeps no trace of it).
+The Regie may **add** an act on the night anywhere among the acts not yet on stage — any act the
+planners could put in this evening, a group's act or an *Ablaufpunkt* such as *Gastauftritt*;
+she never creates one (ruled 2026-12-09). An *Ablaufpunkt* has no group, so it calls nobody.
+A live evening pushes three things: **Jetzt live** — once, at *Live starten*, to everyone who
+sees the event, on its own topic *Live* (on by default, switchable; a Probelauf's only to whoever
+started it) (ruled 2026-12-11) —, the **Aufstellen call** — once per act, to its group,
+when the act before it goes on stage (the first act's at *Live starten*), or when a move on the
+night makes it the next act while one is on stage (built 2026-12-10, RFC 0018 phase 3) — and **Reihenfolge
+geändert**, to every group whose act's number changed, the group of a removed act included
+(ruled 2026-12-09). Every push waits ten seconds before it goes out, and goes out only if it is
+still true then, so the Regie can take back a slip (*Zurück*, a move undone) without anyone
+being buzzed (*Zurück* at *Als Erstes* within the wait stops *Jetzt live* too); screens follow at once. The Regie sees every call and order change still waiting, with its seconds
+left (*Wartende Benachrichtigungen*). An act's call goes out at most once a night: *Weiter*
+again after *Zurück* sends nothing new, *Zurück* sends nothing, and there is no calling a group
+again by hand (ruled 2026-12-09). The two performer pushes are one topic, *Auftritte*, which members of a group
+with an act hear, on by default and switched off like any other topic; a Probelauf's pushes
+come through it too (ruled 2026-12-09). Nothing is timed: no clock times, durations, meeting points,
+readiness or changing calls. A live evening has no breaks: like its running order, it knows no
+*Pause* and no interruption — an act stays on stage until the next *Weiter* (ruled 2026-12-09).
+Every member who sees the event sees its live evening on one screen, her own acts marked; only
+performers get calls. While live, a **live bar** floats above the app's nav bar on every screen
+(*Jetzt*, *Als Nächstes*; red with *Aufstellen* when one's own act is next); tapping it opens the
+whole order in a drawer over the screen — there is no live screen of its own, and Start shows no
+live tile while live (ruled 2026-12-11). An event *in Vorbereitung* is seen
+by no member, so it can only run as a Probelauf (ruled 2026-12-09). The live evening is the order
+only: nothing from a dance's training material — no spot, no Aufstellung, no free spots (ruled
+2026-12-09). Guests follow it at the **live link**: one fixed website address that shows the
+evening running now — *Jetzt*, *Als Nächstes*, the rest of the order with what is done ticked; no
+login, no *Merken* — so one printed QR code serves every
+evening; the club prints its QR code once (*QR-Code drucken*) and reuses it (ruled 2026-12-09,
+[ADR-0051](docs/adr/0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md)).
+While no real evening is live, a running Probelauf on an evening the website shows comes up at
+the live link marked *Probelauf*, so the whole chain can be tried; the real evening always wins
+(ruled 2026-12-11, reversing "never a Probelauf"). No other page of the website follows the evening; the event page stays as it is — guests in the
+hall have the live link, and nobody else opens the website then (ruled 2026-12-10). An evening the
+website never shows — a *Generalprobe* — runs live for members and monitors only; the live link
+never shows it. With no evening live that the website shows, the live link shows today's evening —
+its order with nothing on stage yet, so a guest scanning before *Live starten* sees it turn live,
+and everything done after its end; with no such evening today it leads to the next event's page,
+else to the list of events (2026-12-10). At most one evening is live at a time: *Live
+starten* is refused while another evening is live, naming it; a Probelauf does not count (ruled
+2026-12-09).
+_UI copy_: Live-Regie; Regie; *Live-Regie führen*; *Live starten*; *Live beenden*; *Probelauf*; *Weiter*;
+*Zurück*; *Als Erstes*; *Ende des Abends*; *Aufstellen*; *Reihenfolge geändert*; *Wartende Benachrichtigungen*; *Auftritte* (push topic); *Jetzt live*; *Live* (push topic); *QR-Code drucken*
+_Avoid_: direction (alone — too broad), show control, moderation; *Regisseur* or one fixed
+operator device (several devices run the Regie together); *Ich bin da*, *Bereit*, *Umziehen*,
+*Treffpunkt*, stage times, *Pause*, *Unterbrochen*; a Präsident's own view — the Präsident uses
+the live view, or holds *Live-Regie führen*; any WhatsApp post or club-assistant answer about the
+live evening (all ruled out 2026-12-09)
+
+**Backstage monitor**:
+A screen backstage (a TV, an old laptop) that shows one live evening: what is on stage now, very
+large, the call that is out, the next acts, and *Bühne frei* for a moment on every *Weiter*. It
+carries no account: it shows a code, a Regie device pairs it to the evening, and the pairing ends
+with *Ende des Abends*, *Live beenden* or when the Regie removes it — and when the real evening is
+started over a Probelauf, which drops the Probelauf's monitors; it sees no more than guests do. It works in a
+Probelauf too (ruled 2026-12-09,
+[ADR-0051](docs/adr/0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md)).
+_UI copy_: Monitor; *Monitor verbinden*; *Monitor verbunden*; *Bühne frei*
+_Avoid_: display, screen (as the term); signing a person's account in on it
 
 **Wardrobe**:
 Club clothing the club orders and hands out — guard uniforms, softshell jackets, and the like:

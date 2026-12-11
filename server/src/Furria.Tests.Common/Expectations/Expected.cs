@@ -76,6 +76,8 @@ public sealed class Expected
 
     public ClaimWindowSetExpectations ClaimWindows() => new(this);
 
+    public LiveMonitorSetExpectations LiveMonitors() => new(this);
+
     public VenueExpectations Venue(int venueId) => new(this, venueId);
 
     public ClubRecordExpectations ClubRecord() => new(this);

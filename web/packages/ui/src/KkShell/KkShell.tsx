@@ -1,7 +1,7 @@
 import GlobalStyles from '@mui/material/GlobalStyles';
 import Stack from '@mui/material/Stack';
 import { MotionConfig, useScroll } from 'motion/react';
-import type { ElementType, FC, PropsWithChildren } from 'react';
+import type { ElementType, FC, PropsWithChildren, ReactNode } from 'react';
 import { useState } from 'react';
 import type { KkChromeMotion } from '../internal/chrome-density';
 import { safeArea } from '../internal/safe-area';
@@ -14,12 +14,15 @@ import { KkShellFoot } from './internal/layout/KkShellFoot';
 import { KkShellIndex } from './internal/layout/KkShellIndex';
 import { KkShellTrack } from './internal/layout/KkShellTrack';
 import { createBarMemory } from './internal/logic/bar-memory';
+import { liveClearanceOf } from './internal/logic/live-clearance';
 import type { KkScreenStance } from './internal/logic/screen-stance';
 import { KkShellContext } from './internal/logic/shell-context';
 import { KkShellScrollContext } from './internal/logic/shell-scroll';
+import { useFootMeasure } from './internal/logic/use-foot-measure';
 import { useKeyboardInset } from './internal/logic/use-keyboard-inset';
 import { useScrollLead } from './internal/logic/use-scroll-lead';
 import { useShellHost } from './internal/logic/use-shell-host';
+import { KkShellLive } from './internal/ui/KkShellLive';
 import { KkShellNav } from './internal/ui/KkShellNav';
 import { KkShellNotice } from './internal/ui/KkShellNotice';
 import { KkShellSkipLink } from './internal/ui/KkShellSkipLink';
@@ -32,6 +35,7 @@ const { gutter, barHeight, screen } = kkTokens.shell;
 
 const BAR_CLEARANCE = gutter * 2 + barHeight;
 const NO_CLEARANCE = 0;
+const NO_INSET = 0;
 const FIRST_ARRIVAL_BLOCK = 1;
 
 interface KkShellProps extends PropsWithChildren {
@@ -41,6 +45,7 @@ interface KkShellProps extends PropsWithChildren {
   profile?: KkShellProfile;
   path: string;
   move: KkScreenMove;
+  live?: ReactNode;
   sx?: KkSx;
 }
 
@@ -51,6 +56,7 @@ export const KkShell: FC<KkShellProps> = ({
   profile,
   path,
   move,
+  live = null,
   sx,
   children,
 }) => {
@@ -69,10 +75,20 @@ export const KkShell: FC<KkShellProps> = ({
   const scroll = { scrollY, motion, ledByUser };
 
   const section = stance?.section ?? null;
-  const headClearance = stance?.headClearance ?? BAR_CLEARANCE;
-  const footClearance = stance?.footClearance ?? gutter;
-  const indexClearance = stance?.indexClearance ?? NO_CLEARANCE;
   const fullscreen = stance?.kind === 'fullscreen';
+  const showsLive =
+    live !== null &&
+    stance !== null &&
+    !fullscreen &&
+    !stance.footBusy &&
+    keyboardInset === NO_INSET;
+  const liveFoot = useFootMeasure(showsLive);
+  const liveClearance = showsLive
+    ? liveClearanceOf(liveFoot.measured, section !== null)
+    : NO_CLEARANCE;
+  const headClearance = stance?.headClearance ?? BAR_CLEARANCE;
+  const footClearance = (stance?.footClearance ?? gutter) + liveClearance;
+  const indexClearance = stance?.indexClearance ?? NO_CLEARANCE;
   const arrivalBlocks = fullscreen ? FIRST_ARRIVAL_BLOCK : screen.arrivalBlocks;
 
   const nav = section === null ? null : <KkShellNav section={section} />;
@@ -131,6 +147,9 @@ export const KkShell: FC<KkShellProps> = ({
             <KkShellFoot raise={keyboardInset}>
               <KkShellNotice />
               <KkShellActionSlot ref={foot.hold} />
+              <KkShellLive shown={showsLive} ref={liveFoot.ref}>
+                {live}
+              </KkShellLive>
               {nav}
             </KkShellFoot>
           </Stack>

@@ -3,11 +3,14 @@ import type {
   ActWish,
   ActWishKind,
   CatalogueAct,
+  EveningActWish,
   LineKey,
+  Rule,
   RuleBody,
   RunningOrderBody,
   RunningOrderLine,
   RunningOrderResponse,
+  SpreadKind,
   Suggestion,
 } from './schemas';
 import type {
@@ -550,6 +553,31 @@ const draftLineOf = (line: RunningOrderLine): DraftLine => ({
   blockKey: line.position === null ? null : line.blockKey,
 });
 
+export interface ReviewInput {
+  rules: readonly Rule[];
+  actWishes: readonly EveningActWish[];
+  spreadKinds: readonly SpreadKind[];
+}
+
+export type DraftReviewInput = Omit<RunningOrderDraft, 'version' | 'lines'>;
+
+export const draftReviewInputOf = ({
+  rules,
+  actWishes,
+  spreadKinds,
+}: ReviewInput): DraftReviewInput => ({
+  rules: rules.map((rule) => ({ ...rule, ruleKey: ruleKeyOf(rule.ruleId) })),
+  actWishes: actWishes.map(({ actWishId, actId, kind, strength }) => ({
+    actWishId,
+    actId,
+    kind,
+    strength,
+  })),
+  suspendedActWishIds: actWishes.filter((wish) => wish.suspended).map((wish) => wish.actWishId),
+  spreadKinds: spreadKinds.map(({ actKindId, name, spread }) => ({ actKindId, name, spread })),
+  pausedActKindIds: spreadKinds.filter((kind) => kind.paused).map((kind) => kind.actKindId),
+});
+
 export const draftOf = (response: RunningOrderResponse): RunningOrderDraft => {
   const placed = response.lines
     .filter((line) => line.position !== null)
@@ -559,24 +587,7 @@ export const draftOf = (response: RunningOrderResponse): RunningOrderDraft => {
   return {
     version: response.version,
     lines: [...placed, ...unplaced].map(draftLineOf),
-    rules: response.rules.map((rule) => ({ ...rule, ruleKey: ruleKeyOf(rule.ruleId) })),
-    actWishes: response.actWishes.map(({ actWishId, actId, kind, strength }) => ({
-      actWishId,
-      actId,
-      kind,
-      strength,
-    })),
-    suspendedActWishIds: response.actWishes
-      .filter((wish) => wish.suspended)
-      .map((wish) => wish.actWishId),
-    spreadKinds: response.spreadKinds.map(({ actKindId, name, spread }) => ({
-      actKindId,
-      name,
-      spread,
-    })),
-    pausedActKindIds: response.spreadKinds
-      .filter((kind) => kind.paused)
-      .map((kind) => kind.actKindId),
+    ...draftReviewInputOf(response),
   };
 };
 

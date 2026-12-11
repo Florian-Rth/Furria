@@ -51,4 +51,6 @@ public enum DomainChange
     Intake = 48,
     WhatsApp = 49,
     ActKind = 50,
+    LiveEvening = 51,
+    LiveMonitor = 52,
 }

@@ -1,3 +1,4 @@
+using System.Diagnostics.Contracts;
 using FastEndpoints;
 using Furria.Api.Authorization;
 using Furria.Application.Push;
@@ -8,6 +9,8 @@ namespace Furria.Api.Endpoints.Push;
 
 public sealed class GetMyPushTopics : EndpointWithoutRequest<GetMyPushTopicsResponse>
 {
+    private const PushTopic LastTopicReleasedBuildsKnow = PushTopic.Intakes;
+
     private readonly PushTopicService _pushTopicService;
 
     public GetMyPushTopics(PushTopicService pushTopicService)
@@ -31,10 +34,21 @@ public sealed class GetMyPushTopics : EndpointWithoutRequest<GetMyPushTopicsResp
 
         var settings = await _pushTopicService.GetSettingsAsync(accountId.Value, ct);
         await Send.OkAsync(
-            new GetMyPushTopicsResponse { Topics = [.. settings.Select(ToDto)] },
+            new GetMyPushTopicsResponse
+            {
+                Topics = [.. settings.Where(IsKnownToReleasedBuilds).Select(ToDto)],
+                NewerTopics =
+                [
+                    .. settings.Where(setting => !IsKnownToReleasedBuilds(setting)).Select(ToDto),
+                ],
+            },
             cancellation: ct
         );
     }
+
+    [Pure]
+    private static bool IsKnownToReleasedBuilds(PushTopicSettingDetails setting) =>
+        setting.Topic <= LastTopicReleasedBuildsKnow;
 
     private static PushTopicSettingDto ToDto(PushTopicSettingDetails setting) =>
         new() { Topic = setting.Topic, IsEnabled = setting.IsEnabled };
@@ -43,6 +57,8 @@ public sealed class GetMyPushTopics : EndpointWithoutRequest<GetMyPushTopicsResp
 public sealed record GetMyPushTopicsResponse
 {
     public required IReadOnlyList<PushTopicSettingDto> Topics { get; init; }
+
+    public required IReadOnlyList<PushTopicSettingDto> NewerTopics { get; init; }
 }
 
 public sealed record PushTopicSettingDto

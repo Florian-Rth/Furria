@@ -1,11 +1,10 @@
 using System.Diagnostics.Contracts;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using FastEndpoints;
 using FluentValidation;
 using Furria.Api.Authorization;
 using Furria.Api.Results;
+using Furria.Api.Streaming;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.RunningOrders;
@@ -16,11 +15,7 @@ namespace Furria.Api.Endpoints.RunningOrders;
 public sealed class PostRunningOrderSuggestion
     : Endpoint<PostRunningOrderSuggestionRequest, PostRunningOrderSuggestionResponse>
 {
-    private const string LinesContentType = "application/x-ndjson";
     private const int LatestProposalOnly = 1;
-
-    private static readonly JsonSerializerOptions LineJson = LineJsonOptions();
-    private static readonly byte[] LineBreak = "\n"u8.ToArray();
 
     private readonly RunningOrderService _runningOrderService;
 
@@ -95,30 +90,8 @@ public sealed class PostRunningOrderSuggestion
         }
     }
 
-    private async Task WriteLineAsync(PostRunningOrderSuggestionResponse line, CancellationToken ct)
-    {
-        var response = HttpContext.Response;
-        if (!response.HasStarted)
-        {
-            response.StatusCode = StatusCodes.Status200OK;
-            response.ContentType = LinesContentType;
-            response.Headers.CacheControl = "no-store";
-            response.Headers["X-Accel-Buffering"] = "no";
-            await response.StartAsync(ct);
-        }
-
-        await JsonSerializer.SerializeAsync(response.Body, line, LineJson, ct);
-        await response.Body.WriteAsync(LineBreak, ct);
-        await response.Body.FlushAsync(ct);
-    }
-
-    private static JsonSerializerOptions LineJsonOptions()
-    {
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-        options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
-
-        return options;
-    }
+    private Task WriteLineAsync(PostRunningOrderSuggestionResponse line, CancellationToken ct) =>
+        JsonLines.WriteAsync(HttpContext, line, JsonLines.Options, ct);
 
     private static SuggestRunningOrderCommand ToCommand(PostRunningOrderSuggestionRequest req) =>
         new()

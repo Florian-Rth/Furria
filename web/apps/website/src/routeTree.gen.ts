@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SiteRouteImport } from './routes/_site'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as LiveMonitorRouteImport } from './routes/live.monitor'
 import { Route as SitePrivacyRouteImport } from './routes/_site/privacy'
 import { Route as SiteNewsRouteImport } from './routes/_site/news'
+import { Route as SiteLiveRouteImport } from './routes/_site/live'
 import { Route as SiteJoinRouteImport } from './routes/_site/join'
 import { Route as SiteImprintRouteImport } from './routes/_site/imprint'
 import { Route as SiteGalleryRouteImport } from './routes/_site/gallery'
@@ -33,6 +35,11 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SiteRoute,
 } as any)
+const LiveMonitorRoute = LiveMonitorRouteImport.update({
+  id: '/live/monitor',
+  path: '/live/monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitePrivacyRoute = SitePrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -41,6 +48,11 @@ const SitePrivacyRoute = SitePrivacyRouteImport.update({
 const SiteNewsRoute = SiteNewsRouteImport.update({
   id: '/news',
   path: '/news',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteLiveRoute = SiteLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
   getParentRoute: () => SiteRoute,
 } as any)
 const SiteJoinRoute = SiteJoinRouteImport.update({
@@ -101,8 +113,10 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof SiteGalleryRoute
   '/imprint': typeof SiteImprintRoute
   '/join': typeof SiteJoinRoute
+  '/live': typeof SiteLiveRoute
   '/news': typeof SiteNewsRoute
   '/privacy': typeof SitePrivacyRoute
+  '/live/monitor': typeof LiveMonitorRoute
   '/events/$eventSlug': typeof SiteEventsEventSlugRoute
   '/gallery/$albumSlug': typeof SiteGalleryAlbumSlugRoute
   '/join/apply': typeof SiteJoinApplyRoute
@@ -115,8 +129,10 @@ export interface FileRoutesByTo {
   '/gallery': typeof SiteGalleryRoute
   '/imprint': typeof SiteImprintRoute
   '/join': typeof SiteJoinRoute
+  '/live': typeof SiteLiveRoute
   '/news': typeof SiteNewsRoute
   '/privacy': typeof SitePrivacyRoute
+  '/live/monitor': typeof LiveMonitorRoute
   '/': typeof SiteIndexRoute
   '/events/$eventSlug': typeof SiteEventsEventSlugRoute
   '/gallery/$albumSlug': typeof SiteGalleryAlbumSlugRoute
@@ -132,8 +148,10 @@ export interface FileRoutesById {
   '/_site/gallery': typeof SiteGalleryRoute
   '/_site/imprint': typeof SiteImprintRoute
   '/_site/join': typeof SiteJoinRoute
+  '/_site/live': typeof SiteLiveRoute
   '/_site/news': typeof SiteNewsRoute
   '/_site/privacy': typeof SitePrivacyRoute
+  '/live/monitor': typeof LiveMonitorRoute
   '/_site/': typeof SiteIndexRoute
   '/_site/events_/$eventSlug': typeof SiteEventsEventSlugRoute
   '/_site/gallery_/$albumSlug': typeof SiteGalleryAlbumSlugRoute
@@ -150,8 +168,10 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/imprint'
     | '/join'
+    | '/live'
     | '/news'
     | '/privacy'
+    | '/live/monitor'
     | '/events/$eventSlug'
     | '/gallery/$albumSlug'
     | '/join/apply'
@@ -164,8 +184,10 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/imprint'
     | '/join'
+    | '/live'
     | '/news'
     | '/privacy'
+    | '/live/monitor'
     | '/'
     | '/events/$eventSlug'
     | '/gallery/$albumSlug'
@@ -180,8 +202,10 @@ export interface FileRouteTypes {
     | '/_site/gallery'
     | '/_site/imprint'
     | '/_site/join'
+    | '/_site/live'
     | '/_site/news'
     | '/_site/privacy'
+    | '/live/monitor'
     | '/_site/'
     | '/_site/events_/$eventSlug'
     | '/_site/gallery_/$albumSlug'
@@ -192,6 +216,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   SiteRoute: typeof SiteRouteWithChildren
+  LiveMonitorRoute: typeof LiveMonitorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -210,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteIndexRouteImport
       parentRoute: typeof SiteRoute
     }
+    '/live/monitor': {
+      id: '/live/monitor'
+      path: '/live/monitor'
+      fullPath: '/live/monitor'
+      preLoaderRoute: typeof LiveMonitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_site/privacy': {
       id: '/_site/privacy'
       path: '/privacy'
@@ -222,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/news'
       fullPath: '/news'
       preLoaderRoute: typeof SiteNewsRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/live': {
+      id: '/_site/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof SiteLiveRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/join': {
@@ -303,6 +342,7 @@ interface SiteRouteChildren {
   SiteGalleryRoute: typeof SiteGalleryRoute
   SiteImprintRoute: typeof SiteImprintRoute
   SiteJoinRoute: typeof SiteJoinRoute
+  SiteLiveRoute: typeof SiteLiveRoute
   SiteNewsRoute: typeof SiteNewsRoute
   SitePrivacyRoute: typeof SitePrivacyRoute
   SiteIndexRoute: typeof SiteIndexRoute
@@ -319,6 +359,7 @@ const SiteRouteChildren: SiteRouteChildren = {
   SiteGalleryRoute: SiteGalleryRoute,
   SiteImprintRoute: SiteImprintRoute,
   SiteJoinRoute: SiteJoinRoute,
+  SiteLiveRoute: SiteLiveRoute,
   SiteNewsRoute: SiteNewsRoute,
   SitePrivacyRoute: SitePrivacyRoute,
   SiteIndexRoute: SiteIndexRoute,
@@ -333,6 +374,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
+  LiveMonitorRoute: LiveMonitorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

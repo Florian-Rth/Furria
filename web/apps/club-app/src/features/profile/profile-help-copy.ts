@@ -40,7 +40,7 @@ export const PROFILE_HELP_COPY = {
     title: 'Benachrichtigungen',
     text: 'Mit „Auf diesem Gerät benachrichtigen“ bekommst du Push‑Mitteilungen auf dieses Gerät.',
     topics:
-      'Über „Auswählen“ bei „Themen“ legst du fest, worüber du benachrichtigt wirst, etwa neue Termine oder Aushänge.',
+      'Über „Auswählen“ bei „Themen“ legst du fest, worüber du benachrichtigt wirst, etwa neue Termine, Aushänge oder deine Auftritte am Abend.',
   },
   signOut: {
     title: 'Abmelden',

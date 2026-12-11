@@ -1,0 +1,14 @@
+namespace Furria.Application.LiveDirection;
+
+public sealed record MemberLiveEveningDetails
+{
+    public required int EventId { get; init; }
+
+    public required string Title { get; init; }
+
+    public required DateTimeOffset StartsAt { get; init; }
+
+    public required LiveEveningDetails? Evening { get; init; }
+
+    public required IReadOnlyList<MemberLiveLineDetails> Lines { get; init; }
+}

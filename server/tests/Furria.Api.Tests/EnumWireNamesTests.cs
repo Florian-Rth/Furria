@@ -123,14 +123,14 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
             + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
-            + "actKind",
+            + "actKind liveEvening liveMonitor",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =
             "underTwelve twelveToThirteen fourteenToFifteen sixteenToSeventeen eighteenPlus",
         [typeof(GroupStatementState)] = "answered open new changed",
         [typeof(PushTopic)] =
-            "invitations changes reminders announcements beerTab beerStock intakes",
+            "invitations changes reminders announcements beerTab beerStock intakes appearances",
         [typeof(WhatsAppConnectionState)] =
             "off unreachable stopped starting scanQrCode working failed",
     };

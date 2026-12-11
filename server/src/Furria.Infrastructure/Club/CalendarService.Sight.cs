@@ -44,6 +44,14 @@ public sealed partial class CalendarService
         return ToSummary(row, extras, now, MayAnswer(row, ties, OrganisedOwners.Nobody));
     }
 
+    public async Task<bool> SeesEntryAsync(
+        int viewerAccountId,
+        int calendarEntryId,
+        CancellationToken ct
+    ) =>
+        await ViewerOfAsync(viewerAccountId, ct) is { } viewer
+        && await SeenRowAsync(viewer, calendarEntryId, ct) is not null;
+
     private async Task<(EntryRow Row, CalendarTies Ties)?> SeenRowAsync(
         CalendarViewer viewer,
         int calendarEntryId,

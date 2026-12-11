@@ -45,3 +45,10 @@ reloaded or the read went stale on its own. Decided 2026-11-09.
 - **Polling the reads**: hits every endpoint on a timer for every open app and is still late.
 - **Server-Sent Events**: `EventSource` cannot carry the bearer token; the club app already reads
   NDJSON streams.
+
+## Later
+
+- 2026-12-09: guests and backstage monitors, who carry no account, follow a live evening through
+  a public stream that carries its state —
+  [ADR-0051](0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md).
+  Signed-in clients keep this feed unchanged.
