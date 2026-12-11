@@ -6,9 +6,17 @@ import { kkTokens } from '../../../tokens';
 interface KkSpotlightListSectionProps {
   title: string;
   media?: ReactNode;
+  note?: string;
 }
 
-export const KkSpotlightListSection: FC<KkSpotlightListSectionProps> = ({ title, media }) => {
+export const KkSpotlightListSection: FC<KkSpotlightListSectionProps> = ({ title, media, note }) => {
+  const noteText =
+    note === undefined ? null : (
+      <Box component="span" sx={{ typography: 'caption', color: 'text.secondary', minWidth: 0 }}>
+        {note}
+      </Box>
+    );
+
   return (
     <Box
       component="li"
@@ -17,25 +25,31 @@ export const KkSpotlightListSection: FC<KkSpotlightListSectionProps> = ({ title,
     >
       <Stack
         direction="row"
-        component="h2"
-        sx={{ m: 0, alignItems: 'center', gap: 1, minHeight: '2.5rem', px: 1.5, py: 0.5 }}
+        sx={{ alignItems: 'center', gap: 1, minHeight: '2.5rem', px: 1.5, py: 0.5 }}
       >
-        {media}
-        <Box
-          component="span"
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            typography: 'caption',
-            fontWeight: 900,
-            letterSpacing: kkTokens.type.tracking.label,
-            textTransform: 'uppercase',
-            color: 'text.primary',
-            overflowWrap: 'anywhere',
-          }}
+        <Stack
+          direction="row"
+          component="h2"
+          sx={{ m: 0, flex: 1, minWidth: 0, alignItems: 'center', gap: 1 }}
         >
-          {title}
-        </Box>
+          {media}
+          <Box
+            component="span"
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              typography: 'caption',
+              fontWeight: 900,
+              letterSpacing: kkTokens.type.tracking.label,
+              textTransform: 'uppercase',
+              color: 'text.primary',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {title}
+          </Box>
+        </Stack>
+        {noteText}
       </Stack>
     </Box>
   );

@@ -139,12 +139,48 @@ export const actSectionsOf = (acts: readonly CatalogueAct[]): ActSection[] => {
     : [...grouped, { id: POINTS_SECTION_ID, group: null, acts: points.sort(byName) }];
 };
 
-export const visibleSectionsOf = (
+const groupMatchesQuery = (group: ActGroup, query: string | null): boolean => {
+  const term = searchTermOf(query);
+
+  return term === null || normalizeForSearch(group.name).includes(term);
+};
+
+const groupsWithoutActOf = (
+  groups: readonly ActGroup[],
   acts: readonly CatalogueAct[],
-  filter: ActsFilter,
   query: string | null,
 ): ActSection[] =>
-  actSectionsOf(acts.filter((act) => matchesFilter(act, filter) && matchesQuery(act, query)));
+  groups
+    .filter(
+      (group) =>
+        groupMatchesQuery(group, query) &&
+        !acts.some((act) => !act.archived && act.group?.groupId === group.groupId),
+    )
+    .map((group) => ({ id: `group:${group.groupId}`, group, acts: [] }));
+
+const sectionTitleOf = (section: ActSection): string => section.group?.name ?? '';
+
+export const visibleSectionsOf = (
+  acts: readonly CatalogueAct[],
+  groups: readonly ActGroup[],
+  filter: ActsFilter,
+  query: string | null,
+): ActSection[] => {
+  const sections = actSectionsOf(
+    acts.filter((act) => matchesFilter(act, filter) && matchesQuery(act, query)),
+  );
+
+  if (filter !== 'all') {
+    return sections;
+  }
+
+  const grouped = [
+    ...sections.filter((section) => section.group !== null),
+    ...groupsWithoutActOf(groups, acts, query),
+  ].sort((left, right) => COLLATOR.compare(sectionTitleOf(left), sectionTitleOf(right)));
+
+  return [...grouped, ...sections.filter((section) => section.group === null)];
+};
 
 export const knownGroupsOf = (
   listed: readonly ActGroup[],

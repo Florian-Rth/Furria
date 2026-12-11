@@ -27,7 +27,7 @@ export const PlannerWishGroup: FC<PlannerWishGroupProps> = ({
   const rows = wishes.map((wish) => (
     <PlannerWishLine key={wish.id} wish={wish} lineKey={line.key} actId={line.act.actId} />
   ));
-  const form = adding ? <PlannerWishForm line={line} /> : null;
+  const form = adding && line.act.actId !== null ? <PlannerWishForm line={line} /> : null;
   const body =
     rows.length === 0 && form === null ? null : (
       <Stack sx={{ gap: 0.5, pl: 5.25, pb: 0.75, minWidth: 0 }}>
@@ -37,9 +37,16 @@ export const PlannerWishGroup: FC<PlannerWishGroupProps> = ({
     );
   const label = toAddActWishLabel(line.act.name);
   const numberText = number === null ? null : String(number);
-  const toggle = (
-    <KkIconButton label={label} icon="add" size="small" pressed={adding} onClick={onToggleAdding} />
-  );
+  const toggle =
+    line.act.actId === null ? null : (
+      <KkIconButton
+        label={label}
+        icon="add"
+        size="small"
+        pressed={adding}
+        onClick={onToggleAdding}
+      />
+    );
 
   return (
     <Stack component="li" sx={{ minWidth: 0 }}>

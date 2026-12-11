@@ -99,12 +99,12 @@ Goal: the API accepts group lines and makes the act; the picker feed knows the g
 
 ### Phase 2 — Club app: planner places groups
 Goal: planners plan an evening without creating acts first.
-- [ ] Request/schema: group lines, `groups` in the acts feed
-- [ ] Picker rows per group (one act / none → one row; several → unfold), *Ablaufpunkte* unchanged
-- [ ] Plan state, checks and auto-plan handle group lines (suggestion keys `group:{id}`, seed via `seedLineKeys`)
-- [ ] *Sessionsauftritte*: groups without an act shown quietly; links to the foot
-- [ ] Planner and *Sessionsauftritte* help follow
-- [ ] Browser check on dev data (an evening planned from groups only)
+- [x] Request/schema: group lines, `groups` in the acts feed
+- [x] Picker rows per group (one act / none → one row; several → unfold), *Ablaufpunkte* unchanged
+- [x] Plan state, checks and auto-plan handle group lines (suggestion keys `group:{id}`, seed via `seedLineKeys`)
+- [x] *Sessionsauftritte*: groups without an act shown quietly; links to the foot
+- [x] Planner and *Sessionsauftritte* help follow
+- [x] Browser check on dev data (an evening planned from groups only)
 
 ### Phase 3 — Club app: the group's one Übungsraum
 Goal: groups never see "act" unless they have two.

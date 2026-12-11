@@ -1,4 +1,4 @@
-import { moveUnit, orderOf } from '@/features/running-order/running-order-ops';
+import { currentKeyOf, moveUnit, orderOf } from '@/features/running-order/running-order-ops';
 import type { FindingKind, LineKey, Severity, Suggestion } from '@/features/running-order/schemas';
 import type { ReviewFinding, RunningOrderDraft } from '@/features/running-order/types';
 import { unitLeadOf } from './planner-fixes';
@@ -19,7 +19,6 @@ export interface ProposalShift {
   after: number;
 }
 
-const ACT_KEY_PREFIX = 'act:';
 const CHANGEOVER_KINDS: readonly FindingKind[] = ['noChangeover', 'tightChangeover'];
 
 const stayingKeysOf = (current: readonly LineKey[], proposed: readonly LineKey[]): LineKey[] => {
@@ -90,8 +89,31 @@ export interface SearchTally {
   after: number;
 }
 
-export const seedOf = (suggestion: Suggestion): number[] =>
-  suggestion.order.map((key) => Number(key.slice(ACT_KEY_PREFIX.length)));
+export const suggestionInDraftOf = (
+  draft: RunningOrderDraft,
+  suggestion: Suggestion,
+): Suggestion => {
+  const current = (key: LineKey): LineKey => currentKeyOf(draft, key);
+
+  return {
+    ...suggestion,
+    order: suggestion.order.map(current),
+    moves: suggestion.moves.map((move) => ({
+      ...move,
+      lineKey: current(move.lineKey),
+      resolved: move.resolved.map((resolved) => ({
+        ...resolved,
+        lineKeys: resolved.lineKeys.map(current),
+      })),
+    })),
+    holds: suggestion.holds.map((hold) => ({
+      ...hold,
+      lineKey: hold.lineKey === null ? null : current(hold.lineKey),
+    })),
+  };
+};
+
+export const seedOf = (suggestion: Suggestion): LineKey[] => [...suggestion.order];
 
 const countOf = (findings: readonly ReviewFinding[], kind: FindingKind): number =>
   findings.filter((finding) => finding.kind === kind).length;

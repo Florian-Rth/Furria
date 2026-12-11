@@ -1,11 +1,34 @@
+import { knownGroupsOf } from '@/features/acts/acts-catalogue';
 import { placedLinesOf } from '@/features/running-order/running-order-ops';
-import { actLineKeyOf } from '@/features/running-order/running-order-review';
-import type { ActGroup, CatalogueAct, RunningOrderSummary } from '@/features/running-order/schemas';
+import { actLineKeyOf, groupLineKeyOf } from '@/features/running-order/running-order-review';
+import type {
+  ActGroup,
+  CatalogueAct,
+  LineKey,
+  RunningOrderSummary,
+} from '@/features/running-order/schemas';
 import type { RunningOrderDraft } from '@/features/running-order/types';
 
+export interface CatalogueActRow {
+  kind: 'act';
+  key: LineKey;
+  act: CatalogueAct;
+  title: string;
+  actName: string | null;
+}
+
+export interface CatalogueGroupRow {
+  kind: 'group';
+  key: LineKey;
+  group: ActGroup;
+}
+
+export type CatalogueRow = CatalogueActRow | CatalogueGroupRow;
+
 export type CatalogueSection =
-  | { kind: 'group'; id: string; group: ActGroup; acts: CatalogueAct[] }
-  | { kind: 'points'; id: string; acts: CatalogueAct[] };
+  | { kind: 'groups'; id: string; rows: CatalogueRow[] }
+  | { kind: 'group'; id: string; group: ActGroup; rows: CatalogueRow[] }
+  | { kind: 'points'; id: string; rows: CatalogueRow[] };
 
 export type CatalogueRowState =
   | { kind: 'off' }
@@ -21,21 +44,23 @@ export interface PreviousEvening {
 }
 
 const POINTS_SECTION_ID = 'points';
+const GROUPS_SECTION_ID = 'groups';
 const MAX_PREVIOUS = 3;
 const COLLATOR = new Intl.Collator('de-DE');
 
+const hasLine = (draft: RunningOrderDraft, key: LineKey): boolean =>
+  draft.lines.some((line) => line.key === key);
+
 const isInEvening = (draft: RunningOrderDraft, actId: number): boolean =>
-  draft.lines.some((line) => line.key === actLineKeyOf(actId));
+  hasLine(draft, actLineKeyOf(actId));
 
 export const availableActsOf = (
   acts: readonly CatalogueAct[],
   draft: RunningOrderDraft,
 ): CatalogueAct[] => acts.filter((act) => !act.archived && !isInEvening(draft, act.actId));
 
-export const catalogueRowStateOf = (draft: RunningOrderDraft, actId: number): CatalogueRowState => {
-  const key = actLineKeyOf(actId);
-
-  if (!isInEvening(draft, actId)) {
+export const catalogueRowStateOf = (draft: RunningOrderDraft, key: LineKey): CatalogueRowState => {
+  if (!hasLine(draft, key)) {
     return { kind: 'off' };
   }
 
@@ -55,45 +80,58 @@ export const archivedLeftOutOf = (
 export const archivedActIdsOf = (acts: readonly CatalogueAct[]): Set<number> =>
   new Set(acts.filter((act) => act.archived).map((act) => act.actId));
 
+const byName = (left: { name: string }, right: { name: string }): number =>
+  COLLATOR.compare(left.name, right.name);
+
+const actRowOf = (act: CatalogueAct, title: string): CatalogueRow => ({
+  kind: 'act',
+  key: actLineKeyOf(act.actId),
+  act,
+  title,
+  actName: act.name === title ? null : act.name,
+});
+
+const groupRowKeyOf = (draft: RunningOrderDraft, groupId: number): LineKey =>
+  draft.lines.find((line) => line.act.group?.groupId === groupId)?.key ?? groupLineKeyOf(groupId);
+
 export const catalogueSectionsOf = (
   acts: readonly CatalogueAct[],
+  groups: readonly ActGroup[],
   draft: RunningOrderDraft,
 ): CatalogueSection[] => {
-  const available = acts
-    .filter((act) => !act.archived || isInEvening(draft, act.actId))
-    .sort((left, right) => COLLATOR.compare(left.name, right.name));
-  const groups = new Map<number, CatalogueSection & { kind: 'group' }>();
-  const points: CatalogueAct[] = [];
+  const shown = acts.filter((act) => !act.archived || isInEvening(draft, act.actId)).sort(byName);
+  const single: CatalogueRow[] = [];
+  const unfolded: CatalogueSection[] = [];
 
-  for (const act of available) {
-    if (act.group === null) {
-      points.push(act);
-      continue;
-    }
+  for (const group of knownGroupsOf(groups, acts)) {
+    const own = shown.filter((act) => act.group?.groupId === group.groupId);
+    const [only] = own;
 
-    const section = groups.get(act.group.groupId);
-
-    if (section === undefined) {
-      groups.set(act.group.groupId, {
+    if (own.length > 1) {
+      unfolded.push({
         kind: 'group',
-        id: `group:${act.group.groupId}`,
-        group: act.group,
-        acts: [act],
+        id: `group:${group.groupId}`,
+        group,
+        rows: own.map((act) => actRowOf(act, act.name)),
       });
-    } else {
-      section.acts.push(act);
+    } else if (only !== undefined) {
+      single.push(actRowOf(only, group.name));
+    } else if (groups.some((candidate) => candidate.groupId === group.groupId)) {
+      single.push({ kind: 'group', key: groupRowKeyOf(draft, group.groupId), group });
     }
   }
 
-  const grouped: CatalogueSection[] = [...groups.values()].sort((left, right) =>
-    left.kind === 'group' && right.kind === 'group'
-      ? COLLATOR.compare(left.group.name, right.group.name)
-      : 0,
-  );
+  const points = shown.filter((act) => act.group === null).map((act) => actRowOf(act, act.name));
 
-  return points.length === 0
-    ? grouped
-    : [...grouped, { kind: 'points', id: POINTS_SECTION_ID, acts: points }];
+  return [
+    ...(single.length === 0
+      ? []
+      : [{ kind: 'groups' as const, id: GROUPS_SECTION_ID, rows: single }]),
+    ...unfolded,
+    ...(points.length === 0
+      ? []
+      : [{ kind: 'points' as const, id: POINTS_SECTION_ID, rows: points }]),
+  ];
 };
 
 export const previousEveningsOf = (

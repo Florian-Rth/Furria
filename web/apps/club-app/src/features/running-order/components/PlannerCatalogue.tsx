@@ -1,12 +1,33 @@
 import { KkNumberedList } from '@furria/ui/KkNumberedList';
 import Stack from '@mui/material/Stack';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
+import type { GroupTone } from '@/lib/group-tone';
+import type { CatalogueRow, CatalogueSection } from '../planner-catalogue';
 import { usePlanner } from '../planner-context';
-import { CATALOGUE_EMPTY, CATALOGUE_TITLE, POINTS_TITLE } from '../planner-copy';
+import { CATALOGUE_EMPTY, CATALOGUE_TITLE, GROUPS_TITLE, POINTS_TITLE } from '../planner-copy';
 import { RUNNING_ORDER_HELP_SPOTS } from '../running-order-help-copy';
 import { PlannerActsLinks } from './PlannerActsLinks';
-import { PlannerCatalogueRow } from './PlannerCatalogueRow';
+import { PlannerCatalogueActRow } from './PlannerCatalogueActRow';
+import { PlannerCatalogueGroupRow } from './PlannerCatalogueGroupRow';
 import { PlannerPrevious } from './PlannerPrevious';
+
+const SECTION_TITLES: Record<Exclude<CatalogueSection['kind'], 'group'>, string> = {
+  groups: GROUPS_TITLE,
+  points: POINTS_TITLE,
+};
+
+const titleOf = (section: CatalogueSection): string =>
+  section.kind === 'group' ? section.group.name : SECTION_TITLES[section.kind];
+
+const toneOf = (section: CatalogueSection): GroupTone | null | undefined =>
+  section.kind === 'group' ? section.group.tone : undefined;
+
+const rowOf = (row: CatalogueRow): ReactNode =>
+  row.kind === 'act' ? (
+    <PlannerCatalogueActRow key={row.key} row={row} />
+  ) : (
+    <PlannerCatalogueGroupRow key={row.key} row={row} />
+  );
 
 export const PlannerCatalogue: FC = () => {
   const planner = usePlanner();
@@ -16,12 +37,8 @@ export const PlannerCatalogue: FC = () => {
   }
 
   const sections = planner.catalogue.flatMap((section) => [
-    <KkNumberedList.Section
-      key={section.id}
-      title={section.kind === 'group' ? section.group.name : POINTS_TITLE}
-      tone={section.kind === 'group' ? section.group.tone : undefined}
-    />,
-    ...section.acts.map((act) => <PlannerCatalogueRow key={act.actId} act={act} />),
+    <KkNumberedList.Section key={section.id} title={titleOf(section)} tone={toneOf(section)} />,
+    ...section.rows.map(rowOf),
   ]);
   const empty =
     sections.length === 0 ? <KkNumberedList.Empty>{CATALOGUE_EMPTY}</KkNumberedList.Empty> : null;

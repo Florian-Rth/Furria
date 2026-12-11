@@ -12,6 +12,7 @@ export const LOADING_LABEL = 'Sessionsauftritte werden geladen';
 export const RETRY_LABEL = 'Erneut laden';
 export const LIST_LABEL = 'Sessionsauftritte nach Gruppen';
 export const POINTS_TITLE = 'Ablaufpunkte';
+export const NO_ACT_YET_NOTE = 'noch kein Sessionsauftritt';
 export const POINT_CONTEXT = 'Ablaufpunkt';
 export const OPEN_LABEL = 'Öffnen';
 export const CLOSE_LABEL = 'Schließen';

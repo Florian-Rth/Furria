@@ -38,7 +38,7 @@ export const PlannerWishForm: FC<PlannerWishFormProps> = ({ line }) => {
   const builder = useLineWishBuilder(planner.draft, act.actId, planner.store.apply);
 
   const others: KkChoiceChip[] = planner.draft.lines.flatMap((candidate) =>
-    candidate.key === line.key
+    candidate.key === line.key || candidate.act.actId === null
       ? []
       : [{ id: String(candidate.act.actId), label: candidate.act.name }],
   );

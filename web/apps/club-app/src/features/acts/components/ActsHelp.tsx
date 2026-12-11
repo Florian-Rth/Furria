@@ -9,6 +9,7 @@ export const ActsHelp: FC = () => (
     <KkHelp.Hint>
       <KkHelp.Title>{ACTS_HELP_COPY.catalogue.title}</KkHelp.Title>
       <KkHelp.Text>{ACTS_HELP_COPY.catalogue.text}</KkHelp.Text>
+      <KkHelp.Text>{ACTS_HELP_COPY.catalogue.groups}</KkHelp.Text>
       <KkHelp.Text>{ACTS_HELP_COPY.catalogue.session}</KkHelp.Text>
     </KkHelp.Hint>
     <KkHelp.Hint>

@@ -11,8 +11,11 @@ export const RUNNING_ORDER_HELP_COPY = {
   },
   pick: {
     title: 'Wählen',
-    text: 'Tippe die Auftritte an, die an diesem Abend dabei sind. Die Knöpfe „Wie …“ übernehmen auf einmal die Auftritte eines anderen Abends.',
-    newAct: 'Fehlt ein Auftritt, legst du ihn unten mit „Neuer Auftritt“ an.',
+    text: 'Tippe die Gruppen und Ablaufpunkte an, die an diesem Abend dabei sind. Die Knöpfe „Wie …“ übernehmen auf einmal die Auftritte eines anderen Abends.',
+    groups:
+      'Hat eine Gruppe noch keinen Sessionsauftritt, entsteht er beim Speichern – benannt nach der Gruppe. Nur eine Gruppe mit mehreren Sessionsauftritten zeigt sie einzeln.',
+    newAct:
+      'Einen zweiten Tanz einer Gruppe oder einen Ablaufpunkt legst du unten mit „Neuer Sessionsauftritt“ an.',
   },
   order: {
     title: 'Ordnen',
