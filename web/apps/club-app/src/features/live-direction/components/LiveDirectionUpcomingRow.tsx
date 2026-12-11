@@ -14,12 +14,14 @@ interface LiveDirectionUpcomingRowProps {
   row: LiveRowView;
   moves: LiveMoves;
   call: KkLiveDeskCall | null;
+  editable: boolean;
 }
 
 export const LiveDirectionUpcomingRow: FC<LiveDirectionUpcomingRowProps> = ({
   row,
   moves,
   call,
+  editable,
 }) => {
   const { drag } = moves;
   const { act } = row.line;
@@ -38,8 +40,8 @@ export const LiveDirectionUpcomingRow: FC<LiveDirectionUpcomingRowProps> = ({
       <LiveDirectionRowFact row={row} />
     );
   const trailing =
-    moves.canEdit || call !== null ? (
-      <LiveDirectionUpcomingTrailing row={row} moves={moves} call={call} editable={moves.canEdit} />
+    editable || call !== null ? (
+      <LiveDirectionUpcomingTrailing row={row} moves={moves} call={call} editable={editable} />
     ) : null;
   const mark = <PlannerLineMark act={act} />;
 

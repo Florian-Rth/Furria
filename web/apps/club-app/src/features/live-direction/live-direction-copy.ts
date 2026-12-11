@@ -89,6 +89,8 @@ export const PLAYED_LIST_LABEL = 'Gelaufene Auftritte';
 export const DRAG_LABEL = 'Ziehen zum Verschieben';
 export const TAKE_OUT_HINT = 'Herausnehmen';
 export const ADD_LABEL = 'Hinzufügen';
+export const EDIT_ORDER_LABEL = 'Bearbeiten';
+export const EDIT_DONE_LABEL = 'Fertig';
 export const UNDO_LABEL = 'Rückgängig';
 export const OPEN_LABEL = 'Auftritt';
 export const toTakenOutNotice = (name: string): string => `${name} herausgenommen`;

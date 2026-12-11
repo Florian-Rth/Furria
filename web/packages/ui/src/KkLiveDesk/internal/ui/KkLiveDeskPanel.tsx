@@ -61,10 +61,12 @@ const bodyPaintOf =
       : {},
   });
 
+const NO_ACTIONS: readonly KkPanelAction[] = [];
+
 interface KkLiveDeskPanelProps extends PropsWithChildren {
   label: string;
   meta?: string;
-  action?: KkPanelAction;
+  actions?: readonly KkPanelAction[];
   fill?: boolean;
   flush?: boolean;
   landing?: string;
@@ -73,7 +75,7 @@ interface KkLiveDeskPanelProps extends PropsWithChildren {
 export const KkLiveDeskPanel: FC<KkLiveDeskPanelProps> = ({
   label,
   meta,
-  action,
+  actions = NO_ACTIONS,
   fill = false,
   flush = false,
   landing,
@@ -89,25 +91,23 @@ export const KkLiveDeskPanel: FC<KkLiveDeskPanelProps> = ({
         {meta}
       </Typography>
     );
-  const actionPart =
-    action === undefined ? null : (
-      <KkButton
-        size="small"
-        variant={action.emphasis === 'quiet' ? 'text' : 'outlined'}
-        startIcon={
-          action.icon === undefined ? undefined : <KkIcon name={action.icon} size="small" />
-        }
-        component={action.component}
-        to={action.to}
-        params={action.params}
-        search={action.search}
-        onClick={action.onClick}
-        disabled={action.disabled}
-        ariaLabel={action.ariaLabel}
-      >
-        {action.label}
-      </KkButton>
-    );
+  const actionParts = actions.map((action) => (
+    <KkButton
+      key={action.label}
+      size="small"
+      variant={action.emphasis === 'quiet' ? 'text' : 'outlined'}
+      startIcon={action.icon === undefined ? undefined : <KkIcon name={action.icon} size="small" />}
+      component={action.component}
+      to={action.to}
+      params={action.params}
+      search={action.search}
+      onClick={action.onClick}
+      disabled={action.disabled}
+      ariaLabel={action.ariaLabel}
+    >
+      {action.label}
+    </KkButton>
+  ));
 
   return (
     <Stack
@@ -127,7 +127,7 @@ export const KkLiveDeskPanel: FC<KkLiveDeskPanelProps> = ({
         </Typography>
         <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, minWidth: 0 }}>
           {metaPart}
-          {actionPart}
+          {actionParts}
         </Stack>
       </Stack>
       <Box sx={bodyPaintOf(fill, flush)}>{children}</Box>

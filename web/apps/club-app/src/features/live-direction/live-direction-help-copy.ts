@@ -51,7 +51,7 @@ export const DESK_HELP_COPY = {
   },
   moves: {
     title: 'Ablauf ändern',
-    text: 'Solange der Abend läuft, ziehst du kommende Auftritte am Griff an eine neue Stelle. Beim Ziehen siehst du, ob an der Stelle ein Konflikt entsteht – verschieben geht trotzdem.',
+    text: 'Solange der Abend läuft, tippst du beim Ablauf auf „Bearbeiten“ und ziehst kommende Auftritte am Griff an eine neue Stelle; „Fertig“ sperrt den Ablauf wieder. Beim Ziehen siehst du, ob an der Stelle ein Konflikt entsteht – verschieben geht trotzdem.',
     real: 'Jede Änderung gilt für den echten Ablauf: im Ablauf der Planer, auf dem Live-Link und auf allen Handys. Gruppen, deren Nummer sich ändert, bekommen nach zehn Sekunden „Reihenfolge geändert“.',
     out: 'Das Kreuz nimmt einen Auftritt aus dem Ablauf, etwa wenn er ausfällt. Direkt danach kannst du es rückgängig machen. „Hinzufügen“ holt einen vorhandenen Auftritt ans Ende des Ablaufs.',
     played:

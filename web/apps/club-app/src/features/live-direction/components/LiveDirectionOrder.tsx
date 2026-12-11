@@ -6,9 +6,12 @@ import { Link } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { useId, useState } from 'react';
 import { useLiveMoves } from '../hooks/use-live-moves';
+import { useOrderEditing } from '../hooks/use-order-editing';
 import type { DeskRowCall } from '../live-desk-view';
 import {
   ADD_LABEL,
+  EDIT_DONE_LABEL,
+  EDIT_ORDER_LABEL,
   NOW_TAG,
   ORDER_END,
   ORDER_HEAD,
@@ -18,7 +21,7 @@ import {
   UPCOMING_EMPTY,
 } from '../live-direction-copy';
 import { LIVE_DIRECTION_HELP_SPOTS } from '../live-direction-help-copy';
-import { isRunning, playedFoldOf } from '../live-direction-view';
+import { playedFoldOf } from '../live-direction-view';
 import type { LiveDirectionEvent } from '../schemas';
 import { LiveDirectionPlayedRow } from './LiveDirectionPlayedRow';
 import { LiveDirectionUpcomingRow } from './LiveDirectionUpcomingRow';
@@ -33,6 +36,7 @@ interface LiveDirectionOrderProps {
 
 export const LiveDirectionOrder: FC<LiveDirectionOrderProps> = ({ event, rowCall }) => {
   const moves = useLiveMoves(event);
+  const editing = useOrderEditing(moves.canEdit);
   const [isFoldOpen, setFoldOpen] = useState(false);
   const foldId = useId();
   const { played, upcoming } = moves.rows;
@@ -45,7 +49,21 @@ export const LiveDirectionOrder: FC<LiveDirectionOrderProps> = ({ event, rowCall
     to: '/live-direction/$eventId/add',
     params: { eventId: String(event.eventId) },
   };
-  const action = isRunning(event.evening) ? addAction : undefined;
+  const editAction: KkPanelAction = {
+    label: EDIT_ORDER_LABEL,
+    icon: 'edit',
+    emphasis: 'quiet',
+    onClick: editing.start,
+  };
+  const doneAction: KkPanelAction = {
+    label: EDIT_DONE_LABEL,
+    icon: 'check',
+    emphasis: 'strong',
+    onClick: editing.stop,
+  };
+  const editingActions = [addAction, doneAction];
+  const restingActions = moves.canEdit ? [editAction] : [];
+  const actions = editing.editing ? editingActions : restingActions;
   const toggleFold = (): void => {
     setFoldOpen((open) => !open);
   };
@@ -73,7 +91,15 @@ export const LiveDirectionOrder: FC<LiveDirectionOrderProps> = ({ event, rowCall
   const upcomingRows = upcoming.map((row) => {
     const call = rowCall !== null && rowCall.actId === row.line.act.actId ? rowCall.call : null;
 
-    return <LiveDirectionUpcomingRow key={row.key} row={row} moves={moves} call={call} />;
+    return (
+      <LiveDirectionUpcomingRow
+        key={row.key}
+        row={row}
+        moves={moves}
+        call={call}
+        editable={editing.editing}
+      />
+    );
   });
   const empty =
     upcomingRows.length === 0 ? (
@@ -84,7 +110,7 @@ export const LiveDirectionOrder: FC<LiveDirectionOrderProps> = ({ event, rowCall
     <KkLiveDesk.Panel
       label={ORDER_HEAD}
       meta={toActsMeta(event.lines.length)}
-      action={action}
+      actions={actions}
       fill
       flush
       landing={LIVE_DIRECTION_HELP_SPOTS.order}
