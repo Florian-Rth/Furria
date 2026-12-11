@@ -7,15 +7,11 @@ import { LiveMonitorMark } from './LiveMonitorMark';
 
 interface LiveMonitorRowProps {
   act: LiveActView;
-  faded?: boolean;
   trailing?: ReactNode;
 }
 
-const FADED_OPACITY = 0.42;
-
-export const LiveMonitorRow: FC<LiveMonitorRowProps> = ({ act, faded = false, trailing }) => {
+export const LiveMonitorRow: FC<LiveMonitorRowProps> = ({ act, trailing }) => {
   const number = String(act.number);
-  const opacity = faded ? FADED_OPACITY : 1;
   const done = act.state === 'done';
   const nameColor = done ? 'text.secondary' : 'text.primary';
 
@@ -30,7 +26,6 @@ export const LiveMonitorRow: FC<LiveMonitorRowProps> = ({ act, faded = false, tr
         px: 4,
         borderBottom: 1,
         borderColor: 'divider',
-        opacity,
         minWidth: 0,
       }}
     >

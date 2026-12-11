@@ -68,16 +68,12 @@ export interface LiveProgressView {
   segments: LiveSegmentView[];
 }
 
-export interface MonitorRailRow {
-  act: LiveActView;
-  faded: boolean;
-}
-
 export interface MonitorRailView {
-  before: MonitorRailRow[];
+  before: LiveActView[];
   focus: LiveFocusView;
+  focusKey: string;
   next: { act: LiveActView; label: string } | null;
-  after: MonitorRailRow[];
+  after: LiveActView[];
 }
 
 export interface MonitorFollowingView {
@@ -94,8 +90,6 @@ export interface ComingEventView {
   status: string;
 }
 
-const RAIL_BEFORE_COUNT = 2;
-const RAIL_AFTER_COUNT = 3;
 const COMING_EVENTS_COUNT = 3;
 const WEEKDAY_LETTERS = 2;
 
@@ -204,17 +198,12 @@ export const liveRunOf = (evening: PublicLiveEvening): LiveRunView => {
 export const monitorRailOf = (evening: PublicLiveEvening): MonitorRailView => {
   const run = liveRunOf(evening);
 
-  const passed = isEnded(evening) ? run.done.slice(0, -1) : run.done;
-  const before = passed.slice(-RAIL_BEFORE_COUNT);
-  const after = run.rest.slice(0, RAIL_AFTER_COUNT);
-  const moreBefore = passed.length > RAIL_BEFORE_COUNT;
-  const moreAfter = run.rest.length > RAIL_AFTER_COUNT;
-
   return {
-    before: before.map((act, index) => ({ act, faded: moreBefore && index === 0 })),
+    before: isEnded(evening) ? run.done.slice(0, -1) : run.done,
     focus: run.focus,
+    focusKey: `${run.focus.eyebrow}-${run.focus.number ?? 0}`,
     next: run.next?.act ? { act: run.next.act, label: run.next.eyebrow } : null,
-    after: after.map((act, index) => ({ act, faded: moreAfter && index === after.length - 1 })),
+    after: run.rest,
   };
 };
 
