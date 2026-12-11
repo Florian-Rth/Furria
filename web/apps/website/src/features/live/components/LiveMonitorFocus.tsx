@@ -43,9 +43,9 @@ export const LiveMonitorFocus: FC<LiveMonitorFocusProps> = ({ focus }) => {
   return (
     <Stack
       data-live-monitor-focus
-      sx={[{ gap: 1.5, pt: 3, pb: 3.5, px: 4, minWidth: 0 }, FOCUS_PAINT]}
+      sx={[{ gap: 1.5, pt: 3.5, pb: 3.5, px: 4, minWidth: 0 }, FOCUS_PAINT]}
     >
-      <LiveMonitorEyebrow tone="ink" sx={{ pl: 12 }}>
+      <LiveMonitorEyebrow tone="ink" sx={{ pl: 12, mb: 2.5 }}>
         {focus.eyebrow}
       </LiveMonitorEyebrow>
       <Stack direction="row" sx={{ alignItems: 'baseline', gap: 3, minWidth: 0 }}>

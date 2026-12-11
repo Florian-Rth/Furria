@@ -50,21 +50,13 @@ export const toPosition = (position: number, count: number): string =>
 export const toNumberRange = (first: number, last: number): string =>
   first === last ? String(first) : `${first}–${last}`;
 
-export const MONITOR_PAGE_TITLE = 'Bühnenmonitor';
+export const MONITOR_PAGE_TITLE = 'Monitor';
 export const MONITOR_CONNECTING = 'Verbindung wird aufgebaut …';
-export const MONITOR_PAIRING_EYEBROW = 'Bühnenmonitor';
-export const MONITOR_PAIRING_HINT = 'In der Live-Regie unter Monitore diesen Code eingeben.';
-export const MONITOR_CALLS_HEAD = 'Aufrufe';
-export const MONITOR_CALL_EYEBROW = 'Aufstellen';
-export const MONITOR_NO_CALL = 'Kein Aufruf';
-export const MONITOR_NEXT_CALL_EYEBROW = 'Nächster Aufruf';
-export const MONITOR_NO_NEXT_CALL = 'Keiner mehr';
+export const MONITOR_PAIRING_EYEBROW = 'Monitor';
+export const MONITOR_PAIRING_HINT =
+  'In der Live-Regie unter „Monitor verbinden“ diesen Code eingeben.';
 export const MONITOR_STAGE_CLEAR = 'Bühne frei';
-export const MONITOR_CONNECTED = 'Monitor · verbunden';
-export const MONITOR_DISCONNECTED = 'Monitor · Verbindung unterbrochen';
+export const MONITOR_CONNECTED = 'Monitor verbunden';
+export const MONITOR_DISCONNECTED = 'Verbindung unterbrochen';
 export const MONITOR_NEXT_LEAD = 'Als Nächstes:';
 export const MONITOR_AFTER_LEAD = 'danach';
-
-export const toCallMeta = (meta: string): string => `${meta} · als Nächstes`;
-export const toNextCallText = (name: string): string => `Aufstellen · ${name}`;
-export const toNextCallWhen = (name: string): string => `wenn ${name} beginnt`;

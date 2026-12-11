@@ -1,9 +1,7 @@
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
-import { liveProgressOf, monitorCallOf, monitorRailOf } from '@/features/live/live-view';
+import { liveProgressOf, monitorRailOf } from '@/features/live/live-view';
 import type { PublicLiveEvening } from '@/features/live/schemas';
-import { LiveMonitorCalls } from './LiveMonitorCalls';
 import { LiveMonitorConnection } from './LiveMonitorConnection';
 import { LiveMonitorProgress } from './LiveMonitorProgress';
 import { LiveMonitorRail } from './LiveMonitorRail';
@@ -26,7 +24,6 @@ export const LiveMonitorEvening: FC<LiveMonitorEveningProps> = ({
 }) => {
   const progress = liveProgressOf(evening);
   const rail = monitorRailOf(evening);
-  const call = monitorCallOf(evening);
   const trial = evening.trial ? TRIAL_MARK : null;
   const detail = <LiveMonitorProgress label={progress.label} />;
   const connection = <LiveMonitorConnection connected={connected} />;
@@ -43,14 +40,9 @@ export const LiveMonitorEvening: FC<LiveMonitorEveningProps> = ({
   return (
     <>
       <LiveMonitorTop title={evening.title} detail={detail} trailing={trial} />
-      <Grid container columnSpacing={6} sx={{ flex: 1, minHeight: 0, px: 6, pt: 3, pb: 2 }}>
-        <Grid size={8} sx={{ minWidth: 0, height: '100%' }}>
-          <LiveMonitorRail rail={rail} />
-        </Grid>
-        <Grid size={4} sx={{ minWidth: 0, height: '100%' }}>
-          <LiveMonitorCalls call={call} />
-        </Grid>
-      </Grid>
+      <Stack sx={{ flex: 1, minHeight: 0, minWidth: 0, px: 6, pt: 3, pb: 2 }}>
+        <LiveMonitorRail rail={rail} />
+      </Stack>
       <Stack direction="row" sx={{ justifyContent: 'flex-end', px: 6, pb: 2.5 }}>
         {connection}
       </Stack>

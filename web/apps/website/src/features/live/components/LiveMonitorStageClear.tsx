@@ -35,7 +35,7 @@ export const LiveMonitorStageClear: FC<LiveMonitorStageClearProps> = ({ evening,
   return (
     <Stack role="status" data-live-monitor-stage-clear sx={{ flex: 1, minHeight: 0 }}>
       <Stack sx={{ flex: 1, justifyContent: 'center', gap: 3, minWidth: 0 }}>
-        <LiveMonitorEyebrow tone="call" sx={{ pl: 20.5 }}>
+        <LiveMonitorEyebrow tone="call" sx={{ pl: 20.5, mb: 2 }}>
           {MONITOR_STAGE_CLEAR}
         </LiveMonitorEyebrow>
         <Stack direction="row" sx={{ alignItems: 'baseline', gap: 3, pl: 6, pr: 6, minWidth: 0 }}>

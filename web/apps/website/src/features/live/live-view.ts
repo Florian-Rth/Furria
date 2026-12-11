@@ -68,11 +68,6 @@ export interface LiveProgressView {
   segments: LiveSegmentView[];
 }
 
-export interface MonitorCallView {
-  act: LiveActView | null;
-  nextCall: { name: string; when: string } | null;
-}
-
 export interface MonitorRailRow {
   act: LiveActView;
   faded: boolean;
@@ -103,9 +98,6 @@ const RAIL_BEFORE_COUNT = 2;
 const RAIL_AFTER_COUNT = 3;
 const COMING_EVENTS_COUNT = 3;
 const WEEKDAY_LETTERS = 2;
-
-const isRunning = ({ phase }: PublicLiveEvening): boolean =>
-  phase === 'beforeFirst' || phase === 'onStage';
 
 const isEnded = ({ phase }: PublicLiveEvening): boolean =>
   phase === 'finished' || phase === 'endedEarly';
@@ -223,20 +215,6 @@ export const monitorRailOf = (evening: PublicLiveEvening): MonitorRailView => {
     focus: run.focus,
     next: run.next?.act ? { act: run.next.act, label: run.next.eyebrow } : null,
     after: after.map((act, index) => ({ act, faded: moreAfter && index === after.length - 1 })),
-  };
-};
-
-export const monitorCallOf = (evening: PublicLiveEvening): MonitorCallView => {
-  const acts = actsOf(evening);
-  const called = isRunning(evening) ? acts.find((act) => act.state === 'next') : undefined;
-  const following = called === undefined ? undefined : acts[called.number];
-
-  return {
-    act: called ?? null,
-    nextCall:
-      called === undefined || following === undefined
-        ? null
-        : { name: following.name, when: called.name },
   };
 };
 
