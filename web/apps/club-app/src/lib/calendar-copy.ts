@@ -8,6 +8,24 @@ export const CALENDAR_KIND_LABELS: Record<CalendarKindKey, string> = {
   event: 'Veranstaltung',
 };
 
+export type EntryLookKey = CalendarKindKey | 'dressRehearsal';
+
+export const ENTRY_LOOK_LABELS: Record<EntryLookKey, string> = {
+  ...CALENDAR_KIND_LABELS,
+  dressRehearsal: 'Generalprobe',
+};
+
+interface EntryLookFacts {
+  kind: CalendarKindKey;
+  isDressRehearsal: boolean;
+}
+
+export const entryLookOf = (entry: EntryLookFacts): EntryLookKey =>
+  entry.isDressRehearsal ? 'dressRehearsal' : entry.kind;
+
+export const toEntryLookLabel = (entry: EntryLookFacts): string =>
+  ENTRY_LOOK_LABELS[entryLookOf(entry)];
+
 export const ATTENDANCE_ANSWER_KEYS = ['yes', 'maybe', 'no'] as const;
 export type AttendanceAnswerKey = (typeof ATTENDANCE_ANSWER_KEYS)[number];
 

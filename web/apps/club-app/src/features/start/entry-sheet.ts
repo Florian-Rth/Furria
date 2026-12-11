@@ -1,5 +1,5 @@
 import type { EntryVenueView } from '@/features/entry-sheet/types';
-import { CALENDAR_KIND_LABELS } from '@/lib/calendar-copy';
+import { toEntryLookLabel } from '@/lib/calendar-copy';
 import { toLocalIsoDay, toTimeLabel } from '@/lib/calendar-days';
 import type { StartEntry, StartGroupRef, StartVenue } from './schemas';
 import {
@@ -62,7 +62,7 @@ export const formatEntrySpan = (entry: EntryTiming): string => {
 };
 
 export const toEntryHeadline = (entry: StartEntry): string => {
-  const kind = CALENDAR_KIND_LABELS[entry.kind];
+  const kind = toEntryLookLabel(entry);
   const span = formatEntrySpan(entry);
 
   return kind.toLowerCase() === entry.title.trim().toLowerCase()

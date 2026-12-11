@@ -62,6 +62,7 @@ public sealed class GetMyActs : EndpointWithoutRequest<GetMyActsResponse>
             Title = evening.Title,
             StartsAt = evening.StartsAt,
             Position = evening.Position,
+            IsDressRehearsal = evening.IsDressRehearsal,
         };
 
     private static MyActTrainingDto ToDto(MyActTrainingSummary training) =>
@@ -114,6 +115,8 @@ public sealed record MyActEveningDto
     public required DateTimeOffset StartsAt { get; init; }
 
     public required int? Position { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 }
 
 public sealed record MyActTrainingDto

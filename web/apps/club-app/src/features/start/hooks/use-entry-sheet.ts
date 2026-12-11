@@ -75,7 +75,7 @@ export const useEntrySheet = (entry: StartEntry, board: StartBoard): EntrySheetV
     sheetId: toPeekId('entry', calendarEntryId),
     title: entry.title,
     cover:
-      entry.event === null
+      entry.event === null || entry.isDressRehearsal
         ? null
         : toEventCover(
             {

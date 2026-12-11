@@ -39,6 +39,7 @@ public sealed class PublicFaceTests : IClassFixture<ApiTestFixture>
                             "saal",
                             unpublished: true
                         )
+                        .AddDressRehearsal("dress-rehearsal", now.AddDays(20), "saal")
                 ),
             ct
         );

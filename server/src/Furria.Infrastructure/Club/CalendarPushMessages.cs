@@ -38,7 +38,8 @@ internal static class CalendarPushMessages
     private static string TitleOf(OutboxCalendarPush push) =>
         push.Reason switch
         {
-            CalendarPushReason.Moved => $"Geändert: {push.Title}",
+            CalendarPushReason.Moved or CalendarPushReason.MovedForEveryone =>
+                $"Geändert: {push.Title}",
             CalendarPushReason.Deleted => $"Entfällt: {push.Title}",
             CalendarPushReason.Reminder => $"Erinnerung: {push.Title}",
             _ => push.Title,
@@ -48,7 +49,8 @@ internal static class CalendarPushMessages
     private static string BodyOf(OutboxCalendarPush push) =>
         push.Reason switch
         {
-            CalendarPushReason.Moved => $"Jetzt {SlotOf(push)}.",
+            CalendarPushReason.Moved or CalendarPushReason.MovedForEveryone =>
+                $"Jetzt {SlotOf(push)}.",
             CalendarPushReason.Deleted => $"{SlotOf(push)} fällt aus.",
             CalendarPushReason.Reminder => $"{SlotOf(push)}. {ReminderAskOf(push)}",
             _ when push.AsksForResponse => $"{SlotOf(push)}. Bitte sag zu oder ab.",

@@ -21,6 +21,7 @@ public static class ClubAssistantManagementFacts
         new(
             summary.EventId,
             summary.Title,
+            summary.IsDressRehearsal ? ClubAssistantFacts.DressRehearsal : ClubAssistantFacts.Event,
             ClubAssistantFacts.MomentOf(summary.StartsAt),
             summary.VenueName,
             summary.PublishedAt is not null,

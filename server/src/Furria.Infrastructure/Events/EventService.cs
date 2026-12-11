@@ -15,6 +15,7 @@ using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Furria.Infrastructure.Public;
 using Furria.Infrastructure.RunningOrders;
+using Furria.Infrastructure.WhatsApp;
 using Microsoft.EntityFrameworkCore;
 
 namespace Furria.Infrastructure.Events;
@@ -35,6 +36,10 @@ public sealed class EventService
         "Eine abgesagte Veranstaltung wird nicht veröffentlicht.";
     private const string OverMessage = "Diese Veranstaltung ist schon vorbei.";
     private const string MissingDetailsLead = "Für die Veröffentlichung fehlen noch: ";
+    private const string DressRehearsalUnpublishableMessage =
+        "Eine Generalprobe wird nicht veröffentlicht.";
+    private const string DressRehearsalWithoutTicketsMessage =
+        "Eine Generalprobe hat keine Karten.";
 
     private static readonly IReadOnlyDictionary<MissingEventDetail, string> DetailLabels =
         new Dictionary<MissingEventDetail, string>
@@ -50,6 +55,9 @@ public sealed class EventService
     private readonly MediaPictures _pictures;
     private readonly RunningOrderService _runningOrders;
     private readonly TablePlanService _tablePlans;
+    private readonly CalendarPushOutbox _pushOutbox;
+    private readonly WhatsAppPosts _whatsAppPosts;
+    private readonly WhatsAppPostUpdates _whatsAppPostUpdates;
     private readonly TimeProvider _timeProvider;
 
     public EventService(
@@ -58,6 +66,9 @@ public sealed class EventService
         MediaPictures pictures,
         RunningOrderService runningOrders,
         TablePlanService tablePlans,
+        CalendarPushOutbox pushOutbox,
+        WhatsAppPosts whatsAppPosts,
+        WhatsAppPostUpdates whatsAppPostUpdates,
         TimeProvider timeProvider
     )
     {
@@ -66,6 +77,9 @@ public sealed class EventService
         _pictures = pictures;
         _runningOrders = runningOrders;
         _tablePlans = tablePlans;
+        _pushOutbox = pushOutbox;
+        _whatsAppPosts = whatsAppPosts;
+        _whatsAppPostUpdates = whatsAppPostUpdates;
         _timeProvider = timeProvider;
     }
 
@@ -115,7 +129,8 @@ public sealed class EventService
                 row.CreatedAt,
                 row.PublishedAt,
                 row.PresalePlaces.Any(place => place.Venue!.ArchivedOn == null),
-                row.WithoutTablePlan
+                row.WithoutTablePlan,
+                row.IsDressRehearsal
             ))
             .ToListAsync(ct);
         var eventIds = rows.Select(row => row.EventId).ToList();
@@ -190,7 +205,8 @@ public sealed class EventService
                         IsArchived = place.Venue.ArchivedOn != null,
                     })
                     .ToList(),
-                row.WithoutTablePlan
+                row.WithoutTablePlan,
+                row.IsDressRehearsal
             ))
             .SingleOrDefaultAsync(ct);
 
@@ -234,9 +250,19 @@ public sealed class EventService
         return details is null ? null : WithShownPresalePlaces(details, now);
     }
 
-    public async Task<Result<int>> CreateAsync(EventFactsCommand facts, CancellationToken ct)
+    public Task<string?> GetDressRehearsalTitleAsync(int eventId, CancellationToken ct) =>
+        _dbContext
+            .Events.AsNoTracking()
+            .Where(row => row.CalendarEntryId == eventId && row.IsDressRehearsal)
+            .Select(row => row.CalendarEntry!.Title)
+            .SingleOrDefaultAsync(ct);
+
+    public async Task<Result<int>> CreateAsync(CreateEventCommand command, CancellationToken ct)
     {
-        if (await VenueRefusalAsync(facts, ct) is { } refusal)
+        if (EventFactsRules.RefusalOf(command.Facts, command.IsDressRehearsal) is { } factsRefusal)
+            return Result<int>.Validation(factsRefusal);
+
+        if (await VenueRefusalAsync(command.Facts, ct) is { } refusal)
             return Result<int>.Validation(refusal);
 
         var entry = new CalendarEntry
@@ -244,28 +270,59 @@ public sealed class EventService
             Kind = CalendarEntryKind.Event,
             Audience = CalendarEntryAudience.Club,
             AsksForResponse = false,
-            Event = new Event(),
+            Event = new Event
+            {
+                IsDressRehearsal = command.IsDressRehearsal,
+                IsAnnounced = command.IsDressRehearsal && command.Notify,
+            },
         };
-        Apply(entry, facts, _timeProvider.GetUtcNow());
+        Apply(entry, command.Facts, _timeProvider.GetUtcNow());
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         _dbContext.CalendarEntries.Add(entry);
         await _dbContext.SaveChangesAsync(ct);
+
+        if (entry.Event.IsAnnounced)
+            await AnnounceAsync(entry, command.ActorPersonId, ct);
+
+        await transaction.CommitAsync(ct);
 
         return Result<int>.Success(entry.Id);
     }
 
     public async Task<Result> UpdateAsync(UpdateEventCommand command, CancellationToken ct)
     {
-        var entry = await TrackedEventEntryAsync(command.EventId, ct);
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        var entry = await LockedEventEntryAsync(command.EventId, ct);
 
         if (entry is null)
             return Result.NotFound(UnknownEventMessage);
 
+        if (
+            EventFactsRules.RefusalOf(command.Facts, entry.Event!.IsDressRehearsal) is
+            { } factsRefusal
+        )
+            return Result.Validation(factsRefusal);
+
         if (await VenueRefusalAsync(command.Facts, ct) is { } refusal)
             return Result.Validation(refusal);
 
+        var slotBefore = CalendarEntrySlot.Of(entry);
         Apply(entry, command.Facts, _timeProvider.GetUtcNow());
-        await _dbContext.SaveChangesAsync(ct);
+
+        if (entry.Event!.IsDressRehearsal)
+            await TellOfChangeAsync(
+                entry,
+                new WhatsAppEntryChange(
+                    command.ActorPersonId,
+                    CalendarPushRules.Moves(slotBefore, CalendarEntrySlot.Of(entry))
+                ),
+                ct
+            );
+        else
+            await _dbContext.SaveChangesAsync(ct);
+
+        await transaction.CommitAsync(ct);
 
         return Result.Success();
     }
@@ -280,6 +337,9 @@ public sealed class EventService
 
         if (held is null)
             return Result.NotFound(UnknownEventMessage);
+
+        if (held.IsDressRehearsal)
+            return Result.Conflict(DressRehearsalWithoutTicketsMessage);
 
         if (!EventSales.HasPresaleBegun(held.PresaleStartsAt, _timeProvider.GetUtcNow()))
             return Result.Conflict(PresaleNotBegunMessage);
@@ -325,23 +385,60 @@ public sealed class EventService
 
     public async Task<Result> DeleteAsync(int eventId, CancellationToken ct)
     {
-        var entry = await TrackedEventEntryAsync(eventId, ct);
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        var entry = await LockedEventEntryAsync(eventId, ct);
 
         if (entry is null)
             return Result.NotFound(UnknownEventMessage);
 
+        var wasDressRehearsal = entry.Event!.IsDressRehearsal;
         await _dbContext.KeepSessionOfAlbumsOnAsync(entry, ct);
         _dbContext.CalendarEntries.Remove(entry);
         await _dbContext.SaveChangesAsync(ct);
 
+        if (wasDressRehearsal)
+            await _whatsAppPostUpdates.CancelCalendarEntryAsync(entry.Id, ct);
+
+        await transaction.CommitAsync(ct);
+
         return Result.Success();
+    }
+
+    private async Task AnnounceAsync(CalendarEntry entry, int? actorPersonId, CancellationToken ct)
+    {
+        await _pushOutbox.EnqueueForEveryoneAsync(
+            CalendarPushReason.Announced,
+            entry,
+            actorPersonId,
+            ct
+        );
+        await _dbContext.SaveChangesAsync(ct);
+        await _whatsAppPosts.StageCalendarEntryAsync(entry, actorPersonId, ct);
+    }
+
+    private async Task TellOfChangeAsync(
+        CalendarEntry entry,
+        WhatsAppEntryChange change,
+        CancellationToken ct
+    )
+    {
+        if (change.Moves && entry.Event is { IsAnnounced: true, CancelledAt: null })
+            await _pushOutbox.EnqueueForEveryoneAsync(
+                CalendarPushReason.MovedForEveryone,
+                entry,
+                change.ActorPersonId,
+                ct
+            );
+
+        await _dbContext.SaveChangesAsync(ct);
+        await _whatsAppPostUpdates.KeepCalendarEntryInStepAsync(entry, change, ct);
     }
 
     private static void Apply(CalendarEntry entry, EventFactsCommand facts, DateTimeOffset now)
     {
         var held = entry.Event!;
 
-        entry.Title = facts.Title;
+        entry.Title = EventFactsRules.TitleOf(facts, held.IsDressRehearsal);
         entry.StartsAt = facts.StartsAt;
         entry.EndsAt = null;
         entry.VenueId = facts.VenueId;
@@ -380,6 +477,9 @@ public sealed class EventService
     private static string? PublishRefusalOf(CalendarEntry entry, DateTimeOffset now)
     {
         var held = entry.Event!;
+
+        if (held.IsDressRehearsal)
+            return DressRehearsalUnpublishableMessage;
 
         if (held.PublishedAt is not null)
             return AlreadyPublishedMessage;
@@ -444,6 +544,7 @@ public sealed class EventService
             PriceCents = row.PriceCents,
             PublishedAt = row.PublishedAt,
             CreatedAt = row.CreatedAt,
+            IsDressRehearsal = row.IsDressRehearsal,
             Planning = planning,
         };
 
@@ -481,6 +582,7 @@ public sealed class EventService
             Picture = picture,
             PublishedAt = row.PublishedAt,
             CreatedAt = row.CreatedAt,
+            IsDressRehearsal = row.IsDressRehearsal,
             Planning = planning,
         };
 
@@ -500,7 +602,8 @@ public sealed class EventService
                 IsPublished = row.PublishedAt is not null,
             },
             AreTicketsSet(row.PriceCents, row.PresaleStartsAt, row.HasRunningPresalePlace),
-            row.WithoutTablePlan
+            row.WithoutTablePlan,
+            row.IsDressRehearsal
         );
 
     [Pure]
@@ -523,7 +626,8 @@ public sealed class EventService
                 row.PresaleStartsAt,
                 row.PresalePlaces.Any(place => !place.IsArchived)
             ),
-            row.WithoutTablePlan
+            row.WithoutTablePlan,
+            row.IsDressRehearsal
         );
 
     [Pure]
@@ -540,7 +644,9 @@ public sealed class EventService
         DateTimeOffset now
     )
     {
-        var detailsMissing = EventDetailsCheck.MissingOf(inputs.Details);
+        IReadOnlyList<MissingEventDetail> detailsMissing = inputs.IsDressRehearsal
+            ? []
+            : EventDetailsCheck.MissingOf(inputs.Details);
         var facts = new EventReadinessFacts
         {
             EventDay = ClubClock.DayOf(inputs.StartsAt),
@@ -552,6 +658,7 @@ public sealed class EventService
             IsRunningOrderDone = progress.IsRunningOrderSettled,
             NeedsTablePlan = !inputs.WithoutTablePlan,
             HasPlacedTables = progress.TablePlan is { Tables: > 0 },
+            IsDressRehearsal = inputs.IsDressRehearsal,
         };
 
         return new EventPlanning
@@ -702,6 +809,24 @@ public sealed class EventService
             .Where(entry => entry.Kind == CalendarEntryKind.Event && entry.Event != null)
             .SingleOrDefaultAsync(entry => entry.Id == eventId, ct);
 
+    private async Task<CalendarEntry?> LockedEventEntryAsync(int eventId, CancellationToken ct)
+    {
+        await _dbContext.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM calendar_entry WHERE id = {eventId} FOR UPDATE",
+            ct
+        );
+
+        return await _dbContext
+            .CalendarEntries.Include(entry => entry.Event)
+                .ThenInclude(held => held!.PresalePlaces)
+            .Include(entry => entry.ParticipatingGroups)
+            .Include(entry => entry.AudienceGroups)
+            .Include(entry => entry.AudiencePeople)
+            .AsSplitQuery()
+            .Where(entry => entry.Kind == CalendarEntryKind.Event && entry.Event != null)
+            .SingleOrDefaultAsync(entry => entry.Id == eventId, ct);
+    }
+
     private Task<Event?> TrackedEventAsync(int eventId, CancellationToken ct) =>
         _dbContext.Events.SingleOrDefaultAsync(row => row.CalendarEntryId == eventId, ct);
 
@@ -748,7 +873,8 @@ public sealed class EventService
         DateTimeOffset CreatedAt,
         DateTimeOffset? PublishedAt,
         bool HasRunningPresalePlace,
-        bool WithoutTablePlan
+        bool WithoutTablePlan,
+        bool IsDressRehearsal
     );
 
     private sealed record DetailsRow(
@@ -771,7 +897,8 @@ public sealed class EventService
         DateTimeOffset CreatedAt,
         DateTimeOffset? PublishedAt,
         IReadOnlyList<EventPresalePlaceSummary> PresalePlaces,
-        bool WithoutTablePlan
+        bool WithoutTablePlan,
+        bool IsDressRehearsal
     );
 
     private sealed record PlanningInputs(
@@ -781,7 +908,8 @@ public sealed class EventService
         bool IsOver,
         EventDetailsFacts Details,
         bool AreTicketsSet,
-        bool WithoutTablePlan
+        bool WithoutTablePlan,
+        bool IsDressRehearsal
     );
 
     private sealed record PlanningProgress(bool IsRunningOrderSettled, TablePlanCount? TablePlan);

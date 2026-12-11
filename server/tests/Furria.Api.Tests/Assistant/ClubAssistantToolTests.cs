@@ -249,6 +249,57 @@ public sealed partial class ClubAssistantToolTests : IClassFixture<ApiTestFixtur
     }
 
     [Fact]
+    public async Task Should_GiveTheRunningOrder_When_ItBelongsToADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+            {
+                PaulaOnWhatsApp()(builder);
+                builder.Club(club =>
+                    club.AddDressRehearsal("probe", TomorrowAt(19, 0), "buergerhaus")
+                );
+            },
+            ct
+        );
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var eventId = ctx.Club.Events.IdOf("probe");
+        var rede = await CreateActAsync(planner, "Büttenrede");
+        await SavedAsync(planner, eventId, null, [Line(rede, 0)]);
+
+        var order = await ToolResultAsync(
+            ctx,
+            ClubAssistantTools.RunningOrder,
+            new { eventId },
+            ct,
+            PaulasChatId
+        );
+
+        Assert.Contains("Generalprobe", order);
+        Assert.Contains("Büttenrede", order);
+        Assert.Contains("\"number\":1", order);
+    }
+
+    [Fact]
+    public async Task Should_NameItGeneralprobe_When_TheModelReadsADressRehearsalInTheCalendar()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(
+            club => club.AddDressRehearsal("probe", TomorrowAt(19, 0), ClubRoom),
+            ct
+        );
+
+        var entries = await ToolResultAsync(
+            ctx,
+            ClubAssistantTools.CalendarEntries,
+            new { from = Tomorrow.ToString("yyyy-MM-dd"), to = Tomorrow.ToString("yyyy-MM-dd") },
+            ct
+        );
+
+        Assert.Contains("\"kind\":\"Generalprobe\"", entries);
+    }
+
+    [Fact]
     public async Task Should_CountMembersWithoutNames_When_TheModelListsGroups()
     {
         var ct = TestContext.Current.CancellationToken;

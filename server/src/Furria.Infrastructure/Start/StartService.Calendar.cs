@@ -39,6 +39,7 @@ public sealed partial class StartService
             StartsAt = row.StartsAt,
             EndsAt = row.EndsAt,
             IsRunning = row.IsRunningAt(viewer.Moment.Now),
+            IsDressRehearsal = row.Event is { IsDressRehearsal: true },
             Venue = row.Venue is null ? null : ToVenue(row.Venue),
             ViewerHoldsVenueKey =
                 row.Venue is { } venue && viewer.KeyVenueIds.Contains(venue.VenueId),

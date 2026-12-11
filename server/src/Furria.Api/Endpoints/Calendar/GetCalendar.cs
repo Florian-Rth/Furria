@@ -229,6 +229,8 @@ public sealed record CalendarEntryDto
 
     public required bool IsRunning { get; init; }
 
+    public required bool IsDressRehearsal { get; init; }
+
     public required CalendarEventFactsDto? Event { get; init; }
 
     [Pure]
@@ -259,6 +261,7 @@ public sealed record CalendarEntryDto
             ViewerAnswer = entry.ViewerAnswer,
             MayAnswer = entry.MayAnswer,
             IsRunning = entry.IsRunning,
+            IsDressRehearsal = entry.IsDressRehearsal,
             Event = entry.Event is { } facts ? CalendarEventFactsDto.From(facts) : null,
         };
 }

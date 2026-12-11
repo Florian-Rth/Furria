@@ -49,7 +49,12 @@ public sealed partial class CalendarService
             return Result.Validation(NobodyReachableMessage);
 
         StampReminder(entry, target, now);
-        EnqueueReminder(entry, target, actorPersonId, await VenueNameAsync(entry.VenueId, ct));
+        EnqueueReminder(
+            entry,
+            target,
+            actorPersonId,
+            await _pushOutbox.VenueNameAsync(entry.VenueId, ct)
+        );
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
@@ -162,7 +167,13 @@ public sealed partial class CalendarService
         string? venueName
     )
     {
-        var push = PushOf(CalendarPushReason.Reminder, entry, [], actorPersonId, venueName);
+        var push = CalendarPushOutbox.PushOf(
+            CalendarPushReason.Reminder,
+            entry,
+            [],
+            actorPersonId,
+            venueName
+        );
         push.ReminderKind = target.Kind;
         push.ReminderAddOnId = target.AddOnId;
         push.ReminderSubject = target.Subject;

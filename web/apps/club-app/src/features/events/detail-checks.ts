@@ -13,6 +13,12 @@ export const DETAIL_CHECKS = [
 ] as const;
 export type DetailCheck = (typeof DETAIL_CHECKS)[number];
 
+const DRESS_REHEARSAL_CHECKS: readonly DetailCheck[] = ['when', 'venue'];
+
+export const detailChecksOf = (
+  event: Pick<EventDetails, 'isDressRehearsal'>,
+): readonly DetailCheck[] => (event.isDressRehearsal ? DRESS_REHEARSAL_CHECKS : DETAIL_CHECKS);
+
 export const PUBLISH_CHECKS = ['venue', 'doors', 'description', 'picture'] as const;
 
 export type CheckFix = 'edit' | 'picture' | null;

@@ -212,6 +212,7 @@ describe('toAnnouncementAddOnMarks', () => {
     viewerAnswer: null,
     mayAnswer: true,
     isRunning: false,
+    isDressRehearsal: false,
     event: null,
   };
   const votedPoll: CalendarPoll = {

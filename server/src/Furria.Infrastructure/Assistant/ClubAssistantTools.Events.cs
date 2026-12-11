@@ -6,7 +6,7 @@ namespace Furria.Infrastructure.Assistant;
 public sealed partial class ClubAssistantTools
 {
     private const string NoRunningOrderResult =
-        "Zu dieser Veranstaltung gibt es keinen veröffentlichten Ablauf.";
+        "Zu dieser Veranstaltung gibt es keinen sichtbaren Ablauf.";
     private const string NoActsYetResult = "Für diese Veranstaltung steht noch kein Auftritt fest.";
 
     private IEnumerable<AIFunction> EventToolsFor(ClubAssistantAsker asker) =>
@@ -19,11 +19,15 @@ public sealed partial class ClubAssistantTools
             ),
             AIFunctionFactory.Create(
                 (
-                    [Description("eventId aus dem Werkzeug events.")] int eventId,
+                    [Description(
+                        "eventId aus dem Werkzeug events oder calendarEntryId einer Generalprobe "
+                            + "aus den Kalendereinträgen."
+                    )]
+                        int eventId,
                     CancellationToken ct
                 ) => RunningOrderAsync(asker, eventId, ct),
                 RunningOrder,
-                "Ablauf einer veröffentlichten Veranstaltung: die gesetzten Auftritte als Nummern "
+                "Ablauf einer veröffentlichten Veranstaltung oder einer Generalprobe: die gesetzten Auftritte als Nummern "
                     + "in Reihenfolge, ohne Uhrzeiten. mayStillChange: Der Ablauf ist noch nicht "
                     + "bestätigt und kann sich ändern. isOwn: Auftritt der fragenden Person."
             ),
@@ -47,7 +51,7 @@ public sealed partial class ClubAssistantTools
         CancellationToken ct
     )
     {
-        if (await _eventService.GetPublicEventAsync(eventId, ct) is not { } shown)
+        if (await EveningTitleAsync(eventId, ct) is not { } title)
             return NoRunningOrderResult;
 
         var runningOrder = await _runningOrderService.GetEveningRunningOrderAsync(
@@ -57,6 +61,10 @@ public sealed partial class ClubAssistantTools
         );
         return runningOrder.Lines.Count == 0
             ? NoActsYetResult
-            : ClubAssistantEventFacts.RunningOrderOf(shown.Title, runningOrder);
+            : ClubAssistantEventFacts.RunningOrderOf(title, runningOrder);
     }
+
+    private async Task<string?> EveningTitleAsync(int eventId, CancellationToken ct) =>
+        (await _eventService.GetPublicEventAsync(eventId, ct))?.Title
+        ?? await _eventService.GetDressRehearsalTitleAsync(eventId, ct);
 }

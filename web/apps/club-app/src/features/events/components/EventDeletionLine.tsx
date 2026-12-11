@@ -3,8 +3,8 @@ import { KkWriteScreen } from '@furria/ui/KkWriteScreen';
 import type { FC } from 'react';
 import {
   DELETE_EVENT_EXPLANATION,
-  DELETE_EVENT_LABEL,
   toDeleteEventConsequence,
+  toDeleteEventLabel,
   toDeleteEventQuestion,
   toEventFacts,
 } from '../events-labels';
@@ -22,23 +22,24 @@ export const EventDeletionLine: FC<EventDeletionLineProps> = ({ event }) => {
   const deletion = useEventDeletion(event);
   const facts = toEventFacts(event);
   const question = toDeleteEventQuestion(event.title);
-  const consequence = toDeleteEventConsequence(event.title);
+  const consequence = toDeleteEventConsequence(event);
+  const label = toDeleteEventLabel(event);
 
   return (
     <>
-      <KkWriteScreen.Danger label={DELETE_EVENT_LABEL} onSelect={deletion.open} />
+      <KkWriteScreen.Danger label={label} onSelect={deletion.open} />
       <KkConfirmDialog
         open={deletion.isOpen}
         onClose={deletion.close}
         onConfirm={deletion.submit}
         tone="danger"
-        eyebrow={DELETE_EVENT_LABEL}
+        eyebrow={label}
         question={question}
         explanation={DELETE_EVENT_EXPLANATION}
         facts={facts}
         consequence={consequence}
         error={deletion.rejection ?? undefined}
-        confirmLabel={DELETE_EVENT_LABEL}
+        confirmLabel={label}
         cancelLabel={CANCEL_LABEL}
         closeLabel={CLOSE_LABEL}
         busy={deletion.isSaving}

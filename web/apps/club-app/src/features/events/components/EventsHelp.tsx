@@ -31,6 +31,11 @@ export const EventsHelp: FC = () => (
       <KkHelp.Text>{EVENTS_HELP_COPY.states.computed}</KkHelp.Text>
     </KkHelp.Hint>
     <KkHelp.Hint>
+      <KkHelp.Title>{EVENTS_HELP_COPY.dressRehearsal.title}</KkHelp.Title>
+      <KkHelp.Text>{EVENTS_HELP_COPY.dressRehearsal.text}</KkHelp.Text>
+      <KkHelp.Text>{EVENTS_HELP_COPY.dressRehearsal.calendar}</KkHelp.Text>
+    </KkHelp.Hint>
+    <KkHelp.Hint>
       <KkHelp.Title>{EVENTS_HELP_COPY.create.title}</KkHelp.Title>
       <KkHelp.Text>{EVENTS_HELP_COPY.create.text}</KkHelp.Text>
       <KkHelp.Text>{EVENTS_HELP_COPY.create.acts}</KkHelp.Text>

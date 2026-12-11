@@ -280,6 +280,7 @@ export const RunningOrderSummarySchema = z.object({
   eventId: z.number().int(),
   title: z.string(),
   startsAt: z.iso.datetime({ offset: true }),
+  isDressRehearsal: z.boolean(),
   actIds: z.array(z.number().int()),
 });
 export type RunningOrderSummary = z.infer<typeof RunningOrderSummarySchema>;

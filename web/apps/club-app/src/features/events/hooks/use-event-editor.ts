@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+import type { NotifySwitch } from '@/features/calendar/notify-reach';
 import { useWriteForm } from '@/features/write/hooks/use-write-form';
 import { useCreateEventMutation, useUpdateEventMutation } from '../api';
-import { toEventFormValues, toEventPayload, togglePresaleVenue } from '../event-form';
+import type { EveningKind } from '../event-form';
+import {
+  eveningKindOf,
+  toEventFormValues,
+  toEventPayload,
+  togglePresaleVenue,
+  toKindSwitchedValues,
+} from '../event-form';
 import type { EventDetails, EventForm } from '../schemas';
 import { EventFormSchema } from '../schemas';
 import type { StagedEventPictureDesk } from './use-staged-event-picture';
@@ -12,11 +20,15 @@ const LANDING_KIND = 'event';
 const DETAILS_STEP = { step: 'details' } as const;
 const FIELD_EDIT = { shouldDirty: true, shouldValidate: true } as const;
 const NO_DAY = '';
+const KEEP_EDIT_STATE = { keepDefaultValues: true, keepDirty: false } as const;
 const START_DEPENDENTS: (keyof EventForm)[] = ['doorsOpenAt', 'presaleTime'];
 
 export interface EventEditorControl {
   form: UseFormReturn<EventForm>;
   values: EventForm;
+  kind: EveningKind;
+  setKind: (value: string) => void;
+  notify: NotifySwitch | null;
   setStartDay: (value: string | null) => void;
   setStartTime: (value: string) => void;
   setDoorsOpenAt: (value: string) => void;
@@ -51,7 +63,9 @@ export const useEventEditor = (event: EventDetails | null): EventEditorControl =
 
       return event === null
         ? createMutation.mutateAsync(payload).then(async (written) => {
-            await stagedPicture.sendTo(written.eventId);
+            if (!payload.isDressRehearsal) {
+              await stagedPicture.sendTo(written.eventId);
+            }
 
             return written;
           })
@@ -65,6 +79,8 @@ export const useEventEditor = (event: EventDetails | null): EventEditorControl =
     }),
   });
   const { form, values } = write;
+  const kind = eveningKindOf(values);
+  const offersNotify = event === null && kind === 'dressRehearsal';
 
   const setField =
     (
@@ -91,6 +107,20 @@ export const useEventEditor = (event: EventDetails | null): EventEditorControl =
   return {
     form,
     values,
+    kind,
+    setKind: (value) => {
+      const next: EveningKind = value === 'dressRehearsal' ? 'dressRehearsal' : 'event';
+
+      form.reset(toKindSwitchedValues(values, next, today), KEEP_EDIT_STATE);
+    },
+    notify: offersNotify
+      ? {
+          checked: values.notify,
+          set: (checked) => {
+            form.setValue('notify', checked, FIELD_EDIT);
+          },
+        }
+      : null,
     setStartDay: (value) => {
       setDay('startDay')(value);
       void form.trigger(START_DEPENDENTS);

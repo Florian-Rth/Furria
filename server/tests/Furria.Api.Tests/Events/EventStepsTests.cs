@@ -23,6 +23,7 @@ public sealed class EventStepsTests
         IsRunningOrderDone = false,
         NeedsTablePlan = false,
         HasPlacedTables = false,
+        IsDressRehearsal = false,
     };
 
     [Theory]
@@ -128,6 +129,50 @@ public sealed class EventStepsTests
             new EventStepStatus(EventStep.Hall, Open, new DateOnly(2026, 12, 26), null),
             readiness.Steps[^1]
         );
+    }
+
+    [Fact]
+    public void Should_ListOnlyRunningOrderAndHall_When_TheEventIsADressRehearsal()
+    {
+        var readiness = EventSteps.ReadinessOf(
+            NothingDone with
+            {
+                IsDressRehearsal = true,
+                NeedsTablePlan = true,
+            },
+            Noon("2027-01-03")
+        );
+
+        Assert.Equal(
+            [EventStep.RunningOrder, EventStep.Hall],
+            readiness.Steps.Select(status => status.Step)
+        );
+        Assert.Equal(EventStep.Hall, readiness.CurrentStep);
+    }
+
+    [Fact]
+    public void Should_ListOnlyTheRunningOrder_When_TheDressRehearsalNeedsNoTablePlan()
+    {
+        var readiness = EventSteps.ReadinessOf(
+            NothingDone with
+            {
+                IsDressRehearsal = true,
+            },
+            Noon("2026-10-01")
+        );
+
+        Assert.Equal(
+            [
+                new EventStepStatus(
+                    EventStep.RunningOrder,
+                    Waiting,
+                    new DateOnly(2027, 1, 2),
+                    new DateOnly(2026, 12, 19)
+                ),
+            ],
+            readiness.Steps
+        );
+        Assert.Null(readiness.CurrentStep);
     }
 
     private static DateTimeOffset Noon(string day) =>

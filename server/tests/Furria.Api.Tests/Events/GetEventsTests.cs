@@ -148,15 +148,43 @@ public sealed class GetEventsTests : IClassFixture<ApiTestFixture>
                         (Carnival, EventStepState.Waiting),
                         (Opening, EventStepState.Open),
                     ],
-                    result.Events.Select(listed =>
-                        (
-                            listed.Title,
-                            listed
-                                .Steps.Single(status => status.Step == EventStep.RunningOrder)
-                                .State
+                    result
+                        .Events.Where(listed => !listed.IsDressRehearsal)
+                        .Select(listed =>
+                            (
+                                listed.Title,
+                                listed
+                                    .Steps.Single(status => status.Step == EventStep.RunningOrder)
+                                    .State
+                            )
                         )
-                    )
                 );
+            }
+        );
+    }
+
+    [Fact]
+    public async Task Should_PlanTheDressRehearsalByRunningOrderAndHallOnly_When_ItIsListed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await _fixture.AtInstantAsync(
+            Now,
+            async () =>
+            {
+                var ctx = await BuildPlanningAsync(ct);
+
+                var (_, result) = await ReadAsync(ctx, "vera", ct);
+
+                var listed = Assert.Single(result.Events, listed => listed.IsDressRehearsal);
+                Assert.Equal("Generalprobe", listed.Title);
+                Assert.Empty(listed.DetailsMissing);
+                Assert.Equal(
+                    [EventStep.RunningOrder, EventStep.Hall],
+                    listed.Steps.Select(status => status.Step)
+                );
+                Assert.Null(listed.PublishedAt);
+                Assert.Null(listed.PriceCents);
             }
         );
     }
@@ -287,6 +315,11 @@ public sealed class GetEventsTests : IClassFixture<ApiTestFixture>
                                 presaleStartsAt: PresaleStarted
                             )
                             .AddEvent("opening", Opening, AtTheOpening, "buergerhaus")
+                            .AddDressRehearsal(
+                                "dress-rehearsal",
+                                AtTheFirstGala.AddDays(-7),
+                                "buergerhaus"
+                            )
                     ),
             ct
         );

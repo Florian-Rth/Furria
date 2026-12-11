@@ -8,12 +8,14 @@ using Furria.Core.Events;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
+using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Events;
 
 public sealed class PostEventTests : IClassFixture<ApiTestFixture>
 {
     private const string ValidationField = "request";
+    private const string ClubChatId = "120363000000000001@g.us";
     private const string FirstGala = "1. Prunksitzung";
     private const string Teaser = "Der närrische Höhepunkt der Session.";
     private const string Description = "Garde, Bütt und Elferrat.";
@@ -128,6 +130,182 @@ public sealed class PostEventTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_WriteAnUnpublishedDressRehearsal_When_TheKeyHolderCreatesOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var venueId = ctx.Club.Venues.IdOf("baeckerei");
+
+        var (response, result) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(venueId, "2. Generalprobe")
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.CalendarEntry(result.EventId)
+            .ToHaveTitle("2. Generalprobe")
+            .CalendarEntry(result.EventId)
+            .ToHaveKind(CalendarEntryKind.Event)
+            .CalendarEntry(result.EventId)
+            .ToHaveAudience(CalendarEntryAudience.Club)
+            .CalendarEntry(result.EventId)
+            .ToHaveVenue(venueId)
+            .Event(result.EventId)
+            .ToBeDressRehearsal(true)
+            .Event(result.EventId)
+            .ToBeUnpublished()
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_NameItGeneralprobe_When_ADressRehearsalComesWithoutTitle()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+
+        var (response, result) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(ctx.Club.Venues.IdOf("baeckerei"), " ")
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.CalendarEntry(result.EventId)
+            .ToHaveTitle("Generalprobe")
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_KeepItAnEvent_When_TheRequestLeavesTheMarkOut()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+
+        var (_, result) = await CreateAsync(ctx, "vera", Gala(ctx.Club.Venues.IdOf("baeckerei")));
+
+        await ctx.Expected.Event(result.EventId).ToBeDressRehearsal(false).AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RefuseTicketsAndPublicFacts_When_ADressRehearsalCarriesThem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var venueId = ctx.Club.Venues.IdOf("baeckerei");
+
+        var (response, _) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(venueId, "Generalprobe") with
+            {
+                PriceCents = PriceCents,
+                PresaleVenueIds = [venueId],
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var failures = await ReadFailuresAsync(response, ct);
+        Assert.Equal(
+            ["Eine Generalprobe hat keine Karten und keine öffentlichen Angaben."],
+            failures[ValidationField]
+        );
+    }
+
+    [Fact]
+    public async Task Should_PushTheClubAndPostIntoTheClubGroup_When_ADressRehearsalIsNotified()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        await _fixture.LinkClubWhatsAppGroupAsync(ClubChatId, ct);
+        var devices = await DevicesAsync(ctx, ct);
+
+        var (response, result) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(ctx.Club.Venues.IdOf("baeckerei"), "") with
+            {
+                Notify = true,
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await _fixture.PushesDrainedAsync(ct);
+        var push = Assert.Single(PushesAt(_fixture, devices.Ilka));
+        Assert.Equal(
+            ("Generalprobe", $"/calendar/{result.EventId}"),
+            (push.GetProperty("title").GetString(), UrlOf(push))
+        );
+        Assert.Empty(PushesAt(_fixture, devices.Vera));
+        await _fixture.WhatsAppOutboxDrainedAsync(ct);
+        var sent = Assert.Single(_fixture.Waha.Sent);
+        Assert.Equal(
+            $"🎭 `FCC · GENERALPROBE`\n*Generalprobe*\nSa 16.1. · 19:11 Uhr · Bäckerei Schmidt\n\n_Vera Anstalter_\n↗ {ApiTestFixture.ClubAppBaseUrl}/calendar/{result.EventId}",
+            sent.Text
+        );
+    }
+
+    [Fact]
+    public async Task Should_StaySilent_When_ADressRehearsalIsNotNotified()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        await _fixture.LinkClubWhatsAppGroupAsync(ClubChatId, ct);
+        var devices = await DevicesAsync(ctx, ct);
+
+        var (response, _) = await CreateAsync(
+            ctx,
+            "vera",
+            DressRehearsal(ctx.Club.Venues.IdOf("baeckerei"), "")
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, devices.Ilka));
+        Assert.Empty(await _fixture.WhatsAppOutboxAsync(ct));
+    }
+
+    [Fact]
+    public async Task Should_RefuseNotifying_When_TheEventIsNoDressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+
+        var (response, _) = await CreateAsync(
+            ctx,
+            "vera",
+            Gala(ctx.Club.Venues.IdOf("buergerhaus")) with
+            {
+                Notify = true,
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            ["Angekündigt wird beim Anlegen nur eine Generalprobe."],
+            (await ReadFailuresAsync(response, ct))["notify"]
+        );
+    }
+
+    private static PostEventRequest DressRehearsal(int venueId, string title) =>
+        new()
+        {
+            Title = title,
+            StartsAt = AtTheFirstGala,
+            DoorsOpenAt = null,
+            VenueId = venueId,
+            Teaser = "",
+            Description = null,
+            AgeHint = null,
+            PriceCents = null,
+            PresaleStartsAt = null,
+            PresaleVenueIds = [],
+            IsDressRehearsal = true,
+        };
+
     private static PostEventRequest Gala(int venueId) =>
         new()
         {
@@ -202,6 +380,16 @@ public sealed class PostEventTests : IClassFixture<ApiTestFixture>
             ct
         );
 
+    private static async Task<Devices> DevicesAsync(SeededContext ctx, CancellationToken ct)
+    {
+        var run = Guid.NewGuid().ToString("N");
+
+        return new(
+            await SubscribedDeviceAsync(ctx, "vera", $"vera-{run}", ct),
+            await SubscribedDeviceAsync(ctx, "ilka", $"ilka-{run}", ct)
+        );
+    }
+
     private static async Task<IDictionary<string, List<string>>> ReadFailuresAsync(
         HttpResponseMessage response,
         CancellationToken ct
@@ -211,4 +399,6 @@ public sealed class PostEventTests : IClassFixture<ApiTestFixture>
         return payload?.Errors
             ?? throw new InvalidOperationException("The failure response carried no errors.");
     }
+
+    private sealed record Devices(string Vera, string Ilka);
 }

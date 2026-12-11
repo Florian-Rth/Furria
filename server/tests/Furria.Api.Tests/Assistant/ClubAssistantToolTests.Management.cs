@@ -124,6 +124,47 @@ public sealed partial class ClubAssistantToolTests
     }
 
     [Fact]
+    public async Task Should_SkipKeyFactsAndTickets_When_AnEventManagerAsksAboutADressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                AliceInTheGarde(builder)
+                    .Roles(roles =>
+                        roles.AddRoleWithHolder(
+                            "veranstaltungen",
+                            "alice-veranstaltungen",
+                            "Veranstaltungen",
+                            "alice",
+                            FurriaPermissions.EventsManage
+                        )
+                    )
+                    .Club(club =>
+                        club.AddVenue(ClubRoom, "Vereinsraum")
+                            .AddDressRehearsal(
+                                "probe",
+                                ClubClock.At(Tomorrow.AddDays(120), new TimeOnly(19, 0)),
+                                ClubRoom
+                            )
+                    ),
+            ct
+        );
+
+        var preparation = await ToolResultAsync(
+            ctx,
+            ClubAssistantTools.EventPreparation,
+            new { },
+            ct
+        );
+
+        Assert.Contains("\"kind\":\"Generalprobe\"", preparation);
+        Assert.Contains("\"step\":\"Ablauf\"", preparation);
+        Assert.Contains("\"step\":\"Saal & Tische\"", preparation);
+        Assert.DoesNotContain("Eckdaten", preparation);
+        Assert.DoesNotContain("Karten", preparation);
+    }
+
+    [Fact]
     public async Task Should_GiveTablesAndChairs_When_AHallPlannerAsksAboutTablePlans()
     {
         var ct = TestContext.Current.CancellationToken;

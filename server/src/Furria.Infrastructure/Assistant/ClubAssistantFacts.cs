@@ -12,6 +12,8 @@ public static class ClubAssistantFacts
     private const string TimeFormat = "HH:mm";
     private const string WholeClub = "ganzer Verein";
     private const string ChosenPeople = "ausgewählte Personen";
+    public const string DressRehearsal = "Generalprobe";
+    public const string Event = "Veranstaltung";
 
     private static readonly IReadOnlyDictionary<DayOfWeek, string> Weekdays = new Dictionary<
         DayOfWeek,
@@ -36,7 +38,7 @@ public static class ClubAssistantFacts
         new(
             entry.CalendarEntryId,
             entry.Title,
-            KindOf(entry.Kind),
+            entry.IsDressRehearsal ? DressRehearsal : KindOf(entry.Kind),
             MomentOf(entry.StartsAt),
             entry.EndsAt is { } endsAt ? MomentOf(endsAt) : null,
             entry.VenueName,
@@ -102,7 +104,7 @@ public static class ClubAssistantFacts
             CalendarEntryKind.Plain => "Termin",
             CalendarEntryKind.Training => "Training",
             CalendarEntryKind.Trip => "Ausflug",
-            CalendarEntryKind.Event => "Veranstaltung",
+            CalendarEntryKind.Event => Event,
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 

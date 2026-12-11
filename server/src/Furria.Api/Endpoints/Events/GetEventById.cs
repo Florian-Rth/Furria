@@ -59,6 +59,7 @@ public sealed class GetEventById : Endpoint<GetEventByIdRequest, GetEventByIdRes
             Picture = PictureEditingDto.From(details.Picture),
             PublishedAt = details.PublishedAt,
             CreatedAt = details.CreatedAt,
+            IsDressRehearsal = details.IsDressRehearsal,
             DetailsMissing = details.Planning.DetailsMissing,
             Steps = [.. details.Planning.Readiness.Steps.Select(EventStepDto.From)],
             CurrentStep = details.Planning.Readiness.CurrentStep,
@@ -122,6 +123,8 @@ public sealed record GetEventByIdResponse
     public required DateTimeOffset? PublishedAt { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 
     public required IReadOnlyList<MissingEventDetail> DetailsMissing { get; init; }
 

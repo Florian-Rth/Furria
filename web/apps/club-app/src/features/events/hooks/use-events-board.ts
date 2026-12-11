@@ -4,12 +4,12 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useEventsQuery } from '../api';
 import type { BoardCell } from '../event-board';
 import {
+  boardCellsOf,
   cellOf,
   daysLeftOf,
   filterCountsOf,
   filterEvents,
   leadRemainingOf,
-  paneCellsOf,
   sessionTallyOf,
 } from '../event-board';
 import type { DueView, FilterView, TallyView } from '../event-board-copy';
@@ -69,7 +69,7 @@ export const useEventsBoard = (): EventsBoardState => {
     },
     rows: filterEvents(events, filter, today).map((event) => ({
       event,
-      cells: paneCellsOf(event, today),
+      cells: boardCellsOf(event, today),
       due: event.isOver ? null : toDueView(cellOf(event, 'deadline', today)),
       daysLeft: daysLeftOf(event, today),
       remaining: leadRemainingOf(event, now),

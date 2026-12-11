@@ -7,6 +7,7 @@ using Furria.Core.Events;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
+using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Events;
 
@@ -16,6 +17,8 @@ public sealed class PutEventTests : IClassFixture<ApiTestFixture>
     private const string RenamedGala = "Große Prunksitzung";
     private const string Teaser = "Der närrische Höhepunkt der Session.";
     private const string NewTeaser = "Fünf Stunden Bütt, Garde und Elferrat.";
+
+    private const string ClubChatId = "120363000000000001@g.us";
 
     private const int UnknownVenueId = 999_999;
 
@@ -113,6 +116,251 @@ public sealed class PutEventTests : IClassFixture<ApiTestFixture>
         await ctx.Expected.Event(eventId).ToSellAt(festzelt).AssertAsync(ct);
     }
 
+    [Fact]
+    public async Task Should_MoveTheDressRehearsal_When_ItKeepsToItsKeyFacts()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+        var festzelt = ctx.Club.Venues.IdOf("festzelt");
+
+        var (response, _) = await EditAsync(ctx, "vera", DressRehearsalMoved(eventId, festzelt));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.CalendarEntry(eventId)
+            .ToHaveTitle("2. Generalprobe")
+            .CalendarEntry(eventId)
+            .ToHaveVenue(festzelt)
+            .CalendarEntry(eventId)
+            .ToHavePeriod(AtTheMovedGala, null)
+            .Event(eventId)
+            .ToBeDressRehearsal(true)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RefuseTicketsAndPublicFacts_When_TheDressRehearsalIsGivenThem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            DressRehearsalMoved(eventId, ctx.Club.Venues.IdOf("festzelt")) with
+            {
+                Teaser = NewTeaser,
+                DoorsOpenAt = DoorsOpenAt,
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        await ctx.Expected.Event(eventId).ToHaveTeaser("").AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_RefuseAnEmptyTeaser_When_TheEventIsNoDressRehearsal()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = ctx.Club.Events.IdOf("first-gala");
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            Moved(eventId, ctx.Club.Venues.IdOf("festzelt"), PresaleStarted) with
+            {
+                Teaser = "",
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        await ctx.Expected.Event(eventId).ToHaveTeaser(Teaser).AssertAsync(ct);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Should_PushTheClubButThePlanner_When_TheAnnouncedDressRehearsalMovesInTimeOrPlace(
+        bool moves,
+        bool changesVenue
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = await CreateNotifiedDressRehearsalAsync(ctx, ct);
+        await _fixture.PushesDrainedAsync(ct);
+        var devices = await DevicesAsync(ctx, ct);
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            DressRehearsalMoved(
+                eventId,
+                ctx.Club.Venues.IdOf(changesVenue ? "festzelt" : "baeckerei")
+            ) with
+            {
+                StartsAt = moves ? AtTheMovedGala : AtTheFirstGala,
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await _fixture.PushesDrainedAsync(ct);
+        var push = Assert.Single(PushesAt(_fixture, devices.Max));
+        Assert.Equal(
+            ("Geändert: 2. Generalprobe", $"/calendar/{eventId}"),
+            (push.GetProperty("title").GetString(), UrlOf(push))
+        );
+        Assert.Empty(PushesAt(_fixture, devices.Vera));
+    }
+
+    [Fact]
+    public async Task Should_PushNobody_When_TheDressRehearsalWasNeverAnnounced()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var devices = await DevicesAsync(ctx, ct);
+        var eventId = ctx.Club.Events.IdOf("dress-rehearsal");
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            DressRehearsalMoved(eventId, ctx.Club.Venues.IdOf("festzelt"))
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, devices.Max));
+    }
+
+    [Fact]
+    public async Task Should_PushNobody_When_TheAnnouncedDressRehearsalKeepsItsTimeAndPlace()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var eventId = await CreateNotifiedDressRehearsalAsync(ctx, ct);
+        await _fixture.PushesDrainedAsync(ct);
+        var devices = await DevicesAsync(ctx, ct);
+
+        await EditAsync(
+            ctx,
+            "vera",
+            DressRehearsalMoved(eventId, ctx.Club.Venues.IdOf("baeckerei")) with
+            {
+                StartsAt = AtTheFirstGala,
+            }
+        );
+
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, devices.Max));
+    }
+
+    [Fact]
+    public async Task Should_PushNobody_When_AnEventMoves()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        var devices = await DevicesAsync(ctx, ct);
+        var eventId = ctx.Club.Events.IdOf("first-gala");
+
+        var (response, _) = await EditAsync(
+            ctx,
+            "vera",
+            Moved(eventId, ctx.Club.Venues.IdOf("festzelt"), PresaleStarted)
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, devices.Max));
+    }
+
+    [Fact]
+    public async Task Should_KeepTheClubGroupPostInStep_When_ANotifiedDressRehearsalMoves()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildClubAsync(ct);
+        await _fixture.LinkClubWhatsAppGroupAsync(ClubChatId, ct);
+        var eventId = await CreateNotifiedDressRehearsalAsync(ctx, ct);
+        await _fixture.WhatsAppOutboxDrainedAsync(ct);
+        var post = Assert.Single(_fixture.Waha.Sent);
+
+        await EditAsync(
+            ctx,
+            "vera",
+            DressRehearsalMoved(eventId, ctx.Club.Venues.IdOf("festzelt"))
+        );
+
+        await _fixture.WhatsAppOutboxDrainedAsync(ct);
+        var edit = Assert.Single(_fixture.Waha.Sent, sent => sent.Kind == "edit");
+        Assert.Equal(post.MessageId, edit.MessageId);
+        Assert.StartsWith("🎭 `FCC · GENERALPROBE`\n*2. Generalprobe*", edit.Text);
+        var reply = Assert.Single(_fixture.Waha.Sent, sent => sent.ReplyTo is not null);
+        Assert.Equal(
+            (post.MessageId, "🕒 `FCC · VERSCHOBEN`\nNeu: Sa 30.1. · 19:11 Uhr · Festzelt"),
+            (reply.ReplyTo, reply.Text)
+        );
+    }
+
+    private static async Task<int> CreateNotifiedDressRehearsalAsync(
+        SeededContext ctx,
+        CancellationToken ct
+    )
+    {
+        var client = await ctx.Identity.ClientForAsync("vera", ct);
+        var (response, result) = await client.POSTAsync<
+            PostEvent,
+            PostEventRequest,
+            PostEventResponse
+        >(
+            new PostEventRequest
+            {
+                Title = "Generalprobe",
+                StartsAt = AtTheFirstGala,
+                DoorsOpenAt = null,
+                VenueId = ctx.Club.Venues.IdOf("baeckerei"),
+                Teaser = "",
+                Description = null,
+                AgeHint = null,
+                PriceCents = null,
+                PresaleStartsAt = null,
+                PresaleVenueIds = [],
+                IsDressRehearsal = true,
+                Notify = true,
+            }
+        );
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        return result.EventId;
+    }
+
+    private static async Task<Devices> DevicesAsync(SeededContext ctx, CancellationToken ct)
+    {
+        var run = Guid.NewGuid().ToString("N");
+
+        return new(
+            await SubscribedDeviceAsync(ctx, "vera", $"vera-{run}", ct),
+            await SubscribedDeviceAsync(ctx, "max", $"max-{run}", ct)
+        );
+    }
+
+    private static PutEventRequest DressRehearsalMoved(int eventId, int venueId) =>
+        new()
+        {
+            EventId = eventId,
+            Title = "2. Generalprobe",
+            StartsAt = AtTheMovedGala,
+            DoorsOpenAt = null,
+            VenueId = venueId,
+            Teaser = "",
+            Description = null,
+            AgeHint = null,
+            PriceCents = null,
+            PresaleStartsAt = null,
+            PresaleVenueIds = [],
+        };
+
     private static PutEventRequest Moved(
         int eventId,
         int venueId,
@@ -190,8 +438,11 @@ public sealed class PutEventTests : IClassFixture<ApiTestFixture>
                                 ticketAvailability: TicketAvailability.SoldOut
                             )
                             .AddEventPresalePlace("first-gala", "festzelt")
+                            .AddDressRehearsal("dress-rehearsal", AtTheFirstGala, "baeckerei")
                             .AddCalendarEntry("club-meeting", "Vereinssitzung", AtTheMeeting)
                     ),
             ct
         );
+
+    private sealed record Devices(string Vera, string Max);
 }

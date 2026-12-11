@@ -47,6 +47,7 @@ public sealed class GetEvents : EndpointWithoutRequest<GetEventsResponse>
             Picture = PictureDto.From(listed.Picture),
             PublishedAt = listed.PublishedAt,
             CreatedAt = listed.CreatedAt,
+            IsDressRehearsal = listed.IsDressRehearsal,
             PriceCents = listed.PriceCents,
             DoorsOpenAt = listed.DoorsOpenAt,
             DetailsMissing = listed.Planning.DetailsMissing,
@@ -85,6 +86,8 @@ public sealed record EventSummaryDto
     public required DateTimeOffset? PublishedAt { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 
     public required int? PriceCents { get; init; }
 

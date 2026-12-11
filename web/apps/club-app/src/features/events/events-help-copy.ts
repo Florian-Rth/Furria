@@ -20,9 +20,15 @@ export const EVENTS_HELP_COPY = {
     computed:
       'Die App erkennt selbst, was erledigt ist. Abhaken musst du nichts, es reicht, die Angaben einzutragen.',
   },
+  dressRehearsal: {
+    title: 'Generalproben',
+    text: 'Eine Generalprobe steht wie eine Veranstaltung auf der Liste, aber ohne Website und Karten: Sie hat nur die Schritte Ablauf und Saal & Tische.',
+    calendar:
+      'Alle Mitglieder sehen sie ab dem Anlegen im Kalender. In Vorbereitung ist sie nie, und auf die Website kommt sie nicht.',
+  },
   create: {
     title: 'Neuen Abend anlegen',
-    text: 'Mit dem Plus oben („Veranstaltung anlegen“) legst du einen neuen Abend an. Er bleibt in Vorbereitung, bis du ihn veröffentlichst.',
+    text: 'Mit dem Plus oben („Neuer Abend“) legst du eine Veranstaltung oder eine Generalprobe an. Eine Veranstaltung bleibt in Vorbereitung, bis du sie veröffentlichst.',
     acts: 'Die Masken daneben („Sessionsauftritte“) führen zu allen Auftritten, die ihr für eure Abende einplanen könnt.',
   },
 } as const;

@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale/de';
+import { ENTRY_LOOK_LABELS } from '@/lib/calendar-copy';
 import { CANCELLED_WORD, NEWS_POST_LINE } from './rich-text-copy';
 
 const MOMENT = 'EEEEEE, d. MMM yyyy · HH:mm';
@@ -10,8 +11,20 @@ export const mentionMomentOf = (iso: string): string =>
 
 export const mentionDayOf = (iso: string): string => format(new Date(iso), DAY, { locale: de });
 
-export const calendarMentionLineOf = (startsAt: string, isCancelled: boolean): string =>
-  isCancelled ? `${mentionMomentOf(startsAt)} · ${CANCELLED_WORD}` : mentionMomentOf(startsAt);
+const LINE_SEPARATOR = ' · ';
+
+export interface CalendarMentionFacts {
+  startsAt: string;
+  isCancelled?: boolean;
+  isDressRehearsal?: boolean;
+}
+
+export const calendarMentionLineOf = (facts: CalendarMentionFacts): string =>
+  [
+    ...(facts.isDressRehearsal === true ? [ENTRY_LOOK_LABELS.dressRehearsal] : []),
+    mentionMomentOf(facts.startsAt),
+    ...(facts.isCancelled === true ? [CANCELLED_WORD] : []),
+  ].join(LINE_SEPARATOR);
 
 export const newsPostMentionLineOf = (publishedAt: string): string =>
   `${NEWS_POST_LINE} ${mentionDayOf(publishedAt)}`;

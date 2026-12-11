@@ -23,6 +23,7 @@ export type PlannedEvent = Pick<
   | 'currentStep'
   | 'tablePlan'
   | 'withoutTablePlan'
+  | 'isDressRehearsal'
 >;
 
 const MS_PER_DAY = 86_400_000;
@@ -41,8 +42,9 @@ export const daysUntilEvent = (startsAt: string, todayIsoDay: string): number =>
 export const isCancelledEvent = (event: Pick<PlannedEvent, 'status'>): boolean =>
   event.status === 'cancelled';
 
-export const isInPreparation = (event: Pick<PlannedEvent, 'publishedAt' | 'status'>): boolean =>
-  event.publishedAt === null && !isCancelledEvent(event);
+export const isInPreparation = (
+  event: Pick<PlannedEvent, 'publishedAt' | 'status' | 'isDressRehearsal'>,
+): boolean => event.publishedAt === null && !event.isDressRehearsal && !isCancelledEvent(event);
 
 export const stepStatusOf = (
   event: Pick<PlannedEvent, 'steps'>,
@@ -97,11 +99,17 @@ export const ticketFactsOf = (
   return missing;
 };
 
-export type PublishState = 'published' | 'ready' | 'blocked' | 'closed';
+export type PublishState = 'published' | 'ready' | 'blocked' | 'closed' | 'membersOnly';
 
 export const publishStateOf = (
-  event: Pick<PlannedEvent, 'publishedAt' | 'status' | 'isOver' | 'detailsMissing'>,
+  event: Pick<
+    PlannedEvent,
+    'publishedAt' | 'status' | 'isOver' | 'detailsMissing' | 'isDressRehearsal'
+  >,
 ): PublishState => {
+  if (event.isDressRehearsal) {
+    return 'membersOnly';
+  }
   if (event.publishedAt !== null) {
     return 'published';
   }

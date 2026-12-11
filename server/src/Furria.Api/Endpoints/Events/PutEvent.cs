@@ -30,7 +30,7 @@ public sealed class PutEvent : Endpoint<PutEventRequest, PutEventResponse>
 
     public override async Task HandleAsync(PutEventRequest req, CancellationToken ct)
     {
-        var result = await _eventService.UpdateAsync(ToCommand(req), ct);
+        var result = await _eventService.UpdateAsync(ToCommand(req, User.PersonId()), ct);
         if (!result.IsSuccess)
         {
             await HttpContext.Response.SendFailureAsync(result.Error, ct);
@@ -45,8 +45,13 @@ public sealed class PutEvent : Endpoint<PutEventRequest, PutEventResponse>
         await Send.OkAsync(ToResponse(req.EventId, collisions), cancellation: ct);
     }
 
-    private static UpdateEventCommand ToCommand(PutEventRequest req) =>
-        new() { EventId = req.EventId, Facts = ToFacts(req) };
+    private static UpdateEventCommand ToCommand(PutEventRequest req, int? actorPersonId) =>
+        new()
+        {
+            EventId = req.EventId,
+            Facts = ToFacts(req),
+            ActorPersonId = actorPersonId,
+        };
 
     private static EventFactsCommand ToFacts(PutEventRequest req) =>
         new()
@@ -116,8 +121,6 @@ public sealed record PutEventRequest
 
 public sealed class PutEventValidator : Validator<PutEventRequest>
 {
-    private const string TitleMissingMessage = "Die Veranstaltung braucht einen Titel.";
-    private const string TeaserMissingMessage = "Die Veranstaltung braucht eine Kurzbeschreibung.";
     private const string UnknownVenueMessage = "Diesen Ort gibt es nicht im Verzeichnis.";
     private const string DoorsOpenAfterTheStartMessage =
         "Der Einlass liegt vor dem Beginn der Veranstaltung.";
@@ -128,14 +131,8 @@ public sealed class PutEventValidator : Validator<PutEventRequest>
     public PutEventValidator()
     {
         RuleFor(request => request.EventId).GreaterThan(0);
-        RuleFor(request => request.Title)
-            .NotEmpty()
-            .WithMessage(TitleMissingMessage)
-            .MaximumLength(EventLimits.TitleLength);
-        RuleFor(request => request.Teaser)
-            .NotEmpty()
-            .WithMessage(TeaserMissingMessage)
-            .MaximumLength(EventLimits.TeaserLength);
+        RuleFor(request => request.Title).MaximumLength(EventLimits.TitleLength);
+        RuleFor(request => request.Teaser).MaximumLength(EventLimits.TeaserLength);
         RuleFor(request => request.Description).MaximumLength(EventLimits.DescriptionLength);
         RuleFor(request => request.AgeHint).MaximumLength(EventLimits.AgeHintLength);
         RuleFor(request => request.VenueId).GreaterThan(0).WithMessage(UnknownVenueMessage);

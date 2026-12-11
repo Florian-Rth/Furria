@@ -142,6 +142,7 @@ public sealed class GetStart : EndpointWithoutRequest<GetStartResponse>
             StartsAt = entry.StartsAt,
             EndsAt = entry.EndsAt,
             IsRunning = entry.IsRunning,
+            IsDressRehearsal = entry.IsDressRehearsal,
             Venue = entry.Venue is null ? null : ToDto(entry.Venue),
             ViewerHoldsVenueKey = entry.ViewerHoldsVenueKey,
             OwnerGroup = entry.OwnerGroup is null ? null : ToDto(entry.OwnerGroup),
@@ -423,6 +424,8 @@ public sealed record StartEntryDto
     public required DateTimeOffset? EndsAt { get; init; }
 
     public required bool IsRunning { get; init; }
+
+    public required bool IsDressRehearsal { get; init; }
 
     public required StartVenueDto? Venue { get; init; }
 

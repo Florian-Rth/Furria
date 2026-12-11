@@ -116,7 +116,8 @@ public sealed class ActGlanceReader
                 appearance.CalendarEntryId,
                 appearance.CalendarEntry!.Title,
                 appearance.CalendarEntry.StartsAt,
-                appearance.Position
+                appearance.Position,
+                appearance.CalendarEntry.Event!.IsDressRehearsal
             ))
             .ToListAsync(ct);
         var next = NextPerAct(coming, row => row.ActId, row => row.StartsAt, row => row.EventId);
@@ -204,6 +205,7 @@ public sealed class ActGlanceReader
             Title = row.Title,
             StartsAt = row.StartsAt,
             Position = row.Position,
+            IsDressRehearsal = row.IsDressRehearsal,
         };
 
     [Pure]
@@ -243,7 +245,8 @@ public sealed class ActGlanceReader
         int EventId,
         string Title,
         DateTimeOffset StartsAt,
-        int? Position
+        int? Position,
+        bool IsDressRehearsal
     );
 
     private sealed record TrainingRow(

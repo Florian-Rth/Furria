@@ -45,5 +45,7 @@ public sealed record EventDetails
 
     public required DateTimeOffset CreatedAt { get; init; }
 
+    public required bool IsDressRehearsal { get; init; }
+
     public required EventPlanning Planning { get; init; }
 }

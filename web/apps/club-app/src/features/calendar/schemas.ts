@@ -285,6 +285,7 @@ export const CalendarEntrySchema = z.object({
   viewerAnswer: AttendanceAnswerSchema.nullable(),
   mayAnswer: z.boolean(),
   isRunning: z.boolean(),
+  isDressRehearsal: z.boolean(),
   event: CalendarEventFactsSchema.nullable(),
 });
 export type CalendarEntry = z.infer<typeof CalendarEntrySchema>;

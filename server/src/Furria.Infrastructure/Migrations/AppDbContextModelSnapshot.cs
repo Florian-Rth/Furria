@@ -2111,6 +2111,14 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("doors_open_at");
 
+                    b.Property<bool>("IsAnnounced")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_announced");
+
+                    b.Property<bool>("IsDressRehearsal")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_dress_rehearsal");
+
                     b.Property<int?>("PictureId")
                         .HasColumnType("integer")
                         .HasColumnName("picture_id");
@@ -2160,6 +2168,10 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("event", null, t =>
                         {
+                            t.HasCheckConstraint("ck_event_dress_rehearsal_stays_private", "NOT is_dress_rehearsal OR (published_at IS NULL AND doors_open_at IS NULL AND teaser = '' AND age_hint IS NULL AND price_cents IS NULL AND presale_starts_at IS NULL AND picture_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_event_only_dress_rehearsals_announced", "NOT is_announced OR is_dress_rehearsal");
+
                             t.HasCheckConstraint("ck_event_price_cents", "price_cents IS NULL OR price_cents >= 0");
 
                             t.HasCheckConstraint("ck_event_ticket_availability", "ticket_availability IN ('Available', 'FewLeft', 'SoldOut')");
@@ -5607,9 +5619,9 @@ namespace Furria.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_outbox_calendar_push_kind", "kind IN ('Plain', 'Training', 'Trip', 'Event')");
 
-                            t.HasCheckConstraint("ck_outbox_calendar_push_reason", "reason IN ('AsksForResponse', 'Chosen', 'Moved', 'Deleted', 'Reminder', 'Announced')");
+                            t.HasCheckConstraint("ck_outbox_calendar_push_reason", "reason IN ('AsksForResponse', 'Chosen', 'Moved', 'Deleted', 'Reminder', 'Announced', 'MovedForEveryone')");
 
-                            t.HasCheckConstraint("ck_outbox_calendar_push_recipients", "reason IN ('AsksForResponse', 'Reminder', 'Announced') OR cardinality(person_ids) > 0");
+                            t.HasCheckConstraint("ck_outbox_calendar_push_recipients", "reason IN ('AsksForResponse', 'Reminder', 'Announced', 'MovedForEveryone') OR cardinality(person_ids) > 0");
 
                             t.HasCheckConstraint("ck_outbox_calendar_push_reminder", "(reason = 'Reminder') = (reminder_kind IS NOT NULL AND reminder_add_on_id IS NOT NULL AND reminder_closes_at IS NOT NULL)");
 

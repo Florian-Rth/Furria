@@ -77,6 +77,7 @@ export const StartEntrySchema = z.object({
   startsAt: z.iso.datetime({ offset: true }),
   endsAt: z.iso.datetime({ offset: true }).nullable(),
   isRunning: z.boolean(),
+  isDressRehearsal: z.boolean(),
   venue: StartVenueSchema.nullable(),
   viewerHoldsVenueKey: z.boolean(),
   ownerGroup: StartGroupRefSchema.nullable(),

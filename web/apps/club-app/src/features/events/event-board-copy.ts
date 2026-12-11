@@ -1,6 +1,7 @@
 import type { KkHealthFilterTone } from '@furria/ui/KkHealthStripFilter';
 import type { KkHealthLegendEntry } from '@furria/ui/KkHealthStripSummary';
 import type { KkIconName } from '@furria/ui/KkIcon';
+import type { KkSelectOption } from '@furria/ui/KkSelectField';
 import type { KkStateGridColumn } from '@furria/ui/KkStateGridRoot';
 import type { KkStepLaterItem } from '@furria/ui/KkStepListLater';
 import type { KkProgressRingPart } from '@furria/ui/progress-ring';
@@ -9,6 +10,7 @@ import { toDayNumberLabel, toWeekdayEyebrow } from '@/lib/calendar-days';
 import { formatPriceCents, toEventStatusShortLabel } from '@/lib/event-copy';
 import type { BoardCell, BoardColumn, CellFact, StateTally } from './event-board';
 import { COUNTED_STATES } from './event-board';
+import type { EveningKind } from './event-form';
 import { STEP_TITLES, toFactDetailsLabel, toShortDay } from './event-plan-copy';
 import { EVENT_MANAGE_TITLE, toEventRowMeta } from './events-labels';
 import type { BoardFilter, EventPaneKey, EventSummary } from './schemas';
@@ -27,7 +29,7 @@ export const STEPS_LABEL = 'Schritte des Abends';
 export const FACTS_LABEL = 'Eckdaten des Abends';
 export const OPEN_EVENT_LABEL = 'Ganze Seite';
 export const EMPTY_FILTER_NOTE = 'Kein Abend in dieser Auswahl.';
-export const NEW_EVENT_ACTION_LABEL = 'Veranstaltung anlegen';
+export const NEW_EVENT_ACTION_LABEL = 'Neuer Abend';
 export const ACTS_ACTION_LABEL = 'Sessionsauftritte';
 
 export const COLUMN_TITLES: Record<BoardColumn, string> = {
@@ -45,6 +47,11 @@ export const PANE_ICONS: Record<EventPaneKey, KkIconName> = {
   tickets: 'tickets',
   runningOrder: 'timeline',
   hall: 'tables',
+};
+
+export const CELL_ICONS: Record<BoardColumn, KkIconName> = {
+  ...PANE_ICONS,
+  deadline: 'clock',
 };
 
 export const GRID_COLUMNS: readonly KkStateGridColumn[] = EVENT_PANE_KEYS.map((pane) => ({
@@ -152,6 +159,10 @@ export const toCellFactLabel = (fact: CellFact): string => {
         : `${fact.details.length} Angaben fehlen`;
     case 'factsComplete':
       return 'vollständig';
+    case 'membersOnly':
+      return 'nur im Verein';
+    case 'noTickets':
+      return 'ohne Karten';
     case 'ticketFactsMissing':
       return fact.facts.length === 1
         ? `${TICKET_FACT_NAMES[fact.facts[0] ?? 'price']} fehlt`
@@ -183,8 +194,13 @@ export const toCellGridFact = (fact: CellFact): string =>
 export const toCellStateLabel = (cell: BoardCell): string =>
   cell.fact.kind === 'deadline' ? toRelativeDays(cell.fact.daysLeft) : STATE_LABELS[cell.state];
 
-export const toCellAriaLabel = (eventTitle: string, cell: BoardCell): string =>
-  `${eventTitle}, ${COLUMN_TITLES[cell.column]}: ${toCellStateLabel(cell)}, ${toCellFactLabel(cell.fact)}`;
+export const toCellAriaLabel = (eventTitle: string, cell: BoardCell): string => {
+  const state = toCellStateLabel(cell);
+  const fact = toCellFactLabel(cell.fact);
+  const told = state === '' ? fact : `${state}, ${fact}`;
+
+  return `${eventTitle}, ${COLUMN_TITLES[cell.column]}: ${told}`;
+};
 
 const LEGEND_WORDS: Record<KkStepState, string> = {
   done: 'fertig',
@@ -246,7 +262,12 @@ export const LATER_ITEMS: readonly KkStepLaterItem[] = [
   { icon: 'stage', label: 'Besetzung' },
   { icon: 'campaign', label: 'Werbung' },
 ];
+export const DRESS_REHEARSAL_LATER_ITEMS: readonly KkStepLaterItem[] = [
+  { icon: 'stage', label: 'Besetzung' },
+  { icon: 'live', label: 'Live-Regie' },
+];
 export const IN_PREPARATION_BADGE = 'in Vorbereitung';
+export const DRESS_REHEARSAL_BADGE = 'Generalprobe';
 export const CANCELLED_BADGE = 'abgesagt';
 
 export const toGridCount = (days: number): string => (days < 0 ? `−${-days}` : String(days));
@@ -308,6 +329,10 @@ export const toCellShortFact = (fact: CellFact): string => {
         : `${fact.details.length} Angaben fehlen`;
     case 'factsComplete':
       return 'komplett';
+    case 'membersOnly':
+      return 'intern';
+    case 'noTickets':
+      return 'ohne Karten';
     case 'ticketFactsMissing':
       return fact.facts.length === 1
         ? SHORT_TICKET_FACTS[fact.facts[0] ?? 'price']
@@ -390,3 +415,13 @@ export const SECONDARY_LINKS: Record<EventPaneKey, readonly SecondaryLink[]> = {
 };
 
 export const EVENT_FALLBACK_TITLE = 'Veranstaltung';
+
+export const EVENING_KIND_OPTIONS: readonly KkSelectOption[] = [
+  { value: 'event', label: 'Veranstaltung' },
+  { value: 'dressRehearsal', label: 'Generalprobe' },
+];
+
+export const EVENING_KIND_HINTS: Record<EveningKind, string> = {
+  event: 'Mit Karten, erscheint nach dem Veröffentlichen auf der Website.',
+  dressRehearsal: 'Ohne Karten und Website, steht sofort im Kalender des Vereins.',
+};

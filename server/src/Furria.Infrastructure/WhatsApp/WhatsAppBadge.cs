@@ -14,4 +14,5 @@ public enum WhatsAppBadge
     Replaced = 11,
     Result = 12,
     Closed = 13,
+    DressRehearsal = 14,
 }
