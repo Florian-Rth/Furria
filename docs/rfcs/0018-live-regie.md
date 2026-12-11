@@ -402,7 +402,7 @@ ticked, stage act selected). `/live/monitor` is outside the site chrome: it regi
 its key in local storage, sends it as `X-Live-Monitor-Key` (the shared client's stream gains
 optional `headers`), shows the code split 3 + 3, and on `unpaired` forgets the key and registers
 again; paired, it shows the stage act in the display size, *Aufstellen* (the act called — the next
-one, act 1 before the first *Weiter*), the next three acts, and *Bühne frei!* full-screen for 4 s whenever the stage act
+one, act 1 before the first *Weiter*), the next three acts, and *Bühne frei!* full-screen for 10 s (was 4 s, lengthened 2026-12-11) whenever the stage act
 changes; it holds a screen wake lock. Both routes are noindex app-shell pages — not in
 `STATIC_PAGES`, so neither prerendered nor in the sitemap. Browser check owed with phase 10.1.
 

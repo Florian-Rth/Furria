@@ -10,7 +10,7 @@ import type {
 import { safeLocalStorage } from '@/lib/browser-storage';
 
 const MONITOR_KEY_STORAGE = 'furria.live-monitor-key';
-export const STAGE_CLEAR_MS = 4_000;
+export const STAGE_CLEAR_MS = 10_000;
 const REGISTRATION_RETRY_MS = 10_000;
 
 export type MonitorShown =
