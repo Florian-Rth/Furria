@@ -18,7 +18,7 @@ export const LIST_HELP_COPY = {
   },
   trial: {
     title: 'Probelauf',
-    text: 'Ein Probelauf spielt den Abend komplett durch. Nur wer Live-Regie führen darf, sieht ihn; Benachrichtigungen gehen nur an dich.',
+    text: 'Ein Probelauf spielt den Abend komplett durch. Nur wer Live-Regie führen darf, sieht ihn; Benachrichtigungen gehen nur an dich. Ist er beendet, startet „Probelauf“ oben einen neuen von vorn.',
   },
   qr: {
     title: 'QR-Code drucken',

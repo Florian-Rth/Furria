@@ -1368,7 +1368,8 @@ beenden* ends the evening at any moment, like *Ende des Abends*: acts that did n
 in the running order, unticked and unmarked, and *Zurück* reopens it with the act that was on stage
 (ruled 2026-12-09).
 A **Probelauf** is a live evening run for trying it out: everything runs, but only holders of
-*Live-Regie führen* see it — members and guests see nothing; it ends like any live evening. Its
+*Live-Regie führen* see it — members and guests see nothing; it ends like any live evening, and
+once ended a new Probelauf starts it over from the top (2026-12-11). Its
 pushes go to whoever started it alone, every call as if she were in every group, each marked
 *Probelauf* (ruled 2026-12-09).
 *Verschieben* on the night changes the **running order itself** — the planners' Ablauf and every
@@ -1383,11 +1384,13 @@ The Regie may **add** an act on the night anywhere among the acts not yet on sta
 planners could put in this evening, a group's act or an *Ablaufpunkt* such as *Gastauftritt*;
 she never creates one (ruled 2026-12-09). An *Ablaufpunkt* has no group, so it calls nobody.
 A live evening pushes exactly two things: the **Aufstellen call** — once per act, to its group,
-when the act before it goes on stage (the first act's at *Live starten*) — and **Reihenfolge
+when the act before it goes on stage (the first act's at *Live starten*), or when a move on the
+night makes it the next act while one is on stage (built 2026-12-10, RFC 0018 phase 3) — and **Reihenfolge
 geändert**, to every group whose act's number changed, the group of a removed act included
 (ruled 2026-12-09). Every push waits ten seconds before it goes out, and goes out only if it is
 still true then, so the Regie can take back a slip (*Zurück*, a move undone) without anyone
-being buzzed; screens follow at once. An act's call goes out at most once a night: *Weiter*
+being buzzed; screens follow at once. The Regie sees every push still waiting, with its seconds
+left (*Wartende Benachrichtigungen*). An act's call goes out at most once a night: *Weiter*
 again after *Zurück* sends nothing new, *Zurück* sends nothing, and there is no calling a group
 again by hand (ruled 2026-12-09). Both pushes are one topic, *Auftritte*, which members of a group
 with an act hear, on by default and switched off like any other topic; a Probelauf's pushes
@@ -1413,7 +1416,7 @@ else to the list of events (2026-12-10). At most one evening is live at a time: 
 starten* is refused while another evening is live, naming it; a Probelauf does not count (ruled
 2026-12-09).
 _UI copy_: Live-Regie; Regie; *Live-Regie führen*; *Live starten*; *Live beenden*; *Probelauf*; *Weiter*;
-*Zurück*; *Als Erstes*; *Ende des Abends*; *Aufstellen*; *Reihenfolge geändert*; *Auftritte* (push topic); *QR-Code drucken*
+*Zurück*; *Als Erstes*; *Ende des Abends*; *Aufstellen*; *Reihenfolge geändert*; *Wartende Benachrichtigungen*; *Auftritte* (push topic); *QR-Code drucken*
 _Avoid_: direction (alone — too broad), show control, moderation; *Regisseur* or one fixed
 operator device (several devices run the Regie together); *Ich bin da*, *Bereit*, *Umziehen*,
 *Treffpunkt*, stage times, *Pause*, *Unterbrochen*; a Präsident's own view — the Präsident uses
@@ -1424,7 +1427,8 @@ live evening (all ruled out 2026-12-09)
 A screen backstage (a TV, an old laptop) that shows one live evening: what is on stage now, very
 large, the call that is out, the next acts, and *Bühne frei* for a moment on every *Weiter*. It
 carries no account: it shows a code, a Regie device pairs it to the evening, and the pairing ends
-with *Ende des Abends* or when the Regie removes it; it sees no more than guests do. It works in a
+with *Ende des Abends*, *Live beenden* or when the Regie removes it — and when the real evening is
+started over a Probelauf, which drops the Probelauf's monitors; it sees no more than guests do. It works in a
 Probelauf too (ruled 2026-12-09,
 [ADR-0051](docs/adr/0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md)).
 _UI copy_: Monitor; *Monitor verbinden*; *Monitor verbunden*; *Bühne frei*

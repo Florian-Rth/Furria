@@ -18,7 +18,7 @@ import {
   toPlayedMeta,
 } from '../live-direction-copy';
 import type { LiveDeskRead } from '../live-direction-view';
-import { hasNextAct, isRunning, liveDeskReadOf } from '../live-direction-view';
+import { hasNextAct, isEndedTrial, isRunning, liveDeskReadOf } from '../live-direction-view';
 import type { LiveCommand } from '../requests';
 import type { LiveDirectionEvent } from '../schemas';
 
@@ -139,11 +139,32 @@ export const useLiveDesk = (eventId: number): LiveDeskControl => {
     },
   ];
 
+  const trialAgainAction: KkScreenActions = [
+    {
+      id: 'trial-again',
+      label: TRIAL_START_LABEL,
+      icon: 'replay',
+      onSelect: () => {
+        desk.mutate({ kind: 'start', eventId, trial: true }, markRefused);
+      },
+    },
+  ];
+
+  const actionsOf = (shown: LiveDirectionEvent | undefined): KkScreenActions | undefined => {
+    const evening = shown?.evening ?? null;
+
+    if (isRunning(evening)) {
+      return endAction;
+    }
+
+    return isEndedTrial(evening) ? trialAgainAction : undefined;
+  };
+
   return {
     read,
     title: event?.title ?? LIVE_DIRECTION_TITLE,
     action: event === undefined ? undefined : actionOf(event),
-    actions: isRunning(event?.evening ?? null) ? endAction : undefined,
+    actions: actionsOf(event),
     endDialog: {
       open: isEndOpen,
       played: event === undefined ? '' : playedOf(event),

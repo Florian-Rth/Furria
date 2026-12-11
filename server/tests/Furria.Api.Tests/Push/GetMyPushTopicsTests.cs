@@ -98,6 +98,22 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
         Assert.Equal([PushTopic.Appearances], [.. topics.Select(setting => setting.Topic)]);
     }
 
+    [Fact]
+    public async Task Should_KeepAuftritteOutOfTheListReleasedBuildsRead_When_ItIsOffered()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Regie, ct);
+
+        var (_, result) = await client.GETAsync<GetMyPushTopics, GetMyPushTopicsResponse>();
+
+        Assert.Empty(result.Topics);
+        Assert.Equal(
+            [PushTopic.Appearances],
+            [.. result.NewerTopics.Select(setting => setting.Topic)]
+        );
+    }
+
     private static async Task<IReadOnlyList<PushTopicSettingDto>> TopicsOfAsync(
         SeededContext ctx,
         string alias,
@@ -108,7 +124,7 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
         var (response, result) = await client.GETAsync<GetMyPushTopics, GetMyPushTopicsResponse>();
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        return result.Topics;
+        return [.. result.Topics, .. result.NewerTopics];
     }
 
     private Task<SeededContext> BuildAsync(CancellationToken ct) =>

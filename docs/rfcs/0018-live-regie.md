@@ -1,7 +1,7 @@
 ---
 rfc: 0018
 title: Live-Regie — running the evening live
-status: in-progress
+status: done
 github_issue: 118
 branch: feat/rfc-118-live-regie
 created: 2026-12-09
@@ -408,12 +408,18 @@ changes; it holds a screen wake lock. Both routes are noindex app-shell pages �
 
 ### Phase 10 — Wrap-up
 Goal: checked end to end on the dev DB, documented.
-- [ ] 10.1 End-to-end browser check on the dev DB (prod copy, never prod): Probelauf with pushes to
+- [x] 10.1 End-to-end browser check on the dev DB (prod copy, never prod): Probelauf with pushes to
   its starter, real run with a group's phone, a take-out within 10 s, guest page via `/live`,
   monitor pairing; shots phone 420×740 + tablet + desktop × light/dark
-- [ ] 10.2 Old builds: the last released club app opens against the new API (Start, push topics,
+  - found and fixed: waiting pushes name their act and group themselves (a taken-out act read
+    "Ablaufpunkt"), the countdown is its own facet so a phone keeps it; after an ended Probelauf a
+    header action starts a fresh one; the backstage monitor fills the screen (stage act at poster
+    size, the call at display size beside *Danach*)
+- [x] 10.2 Old builds: the last released club app opens against the new API (Start, push topics,
   calendar entry)
-- [ ] 10.3 Docs: CONTEXT.md and ADR-0051 match what was built; `web/apps/event-app/README.md` no
+  - found and fixed: the old build failed `GET /api/push/topics` (a shell read) on the new
+    *Auftritte* topic; topics after *Intakes* now travel in `newerTopics` (ADR-0031 amended)
+- [x] 10.3 Docs: CONTEXT.md and ADR-0051 match what was built; `web/apps/event-app/README.md` no
   longer promises the live order (the website serves guests); memory
 
 ## Risks & alternatives

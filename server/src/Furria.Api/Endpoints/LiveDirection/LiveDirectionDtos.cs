@@ -114,6 +114,10 @@ public sealed record LiveWaitingPushDto
 
     public required int ActId { get; init; }
 
+    public required string ActName { get; init; }
+
+    public required string? GroupName { get; init; }
+
     public required DateTimeOffset DueAt { get; init; }
 
     public static LiveWaitingPushDto From(LiveWaitingPushDetails push) =>
@@ -121,6 +125,8 @@ public sealed record LiveWaitingPushDto
         {
             Kind = push.Kind,
             ActId = push.ActId,
+            ActName = push.ActName,
+            GroupName = push.GroupName,
             DueAt = push.DueAt,
         };
 }

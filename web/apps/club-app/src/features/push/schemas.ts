@@ -52,9 +52,11 @@ export type PushTopicSetting = z.infer<typeof PushTopicSettingSchema>;
 const isKnownSetting = (setting: PushTopicSetting | null): setting is PushTopicSetting =>
   setting !== null;
 
-export const PushTopicsSchema = z.object({
-  topics: z
-    .array(PushTopicSettingSchema.nullable().catch(null))
-    .transform((settings) => settings.filter(isKnownSetting)),
-});
+const PushTopicListSchema = z.array(PushTopicSettingSchema.nullable().catch(null));
+
+export const PushTopicsSchema = z
+  .object({ topics: PushTopicListSchema, newerTopics: PushTopicListSchema })
+  .transform(({ topics, newerTopics }) => ({
+    topics: [...topics, ...newerTopics].filter(isKnownSetting),
+  }));
 export type PushTopics = z.infer<typeof PushTopicsSchema>;

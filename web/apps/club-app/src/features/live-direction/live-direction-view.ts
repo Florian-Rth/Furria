@@ -1,3 +1,4 @@
+import type { KkDenseFacet } from '@furria/ui/facet-pieces';
 import type { KkLiveNowMode } from '@furria/ui/KkLiveNow';
 import type { KkScreenOrigin } from '@furria/ui/screen-declaration';
 import { findingsOfLine } from '@/features/running-order/running-order-review';
@@ -46,7 +47,7 @@ export interface NowView {
 export interface WaitingLineView {
   key: string;
   title: string;
-  meta: string;
+  meta: KkDenseFacet[];
 }
 
 export interface LiveNowLine {
@@ -62,6 +63,9 @@ export interface LiveNowRead {
 
 export const isRunning = (evening: LiveEvening | null): evening is LiveEvening =>
   evening !== null && (evening.phase === 'beforeFirst' || evening.phase === 'onStage');
+
+export const isEndedTrial = (evening: LiveEvening | null): boolean =>
+  evening?.trial === true && !isRunning(evening);
 
 const groupMetaOf = (line: LiveNowLine | undefined): string => line?.group?.name ?? NO_GROUP_META;
 
@@ -127,16 +131,16 @@ const MS_PER_SECOND = 1000;
 
 export const waitingLinesOf = (read: LiveDirectionEvent, now: number): WaitingLineView[] =>
   read.waitingPushes.map((push) => {
-    const act = read.lines.find((line) => line.actId === push.actId);
     const seconds = Math.ceil((Date.parse(push.dueAt) - now) / MS_PER_SECOND);
+    const groupMeta = push.groupName ?? NO_GROUP_META;
 
     return {
       key: `${push.kind}:${push.actId}`,
-      title:
-        act === undefined
-          ? WAITING_TITLES[push.kind]
-          : `${WAITING_TITLES[push.kind]} · ${act.name}`,
-      meta: seconds > 0 ? `${groupMetaOf(act)} · ${toWaitingMeta(seconds)}` : WAITING_SENDING,
+      title: `${WAITING_TITLES[push.kind]} · ${push.actName}`,
+      meta:
+        seconds > 0
+          ? [{ text: toWaitingMeta(seconds) }, { text: groupMeta, truncates: true }]
+          : [{ text: WAITING_SENDING }],
     };
   });
 

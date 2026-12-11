@@ -505,6 +505,8 @@ public sealed class LiveEveningService
             {
                 Kind = push.Kind,
                 ActId = push.ActId,
+                ActName = push.Act!.Name,
+                GroupName = push.Act.Group == null ? null : push.Act.Group.Name,
                 DueAt = push.DueAt,
             })
             .ToListAsync(ct);

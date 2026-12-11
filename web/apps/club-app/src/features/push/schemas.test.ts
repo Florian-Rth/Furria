@@ -13,18 +13,21 @@ describe('AppPathSchema', () => {
 });
 
 describe('PushTopicsSchema', () => {
-  it('drops a topic this build does not know and keeps the rest', () => {
+  it('joins the newer topics behind the released ones and drops a topic this build does not know', () => {
     const topics = PushTopicsSchema.parse({
       topics: [
-        { topic: 'appearances', isEnabled: true },
-        { topic: 'comingLater', isEnabled: true },
         { topic: 'changes', isEnabled: false },
+        { topic: 'comingLater', isEnabled: true },
+      ],
+      newerTopics: [
+        { topic: 'appearances', isEnabled: true },
+        { topic: 'comingEvenLater', isEnabled: true },
       ],
     });
 
     expect(topics.topics).toEqual([
-      { topic: 'appearances', isEnabled: true },
       { topic: 'changes', isEnabled: false },
+      { topic: 'appearances', isEnabled: true },
     ]);
   });
 });

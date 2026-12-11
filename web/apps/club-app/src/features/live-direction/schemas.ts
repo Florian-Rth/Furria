@@ -84,6 +84,8 @@ export type LiveDirectionReview = z.infer<typeof LiveDirectionReviewSchema>;
 export const LiveWaitingPushSchema = z.object({
   kind: LivePushKindSchema,
   actId: z.number().int(),
+  actName: z.string(),
+  groupName: z.string().nullable(),
   dueAt: MomentSchema,
 });
 export type LiveWaitingPush = z.infer<typeof LiveWaitingPushSchema>;

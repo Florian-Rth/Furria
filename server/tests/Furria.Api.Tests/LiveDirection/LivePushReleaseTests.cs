@@ -202,6 +202,23 @@ public sealed class LivePushReleaseTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_NameTheRemovedActAndItsGroup_When_ItsOrderChangeWaits()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var evening = await EveningAsync(ct, "Einmarsch", Rede, Gardetanz);
+        var started = await StartedAsync(evening.Regie, evening.GalaId);
+        var onStage = await AdvancedAsync(evening.Regie, started);
+
+        var (_, replaced) = await ReplaceUpcomingAsync(evening.Regie, onStage, evening.GardetanzId);
+
+        var waiting = Assert.Single(
+            replaced.WaitingPushes,
+            push => push.Kind == LivePushKind.OrderChanged && push.ActId == evening.RedeId
+        );
+        Assert.Equal((Rede, "Redner"), (waiting.ActName, waiting.GroupName));
+    }
+
+    [Fact]
     public async Task Should_SkipTheMember_When_SheMutedAuftritte()
     {
         var ct = TestContext.Current.CancellationToken;
