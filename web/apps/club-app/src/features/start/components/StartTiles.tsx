@@ -3,7 +3,7 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import type { FC, ReactNode } from 'react';
 import { beerDeskOf } from '../beer-desk-tile';
-import { useStartLiveTile } from '../hooks/use-start-live-tile';
+import { useStartDirectionTile } from '../hooks/use-start-direction-tile';
 import { useStartMosaic } from '../hooks/use-start-mosaic';
 import type { StartBoard } from '../hooks/use-start-view';
 import { AnnouncementsSheet } from './AnnouncementsSheet';
@@ -16,7 +16,7 @@ import { OwedSheet } from './OwedSheet';
 import { PanelLinesSheet } from './PanelLinesSheet';
 import { PanelTile } from './PanelTile';
 import { PracticeSheet } from './PracticeSheet';
-import { StartLiveTile } from './StartLiveTile';
+import { StartDirectionTile } from './StartDirectionTile';
 
 const TILE_SPACING = 1.5;
 const FULL = 12;
@@ -33,7 +33,7 @@ interface StartTilesProps {
 
 export const StartTiles: FC<StartTilesProps> = ({ board, focusedDay, strip }) => {
   const mosaic = useStartMosaic(board);
-  const liveTile = useStartLiveTile();
+  const directionTile = useStartDirectionTile();
   const beerDesk = beerDeskOf(board.panels);
   const beerCratesSheet =
     beerDesk === null ? null : <BeerCratesSheet beerPotId={beerDesk.beerPotId} />;
@@ -44,10 +44,10 @@ export const StartTiles: FC<StartTilesProps> = ({ board, focusedDay, strip }) =>
         {strip}
       </Grid>
     );
-  const liveCell =
-    liveTile === null ? null : (
+  const directionCell =
+    directionTile === null ? null : (
       <Grid size={FULL}>
-        <StartLiveTile tile={liveTile} />
+        <StartDirectionTile tile={directionTile} />
       </Grid>
     );
   const inviteLink = board.start.clubGroupInviteLink;
@@ -84,7 +84,7 @@ export const StartTiles: FC<StartTilesProps> = ({ board, focusedDay, strip }) =>
     <>
       <Grid container spacing={TILE_SPACING} sx={{ alignItems: 'stretch', mt: -1 }}>
         {stripCell}
-        {liveCell}
+        {directionCell}
         {joinCell}
         {lead}
         {side}

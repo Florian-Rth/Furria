@@ -1,6 +1,6 @@
 import { useCurrentLiveQuery } from '@/features/live-follow/api';
 import { usePermissions } from '@/features/session/hooks/use-permissions';
-import { showsLiveTile } from '../live-tile';
+import { showsDirectionTile } from '../direction-tile';
 import { asksForMotion } from '../motion-access';
 import type { BoardPanel } from '../schemas';
 import type { ConfettiGlobe } from './use-confetti-globe';
@@ -15,6 +15,7 @@ export interface StartHelpViewer {
   showsWeek: boolean;
   invitesToClubGroup: boolean;
   showsLive: boolean;
+  showsDirection: boolean;
   panels: ReadonlySet<StartHelpPanelKind>;
 }
 
@@ -29,7 +30,9 @@ export const useStartHelpViewer = (
   const board = view.screen === 'board' ? view.board : null;
   const greets = !isManagingLogin;
   const shakes = greets && globe.available && !globe.still;
-  const showsLive = showsLiveTile(useCurrentLiveQuery().data);
+  const current = useCurrentLiveQuery().data;
+  const showsLive = (current?.live ?? null) !== null;
+  const showsDirection = showsDirectionTile(current);
 
   return {
     greets,
@@ -38,6 +41,7 @@ export const useStartHelpViewer = (
     showsWeek,
     invitesToClubGroup: board !== null && board.start.clubGroupInviteLink !== null,
     showsLive: board !== null && showsLive,
+    showsDirection: board !== null && showsDirection,
     panels: board === null ? NO_PANELS : new Set(board.panels.map((panel) => panel.kind)),
   };
 };

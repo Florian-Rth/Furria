@@ -164,6 +164,7 @@
     "./KkLedgerPrintSheet": "./src/KkLedgerPrintSheet.tsx",
     "./KkLetterDivider": "./src/KkLetterDivider.tsx",
     "./KkLightTable": "./src/KkLightTable/KkLightTable.tsx",
+    "./KkLiveBar": "./src/KkLiveBar.tsx",
     "./KkLiveFollow": "./src/KkLiveFollow/KkLiveFollow.tsx",
     "./KkLiveDesk": "./src/KkLiveDesk/KkLiveDesk.tsx",
     "./KkLiveDeskBadge": "./src/KkLiveDesk/internal/ui/KkLiveDeskBadge.tsx",

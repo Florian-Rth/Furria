@@ -23,7 +23,7 @@ interface CalendarDetailBodyProps {
 }
 
 export const CalendarDetailBody: FC<CalendarDetailBodyProps> = ({ entry }) => {
-  const { view, editLink, mayModerate, eventLink, liveLink } = useCalendarDetail(entry);
+  const { view, editLink, mayModerate, eventLink, openLive } = useCalendarDetail(entry);
 
   const picture =
     view.cover === null ? null : (
@@ -89,13 +89,11 @@ export const CalendarDetailBody: FC<CalendarDetailBodyProps> = ({ entry }) => {
       </KkButton>
     );
   const live =
-    liveLink === null ? null : (
+    openLive === null ? null : (
       <KkButton
         variant="contained"
         size="small"
-        component={Link}
-        to={liveLink.to}
-        params={liveLink.params}
+        onClick={openLive}
         startIcon={<KkIcon name="live" size="small" />}
       >
         {LIVE_LINK_LABEL}

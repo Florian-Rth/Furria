@@ -40,7 +40,13 @@ export const StartHelp: FC<StartHelpProps> = ({ viewer }) => {
     <KkHelp.Hint>
       <KkHelp.Title>{START_HELP_COPY.live.title}</KkHelp.Title>
       <KkHelp.Text>{START_HELP_COPY.live.text}</KkHelp.Text>
-      <KkHelp.Text>{START_HELP_COPY.live.direction}</KkHelp.Text>
+      <KkHelp.Text>{START_HELP_COPY.live.call}</KkHelp.Text>
+    </KkHelp.Hint>
+  ) : null;
+  const direction = viewer.showsDirection ? (
+    <KkHelp.Hint>
+      <KkHelp.Title>{START_HELP_COPY.direction.title}</KkHelp.Title>
+      <KkHelp.Text>{START_HELP_COPY.direction.text}</KkHelp.Text>
     </KkHelp.Hint>
   ) : null;
   const week = viewer.showsWeek ? (
@@ -134,6 +140,7 @@ export const StartHelp: FC<StartHelpProps> = ({ viewer }) => {
       {head}
       {confetti}
       {live}
+      {direction}
       {clubGroup}
       {week}
       {calendar}

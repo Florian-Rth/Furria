@@ -8,7 +8,6 @@ export type KkLiveFollowStopKind = 'done' | 'stage' | 'coming';
 export type KkLiveFollowRail = 'none' | 'rail' | 'flow';
 export type KkLiveFollowTone = 'ink' | 'accent';
 export type KkLiveFollowBadgeMode = 'live' | 'trial' | 'quiet';
-export type KkLiveFollowDockTone = 'plain' | 'call' | 'quiet';
 
 export const RAIL_CENTER = '3.5rem';
 export const TEXT_INSET = '5.25rem';

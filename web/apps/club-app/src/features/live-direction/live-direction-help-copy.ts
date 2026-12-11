@@ -35,7 +35,7 @@ export const DESK_HELP_COPY = {
   },
   start: {
     title: 'Live starten',
-    text: 'Vor dem Start steht unter „Als Erstes“ der erste Auftritt. „Live starten“ beginnt den Abend mit noch niemandem auf der Bühne; die erste Gruppe bekommt dabei ihren Aufstellen-Ruf.',
+    text: 'Vor dem Start steht unter „Als Erstes“ der erste Auftritt. „Live starten“ beginnt den Abend mit noch niemandem auf der Bühne; die erste Gruppe bekommt dabei ihren Aufstellen-Ruf, und alle, die die Veranstaltung sehen, erfahren, dass sie live ist. Beides geht erst nach 10 Sekunden raus – nimmt „Zurück“ den Start vorher zurück, geht nichts raus.',
     one: 'Es kann immer nur ein Abend live sein. „Probelauf“ geht immer, auch neben einem Abend, der live ist.',
   },
   next: {

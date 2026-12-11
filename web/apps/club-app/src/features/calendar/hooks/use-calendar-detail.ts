@@ -1,4 +1,6 @@
+import { useKkSheetCommands } from '@furria/ui/sheet-store';
 import { useCurrentLiveQuery } from '@/features/live-follow/api';
+import { LIVE_SHEET_ID } from '@/features/live-follow/live-follow-copy';
 import { usePermissions } from '@/features/session/hooks/use-permissions';
 import { PERMISSION_KEYS } from '@/lib/api/schemas';
 import type { CalendarDetailView } from '../calendar-agenda-view';
@@ -12,17 +14,12 @@ export interface CalendarEventLink {
   params: { eventId: string };
 }
 
-export interface CalendarLiveLink {
-  to: '/calendar/$calendarEntryId/live';
-  params: { calendarEntryId: string };
-}
-
 export interface CalendarDetail {
   view: CalendarDetailView;
   editLink: CalendarEntryLink | null;
   mayModerate: boolean;
   eventLink: CalendarEventLink | null;
-  liveLink: CalendarLiveLink | null;
+  openLive: (() => void) | null;
 }
 
 export const useCalendarDetail = (entry: CalendarEntry): CalendarDetail => {
@@ -31,6 +28,11 @@ export const useCalendarDetail = (entry: CalendarEntry): CalendarDetail => {
   const opensEvent = entry.kind === 'event' && managesEvents;
   const liveEventId = useCurrentLiveQuery().data?.live?.eventId ?? null;
   const isLive = entry.kind === 'event' && liveEventId === entry.calendarEntryId;
+  const sheets = useKkSheetCommands();
+
+  const openLive = (): void => {
+    sheets.open(LIVE_SHEET_ID);
+  };
 
   return {
     view: toDetailView(entry),
@@ -39,11 +41,6 @@ export const useCalendarDetail = (entry: CalendarEntry): CalendarDetail => {
     eventLink: opensEvent
       ? { to: '/events/$eventId', params: { eventId: String(entry.calendarEntryId) } }
       : null,
-    liveLink: isLive
-      ? {
-          to: '/calendar/$calendarEntryId/live',
-          params: { calendarEntryId: String(entry.calendarEntryId) },
-        }
-      : null,
+    openLive: isLive ? openLive : null,
   };
 };

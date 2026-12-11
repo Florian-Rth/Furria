@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box';
 import type { FC, PropsWithChildren } from 'react';
-import { trackEdgeOf } from '../../../KkShell/internal/track-edge';
 import type { KkSx } from '../../../kk-sx';
 
 interface KkLiveFollowRootProps extends PropsWithChildren {
@@ -18,8 +17,9 @@ export const KkLiveFollowRoot: FC<KkLiveFollowRootProps> = ({ label, sx, childre
         display: 'grid',
         width: '100%',
         minWidth: 0,
-        height: `calc(100dvh - ${trackEdgeOf('top')} - ${trackEdgeOf('bottom')})`,
-        gridTemplateRows: 'auto minmax(0, 1fr) auto',
+        height: '100%',
+        minHeight: 0,
+        gridTemplateRows: 'auto minmax(0, 1fr)',
         gap: 1,
         overscrollBehavior: 'none',
         touchAction: 'manipulation',

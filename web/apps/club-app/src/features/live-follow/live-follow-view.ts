@@ -1,6 +1,5 @@
 import type {
   KkLiveFollowBadgeMode,
-  KkLiveFollowDockTone,
   KkLiveFollowRail,
   KkLiveFollowStopKind,
   KkLiveFollowTone,
@@ -10,7 +9,6 @@ import type { LiveEvening } from '@/features/live-direction/schemas';
 import { isNotFoundError } from '@/lib/query-error';
 import {
   BADGES,
-  DOCK,
   ENDED_EARLY_META,
   ENDED_TITLE,
   FIRST_KICKER,
@@ -23,17 +21,13 @@ import {
   OWN_CHIP,
   OWN_STAGE_EYEBROW,
   OWN_STAGE_KICKER,
-  OWN_STATUS,
   STAGE_EYEBROW,
   TRIAL_ENDED_TITLE,
-  toAheadLine,
   toLastMeta,
-  toPlaceLine,
   toPlaceMeta,
   toPlayedKicker,
   toUntilKicker,
   toUntilLabel,
-  toWaitTitle,
 } from './live-follow-copy';
 import type { MemberLiveEvening, MemberLiveLine } from './schemas';
 
@@ -84,27 +78,10 @@ export interface FollowStopView {
   focused: boolean;
 }
 
-export interface FollowDockItemView {
-  key: string;
-  title: string;
-  status: string;
-  done: boolean;
-}
-
-export interface FollowDockView {
-  tone: KkLiveFollowDockTone;
-  eyebrow: string;
-  title: string;
-  display: boolean;
-  line: string;
-  items: FollowDockItemView[];
-}
-
 export interface FollowView {
   head: FollowHeadView;
   stops: FollowStopView[];
   focusKey: string;
-  dock: FollowDockView;
 }
 
 interface Placed {
@@ -308,98 +285,6 @@ const stopsOf = ({ evening, lines }: MemberLiveEvening): FollowStopView[] => {
   }));
 };
 
-const ownStatusOf = (
-  evening: LiveEvening | null,
-  lines: readonly MemberLiveLine[],
-  { line, index }: Placed,
-): string => {
-  if (line.state === 'done') {
-    return OWN_STATUS.done;
-  }
-  if (line.state === 'onStage') {
-    return OWN_STATUS.onStage;
-  }
-  if (isRunning(evening)) {
-    return line.state === 'next' ? OWN_STATUS.call : toAheadLine(notDoneBefore(lines, index));
-  }
-
-  return evening === null ? toPlaceLine(index + 1) : OWN_STATUS.notPlayed;
-};
-
-const dockItemsOf = (
-  evening: LiveEvening | null,
-  lines: readonly MemberLiveLine[],
-): FollowDockItemView[] => {
-  const own = placedOf(lines).filter(({ line }) => line.own);
-
-  return own.length < 2
-    ? []
-    : own.map((placed) => ({
-        key: String(placed.line.actId),
-        title: placed.line.name,
-        status: placed.line.state === 'done' ? '' : ownStatusOf(evening, lines, placed),
-        done: placed.line.state === 'done',
-      }));
-};
-
-const dockOf = ({ evening, lines }: MemberLiveEvening): FollowDockView => {
-  const items = dockItemsOf(evening, lines);
-  const hasOwn = lines.some((line) => line.own);
-  const target = targetOf(lines);
-  const plain = { tone: 'plain' as const, display: false, items };
-
-  if (!hasOwn) {
-    return {
-      tone: 'quiet',
-      eyebrow: DOCK.ownEyebrow,
-      title: DOCK.noneTitle,
-      display: false,
-      line: '',
-      items,
-    };
-  }
-  if (target === undefined) {
-    return { ...plain, eyebrow: DOCK.ownEyebrow, title: DOCK.allDoneTitle, line: '' };
-  }
-  if (isEnded(evening)) {
-    return {
-      ...plain,
-      eyebrow: DOCK.ownEyebrow,
-      title: DOCK.notPlayedTitle,
-      line: target.line.name,
-    };
-  }
-  if (target.line.state === 'onStage') {
-    const after = placedOf(lines).find(({ line, index }) => line.own && index > target.index);
-
-    return {
-      ...plain,
-      eyebrow: DOCK.afterEyebrow,
-      title: after === undefined ? DOCK.noMoreTitle : after.line.name,
-      line: after === undefined ? '' : toAheadLine(notDoneBefore(lines, after.index)),
-    };
-  }
-  if (isRunning(evening) && target.line.state === 'next') {
-    return {
-      tone: 'call',
-      eyebrow: DOCK.callEyebrow,
-      title: DOCK.callTitle,
-      display: true,
-      line: DOCK.callLine,
-      items,
-    };
-  }
-
-  const before = lines[target.index - 1];
-
-  return {
-    ...plain,
-    eyebrow: DOCK.waitEyebrow,
-    title: before === undefined ? DOCK.firstTitle : toWaitTitle(before.name),
-    line: target.line.name,
-  };
-};
-
 export const followViewOf = (evening: MemberLiveEvening): FollowView => {
   const stops = stopsOf(evening);
   const focused = stops.find((stop) => stop.focused)?.key ?? '';
@@ -408,6 +293,5 @@ export const followViewOf = (evening: MemberLiveEvening): FollowView => {
     head: headOf(evening),
     stops,
     focusKey: `${focused}:${evening.evening?.version ?? 0}`,
-    dock: dockOf(evening),
   };
 };

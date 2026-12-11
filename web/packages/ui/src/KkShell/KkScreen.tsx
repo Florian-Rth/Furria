@@ -80,6 +80,7 @@ export const KkScreen: FC<KkScreenProps> = ({
     headClearance,
     footClearance,
     indexClearance,
+    footBusy: action !== undefined || foot !== undefined,
   });
 
   const chrome =

@@ -3,7 +3,6 @@ import type { FC } from 'react';
 import { END_LABEL, FOLLOW_LABEL, MAP_LABEL } from '../live-follow-copy';
 import { followViewOf } from '../live-follow-view';
 import type { MemberLiveEvening } from '../schemas';
-import { LiveFollowDock } from './LiveFollowDock';
 import { LiveFollowHead } from './LiveFollowHead';
 import { LiveFollowStop } from './LiveFollowStop';
 
@@ -22,7 +21,6 @@ export const LiveFollowView: FC<LiveFollowViewProps> = ({ evening }) => {
         {stops}
         <KkLiveFollow.End label={END_LABEL} />
       </KkLiveFollow.Map>
-      <LiveFollowDock dock={view.dock} />
     </KkLiveFollow>
   );
 };
