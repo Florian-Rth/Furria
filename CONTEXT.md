@@ -1403,10 +1403,12 @@ by no member, so it can only run as a Probelauf (ruled 2026-12-09). The live eve
 only: nothing from a dance's training material — no spot, no Aufstellung, no free spots (ruled
 2026-12-09). Guests follow it at the **live link**: one fixed website address that shows the
 evening running now — *Jetzt*, *Als Nächstes*, the rest of the order with what is done ticked; no
-login, no *Merken*, never a Probelauf (ruled 2026-12-09) — so one printed QR code serves every
+login, no *Merken* — so one printed QR code serves every
 evening; the club prints its QR code once (*QR-Code drucken*) and reuses it (ruled 2026-12-09,
 [ADR-0051](docs/adr/0051-a-live-evening-reaches-guests-and-monitors-through-one-public-stream.md)).
-No other page of the website follows the evening; the event page stays as it is — guests in the
+While no real evening is live, a running Probelauf on an evening the website shows comes up at
+the live link marked *Probelauf*, so the whole chain can be tried; the real evening always wins
+(ruled 2026-12-11, reversing "never a Probelauf"). No other page of the website follows the evening; the event page stays as it is — guests in the
 hall have the live link, and nobody else opens the website then (ruled 2026-12-10). An evening the
 website never shows — a *Generalprobe* — runs live for members and monitors only; the live link
 never shows it. With no evening live that the website shows, the live link shows today's evening —

@@ -151,6 +151,7 @@ public sealed class GetPublicLiveStream : EndpointWithoutRequest<GetPublicLiveSt
             Title = evening.Title,
             StartsAt = evening.StartsAt,
             EventPath = evening.EventPath,
+            Trial = evening.IsTrial,
             Phase = evening.Phase,
             Version = evening.Version,
             Lines =
@@ -200,6 +201,8 @@ public sealed record PublicLiveEveningDto
     public required DateTimeOffset StartsAt { get; init; }
 
     public required string EventPath { get; init; }
+
+    public required bool Trial { get; init; }
 
     public required LiveEveningPhase? Phase { get; init; }
 

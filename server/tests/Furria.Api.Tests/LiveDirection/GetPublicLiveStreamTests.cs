@@ -41,18 +41,44 @@ public sealed class GetPublicLiveStreamTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_StreamNoEvening_When_OnlyAProbelaufRuns()
+    public async Task Should_StreamTheProbelaufMarkedAsTrial_When_OnlyAProbelaufRuns()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
         var planner = await ctx.Identity.ClientForAsync(Planner, ct);
         var regie = await ctx.Identity.ClientForAsync(Regie, ct);
         var gala = ctx.Club.Events.IdOf(Gala);
-        await PlacedActsAsync(planner, gala, "Einmarsch");
-        await StartedAsync(regie, gala, trial: true);
+        await PlacedActsAsync(planner, gala, "Einmarsch", "Finale");
+        var trial = await StartedAsync(regie, gala, trial: true);
+        await AdvancedAsync(regie, trial);
         await using var stream = await LiveStreamReader.OpenAsync(_fixture, ct);
 
-        Assert.Null(await stream.NextEveningAsync(ct));
+        var evening = await stream.NextEveningAsync(ct);
+
+        Assert.Equal(gala, evening!.EventId);
+        Assert.True(evening.Trial);
+        Assert.Equal([LiveLineState.OnStage, LiveLineState.Next], StatesOf(evening));
+    }
+
+    [Fact]
+    public async Task Should_StreamTheRealEvening_When_AProbelaufRunsAlongside()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(RegieWithToday(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var regie = await ctx.Identity.ClientForAsync(Regie, ct);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        var tonight = ctx.Club.Events.IdOf(Tonight);
+        await PlacedActsAsync(planner, gala, "Einmarsch");
+        await PlacedActsAsync(planner, tonight, "Heimatlied");
+        await StartedAsync(regie, gala, trial: true);
+        await StartedAsync(regie, tonight);
+        await using var stream = await LiveStreamReader.OpenAsync(_fixture, ct);
+
+        var evening = await stream.NextEveningAsync(ct);
+
+        Assert.Equal(tonight, evening!.EventId);
+        Assert.False(evening.Trial);
     }
 
     [Fact]

@@ -31,6 +31,7 @@ export const PublicLiveEveningSchema = z.object({
   title: z.string(),
   startsAt: WallClockSchema,
   eventPath: z.string(),
+  trial: z.boolean(),
   phase: LivePhaseSchema.nullable(),
   version: z.number().int().nullable(),
   lines: z.array(PublicLiveLineSchema),

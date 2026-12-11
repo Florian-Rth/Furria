@@ -12,6 +12,8 @@ public sealed record PublicLiveEveningDetails
 
     public required string EventPath { get; init; }
 
+    public required bool IsTrial { get; init; }
+
     public required LiveEveningPhase? Phase { get; init; }
 
     public required int? Version { get; init; }
@@ -24,6 +26,7 @@ public sealed record PublicLiveEveningDetails
         && Title == other.Title
         && StartsAt == other.StartsAt
         && EventPath == other.EventPath
+        && IsTrial == other.IsTrial
         && Phase == other.Phase
         && Version == other.Version
         && Lines.SequenceEqual(other.Lines);

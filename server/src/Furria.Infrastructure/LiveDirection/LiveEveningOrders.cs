@@ -32,6 +32,18 @@ internal static class LiveEveningOrders
             .Select(appearance => appearance.ActId)
             .ToListAsync(ct);
 
+    internal static async Task<IReadOnlyList<int>> TrialOrderOfAsync(
+        this AppDbContext dbContext,
+        int liveEveningId,
+        CancellationToken ct
+    ) =>
+        await dbContext
+            .LiveEveningLines.AsNoTracking()
+            .Where(line => line.LiveEveningId == liveEveningId)
+            .OrderBy(line => line.Position)
+            .Select(line => line.ActId)
+            .ToListAsync(ct);
+
     [Pure]
     internal static IReadOnlyList<int> TrialOrderOf(LiveEvening evening) =>
         [.. evening.Lines.OrderBy(line => line.Position).Select(line => line.ActId)];

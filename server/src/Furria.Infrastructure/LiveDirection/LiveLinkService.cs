@@ -1,4 +1,5 @@
 using System.Diagnostics.Contracts;
+using System.Linq.Expressions;
 using Furria.Application.LiveDirection;
 using Furria.Core.Club;
 using Furria.Core.LiveDirection;
@@ -60,33 +61,43 @@ public sealed class LiveLinkService
                 evening.Title,
                 evening.StartsAt,
                 run is null ? null : new LiveState(run.Phase, run.StageActId),
-                run?.Version
+                run?.Version,
+                run?.TrialEveningId is not null
             ),
-            await _dbContext.PlacedOrderOfAsync(evening.EventId, ct),
+            run?.TrialEveningId is { } trialEveningId
+                ? await _dbContext.TrialOrderOfAsync(trialEveningId, ct)
+                : await _dbContext.PlacedOrderOfAsync(evening.EventId, ct),
             ct
         );
     }
 
     private async Task<LinkedEvening?> LinkedEveningAsync(CancellationToken ct) =>
         await LiveEveningAsync(ct)
+        ?? await TrialEveningAsync(ct)
         ?? TodaysEveningOf(await TodaysEveningsAsync(ct), _timeProvider.GetUtcNow());
 
-    private async Task<LinkedEvening?> LiveEveningAsync(CancellationToken ct)
+    private async Task<LinkedEvening?> LiveEveningAsync(CancellationToken ct) =>
+        await RunningEvenings()
+            .Where(evening => !evening.IsTrial)
+            .Select(LinkedEveningOf)
+            .SingleOrDefaultAsync(ct);
+
+    private async Task<LinkedEvening?> TrialEveningAsync(CancellationToken ct) =>
+        await RunningEvenings()
+            .Where(evening => evening.IsTrial)
+            .OrderByDescending(evening => evening.StartedAt)
+            .ThenByDescending(evening => evening.Id)
+            .Select(LinkedEveningOf)
+            .FirstOrDefaultAsync(ct);
+
+    private IQueryable<LiveEvening> RunningEvenings()
     {
         var shown = _publicFace.LiveLinkEvents;
 
-        return await _dbContext
+        return _dbContext
             .LiveEvenings.AsNoTracking()
-            .Where(evening => !evening.IsTrial && evening.EndedAt == null)
-            .Where(evening => shown.Any(row => row.CalendarEntryId == evening.CalendarEntryId))
-            .Select(evening => new LinkedEvening(
-                evening.CalendarEntryId,
-                evening.CalendarEntry!.Title,
-                evening.CalendarEntry.StartsAt,
-                evening.CalendarEntry.EndsAt,
-                new LinkedRun(evening.Phase, evening.StageActId, evening.Version, null)
-            ))
-            .SingleOrDefaultAsync(ct);
+            .Where(evening => evening.EndedAt == null)
+            .Where(evening => shown.Any(row => row.CalendarEntryId == evening.CalendarEntryId));
     }
 
     private async Task<IReadOnlyList<LinkedEvening>> TodaysEveningsAsync(CancellationToken ct)
@@ -117,12 +128,28 @@ public sealed class LiveLinkService
                         evening.Phase,
                         evening.StageActId,
                         evening.Version,
-                        evening.EndedAt
+                        evening.EndedAt,
+                        null
                     ))
                     .FirstOrDefault()
             ))
             .ToListAsync(ct);
     }
+
+    private static readonly Expression<Func<LiveEvening, LinkedEvening>> LinkedEveningOf =
+        evening => new LinkedEvening(
+            evening.CalendarEntryId,
+            evening.CalendarEntry!.Title,
+            evening.CalendarEntry.StartsAt,
+            evening.CalendarEntry.EndsAt,
+            new LinkedRun(
+                evening.Phase,
+                evening.StageActId,
+                evening.Version,
+                null,
+                evening.IsTrial ? evening.Id : null
+            )
+        );
 
     [Pure]
     private static LinkedEvening? TodaysEveningOf(
@@ -160,6 +187,7 @@ public sealed class LiveLinkService
         LiveEveningPhase Phase,
         int? StageActId,
         int Version,
-        DateTimeOffset? EndedAt
+        DateTimeOffset? EndedAt,
+        int? TrialEveningId
     );
 }

@@ -35,6 +35,7 @@ internal static class PublicLiveEvenings
             Title = head.Title,
             StartsAt = head.StartsAt,
             EventPath = WebsiteAddress.EventPathOf(head.EventId, head.Title),
+            IsTrial = head.IsTrial,
             Phase = head.State?.Phase,
             Version = head.Version,
             Lines =

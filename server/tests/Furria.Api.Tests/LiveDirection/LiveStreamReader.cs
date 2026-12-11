@@ -11,6 +11,7 @@ namespace Furria.Api.Tests.LiveDirection;
 
 internal sealed record StreamedEvening(
     int EventId,
+    bool Trial,
     LiveEveningPhase? Phase,
     IReadOnlyList<StreamedLine> Lines
 );

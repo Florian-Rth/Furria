@@ -20,8 +20,9 @@ feed reaches only signed-in accounts and says only *that* something changed. Dec
   stream with `/api/changes`' framing (`ready`, a `ping` every 20 s, unbuffered, flushed per line)
   sends the live link's evening whole on connect and after every change: which event, *Jetzt*, *Als
   Nächstes*, the order with what is done, and a version that only grows. It carries **exactly what
-  the live link shows** — never a Probelauf or an evening the website does not show (a
-  *Generalprobe*) except to a monitor paired to it, never findings, never a person. ADR-0037's
+  the live link shows** — a Probelauf only while no real evening is live, marked as one (amended
+  2026-12-11), never an evening the website does not show (a *Generalprobe*) except to a monitor
+  paired to it, never findings, never a person. ADR-0037's
   names-only rule exists so the feed leaks nothing a gated read would withhold; this state has no
   gate to protect, so it travels as data and nobody re-reads.
 - **A reconnect is a fresh start.** The first line after `ready` is the whole state, so a client

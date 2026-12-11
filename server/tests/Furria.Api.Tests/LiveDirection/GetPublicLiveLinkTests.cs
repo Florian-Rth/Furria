@@ -116,6 +116,23 @@ public sealed class GetPublicLiveLinkTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_LeadToTheProbelauf_When_OnlyAProbelaufRuns()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var regie = await ctx.Identity.ClientForAsync(Regie, ct);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        await PlacedActsAsync(planner, gala, "Einmarsch");
+        await StartedAsync(regie, gala, trial: true);
+
+        var (_, result) = await GetAsync();
+
+        Assert.Equal(LiveLinkTarget.Evening, result.Target);
+        Assert.StartsWith($"/events/{gala}-", result.EventPath);
+    }
+
+    [Fact]
     public async Task Should_LeadToTheNextEventsPage_When_OnlyAProbelaufRunsOnAHiddenEvening()
     {
         var ct = TestContext.Current.CancellationToken;

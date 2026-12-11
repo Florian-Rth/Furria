@@ -63,7 +63,7 @@ Today (audit 2026-12-09):
 | Push topic | one new topic *Auftritte*, heard by members of a group with an act; on by default; switchable |
 | Nothing timed | no clock times, durations, meeting points, readiness, changing calls, breaks (*Pause*, *Unterbrochen*) |
 | Members | every member who sees the event sees one live view, own acts marked; Start leads there while live; order only — nothing from the training material |
-| Guests | follow at the live link (*Jetzt*, *Als Nächstes*, the rest ticked); no other website page goes live, the event page stays as it is (2026-12-10); no login, no *Merken*, never a Probelauf; an evening the website never shows (a *Generalprobe*, RFC 0017) is for members and monitors only |
+| Guests | follow at the live link (*Jetzt*, *Als Nächstes*, the rest ticked); no other website page goes live, the event page stays as it is (2026-12-10); no login, no *Merken*; a running Probelauf shows there marked as one while no real evening is live (2026-12-11); an evening the website never shows (a *Generalprobe*, RFC 0017) is for members and monitors only |
 | Live link | one permanent website address; shows the evening live now, else today's evening (nothing on stage yet / all done), else leads to the next event's page, else the events list; QR printed once and reused |
 | Monitor | no account; shows a code, a Regie device pairs it to one evening (Probelauf included); ends with the evening or when removed; sees what guests see; *Bühne frei* on every *Weiter* |
 | Not built | Präsident view, cue cards, WhatsApp posts or assistant answers about the live evening |

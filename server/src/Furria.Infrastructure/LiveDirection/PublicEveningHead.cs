@@ -7,5 +7,6 @@ internal sealed record PublicEveningHead(
     string Title,
     DateTimeOffset StartsAt,
     LiveState? State,
-    int? Version
+    int? Version,
+    bool IsTrial
 );

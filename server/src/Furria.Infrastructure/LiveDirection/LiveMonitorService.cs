@@ -177,25 +177,15 @@ public sealed class LiveMonitorService
                     evening.Title,
                     evening.StartsAt,
                     new LiveState(evening.Phase, evening.StageActId),
-                    evening.Version
+                    evening.Version,
+                    evening.IsTrial
                 ),
                 evening.IsTrial
-                    ? await TrialOrderAsync(evening.LiveEveningId, ct)
+                    ? await _dbContext.TrialOrderOfAsync(evening.LiveEveningId, ct)
                     : await _dbContext.PlacedOrderOfAsync(evening.EventId, ct),
                 ct
             ),
         };
-
-    private async Task<IReadOnlyList<int>> TrialOrderAsync(
-        int liveEveningId,
-        CancellationToken ct
-    ) =>
-        await _dbContext
-            .LiveEveningLines.AsNoTracking()
-            .Where(line => line.LiveEveningId == liveEveningId)
-            .OrderBy(line => line.Position)
-            .Select(line => line.ActId)
-            .ToListAsync(ct);
 
     [Pure]
     private static LiveMonitorView PairingViewOf(string code, DateTimeOffset expiresAt) =>
