@@ -153,7 +153,7 @@ export const useSaveRunningOrderMutation = (
   return useApiMutation({
     request: (body: RunningOrderBody, accessToken) =>
       requestRunningOrderSave(eventId, body, accessToken),
-    changes: ['runningOrder'],
+    changes: ['runningOrder', 'act'],
     key: queryKeys.runningOrder(eventId),
     afterSuccess: (saved) => {
       queryClient.setQueryData(queryKeys.runningOrder(eventId), saved);

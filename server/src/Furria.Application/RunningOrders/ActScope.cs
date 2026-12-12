@@ -12,6 +12,8 @@ public sealed class ActScope
 
     public bool SetsWishes => GroupIds is null;
 
+    public bool PlacesGroups => GroupIds is null;
+
     private ActScope(IReadOnlyList<int>? groupIds, bool everyGroupsDances)
     {
         GroupIds = groupIds;

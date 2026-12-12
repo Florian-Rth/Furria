@@ -105,6 +105,21 @@ internal static class RunningOrderSteps
             BlockKey = blockKey,
         };
 
+    internal static RunningOrderLineDataDto GroupLine(
+        int groupId,
+        int? position,
+        bool pinned = false,
+        int? blockKey = null
+    ) =>
+        new()
+        {
+            ActId = null,
+            GroupId = groupId,
+            Position = position,
+            Pinned = pinned,
+            BlockKey = blockKey,
+        };
+
     internal static RunningOrderRuleDataDto Rule(
         RunningOrderRuleKind kind,
         int actId,

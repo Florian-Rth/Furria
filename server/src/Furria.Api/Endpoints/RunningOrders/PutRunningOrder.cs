@@ -91,7 +91,11 @@ public sealed class PutRunningOrderValidator : Validator<PutRunningOrderRequest>
         RuleFor(request => request.Lines)
             .Cascade(CascadeMode.Stop)
             .NotNull()
-            .Must(lines => lines.Count <= MostLines);
+            .Must(lines => lines.Count <= MostLines)
+            .ForEach(line =>
+                line.Must(data => data is not null && data.NamesActOrGroup())
+                    .WithMessage(RunningOrderLineDataDto.SubjectMessage)
+            );
         RuleFor(request => request.Rules)
             .Cascade(CascadeMode.Stop)
             .NotNull()

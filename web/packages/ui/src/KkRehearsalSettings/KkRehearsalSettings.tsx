@@ -2,11 +2,8 @@ import { KkRehearsalSettingsGroup } from './internal/layout/KkRehearsalSettingsG
 import { KkRehearsalSettingsHead } from './internal/layout/KkRehearsalSettingsHead';
 import { KkRehearsalSettingsRoot } from './internal/layout/KkRehearsalSettingsRoot';
 import { KkRehearsalSettingsSeat } from './internal/layout/KkRehearsalSettingsSeat';
-import { KkRehearsalSettingsArchive } from './internal/ui/KkRehearsalSettingsArchive';
 import { KkRehearsalSettingsField } from './internal/ui/KkRehearsalSettingsField';
-import { KkRehearsalSettingsFieldButton } from './internal/ui/KkRehearsalSettingsFieldButton';
 import { KkRehearsalSettingsHeadAction } from './internal/ui/KkRehearsalSettingsHeadAction';
-import { KkRehearsalSettingsRestore } from './internal/ui/KkRehearsalSettingsRestore';
 import { KkRehearsalSettingsSeatButton } from './internal/ui/KkRehearsalSettingsSeatButton';
 import { KkRehearsalSettingsSeatLabel } from './internal/ui/KkRehearsalSettingsSeatLabel';
 import { KkRehearsalSettingsSwap } from './internal/ui/KkRehearsalSettingsSwap';
@@ -20,11 +17,8 @@ export const KkRehearsalSettings = Object.assign(KkRehearsalSettingsRoot, {
   HeadAction: KkRehearsalSettingsHeadAction,
   Group: KkRehearsalSettingsGroup,
   Field: KkRehearsalSettingsField,
-  FieldButton: KkRehearsalSettingsFieldButton,
   Seat: KkRehearsalSettingsSeat,
   SeatButton: KkRehearsalSettingsSeatButton,
   SeatLabel: KkRehearsalSettingsSeatLabel,
   Swap: KkRehearsalSettingsSwap,
-  Archive: KkRehearsalSettingsArchive,
-  Restore: KkRehearsalSettingsRestore,
 });

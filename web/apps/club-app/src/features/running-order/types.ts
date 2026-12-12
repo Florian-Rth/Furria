@@ -8,10 +8,12 @@ import type {
   SpreadKind,
 } from './schemas';
 
+export type DraftAct = Omit<LineAct, 'actId'> & { actId: number | null };
+
 export interface DraftLine {
   key: LineKey;
   lineId: number | null;
-  act: LineAct;
+  act: DraftAct;
   placed: boolean;
   pinned: boolean;
   blockKey: number | null;

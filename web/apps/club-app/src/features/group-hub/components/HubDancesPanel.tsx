@@ -6,25 +6,22 @@ import { KkSkeletonRow } from '@furria/ui/KkSkeletonRow';
 import type { FC } from 'react';
 import { HUB_HELP_SPOTS } from '../group-hub-help-copy';
 import { useDanceInfo } from '../hooks/use-dance-info';
+import { useDanceStart } from '../hooks/use-dance-start';
 import { useHubDances } from '../hooks/use-hub-dances';
-import { useNewDance } from '../hooks/use-new-dance';
 import {
-  ANOTHER_DANCE_LABEL,
   BETA_BADGE,
   EARLIER_LABEL,
   EMPTY_ROOM_NAME,
   ERROR_TITLE,
   INFO_LABEL,
-  NEW_DANCE_LABEL,
   RETRY_LABEL,
   ROOMS_LABEL,
+  START_ROOM_LABEL,
 } from '../hub-dances-copy';
 import type { GroupHub } from '../schemas';
 import { HubDanceInfoSheet } from './HubDanceInfoSheet';
 import { HubDanceRoom } from './HubDanceRoom';
 import { HubPastDanceRoom } from './HubPastDanceRoom';
-import { NewDanceNameSheet } from './NewDanceNameSheet';
-import { NewDanceSpotsSheet } from './NewDanceSpotsSheet';
 
 const SKELETON_ROWS = 1;
 
@@ -34,13 +31,16 @@ interface HubDancesPanelProps {
 }
 
 export const HubDancesPanel: FC<HubDancesPanelProps> = ({ hub, canCreate }) => {
-  const view = useHubDances(hub.groupId);
+  const view = useHubDances(hub.groupId, hub.name);
   const info = useDanceInfo();
   const dances = view.dances;
-  const newDance = useNewDance(hub.groupId, dances?.relevantSessionYear ?? null);
+  const start = useDanceStart(hub.groupId, dances?.relevantSessionYear ?? null);
 
   const showGeneralInfo = (): void => {
     info.show(null);
+  };
+  const startRoom = (): void => {
+    start.create(hub.name);
   };
 
   if (dances === null) {
@@ -65,6 +65,7 @@ export const HubDancesPanel: FC<HubDancesPanelProps> = ({ hub, canCreate }) => {
     <HubDanceRoom
       key={dance.actId}
       dance={dance}
+      name={view.nameOf(dance)}
       groupId={hub.groupId}
       relevantSessionYear={dances.relevantSessionYear}
       onInfo={info.show}
@@ -78,17 +79,13 @@ export const HubDancesPanel: FC<HubDancesPanelProps> = ({ hub, canCreate }) => {
       info={generalInfo}
     />
   );
-  const firstDance =
+  const startAction =
     canCreate && !hasCurrent ? (
       <KkRehearsalRooms.Actions>
-        <KkButton size="small" onClick={newDance.start}>
-          {NEW_DANCE_LABEL}
+        <KkButton size="small" loading={start.isCreating} onClick={startRoom}>
+          {START_ROOM_LABEL}
         </KkButton>
       </KkRehearsalRooms.Actions>
-    ) : null;
-  const anotherDance =
-    canCreate && hasCurrent ? (
-      <KkRehearsalRooms.Add label={ANOTHER_DANCE_LABEL} onClick={newDance.start} />
     ) : null;
   const earlierRooms = dances.earlier.map((dance) => (
     <HubPastDanceRoom key={dance.actId} dance={dance} groupId={hub.groupId} />
@@ -97,29 +94,17 @@ export const HubDancesPanel: FC<HubDancesPanelProps> = ({ hub, canCreate }) => {
     earlierRooms.length === 0 ? null : (
       <KkRehearsalRooms.Label>{EARLIER_LABEL}</KkRehearsalRooms.Label>
     );
-  const creationSheets = canCreate ? (
-    <>
-      <NewDanceNameSheet
-        flow={newDance}
-        groupName={hub.name}
-        sessionYear={dances.relevantSessionYear}
-      />
-      <NewDanceSpotsSheet flow={newDance} members={hub.members} />
-    </>
-  ) : null;
 
   return (
     <>
       <KkRehearsalRooms label={ROOMS_LABEL} landing={HUB_HELP_SPOTS.dances}>
         {rooms}
         {emptyRoom}
-        {firstDance}
-        {anotherDance}
+        {startAction}
         {earlierLabel}
         {earlierRooms}
       </KkRehearsalRooms>
       <HubDanceInfoSheet dance={info.dance} />
-      {creationSheets}
     </>
   );
 };

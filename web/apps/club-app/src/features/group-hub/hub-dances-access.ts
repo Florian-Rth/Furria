@@ -5,13 +5,15 @@ export interface HubDancesAccess {
   creates: boolean;
 }
 
+const NO_ACCESS: HubDancesAccess = { sees: false, creates: false };
+
 export const toHubDancesAccess = (
-  hub: GroupHub,
+  hub: GroupHub | undefined,
   plansRunningOrder: boolean,
   editsEveryDance: boolean,
 ): HubDancesAccess => {
-  if (!hub.hasRehearsalRoom) {
-    return { sees: false, creates: false };
+  if (hub === undefined || !hub.hasRehearsalRoom) {
+    return NO_ACCESS;
   }
 
   const creates = hub.viewerIsAdmin || plansRunningOrder || editsEveryDance;

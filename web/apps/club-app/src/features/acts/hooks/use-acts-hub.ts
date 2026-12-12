@@ -7,7 +7,7 @@ import { useActKindsQuery } from '@/features/act-kinds/api';
 import type { ActKind } from '@/features/act-kinds/schemas';
 import { useActsQuery, useRunningOrdersQuery } from '@/features/running-order/api';
 import { usePlansRunningOrder } from '@/features/running-order/hooks/use-plans-running-order';
-import type { ActsResponse, CatalogueAct } from '@/features/running-order/schemas';
+import type { ActGroup, ActsResponse, CatalogueAct } from '@/features/running-order/schemas';
 import { appRouteApi } from '@/features/session/app-route';
 import { ACTS_PATH } from '@/features/session/app-sections';
 import { relevantSessionYear } from '@/lib/club';
@@ -34,6 +34,7 @@ import type { ActsFilter, ActsSearch } from '../schemas';
 
 const NO_ACTS: readonly CatalogueAct[] = [];
 const NO_KINDS: readonly ActKind[] = [];
+const NO_GROUPS: readonly ActGroup[] = [];
 const CLOCK_MS = 60_000;
 
 export interface ActsHub {
@@ -93,6 +94,8 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
   const spotlightId = search.person ?? null;
   const sessionYear = query.data?.sessionYear ?? null;
   const relevantYear = relevantSessionYear(now);
+  const sessionClosed = sessionYear !== null && isSessionClosed(sessionYear, relevantYear);
+  const openGroups = sessionClosed ? NO_GROUPS : (query.data?.groups ?? NO_GROUPS);
   const sessionChoices = (query.data?.sessionYears ?? []).map((year) => ({
     id: String(year),
     label: toSessionLabel(year),
@@ -130,9 +133,7 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
     sessionChoices,
     showsSessionChoice: sessionChoices.length > 1,
     closedSessionNote:
-      sessionYear !== null && isSessionClosed(sessionYear, relevantYear)
-        ? toClosedSessionNote(sessionYear)
-        : null,
+      sessionClosed && sessionYear !== null ? toClosedSessionNote(sessionYear) : null,
     isSideOpen: isWide && pane !== null,
     pane,
     paneGone:
@@ -146,7 +147,7 @@ export const useActsHub = (search: ActsSearch, mayRead: boolean): ActsHub => {
     filters,
     kindsLine:
       actKinds.data === undefined ? null : toKindsLinkMeta(clubKinds.length, spreadKindCount),
-    sections: visibleSectionsOf(acts, filter, q ?? null),
+    sections: visibleSectionsOf(acts, openGroups, filter, q ?? null),
     overlaps: overlapsOf(acts),
     runs: upcomingPerformancesOf(runningOrders.data?.runningOrders ?? [], now),
     people: personLoadsOf(searched).length,

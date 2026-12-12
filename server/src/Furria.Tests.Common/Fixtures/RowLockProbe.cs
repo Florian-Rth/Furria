@@ -36,6 +36,20 @@ public static class RowLockProbe
             ct
         );
 
+    public static Task<T> WhileGroupIsLockedAsync<T>(
+        this ApiTestFixture fixture,
+        int groupId,
+        int waitingSessions,
+        Func<Task<T>> act,
+        CancellationToken ct
+    ) =>
+        fixture.WhileRowIsLockedAsync(
+            $"SELECT id AS \"Value\" FROM \"group\" WHERE id = {groupId} FOR UPDATE",
+            waitingSessions,
+            act,
+            ct
+        );
+
     private static async Task<T> WhileRowIsLockedAsync<T>(
         this ApiTestFixture fixture,
         FormattableString lockQuery,

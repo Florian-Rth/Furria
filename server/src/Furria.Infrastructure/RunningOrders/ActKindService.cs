@@ -147,6 +147,27 @@ public sealed class ActKindService
             )
             .SingleOrDefaultAsync(ct);
 
+    public async Task<IReadOnlyDictionary<int, ActKindReference>> OfGroupsAsync(
+        IReadOnlyCollection<int> groupIds,
+        CancellationToken ct
+    ) =>
+        await _dbContext
+            .Groups.AsNoTracking()
+            .Where(group => groupIds.Contains(group.Id))
+            .SelectMany(
+                group =>
+                    _dbContext.ActKinds.Where(kind =>
+                        kind.GroupKindId != null && kind.GroupKindId == group.GroupKindId
+                    ),
+                (group, kind) =>
+                    new
+                    {
+                        GroupId = group.Id,
+                        Kind = new ActKindReference { ActKindId = kind.Id, Name = kind.Name },
+                    }
+            )
+            .ToDictionaryAsync(mirror => mirror.GroupId, mirror => mirror.Kind, ct);
+
     public async Task CarryAlongAsync(int groupId, int? groupKindId, CancellationToken ct)
     {
         var relevantYear = ClubSession.RelevantYearOf(ClubClock.Today(_timeProvider));

@@ -1,6 +1,7 @@
 using FastEndpoints;
 using FluentValidation;
 using Furria.Api.Authorization;
+using Furria.Api.Endpoints.RunningOrders;
 using Furria.Core.Club;
 using Furria.Infrastructure.RunningOrders;
 
@@ -46,6 +47,7 @@ public sealed class GetActs : Endpoint<GetActsRequest, GetActsResponse>
                 SessionYear = shown.SessionYear,
                 SessionYears = shown.SessionYears,
                 Acts = [.. shown.Acts.Select(ActSummaryDto.From)],
+                Groups = [.. shown.Groups.Select(ActGroupDto.Of)],
             },
             cancellation: ct
         );
@@ -73,4 +75,6 @@ public sealed record GetActsResponse
     public required IReadOnlyList<int> SessionYears { get; init; }
 
     public required IReadOnlyList<ActSummaryDto> Acts { get; init; }
+
+    public required IReadOnlyList<ActGroupDto> Groups { get; init; }
 }

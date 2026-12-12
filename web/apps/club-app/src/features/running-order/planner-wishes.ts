@@ -115,7 +115,7 @@ export const lineWishesOf = (
       actWishId: wish.actWishId,
     }));
   const rules = draft.rules
-    .filter((rule) => rule.actId === actId || rule.otherActId === actId)
+    .filter((rule) => actId !== null && (rule.actId === actId || rule.otherActId === actId))
     .map((rule) => ruleWishOf(rule, findings));
 
   return [...structural, ...actWishes, ...rules];

@@ -159,8 +159,8 @@ public static class RunningOrderSuggestion
         && first.ActWishId == second.ActWishId
         && first.ActKindId == second.ActKindId
         && first
-            .Lines.Order(LineKeyComparer.Instance)
-            .SequenceEqual(second.Lines.Order(LineKeyComparer.Instance));
+            .Lines.Order(LineKeyOrder.Instance)
+            .SequenceEqual(second.Lines.Order(LineKeyOrder.Instance));
 
     [Pure]
     private static int? IndexOf(IReadOnlyList<LineKey> keys, LineKey key) =>
@@ -168,11 +168,4 @@ public static class RunningOrderSuggestion
             .Where(pair => pair.candidate == key)
             .Select(pair => (int?)pair.index)
             .FirstOrDefault();
-
-    private sealed class LineKeyComparer : IComparer<LineKey>
-    {
-        public static readonly LineKeyComparer Instance = new();
-
-        public int Compare(LineKey x, LineKey y) => x.ActId.CompareTo(y.ActId);
-    }
 }

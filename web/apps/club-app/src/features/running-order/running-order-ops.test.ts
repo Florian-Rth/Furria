@@ -1,17 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
+  adoptMadeActs,
   applySuggestion,
   bodyOf,
+  currentKeyOf,
   draftOf,
-  dropAct,
+  dropLine,
   formBlock,
   moveUnit,
   orderOf,
   pickActs,
+  pickGroup,
   togglePin,
   unplace,
 } from './running-order-ops';
-import type { ActWish, CatalogueAct, LineKey, RunningOrderResponse, Suggestion } from './schemas';
+import type {
+  ActGroup,
+  ActWish,
+  CatalogueAct,
+  LineKey,
+  RunningOrderResponse,
+  Suggestion,
+} from './schemas';
 import type { DraftLine, RunningOrderDraft } from './types';
 
 interface LineOptions {
@@ -271,7 +281,7 @@ describe('pickActs', () => {
   });
 });
 
-describe('dropAct', () => {
+describe('dropLine', () => {
   it('removes the line, its wishes and the rules naming it', () => {
     const draft: RunningOrderDraft = {
       ...evening([act(1), act(2)], [{ actWishId: 5, actId: 1, kind: 'first', strength: 'must' }]),
@@ -287,7 +297,7 @@ describe('dropAct', () => {
       ],
       suspendedActWishIds: [5],
     };
-    const dropped = dropAct(draft, 1);
+    const dropped = dropLine(draft, 'act:1');
 
     expect([
       orderOf(dropped),
@@ -335,5 +345,145 @@ describe('applySuggestion', () => {
     },
   ])('$label', ({ draft, lineKeys, order }) => {
     expect(orderOf(applySuggestion(draft, suggestion, lineKeys))).toEqual(order);
+  });
+});
+
+const garde: ActGroup = { groupId: 7, name: 'Garde', tone: null, icon: null, picture: null };
+
+describe('pickGroup', () => {
+  it.each<{ label: string; draft: RunningOrderDraft; order: LineKey[] }>([
+    {
+      label: 'appends the group',
+      draft: evening([act(1)]),
+      order: ['act:1', 'group:7'],
+    },
+    {
+      label: 'keeps a last-wish act last',
+      draft: evening(
+        [act(1), act(2)],
+        [{ actWishId: 1, actId: 2, kind: 'last', strength: 'must' }],
+      ),
+      order: ['act:1', 'group:7', 'act:2'],
+    },
+    {
+      label: 'places a group only once',
+      draft: pickGroup(evening([act(1)]), garde),
+      order: ['act:1', 'group:7'],
+    },
+  ])('$label', ({ draft, order }) => {
+    expect(orderOf(pickGroup(draft, garde))).toEqual(order);
+  });
+
+  it('sends the group instead of an act', () => {
+    const body = bodyOf(pickGroup(evening([act(1)]), garde));
+
+    expect(body.lines.map(({ actId, groupId }) => ({ actId, groupId }))).toEqual([
+      { actId: 1, groupId: undefined },
+      { actId: undefined, groupId: 7 },
+    ]);
+  });
+});
+
+describe('adoptMadeActs', () => {
+  const savedWith = (actIds: number[]): RunningOrderResponse => ({
+    eventId: 9,
+    version: 5,
+    confirmedAt: null,
+    changedSinceConfirmed: false,
+    lines: actIds.map((actId, index) => ({
+      lineId: 100 + actId,
+      act: {
+        actId,
+        name: 'Garde',
+        actKind: null,
+        group: actId === 1 ? null : garde,
+        cast: [],
+      },
+      position: index,
+      pinned: false,
+      blockKey: null,
+    })),
+    rules: [],
+    actWishes: [],
+    spreadKinds: [],
+    findings: [],
+  });
+
+  it.each<{
+    label: string;
+    draft: RunningOrderDraft;
+    saved: number[];
+    lines: { key: LineKey; lineId: number | null; pinned: boolean }[];
+  }>([
+    {
+      label: 'turns the group line into the made act and keeps its pin',
+      draft: togglePin(pickGroup(evening([act(1)]), garde), 'group:7'),
+      saved: [1, 40],
+      lines: [
+        { key: 'act:1', lineId: null, pinned: false },
+        { key: 'act:40', lineId: 140, pinned: true },
+      ],
+    },
+    {
+      label: 'keeps the group line while the save did not carry it',
+      draft: pickGroup(evening([act(1)]), garde),
+      saved: [1],
+      lines: [
+        { key: 'act:1', lineId: null, pinned: false },
+        { key: 'group:7', lineId: null, pinned: false },
+      ],
+    },
+    {
+      label: 'never takes an act the evening already holds',
+      draft: pickGroup(
+        evening([act(1), { ...act(40), act: { ...act(40).act, group: garde } }]),
+        garde,
+      ),
+      saved: [1, 40],
+      lines: [
+        { key: 'act:1', lineId: null, pinned: false },
+        { key: 'act:40', lineId: null, pinned: false },
+        { key: 'group:7', lineId: null, pinned: false },
+      ],
+    },
+  ])('$label', ({ draft, saved, lines }) => {
+    const adopted = adoptMadeActs(draft, savedWith(saved));
+
+    expect(adopted.lines.map(({ key, lineId, pinned }) => ({ key, lineId, pinned }))).toEqual(
+      lines,
+    );
+  });
+});
+
+describe('currentKeyOf', () => {
+  const made = { ...act(40), act: { ...act(40).act, group: garde } };
+
+  it.each<{ label: string; draft: RunningOrderDraft; key: LineKey; current: LineKey }>([
+    {
+      label: 'follows a group to its made act',
+      draft: evening([act(1), made]),
+      key: 'group:7',
+      current: 'act:40',
+    },
+    {
+      label: 'keeps a group line still waiting',
+      draft: pickGroup(evening([made]), garde),
+      key: 'group:7',
+      current: 'group:7',
+    },
+    { label: 'keeps an act key', draft: evening([act(1)]), key: 'act:1', current: 'act:1' },
+  ])('$label', ({ draft, key, current }) => {
+    expect(currentKeyOf(draft, key)).toBe(current);
+  });
+});
+
+describe('pickActs with a waiting group line', () => {
+  it('never adds the act of a group already placed as a group', () => {
+    const draft = pickGroup(evening([act(1)]), garde);
+
+    expect(orderOf(pickActs(draft, [{ ...catalogueAct(40), group: garde }], [40]))).toEqual([
+      'act:1',
+      'group:7',
+    ]);
   });
 });

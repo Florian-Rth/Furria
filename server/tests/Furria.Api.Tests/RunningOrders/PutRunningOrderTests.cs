@@ -2,6 +2,7 @@ using System.Net;
 using FastEndpoints;
 using Furria.Api.Endpoints.ActKinds;
 using Furria.Api.Endpoints.Acts;
+using Furria.Api.Endpoints.Groups;
 using Furria.Api.Endpoints.RunningOrders;
 using Furria.Core.Club;
 using Furria.Core.RunningOrders;
@@ -266,5 +267,233 @@ public sealed class PutRunningOrderTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Equal("Diese Art gibt es nicht.", await RefusalOfAsync(response));
+    }
+
+    [Fact]
+    public async Task Should_PlaceAFreshActNamedAfterTheGroup_When_TheGroupHasNoActYet()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var garde = ctx.Groups.Groups.IdOf(Garde);
+
+        var saved = await SavedAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            null,
+            [GroupLine(garde, 0)]
+        );
+
+        var act = Assert.Single(saved.Lines).Act;
+        Assert.Equal(("Tanzgarde", (int?)garde), (act.Name, act.Group?.GroupId));
+        await ctx
+            .Expected.Act(act.ActId)
+            .ToBelongTo(garde)
+            .Act(act.ActId)
+            .ToHaveActKind(ctx.Groups.ActKinds.IdOf(DanceKind))
+            .Act(act.ActId)
+            .ToBelongToSession(ClubSession.RelevantYearOf(_fixture.Today.AddDays(GalaInDays)))
+            .Act(act.ActId)
+            .ToWishExactly()
+            .Act(act.ActId)
+            .ToFollowNoAct()
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_PlaceTheGroupsAct_When_TheGroupHasExactlyOne()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var garde = ctx.Groups.Groups.IdOf(Garde);
+        var gardetanz = await CreateActAsync(client, "Gardetanz", garde);
+        var archived = await CreateActAsync(client, "Alter Tanz", garde);
+        await client.PUTAsync<PutActArchived, PutActArchivedRequest>(
+            new() { ActId = archived, Archived = true }
+        );
+
+        var saved = await SavedAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            null,
+            [GroupLine(garde, 0)]
+        );
+
+        Assert.Equal(gardetanz, Assert.Single(saved.Lines).Act.ActId);
+        var (_, acts) = await client.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
+        Assert.Equal(2, acts.Acts.Count);
+    }
+
+    [Fact]
+    public async Task Should_AskForTheAct_When_TheGroupHasSeveral()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var eventId = ctx.Club.Events.IdOf(Gala);
+        var garde = ctx.Groups.Groups.IdOf(Garde);
+        await CreateActAsync(client, "Gardetanz", garde);
+        await CreateActAsync(client, "Showtanz", garde);
+
+        var (response, _) = await SaveAsync(client, eventId, null, [GroupLine(garde, 0)]);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(
+            "Diese Gruppe hat mehrere Auftritte in der Session. Wähle einen davon.",
+            await RefusalOfAsync(response)
+        );
+        await ctx.Expected.RunningOrder(eventId).ToNotExist().AssertAsync(ct);
+    }
+
+    [Theory]
+    [InlineData("unknown", "Diese Gruppe gibt es nicht mehr im Verzeichnis.")]
+    [InlineData("archived", "Eine archivierte Gruppe lässt sich nicht einplanen.")]
+    [InlineData("management", "Eine Verwaltungsgruppe lässt sich nicht einplanen.")]
+    public async Task Should_RefuseTheGroupAndMakeNoAct_When_ItCannotAppear(
+        string kind,
+        string refusal
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithGala(_fixture.Today) + WithManagementGroup,
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var eventId = ctx.Club.Events.IdOf(Gala);
+        var groupId = kind switch
+        {
+            "unknown" => int.MaxValue,
+            "archived" => ctx.Groups.Groups.IdOf(ArchivedGroup),
+            _ => ctx.Groups.Groups.IdOf(BoardGroup),
+        };
+
+        var (response, _) = await SaveAsync(
+            client,
+            eventId,
+            null,
+            [GroupLine(ctx.Groups.Groups.IdOf(Garde), 0), GroupLine(groupId, 1)]
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(refusal, await RefusalOfAsync(response));
+        var (_, acts) = await client.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
+        Assert.Empty(acts.Acts);
+        await ctx.Expected.RunningOrder(eventId).ToNotExist().AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_MakeNoActForTheGroup_When_TheSaveIsRefusedLater()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var einmarsch = await CreateActAsync(client, "Einmarsch");
+
+        var (response, _) = await SaveAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            null,
+            [GroupLine(ctx.Groups.Groups.IdOf(Garde), 0), Line(einmarsch, 2)]
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var (_, acts) = await client.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
+        Assert.Equal(["Einmarsch"], acts.Acts.Select(act => act.Name));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Should_RefuseTheLine_When_ItNamesNotExactlyOneOfActAndGroup(bool both)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var einmarsch = await CreateActAsync(client, "Einmarsch");
+        var line = GroupLine(ctx.Groups.Groups.IdOf(Garde), 0) with
+        {
+            ActId = both ? einmarsch : null,
+            GroupId = both ? ctx.Groups.Groups.IdOf(Garde) : null,
+        };
+
+        var (response, _) = await SaveAsync(client, ctx.Club.Events.IdOf(Gala), null, [line]);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_MakeOneAct_When_TwoEveningsPlaceTheGroupAtOnce()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithGala(
+                _fixture.Today,
+                club =>
+                    club.AddEvent(
+                        SecondGala,
+                        "2. Prunksitzung",
+                        ClubClock.At(_fixture.Today.AddDays(GalaInDays + 1), new TimeOnly(19, 11)),
+                        "buergerhaus"
+                    )
+            ),
+            ct
+        );
+        var first = await ctx.Identity.ClientForAsync(Planner, ct);
+        var second = await ctx.Identity.SignInAgainAsync(Planner, ct);
+        var garde = ctx.Groups.Groups.IdOf(Garde);
+
+        var responses = await _fixture.WhileGroupIsLockedAsync(
+            garde,
+            waitingSessions: 2,
+            () =>
+                Task.WhenAll(
+                    SaveAsync(first, ctx.Club.Events.IdOf(Gala), null, [GroupLine(garde, 0)]),
+                    SaveAsync(second, ctx.Club.Events.IdOf(SecondGala), null, [GroupLine(garde, 0)])
+                ),
+            ct
+        );
+
+        Assert.All(responses, saved => Assert.Equal(HttpStatusCode.OK, saved.Response.StatusCode));
+        Assert.Single(responses.Select(saved => saved.Result.Lines.Single().Act.ActId).Distinct());
+    }
+
+    [Fact]
+    public async Task Should_RefuseANewlyPlacedAct_When_ItsGroupIsAManagementGroup()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(PlannerWithGala(_fixture.Today), ct);
+        var client = await ctx.Identity.ClientForAsync(Planner, ct);
+        var garde = ctx.Groups.Groups.IdOf(Garde);
+        var gardetanz = await CreateActAsync(client, "Gardetanz", garde);
+        var manager = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var switchedOff = await manager.PUTAsync<PutGroupInfo, PutGroupInfoRequest>(
+            new()
+            {
+                GroupId = garde,
+                Description = "",
+                IsRecruiting = false,
+                GroupKindId = null,
+                FoundedYear = null,
+                Tone = null,
+                Icon = null,
+                IsManagementGroup = true,
+            }
+        );
+        switchedOff.EnsureSuccessStatusCode();
+
+        var (response, _) = await SaveAsync(
+            client,
+            ctx.Club.Events.IdOf(Gala),
+            null,
+            [Line(gardetanz, 0)]
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(
+            "Eine Verwaltungsgruppe lässt sich nicht einplanen.",
+            await RefusalOfAsync(response)
+        );
     }
 }

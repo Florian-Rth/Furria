@@ -46,9 +46,9 @@ export const ActsBody: FC<ActsBodyProps> = ({ hub }) => {
       <KkMasterDetail>
         <KkMasterDetail.Master span={masterSpan}>
           <Stack sx={{ gap: 2, minWidth: 0 }}>
-            <ActsKindsLink hub={hub} />
             <ActsCarriers hub={hub} />
             {list}
+            <ActsKindsLink hub={hub} />
           </Stack>
         </KkMasterDetail.Master>
         <ActsSide hub={hub} />

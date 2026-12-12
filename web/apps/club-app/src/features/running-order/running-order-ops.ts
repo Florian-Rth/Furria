@@ -1,8 +1,16 @@
-import { actLineKeyOf, reviewRunningOrder, ruleKeyOf, tallyOf } from './running-order-review';
+import {
+  actLineKeyOf,
+  groupLineKeyOf,
+  reviewRunningOrder,
+  ruleKeyOf,
+  tallyOf,
+} from './running-order-review';
 import type {
+  ActGroup,
   ActWish,
   ActWishKind,
   CatalogueAct,
+  LineBody,
   LineKey,
   RuleBody,
   RunningOrderBody,
@@ -361,15 +369,28 @@ export const unplace = (draft: RunningOrderDraft, key: LineKey): RunningOrderDra
   return settle(draft, placed, [...unplacedLinesOf(draft), line]);
 };
 
-const effectiveWishKindsOf = (draft: RunningOrderDraft, actId: number): ActWishKind[] =>
-  draft.actWishes
-    .filter((wish) => wish.actId === actId && !draft.suspendedActWishIds.includes(wish.actWishId))
-    .map((wish) => wish.kind);
+const effectiveWishKindsOf = (draft: RunningOrderDraft, actId: number | null): ActWishKind[] =>
+  actId === null
+    ? []
+    : draft.actWishes
+        .filter(
+          (wish) => wish.actId === actId && !draft.suspendedActWishIds.includes(wish.actWishId),
+        )
+        .map((wish) => wish.kind);
 
 const lineOfAct = (act: CatalogueAct): DraftLine => ({
   key: actLineKeyOf(act.actId),
   lineId: null,
   act: { actId: act.actId, name: act.name, actKind: act.actKind, group: act.group, cast: act.cast },
+  placed: true,
+  pinned: false,
+  blockKey: null,
+});
+
+const lineOfGroup = (group: ActGroup): DraftLine => ({
+  key: groupLineKeyOf(group.groupId),
+  lineId: null,
+  act: { actId: null, name: group.name, actKind: null, group, cast: [] },
   placed: true,
   pinned: false,
   blockKey: null,
@@ -408,7 +429,11 @@ export const pickActs = (
   const picked = actIds.flatMap((actId) => {
     const act = catalogue.find((candidate) => candidate.actId === actId);
 
-    return act === undefined || act.archived || present.includes(actLineKeyOf(actId)) ? [] : [act];
+    const groupPlaced = act?.group != null && present.includes(groupLineKeyOf(act.group.groupId));
+
+    return act === undefined || act.archived || groupPlaced || present.includes(actLineKeyOf(actId))
+      ? []
+      : [act];
   });
 
   if (picked.length === 0) {
@@ -435,18 +460,31 @@ export const pickActs = (
     : moveUnit(wished, trailingLast, lastIndexOf(wished));
 };
 
-export const dropAct = (draft: RunningOrderDraft, actId: number): RunningOrderDraft => {
-  const key = actLineKeyOf(actId);
-  const line = lineOf(draft, key);
+export const pickGroup = (draft: RunningOrderDraft, group: ActGroup): RunningOrderDraft => {
+  if (lineOf(draft, groupLineKeyOf(group.groupId)) !== undefined) {
+    return draft;
+  }
 
-  if (line === undefined) {
+  const trailingLast = trailingLastKeyOf(draft);
+  const appended = settle(
+    draft,
+    [...placedLinesOf(draft), lineOfGroup(group)],
+    unplacedLinesOf(draft),
+  );
+
+  return trailingLast === null ? appended : moveUnit(appended, trailingLast, lastIndexOf(appended));
+};
+
+const trimmedOfAct = (draft: RunningOrderDraft, actId: number | null): RunningOrderDraft => {
+  if (actId === null) {
     return draft;
   }
 
   const droppedWishIds = draft.actWishes
     .filter((wish) => wish.actId === actId)
     .map((wish) => wish.actWishId);
-  const trimmed: RunningOrderDraft = {
+
+  return {
     ...draft,
     rules: draft.rules.filter((rule) => rule.actId !== actId && rule.otherActId !== actId),
     actWishes: draft.actWishes.filter((wish) => wish.actId !== actId),
@@ -454,9 +492,17 @@ export const dropAct = (draft: RunningOrderDraft, actId: number): RunningOrderDr
       (actWishId) => !droppedWishIds.includes(actWishId),
     ),
   };
+};
+
+export const dropLine = (draft: RunningOrderDraft, key: LineKey): RunningOrderDraft => {
+  const line = lineOf(draft, key);
+
+  if (line === undefined) {
+    return draft;
+  }
 
   return settle(
-    trimmed,
+    trimmedOfAct(draft, line.act.actId),
     withoutLonelyBlocks(placedLinesOf(draft).filter((candidate) => candidate.key !== key)),
     unplacedLinesOf(draft).filter((candidate) => candidate.key !== key),
   );
@@ -580,13 +626,72 @@ export const draftOf = (response: RunningOrderResponse): RunningOrderDraft => {
   };
 };
 
+const GROUP_KEY_PREFIX = 'group:';
+
+const groupIdOfKey = (key: LineKey): number | null =>
+  key.startsWith(GROUP_KEY_PREFIX) ? Number(key.slice(GROUP_KEY_PREFIX.length)) : null;
+
+const subjectOf = (line: DraftLine): Pick<LineBody, 'actId' | 'groupId'> => {
+  const groupId = groupIdOfKey(line.key);
+
+  return groupId === null ? { actId: line.act.actId ?? undefined } : { groupId };
+};
+
+export const currentKeyOf = (draft: RunningOrderDraft, key: LineKey): LineKey => {
+  const groupId = groupIdOfKey(key);
+
+  if (groupId === null || lineOf(draft, key) !== undefined) {
+    return key;
+  }
+
+  return (
+    draft.lines.find((line) => line.act.actId !== null && line.act.group?.groupId === groupId)
+      ?.key ?? key
+  );
+};
+
+const madeLineOf = (
+  line: DraftLine,
+  response: RunningOrderResponse,
+  taken: readonly LineKey[],
+): DraftLine => {
+  const groupId = line.act.group?.groupId;
+  const made = response.lines.find(
+    (candidate) =>
+      candidate.act.group?.groupId === groupId &&
+      !taken.includes(actLineKeyOf(candidate.act.actId)),
+  );
+
+  return made === undefined
+    ? line
+    : { ...line, key: actLineKeyOf(made.act.actId), lineId: made.lineId, act: made.act };
+};
+
+export const adoptMadeActs = (
+  draft: RunningOrderDraft,
+  response: RunningOrderResponse,
+): RunningOrderDraft => {
+  if (draft.lines.every((line) => line.act.actId !== null)) {
+    return draft;
+  }
+
+  const taken = draft.lines.map((line) => line.key);
+
+  return {
+    ...draft,
+    lines: draft.lines.map((line) =>
+      line.act.actId === null ? madeLineOf(line, response, taken) : line,
+    ),
+  };
+};
+
 export const bodyOf = (draft: RunningOrderDraft): RunningOrderBody => {
   const order = orderOf(draft);
 
   return {
     version: draft.version,
     lines: draft.lines.map((line) => ({
-      actId: line.act.actId,
+      ...subjectOf(line),
       position: line.placed ? order.indexOf(line.key) : null,
       pinned: line.placed && line.pinned,
       blockKey: line.placed ? line.blockKey : null,

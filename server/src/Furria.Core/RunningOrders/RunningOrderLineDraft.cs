@@ -2,7 +2,7 @@ namespace Furria.Core.RunningOrders;
 
 public sealed record RunningOrderLineDraft
 {
-    public required int ActId { get; init; }
+    public required LineKey Key { get; init; }
 
     public required int? Position { get; init; }
 
