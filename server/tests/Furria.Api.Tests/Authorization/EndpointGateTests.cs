@@ -18,6 +18,8 @@ public sealed class EndpointGateTests : IClassFixture<ApiTestFixture>
         "/api/auth/me/contact-details",
         "/api/auth/me/club-group-consent",
         "/api/auth/logout",
+        "/api/live-evenings/current",
+        "/api/calendar/entries/{calendarEntryId}/live",
         "/api/my-groups",
         "/api/group-kinds",
         "/api/venues",
