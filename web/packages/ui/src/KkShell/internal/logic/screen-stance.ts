@@ -6,4 +6,5 @@ export interface KkScreenStance {
   headClearance: number;
   footClearance: number;
   indexClearance: number;
+  footBusy: boolean;
 }

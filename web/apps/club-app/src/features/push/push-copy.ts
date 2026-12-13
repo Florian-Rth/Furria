@@ -51,6 +51,14 @@ export const PUSH_TOPIC_COPY: Record<PushTopic, PushTopicCopy> = {
     label: 'QR-Anmeldungen',
     description: 'Wenn sich jemand per QR-Code eingetragen hat oder geprüft werden muss',
   },
+  appearances: {
+    label: 'Auftritte',
+    description: 'Wenn deine Gruppe sich aufstellen soll oder sich die Reihenfolge am Abend ändert',
+  },
+  liveEvenings: {
+    label: 'Live',
+    description: 'Wenn eine Veranstaltung live geht und du den Ablauf verfolgen kannst',
+  },
 };
 
 export const PUSH_TOPICS_LABEL = 'Themen';

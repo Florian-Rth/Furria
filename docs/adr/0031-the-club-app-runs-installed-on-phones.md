@@ -74,8 +74,11 @@ there shows the install page (`features/app-install`) instead of the app.**
   released API. A release keeps everything that build needs to open — `/auth/me`, `/start` and
   the shell's reads — and the reads of screens the release doesn't rework parseable by it: a field
   the old build requires stays in the response (e.g. `kind: null` on an evening's running-order
-  lines after act kinds replaced it, RFC 0015) until builds without it are gone. Screens a release
-  reworks may show their error in an old build until it reloads.
+  lines after act kinds replaced it, RFC 0015) until builds without it are gone. A list whose
+  values an old build checks against a closed set gets its new values in a field of their own,
+  which old builds ignore (`newerTopics` beside `topics` on `GET /api/push/topics` for the
+  *Auftritte* topic, RFC 0018). Screens a release reworks may show their error in an old build
+  until it reloads.
 
 ## Consequences
 

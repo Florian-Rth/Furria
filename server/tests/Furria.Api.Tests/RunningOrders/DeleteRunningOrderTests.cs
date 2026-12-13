@@ -5,6 +5,8 @@ using Furria.Tests.Common;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
+using static Furria.Api.Tests.LiveDirection.LiveDirectionSeeds;
+using static Furria.Api.Tests.LiveDirection.LiveDirectionSteps;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSeeds;
 using static Furria.Api.Tests.RunningOrders.RunningOrderSteps;
 
@@ -41,5 +43,23 @@ public sealed class DeleteRunningOrderTests : IClassFixture<ApiTestFixture>
             .RunningOrder(eventId)
             .ToHaveAppearancesOf()
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_KeepTheRunningOrder_When_ItsEveningIsLive()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(RegieWithGala(_fixture.Today), ct);
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var regie = await ctx.Identity.ClientForAsync(Regie, ct);
+        var gala = ctx.Club.Events.IdOf(Gala);
+        await PlacedActsAsync(planner, gala, "Einmarsch");
+        await StartedAsync(regie, gala);
+
+        var response = await planner.DELETEAsync<DeleteRunningOrder, DeleteRunningOrderRequest>(
+            new() { EventId = gala }
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 }

@@ -52,4 +52,32 @@ public sealed class RunningOrderExpectations
                         .ToListAsync(ct)
                 )
         );
+
+    public Expected ToPlaceInOrder(params int[] actIds) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.Equal(
+                    actIds,
+                    await dbContext
+                        .Appearances.AsNoTracking()
+                        .Where(row => row.CalendarEntryId == _eventId && row.Position != null)
+                        .OrderBy(row => row.Position)
+                        .Select(row => row.ActId)
+                        .ToListAsync(ct)
+                )
+        );
+
+    public Expected ToBeChangedSinceConfirmed() =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.True(
+                    await dbContext
+                        .RunningOrders.AsNoTracking()
+                        .AnyAsync(
+                            row => row.CalendarEntryId == _eventId && row.ChangedSinceConfirmed,
+                            ct
+                        ),
+                    $"Expected the running order of event {_eventId} to be changed since confirmed."
+                )
+        );
 }

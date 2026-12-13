@@ -16,6 +16,7 @@ using Furria.Core.Club;
 using Furria.Core.Groups;
 using Furria.Core.Halls;
 using Furria.Core.Identity;
+using Furria.Core.LiveDirection;
 using Furria.Core.Media;
 using Furria.Core.Sound;
 using Furria.Infrastructure.Assistant;
@@ -366,6 +367,28 @@ public sealed class ApiTestFixture : IAsyncLifetime
             "The push outboxes still hold pushes",
             ct
         );
+
+    public async Task LivePushesReleasedAsync(CancellationToken ct = default)
+    {
+        TimeProvider.SetUtcNow(TimeProvider.GetUtcNow() + LivePushes.Wait);
+        Services.GetRequiredService<PushOutboxSignal>().Ring();
+        await Polling.UntilAsync(
+            async token =>
+            {
+                await using var scope = Services.CreateAsyncScope();
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var now = TimeProvider.GetUtcNow();
+                return
+                    await db.OutboxLivePushes.AnyAsync(push => push.DueAt <= now, token)
+                    || await db.OutboxPushes.AnyAsync(token)
+                    ? null
+                    : db;
+            },
+            OutboxDrainTimeout,
+            "The live push outbox still holds due pushes",
+            ct
+        );
+    }
 
     public Task WhatsAppInboxDrainedAsync(CancellationToken ct = default) =>
         Polling.UntilAsync(

@@ -14,6 +14,7 @@ using Furria.Infrastructure.Groups;
 using Furria.Infrastructure.Halls;
 using Furria.Infrastructure.Identity;
 using Furria.Infrastructure.Intakes;
+using Furria.Infrastructure.LiveDirection;
 using Furria.Infrastructure.Logging;
 using Furria.Infrastructure.Mail;
 using Furria.Infrastructure.Management;
@@ -153,6 +154,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ActVideoService>();
         services.AddSingleton<SoundProfiles>();
         services.AddScoped<RunningOrderService>();
+        services.AddScoped<LiveEveningService>();
+        services.AddScoped<LivePushStaging>();
+        services.AddScoped<LiveFollowService>();
+        services.AddScoped<LiveLinkService>();
+        services.AddScoped<LiveMonitorService>();
         services.AddScoped<SeatingService>();
         services.AddScoped<HallService>();
         services.AddScoped<TablePlanService>();
@@ -221,6 +227,7 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<ActCastFreeze>();
         services.AddHostedService<BeerTabReminders>();
         services.AddHostedService<BeerStockWarnings>();
+        services.AddScoped<LivePushRelease>();
         services.AddScoped<CalendarPushExpansion>();
         services.AddScoped<PushOutboxDelivery>();
         services.AddHostedService<PushDispatcher>();
@@ -253,6 +260,8 @@ public static class ServiceCollectionExtensions
         services.AddClubAssistant(configuration);
         services.AddSingleton<ChangeFeed>();
         services.AddHostedService<ChangeListener>();
+        services.AddSingleton<LiveStage>();
+        services.AddHostedService<LiveStageKeeper>();
         services.Configure<DataProtectionTokenProviderOptions>(options =>
             options.TokenLifespan = PasswordResetService.LinkLifetime
         );

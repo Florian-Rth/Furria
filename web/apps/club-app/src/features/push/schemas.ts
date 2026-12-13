@@ -39,6 +39,8 @@ export const PushTopicSchema = z.enum([
   'beerTab',
   'beerStock',
   'intakes',
+  'appearances',
+  'liveEvenings',
 ]);
 export type PushTopic = z.infer<typeof PushTopicSchema>;
 
@@ -48,5 +50,14 @@ export const PushTopicSettingSchema = z.object({
 });
 export type PushTopicSetting = z.infer<typeof PushTopicSettingSchema>;
 
-export const PushTopicsSchema = z.object({ topics: z.array(PushTopicSettingSchema) });
+const isKnownSetting = (setting: PushTopicSetting | null): setting is PushTopicSetting =>
+  setting !== null;
+
+const PushTopicListSchema = z.array(PushTopicSettingSchema.nullable().catch(null));
+
+export const PushTopicsSchema = z
+  .object({ topics: PushTopicListSchema, newerTopics: PushTopicListSchema })
+  .transform(({ topics, newerTopics }) => ({
+    topics: [...topics, ...newerTopics].filter(isKnownSetting),
+  }));
 export type PushTopics = z.infer<typeof PushTopicsSchema>;
