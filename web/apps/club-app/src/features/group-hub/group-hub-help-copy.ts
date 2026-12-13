@@ -23,9 +23,9 @@ export const HUB_HELP_COPY = {
   },
   dances: {
     title: 'Übungsraum',
-    text: 'Jeder Tanz dieser Session hat eine Zeile: dein Platz, wie viele Schritte und Videos es schon gibt. Antippen öffnet Üben und Schritte, das „i“ erklärt den Übungsraum. Darunter liegen die Tänze früherer Sessionen.',
+    text: 'Der Übungsraum der Gruppe für diese Session: dein Platz, wie viele Schritte und Videos es schon gibt. Antippen öffnet Üben und Schritte, das „i“ erklärt den Übungsraum. Hat die Gruppe zwei Tänze, hat jeder eine Zeile. Darunter liegen die Tänze früherer Sessionen.',
     manage:
-      'Mit „Neu anlegen“ oder „Weiteren Tanz anlegen“ legst du einen Tanz an und verteilst gleich die Plätze – tippe die Leute in Platz-Reihenfolge an.',
+      'Ist der Übungsraum noch leer, richtest du ihn mit „Einrichten“ ein. Unter „Mehr“ › „Tänze“ benennst du Tänze um, archivierst sie oder legst einen weiteren Tanz an. Plätze verteilst du in den Einstellungen des Tanzes.',
   },
   people: {
     title: 'Wer dabei ist',

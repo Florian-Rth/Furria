@@ -21,7 +21,10 @@ export const LiveDirectionUpcomingTrailing: FC<LiveDirectionUpcomingTrailingProp
 }) => {
   const takeOutLabel = toTakeOutLabel(row.line.act.name);
   const takeOut = (): void => {
-    moves.takeOut(row.line.act.actId);
+    const { actId } = row.line.act;
+    if (actId !== null) {
+      moves.takeOut(actId);
+    }
   };
   const startDrag = (event: PointerEvent<HTMLButtonElement>): void => {
     moves.drag.start(row.key, event);

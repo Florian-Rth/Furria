@@ -6,7 +6,9 @@ export const ACTS_HELP_SPOTS = {
 export const ACTS_HELP_COPY = {
   catalogue: {
     title: 'Alle Sessionsauftritte',
-    text: 'Hier stehen alle Sessionsauftritte, die ihr in die Abläufe der Session einplanen könnt – nach Gruppen sortiert, Ablaufpunkte ohne Gruppe am Ende.',
+    text: 'Hier stehen alle Sessionsauftritte der Session – nach Gruppen sortiert, Ablaufpunkte ohne Gruppe am Ende. Anlegen musst du vor dem Planen nichts: Wird eine Gruppe in einen Ablauf eingeplant, entsteht ihr Sessionsauftritt von selbst.',
+    groups:
+      'Eine Gruppe mit „noch kein Sessionsauftritt“ hat in dieser Session noch keinen. Hier legst du nur Besonderes an – einen zweiten Tanz einer Gruppe oder einen Ablaufpunkt.',
     session:
       'Gibt es Sessionsauftritte aus mehreren Sessions, wählst du die Session oben über der Liste.',
   },

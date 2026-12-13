@@ -932,6 +932,19 @@ removals; an act without a group has no cast (ruled 2026-11-28, Probenraum rewor
 A group's acts read as its **history per session** — newest session first, most groups keep one
 act a session; an archived act stays in that history for those who manage the group (ruled
 2026-10-31, Auftritte rework).
+A group's act is **made on first use**, never set up beforehand (ruled 2026-12-11, Florian): when
+a planner puts a group into an evening's running order and the group has no act of that evening's
+session yet, saving the running order creates it; when a group with the Probenraum tool starts its
+empty Übungsraum, starting creates it — looking alone creates nothing. Such an act is named after
+the group, starts **fresh** (it never follows on last session's act) and has no wishes. While a
+group has one act a session, nobody needs to see it as an act: the planners place the **group**,
+the group meets its **Übungsraum**. A second act is the rare case, made on purpose (*Weiteren Tanz
+anlegen*, or *Neuer Sessionsauftritt*); only then does the planner pick between the group's acts.
+The group's acts live in one quiet list behind the hub's *Mehr* (*Tänze*): rename, archive and
+*Weiteren Tanz anlegen* happen there and in *Sessionsauftritte*, nowhere in the Übungsraum; an act
+still named after its group follows a rename of the group. A
+**management group** is never placed and never gets an act. *Sessionsauftritte* stays for the
+rare cases and is never a step before planning an evening.
 _UI copy_: **Sessionsauftritt** (the act, in the planners' copy; renamed from *Auftritt*
 2026-10-31 so the per-session nature is in the name — *Auftritt* alone now means the act at one
 evening, see **Appearance**); *Sessionsauftritte* (the planners' catalogue); *Ablaufpunkt* (an act

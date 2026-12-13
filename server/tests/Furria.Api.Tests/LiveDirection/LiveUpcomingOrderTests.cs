@@ -133,7 +133,7 @@ public sealed class LiveUpcomingOrderTests
     ) =>
         new()
         {
-            ActId = actId,
+            Key = LineKey.OfAct(actId),
             Position = position,
             IsPinned = pinned,
             BlockKey = block,

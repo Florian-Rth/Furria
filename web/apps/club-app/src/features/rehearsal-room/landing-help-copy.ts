@@ -21,7 +21,7 @@ export const LANDING_HELP = {
   },
   settings: {
     title: 'Einstellungen',
-    text: 'Das Zahnrad öffnet Name, Plätze, wer mitbearbeiten darf, und Archivieren.',
+    text: 'Das Zahnrad öffnet Plätze und wer mitbearbeiten darf.',
   },
   season: {
     title: 'Frühere Session',

@@ -20,6 +20,7 @@ export const RunningOrderHelp: FC = () => (
     <KkHelp.Hint>
       <KkHelp.Title>{RUNNING_ORDER_HELP_COPY.pick.title}</KkHelp.Title>
       <KkHelp.Text>{RUNNING_ORDER_HELP_COPY.pick.text}</KkHelp.Text>
+      <KkHelp.Text>{RUNNING_ORDER_HELP_COPY.pick.groups}</KkHelp.Text>
       <KkHelp.Text>{RUNNING_ORDER_HELP_COPY.pick.newAct}</KkHelp.Text>
     </KkHelp.Hint>
     <KkHelp.Hint>

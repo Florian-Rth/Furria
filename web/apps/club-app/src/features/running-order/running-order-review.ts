@@ -29,6 +29,8 @@ interface Evening {
 
 export const actLineKeyOf = (actId: number): LineKey => `act:${actId}`;
 
+export const groupLineKeyOf = (groupId: number): LineKey => `group:${groupId}`;
+
 export const ruleKeyOf = (ruleId: number): RuleKey => `rule:${ruleId}`;
 
 export const lineKeyOf = (line: { act: { actId: number } }): LineKey =>

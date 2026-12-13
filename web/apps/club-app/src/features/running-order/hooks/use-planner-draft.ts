@@ -6,7 +6,12 @@ import {
   useSaveRunningOrderMutation,
 } from '@/features/running-order/api';
 import { isRunningOrderConflict } from '@/features/running-order/requests';
-import { bodyOf, draftOf, EMPTY_DRAFT } from '@/features/running-order/running-order-ops';
+import {
+  adoptMadeActs,
+  bodyOf,
+  draftOf,
+  EMPTY_DRAFT,
+} from '@/features/running-order/running-order-ops';
 import { reviewRunningOrder } from '@/features/running-order/running-order-review';
 import type { RunningOrderResponse } from '@/features/running-order/schemas';
 import type { ReviewFinding, RunningOrderDraft } from '@/features/running-order/types';
@@ -202,7 +207,7 @@ export const usePlannerDraft = (eventId: number): PlannerDraft => {
               ? previous
               : {
                   ...previous,
-                  draft: { ...previous.draft, version: saved.version },
+                  draft: adoptMadeActs({ ...previous.draft, version: saved.version }, saved),
                   savedRevision: Math.max(previous.savedRevision, pendingRevision),
                   failed: false,
                 },

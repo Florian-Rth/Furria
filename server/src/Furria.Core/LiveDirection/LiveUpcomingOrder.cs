@@ -25,11 +25,11 @@ public static class LiveUpcomingOrder
         var positions = order
             .Select((actId, position) => (actId, position))
             .ToDictionary(placed => placed.actId, placed => placed.position);
-        var known = current.Select(line => line.ActId).ToHashSet();
+        var known = current.Select(ActIdOf).ToHashSet();
         IReadOnlyList<RunningOrderLineDraft> placed =
         [
             .. current.Select(line =>
-                Placed(line, positions.TryGetValue(line.ActId, out var at) ? at : null)
+                Placed(line, positions.TryGetValue(ActIdOf(line), out var at) ? at : null)
             ),
             .. order
                 .Where(actId => !known.Contains(actId))
@@ -68,7 +68,7 @@ public static class LiveUpcomingOrder
     private static RunningOrderLineDraft Added(int actId, int position) =>
         new()
         {
-            ActId = actId,
+            Key = LineKey.OfAct(actId),
             Position = position,
             IsPinned = false,
             BlockKey = null,
@@ -87,4 +87,7 @@ public static class LiveUpcomingOrder
     private static bool IsWhole(IReadOnlyList<int> positions) =>
         positions.Count >= SmallestBlock
         && positions.Max() - positions.Min() == positions.Count - 1;
+
+    [Pure]
+    private static int ActIdOf(RunningOrderLineDraft line) => line.Key.ActId!.Value;
 }

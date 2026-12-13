@@ -104,7 +104,10 @@ public sealed class PostRunningOrderSuggestion
                 SuspendedActWishIds = req.SuspendedActWishIds,
                 PausedActKindIds = req.PausedActKindIds,
             },
-            SeedActIds = req.SeedActIds,
+            Seed =
+                req.SeedLineKeys.Count > 0
+                    ? [.. req.SeedLineKeys.Select(LineKeyText.Parse)]
+                    : [.. req.SeedActIds.Select(LineKey.OfAct)],
             SearchTime = TimeSpan.FromSeconds(req.SearchSeconds),
         };
 
@@ -115,7 +118,7 @@ public sealed class PostRunningOrderSuggestion
         new()
         {
             Final = isFinal,
-            Order = [.. proposal.Order.Select(LineKeyText)],
+            Order = [.. proposal.Order.Select(LineKeyText.Of)],
             Moves = [.. proposal.Moves.Select(ToDto)],
             ConflictsBefore = proposal.ConflictsBefore,
             HintsBefore = proposal.HintsBefore,
@@ -143,7 +146,7 @@ public sealed class PostRunningOrderSuggestion
         new()
         {
             Kind = hold.Kind,
-            LineKey = hold.Line is { } line ? LineKeyText(line) : null,
+            LineKey = hold.Line is { } line ? LineKeyText.Of(line) : null,
             BlockKey = hold.BlockKey,
             RuleIndex = hold.RuleIndex,
             ActWishId = hold.ActWishId,
@@ -154,7 +157,7 @@ public sealed class PostRunningOrderSuggestion
     private static RunningOrderMoveDto ToDto(ProposedMove move) =>
         new()
         {
-            LineKey = LineKeyText(move.Line),
+            LineKey = LineKeyText.Of(move.Line),
             From = move.From,
             To = move.To,
             Resolved =
@@ -162,14 +165,11 @@ public sealed class PostRunningOrderSuggestion
                 .. move.Resolved.Select(resolved => new ResolvedFindingDto
                 {
                     Kind = resolved.Kind,
-                    LineKeys = [.. resolved.Lines.Select(LineKeyText)],
+                    LineKeys = [.. resolved.Lines.Select(LineKeyText.Of)],
                 }),
             ],
             RoomFor = move.RoomFor,
         };
-
-    [Pure]
-    private static string LineKeyText(LineKey key) => $"act:{key.ActId}";
 }
 
 public sealed record PostRunningOrderSuggestionRequest
@@ -186,6 +186,8 @@ public sealed record PostRunningOrderSuggestionRequest
     public required IReadOnlyList<int> PausedActKindIds { get; init; }
 
     public IReadOnlyList<int> SeedActIds { get; init; } = [];
+
+    public IReadOnlyList<string> SeedLineKeys { get; init; } = [];
 
     public int SearchSeconds { get; init; } =
         PostRunningOrderSuggestionValidator.DefaultSearchSeconds;
@@ -208,7 +210,11 @@ public sealed class PostRunningOrderSuggestionValidator
         RuleFor(request => request.Lines)
             .Cascade(CascadeMode.Stop)
             .NotNull()
-            .Must(lines => lines.Count <= MostLines);
+            .Must(lines => lines.Count <= MostLines)
+            .ForEach(line =>
+                line.Must(data => data is not null && data.NamesActOrGroup())
+                    .WithMessage(RunningOrderLineDataDto.SubjectMessage)
+            );
         RuleFor(request => request.Rules)
             .Cascade(CascadeMode.Stop)
             .NotNull()
@@ -222,6 +228,11 @@ public sealed class PostRunningOrderSuggestionValidator
             .Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(seed => seed.Count <= MostLines);
+        RuleFor(request => request.SeedLineKeys)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(seed => seed.Count <= MostLines)
+            .ForEach(key => key.Must(LineKeyText.IsWellFormed));
         RuleFor(request => request.SearchSeconds)
             .InclusiveBetween(FewestSearchSeconds, MostSearchSeconds);
     }

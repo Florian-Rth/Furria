@@ -1,9 +1,6 @@
 export const SETTINGS_TITLE = 'Einstellungen';
 export const SETTINGS_LABEL = 'Einstellungen des Tanzes';
 export const NAME_LABEL = 'Name';
-export const NAME_SHEET_ID = 'rehearsal-settings-name';
-export const NAME_SHEET_TITLE = 'Tanz umbenennen';
-export const NAME_SAVE = 'Speichern';
 export const SPREAD_SHEET_ID = 'rehearsal-settings-spread';
 export const SPREAD_TITLE = 'Plätze verteilen';
 export const SPREAD_LEAD = 'In Platz-Reihenfolge antippen';

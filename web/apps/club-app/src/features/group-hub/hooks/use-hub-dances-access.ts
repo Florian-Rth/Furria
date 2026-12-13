@@ -5,7 +5,7 @@ import type { HubDancesAccess } from '../hub-dances-access';
 import { toHubDancesAccess } from '../hub-dances-access';
 import type { GroupHub } from '../schemas';
 
-export const useHubDancesAccess = (hub: GroupHub): HubDancesAccess => {
+export const useHubDancesAccess = (hub: GroupHub | undefined): HubDancesAccess => {
   const permissions = usePermissions();
 
   return toHubDancesAccess(

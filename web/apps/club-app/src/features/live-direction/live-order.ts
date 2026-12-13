@@ -37,7 +37,7 @@ export const liveDraftOf = (event: LiveDirectionEvent): RunningOrderDraft => ({
 export const draftUpcomingOf = (draft: RunningOrderDraft): number[] =>
   placedLinesOf(draft)
     .filter((line) => !line.pinned)
-    .map((line) => line.act.actId);
+    .flatMap((line) => (line.act.actId === null ? [] : [line.act.actId]));
 
 export const liveFindingsOf = (event: LiveDirectionEvent): ReviewFinding[] =>
   event.review.findings.map((finding) => ({

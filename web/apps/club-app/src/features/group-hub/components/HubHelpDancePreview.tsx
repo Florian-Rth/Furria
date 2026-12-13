@@ -2,7 +2,7 @@ import { KkRehearsalRooms } from '@furria/ui/KkRehearsalRooms';
 import type { FC } from 'react';
 import { BETA_BADGE, ROOMS_LABEL } from '../hub-dances-copy';
 
-const SAMPLE_NAME = 'Gardemarsch';
+const SAMPLE_NAME = 'Prinzengarde';
 const SAMPLE_FACT = 'Platz 7 · 14 Schritte · 3 Videos';
 
 export const HubHelpDancePreview: FC = () => (

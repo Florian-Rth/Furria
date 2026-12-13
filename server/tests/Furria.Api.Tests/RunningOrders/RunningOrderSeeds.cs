@@ -23,7 +23,9 @@ internal static class RunningOrderSeeds
     internal const string GardeAdmin = "gerd";
     internal const string Elferrat = "elferrat";
     internal const string ArchivedGroup = "alte-garde";
+    internal const string BoardGroup = "vorstand";
     internal const string Gala = "gala";
+    internal const string SecondGala = "zweite-gala";
     internal const string SummerParty = "sommerfest";
     internal const int GalaInDays = 30;
     internal const int RunningSessionYear = 2026;
@@ -112,6 +114,9 @@ internal static class RunningOrderSeeds
                     .AddActKind(RetiredKind, "Gastauftritt", archivedOn: today.AddDays(-10))
             );
         };
+
+    internal static void WithManagementGroup(SeedContextBuilder builder) =>
+        builder.Groups(groups => groups.AddGroup(BoardGroup, "Vorstand", isManagementGroup: true));
 
     internal static void HonoursKeptApart(SeedContextBuilder builder) =>
         builder.Groups(groups => groups.AddActKind(Honour, "Ehrung", spread: RuleStrength.Must));

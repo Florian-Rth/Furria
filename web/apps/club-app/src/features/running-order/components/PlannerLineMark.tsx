@@ -5,7 +5,7 @@ import { toActGlyph } from '@/features/running-order/running-order-copy';
 import type { ActRef } from '@/features/running-order/schemas';
 
 interface PlannerLineMarkProps {
-  act: ActRef;
+  act: Pick<ActRef, 'name' | 'group'>;
 }
 
 export const PlannerLineMark: FC<PlannerLineMarkProps> = ({ act }) => {

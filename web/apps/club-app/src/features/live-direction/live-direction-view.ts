@@ -88,7 +88,7 @@ export const liveRowsOf = (
       key: line.key,
       line,
       index,
-      state: states.get(line.act.actId) ?? 'coming',
+      state: (line.act.actId === null ? undefined : states.get(line.act.actId)) ?? 'coming',
       severity: severityOf(findings, line.key),
     }),
   );

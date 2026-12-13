@@ -17,9 +17,5 @@ export const RehearsalSettingsHelp: FC = () => (
       <KkHelp.Title>{SETTINGS_HELP.edit.title}</KkHelp.Title>
       <KkHelp.Text>{SETTINGS_HELP.edit.text}</KkHelp.Text>
     </KkHelp.Hint>
-    <KkHelp.Hint>
-      <KkHelp.Title>{SETTINGS_HELP.archive.title}</KkHelp.Title>
-      <KkHelp.Text>{SETTINGS_HELP.archive.text}</KkHelp.Text>
-    </KkHelp.Hint>
   </ScreenHelp>
 );

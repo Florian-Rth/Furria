@@ -22,7 +22,7 @@ public static class RunningOrderShape
 
     [Pure]
     private static bool HasDuplicateAct(IReadOnlyList<RunningOrderLineDraft> lines) =>
-        lines.GroupBy(line => line.ActId).Any(group => group.Count() > 1);
+        lines.GroupBy(line => line.Key).Any(group => group.Count() > 1);
 
     [Pure]
     private static bool ArePositionsDense(IReadOnlyList<RunningOrderLineDraft> lines)
@@ -58,7 +58,10 @@ public static class RunningOrderShape
         IReadOnlyList<RunningOrderRuleDraft> rules
     )
     {
-        var actIds = lines.Select(line => line.ActId).ToHashSet();
+        var actIds = lines
+            .Where(line => line.Key.ActId is not null)
+            .Select(line => line.Key.ActId!.Value)
+            .ToHashSet();
 
         return rules.All(rule =>
             (rule.ActId is null || actIds.Contains(rule.ActId.Value))

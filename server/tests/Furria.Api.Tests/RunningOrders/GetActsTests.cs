@@ -136,4 +136,30 @@ public sealed class GetActsTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(["Gardetanz"], result.Acts.Select(act => act.Name));
     }
+
+    [Fact]
+    public async Task Should_ListTheGroupsThatMayAppear_When_APlannerAsks()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            PlannerWithGardeAdmin(_fixture.Today) + WithManagementGroup,
+            ct
+        );
+        var planner = await ctx.Identity.ClientForAsync(Planner, ct);
+        var admin = await ctx.Identity.ClientForAsync(GardeAdmin, ct);
+
+        var (_, planned) = await planner.GETAsync<GetActs, GetActsRequest, GetActsResponse>(new());
+        var (_, administered) = await admin.GETAsync<GetActs, GetActsRequest, GetActsResponse>(
+            new()
+        );
+
+        Assert.Equal(
+            [
+                (ctx.Groups.Groups.IdOf(Elferrat), "Elferrat"),
+                (ctx.Groups.Groups.IdOf(Garde), "Tanzgarde"),
+            ],
+            planned.Groups.Select(group => (group.GroupId, group.Name))
+        );
+        Assert.Empty(administered.Groups);
+    }
 }

@@ -7,10 +7,12 @@ import { useEventQuery } from '@/features/events/api';
 import type { EventDetails } from '@/features/events/schemas';
 import { useActsQuery, useRunningOrdersQuery } from '@/features/running-order/api';
 import {
+  currentKeyOf,
   dissolveBlock,
-  dropAct,
+  dropLine,
   moveUnit,
   pickActs,
+  pickGroup,
   removeRule,
   toggleActWish,
   toggleKindPause,
@@ -19,7 +21,7 @@ import {
   unplacedLinesOf,
 } from '@/features/running-order/running-order-ops';
 import { tallyOf } from '@/features/running-order/running-order-review';
-import type { CatalogueAct, LineKey } from '@/features/running-order/schemas';
+import type { ActGroup, CatalogueAct, LineKey } from '@/features/running-order/schemas';
 import type {
   DraftLine,
   FindingTally,
@@ -28,7 +30,12 @@ import type {
   RunningOrderDraft,
 } from '@/features/running-order/types';
 import { useNow } from '@/lib/use-now';
-import type { CatalogueRowState, CatalogueSection, PreviousEvening } from '../planner-catalogue';
+import type {
+  CatalogueRow,
+  CatalogueRowState,
+  CatalogueSection,
+  PreviousEvening,
+} from '../planner-catalogue';
 import {
   archivedActIdsOf,
   archivedLeftOutOf,
@@ -65,6 +72,7 @@ import { usePlannerSuggestion } from './use-planner-suggestion';
 
 const ROUTE_ID = '/_app/events_/$eventId_/running-order';
 const NO_ACTS: readonly CatalogueAct[] = [];
+const NO_GROUPS: readonly ActGroup[] = [];
 const DEFAULT_MODE: PlannerMode = 'pick';
 const CLOCK_MS = 60_000;
 const RAIL_VIEWS: Record<PlannerMode, RailView> = {
@@ -93,8 +101,8 @@ export interface RunningOrderPlanner {
   catalogue: CatalogueSection[];
   catalogueReady: boolean;
   previous: PreviousEvening[];
-  rowStateOf: (actId: number) => CatalogueRowState;
-  isArchived: (actId: number) => boolean;
+  rowStateOf: (key: LineKey) => CatalogueRowState;
+  isArchived: (actId: number | null) => boolean;
   selectedKey: LineKey | null;
   person: PersonTimeline | null;
   wishesOpen: boolean;
@@ -113,7 +121,7 @@ export interface RunningOrderPlanner {
   closeSelection: () => void;
   openWishes: () => void;
   closeWishes: () => void;
-  toggle: (actId: number) => void;
+  toggle: (row: CatalogueRow) => void;
   pickMany: (actIds: readonly number[]) => void;
   drop: (key: LineKey) => void;
   place: (key: LineKey) => void;
@@ -146,14 +154,15 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
   const bracket = usePlannerBracket(draft, drag.listRef, apply);
   const lineNameOf = (key: LineKey): string =>
     draft.lines.find((candidate) => candidate.key === key)?.act.name ?? '';
-  const dropLine = (line: DraftLine): void => {
-    apply(dropAct(draft, line.act.actId), toRemovedMessage(line.act.name));
+  const dropLineOf = (line: DraftLine): void => {
+    apply(dropLine(draft, line.key), toRemovedMessage(line.act.name));
   };
   const suggestion = usePlannerSuggestion(eventId, draft, store.findings, apply, lineNameOf);
   const [selectedKey, setSelectedKey] = useState<LineKey | null>(null);
   const [personId, setPersonId] = useState<number | null>(null);
   const [wishesOpen, setWishesOpen] = useState(false);
   const catalogueActs = acts.data?.acts ?? NO_ACTS;
+  const catalogueGroups = acts.data?.groups ?? NO_GROUPS;
   const archivedActIds = archivedActIdsOf(catalogueActs);
   const shown = bracket.shownDraft ?? suggestion.preview ?? draft;
   const findings = suggestion.previewFindings ?? store.findings;
@@ -179,7 +188,9 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
       : [];
   const names = new Map([
     ...catalogueActs.map((act) => [act.actId, act.name] as const),
-    ...draft.lines.map((line) => [line.act.actId, line.act.name] as const),
+    ...draft.lines.flatMap((line) =>
+      line.act.actId === null ? [] : [[line.act.actId, line.act.name] as const],
+    ),
   ]);
   const people = new Map(
     draft.lines.flatMap((line) =>
@@ -187,7 +198,11 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
     ),
   );
 
-  if (selectedKey !== null && !draft.lines.some((line) => line.key === selectedKey)) {
+  const followedKey = selectedKey === null ? null : currentKeyOf(draft, selectedKey);
+
+  if (followedKey !== selectedKey) {
+    setSelectedKey(followedKey);
+  } else if (selectedKey !== null && !draft.lines.some((line) => line.key === selectedKey)) {
     setSelectedKey(null);
   }
 
@@ -217,7 +232,7 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
     allEntries,
     unplaced: unplacedLinesOf(shown),
     counts: modeCountsOf(draft, store.findings),
-    catalogue: catalogueSectionsOf(catalogueActs, draft),
+    catalogue: catalogueSectionsOf(catalogueActs, catalogueGroups, draft),
     catalogueReady: event.data !== undefined && acts.data !== undefined && !acts.isPlaceholderData,
     previous: previousEveningsOf(
       runningOrders.data?.runningOrders ?? [],
@@ -225,8 +240,8 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
       catalogueActs,
       draft,
     ),
-    rowStateOf: (actId) => catalogueRowStateOf(draft, actId),
-    isArchived: (actId) => archivedActIds.has(actId),
+    rowStateOf: (key) => catalogueRowStateOf(draft, key),
+    isArchived: (actId) => actId !== null && archivedActIds.has(actId),
     selectedKey,
     person,
     wishesOpen,
@@ -289,14 +304,18 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
     closeWishes: () => {
       setWishesOpen(false);
     },
-    toggle: (actId) => {
-      const line = draft.lines.find((candidate) => candidate.act.actId === actId);
+    toggle: (row) => {
+      const line = draft.lines.find((candidate) => candidate.key === row.key);
 
-      if (line === undefined) {
-        apply(pickActs(draft, catalogueActs, [actId]));
+      if (line !== undefined) {
+        dropLineOf(line);
         return;
       }
-      dropLine(line);
+      apply(
+        row.kind === 'act'
+          ? pickActs(draft, catalogueActs, [row.act.actId])
+          : pickGroup(draft, row.group),
+      );
     },
     pickMany: (actIds) => {
       const picked = pickActs(draft, catalogueActs, actIds);
@@ -313,7 +332,7 @@ export const useRunningOrderPlanner = (eventId: number): RunningOrderPlanner => 
       const line = draft.lines.find((candidate) => candidate.key === key);
 
       if (line !== undefined) {
-        dropLine(line);
+        dropLineOf(line);
       }
     },
     place: (key) => {

@@ -117,6 +117,7 @@ export const ActsResponseSchema = z.object({
   sessionYear: z.number().int(),
   sessionYears: z.array(z.number().int()),
   acts: z.array(CatalogueActSchema),
+  groups: z.array(ActGroupSchema),
 });
 export type ActsResponse = z.infer<typeof ActsResponseSchema>;
 
@@ -177,7 +178,8 @@ export const RunningOrderResponseSchema = z.object({
 export type RunningOrderResponse = z.infer<typeof RunningOrderResponseSchema>;
 
 export const LineBodySchema = z.object({
-  actId: z.number().int(),
+  actId: z.number().int().optional(),
+  groupId: z.number().int().optional(),
   position: z.number().int().nonnegative().nullable(),
   pinned: z.boolean(),
   blockKey: z.number().int().nullable(),
@@ -196,7 +198,10 @@ export const RunningOrderBodySchema = z.object({
 });
 export type RunningOrderBody = z.infer<typeof RunningOrderBodySchema>;
 
-export const LineKeySchema = z.templateLiteral(['act:', z.number().int()]);
+export const LineKeySchema = z.union([
+  z.templateLiteral(['act:', z.number().int()]),
+  z.templateLiteral(['group:', z.number().int()]),
+]);
 export type LineKey = z.infer<typeof LineKeySchema>;
 
 export const ResolvedFindingSchema = z.object({
@@ -268,7 +273,7 @@ export const SuggestionLineSchema = SuggestionSchema.extend({ final: z.boolean()
 export type SuggestionLine = z.infer<typeof SuggestionLineSchema>;
 
 export const SuggestionBodySchema = RunningOrderBodySchema.extend({
-  seedActIds: z.array(z.number().int()),
+  seedLineKeys: z.array(LineKeySchema),
   searchSeconds: z.number().int().positive(),
 });
 export type SuggestionBody = z.infer<typeof SuggestionBodySchema>;

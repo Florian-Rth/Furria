@@ -19,12 +19,13 @@ export const PlannerLineWishes: FC<PlannerLineWishesProps> = ({ line }) => {
   const rows = wishes.map((wish) => (
     <PlannerWishLine key={wish.id} wish={wish} lineKey={line.key} actId={actId} />
   ));
+  const form = actId === null ? null : <PlannerWishForm line={line} />;
   const list = rows.length === 0 ? null : <Stack sx={{ gap: 0.5, minWidth: 0 }}>{rows}</Stack>;
 
   return (
     <PlannerDetailSection title={WISHES_TITLE}>
       {list}
-      <PlannerWishForm line={line} />
+      {form}
     </PlannerDetailSection>
   );
 };

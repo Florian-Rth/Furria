@@ -1,3 +1,4 @@
+using System.Data;
 using System.Diagnostics.Contracts;
 using System.Linq.Expressions;
 using Furria.Application.Groups;
@@ -522,6 +523,11 @@ public sealed class GroupService
 
     public async Task<Result> UpdateInfoAsync(UpdateGroupInfoCommand command, CancellationToken ct)
     {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(
+            IsolationLevel.ReadCommitted,
+            ct
+        );
+        await _dbContext.LockGroupsAsync([command.GroupId], ct);
         var group = await _dbContext.Groups.SingleOrDefaultAsync(
             row => row.Id == command.GroupId,
             ct
@@ -542,6 +548,9 @@ public sealed class GroupService
         if (IsInTheFuture(command.FoundedYear, ClubClock.Today(_timeProvider)))
             return Result.Validation(FutureFoundedYearMessage);
 
+        if (command.Name is { } name && name != group.Name)
+            await RenameActsNamedAfterAsync(group, name, ct);
+
         group.Name = command.Name ?? group.Name;
         group.Description = command.Description;
         group.IsRecruiting = command.IsRecruiting;
@@ -554,7 +563,24 @@ public sealed class GroupService
         group.Tone = command.Tone;
         group.Icon = command.Icon;
 
-        return await _dbContext.SaveOrConflictAsync(ct);
+        var saved = await _dbContext.SaveOrConflictAsync(ct);
+        if (saved.IsSuccess)
+            await transaction.CommitAsync(ct);
+
+        return saved;
+    }
+
+    private async Task RenameActsNamedAfterAsync(Group group, string name, CancellationToken ct)
+    {
+        var relevantYear = ClubSession.RelevantYearOf(ClubClock.Today(_timeProvider));
+        var namedAfterGroup = await _dbContext
+            .Acts.Where(act =>
+                act.GroupId == group.Id && act.SessionYear >= relevantYear && act.Name == group.Name
+            )
+            .ToListAsync(ct);
+
+        foreach (var act in namedAfterGroup)
+            act.Name = name;
     }
 
     public async Task<Result> SetUsualTrainingTimesAsync(

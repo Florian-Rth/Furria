@@ -22,6 +22,7 @@ import {
   proposalShiftsOf,
   proposedDraftOf,
   seedOf,
+  suggestionInDraftOf,
 } from '../planner-suggestion';
 
 interface Search {
@@ -34,7 +35,7 @@ interface Search {
 interface SearchStart {
   base: RunningOrderDraft;
   quiet: boolean;
-  seed: readonly number[];
+  seed: readonly LineKey[];
   seconds: number;
   kept: Suggestion | null;
 }
@@ -90,7 +91,8 @@ export const usePlannerSuggestion = (
     [],
   );
 
-  const live = search?.latest ?? null;
+  const found = search?.latest ?? null;
+  const live = found === null ? null : suggestionInDraftOf(draft, found);
   const searching = search?.searching === true;
   const rows = live === null || search?.explaining === true ? [] : proposalRowsOf(draft, live);
   const preview = live === null || rows.length === 0 ? null : proposedDraftOf(draft, live);
@@ -134,7 +136,7 @@ export const usePlannerSuggestion = (
       }
       setSearch({ latest: line, kept, searching: true, explaining: false });
     };
-    const body = { ...bodyOf(base), seedActIds: [...seed], searchSeconds: seconds };
+    const body = { ...bodyOf(base), seedLineKeys: [...seed], searchSeconds: seconds };
 
     void withFreshAccessToken((accessToken) =>
       requestSuggestionSearch(eventId, { body, signal: controller.signal, onLine }, accessToken),
