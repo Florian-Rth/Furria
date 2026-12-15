@@ -119,13 +119,55 @@ public sealed partial class ClothingOrderService
                             line.CancelledBy.Id,
                             line.CancelledBy.FirstName,
                             line.CancelledBy.LastName
+                        ),
+                    line.HandedOutAt,
+                    line.HandedOutBy == null
+                        ? null
+                        : new ClothingPerson(
+                            line.HandedOutBy.Id,
+                            line.HandedOutBy.FirstName,
+                            line.HandedOutBy.LastName
                         )
                 ))
+                .ToList(),
+            order
+                .Payments.OrderBy(payment => payment.BookedAt)
+                .ThenBy(payment => payment.Id)
+                .Select(payment => new ClothingPaymentSummary
+                {
+                    ClothingPaymentId = payment.Id,
+                    AmountCents = payment.AmountCents,
+                    BookedAt = payment.BookedAt,
+                    BookedBy =
+                        payment.BookedBy == null
+                            ? null
+                            : new ClothingPerson(
+                                payment.BookedBy.Id,
+                                payment.BookedBy.FirstName,
+                                payment.BookedBy.LastName
+                            ),
+                    UndoneAt = payment.UndoneAt,
+                    UndoneBy =
+                        payment.UndoneBy == null
+                            ? null
+                            : new ClothingPerson(
+                                payment.UndoneBy.Id,
+                                payment.UndoneBy.FirstName,
+                                payment.UndoneBy.LastName
+                            ),
+                })
                 .ToList()
         ));
 
-    private ClothingOrderDetails DetailsOf(OrderRow row) =>
-        new()
+    private ClothingOrderDetails DetailsOf(OrderRow row)
+    {
+        var totalCents = ClothingOrderMoney.TotalOf(
+            row.Lines.Select(line => (line.State, line.UnitPriceCents))
+        );
+        var paidCents = ClothingOrderMoney.PaidOf(
+            row.Payments.Select(payment => (payment.AmountCents, payment.UndoneAt))
+        );
+        return new()
         {
             ClothingOrderId = row.ClothingOrderId,
             Person = row.Person,
@@ -134,11 +176,13 @@ public sealed partial class ClothingOrderService
             Status = ClothingOrderStatuses.Of([
                 .. row.Lines.Select(line => new ClothingOrderLineFacts(line.State, line.HoldsUnit)),
             ]),
-            TotalCents = row
-                .Lines.Where(line => line.State != ClothingOrderLineState.Cancelled)
-                .Sum(line => line.UnitPriceCents),
+            TotalCents = totalCents,
+            PaidCents = paidCents,
+            OwedCents = ClothingOrderMoney.OwedOf(totalCents, paidCents),
+            Payments = row.Payments,
             Lines = [.. row.Lines.Select(LineOf)],
         };
+    }
 
     private ClothingOrderLineSummary LineOf(LineRow row) =>
         new()
@@ -165,6 +209,8 @@ public sealed partial class ClothingOrderService
             ReadyAt = row.ReadyAt,
             CancelledAt = row.CancelledAt,
             CancelledBy = row.CancelledBy,
+            HandedOutAt = row.HandedOutAt,
+            HandedOutBy = row.HandedOutBy,
         };
 
     [Pure]
@@ -194,7 +240,8 @@ public sealed partial class ClothingOrderService
         ClothingPerson? Person,
         ClothingPerson? PlacedBy,
         DateTimeOffset PlacedAt,
-        List<LineRow> Lines
+        List<LineRow> Lines,
+        List<ClothingPaymentSummary> Payments
     );
 
     private sealed record LineRow(
@@ -215,6 +262,8 @@ public sealed partial class ClothingOrderService
         ClothingOrderLineState State,
         DateTimeOffset? ReadyAt,
         DateTimeOffset? CancelledAt,
-        ClothingPerson? CancelledBy
+        ClothingPerson? CancelledBy,
+        DateTimeOffset? HandedOutAt,
+        ClothingPerson? HandedOutBy
     );
 }

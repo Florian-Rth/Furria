@@ -15,6 +15,10 @@ public sealed record MyClothingOrderDto
 
     public required int TotalCents { get; init; }
 
+    public required int PaidCents { get; init; }
+
+    public required int OwedCents { get; init; }
+
     public required IReadOnlyList<MyClothingOrderLineDto> Lines { get; init; }
 
     [Pure]
@@ -25,6 +29,8 @@ public sealed record MyClothingOrderDto
             PlacedAt = order.PlacedAt,
             Status = order.Status,
             TotalCents = order.TotalCents,
+            PaidCents = order.PaidCents,
+            OwedCents = order.OwedCents,
             Lines = [.. order.Lines.Select(line => MyClothingOrderLineDto.From(line, personId))],
         };
 }
@@ -67,6 +73,8 @@ public sealed record MyClothingOrderLineDto
 
     public required bool IsCancelledByMe { get; init; }
 
+    public required DateTimeOffset? HandedOutAt { get; init; }
+
     [Pure]
     internal static MyClothingOrderLineDto From(ClothingOrderLineSummary line, int personId) =>
         new()
@@ -89,5 +97,6 @@ public sealed record MyClothingOrderLineDto
             ReadyAt = line.ReadyAt,
             CancelledAt = line.CancelledAt,
             IsCancelledByMe = line.CancelledBy?.PersonId == personId,
+            HandedOutAt = line.HandedOutAt,
         };
 }

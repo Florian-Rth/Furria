@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Furria.Infrastructure.Clothing;
 
 internal static class ClothingMessages
@@ -33,8 +35,33 @@ internal static class ClothingMessages
     public const string StaleVariants =
         "Die Varianten wurden inzwischen geändert. Bitte neu laden.";
 
+    public const string ReceiptOnArchivedArticle =
+        "Dieser Artikel ist archiviert und nimmt keinen Wareneingang mehr an.";
+    public const string LineNotReady = "Nur abholbereite Positionen lassen sich ausgeben.";
+    public const string UnknownOrder = "Diese Bestellung gibt es nicht.";
+    public const string UnknownPayment = "Diese Zahlung gibt es nicht.";
+    public const string PaymentUndone = "Diese Zahlung ist schon zurückgenommen.";
+    public const string UnknownPerson = "Diese Person gibt es nicht.";
+    public const string ArchivedPerson = "Diese Person ist archiviert.";
+    public const string NotAffiliatedPerson = "Diese Person gehört nicht zum Verein.";
+    public const string UnknownLoan = "Diese Leihgabe gibt es nicht.";
+    public const string LoanEnded = "Diese Leihgabe ist schon beendet.";
+    public const string NotALoanArticle =
+        "Eine Leihgabe lässt sich nur für Leihgabe-Artikel eintragen.";
+    public const string LoanSinceInFuture = "Eine Leihgabe beginnt nicht in der Zukunft.";
+    public const string UnknownHandOutVariant = "Einen der Artikel gibt es nicht.";
+    public const string NotEnoughFree = "Nicht genug davon ist frei im Bestand.";
+    public const string NothingOwed = "Für diese Bestellung ist nichts mehr offen.";
+    public const string PaidAboveRest =
+        "Für diese Bestellung ist mehr bar bezahlt, als ohne diese Position übrig bliebe. Erst die Zahlung zurücknehmen, dann stornieren.";
+
+    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+
     public static string CountBelowReserved(int reserved) =>
         $"{reserved} Stück sind reserviert. Der gezählte Bestand liegt nicht darunter.";
+
+    public static string PaymentAboveOwed(int owedCents) =>
+        string.Create(German, $"Offen sind nur noch {owedCents / 100m:N2} €.");
 
     public static string WriteOffAboveFree(int free) =>
         $"Nur {free} Stück sind frei und lassen sich ausmustern.";

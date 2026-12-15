@@ -280,6 +280,10 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<ClothingOrderLine> ClothingOrderLines => Set<ClothingOrderLine>();
 
+    public DbSet<ClothingPayment> ClothingPayments => Set<ClothingPayment>();
+
+    public DbSet<ClothingLoan> ClothingLoans => Set<ClothingLoan>();
+
     public DbSet<TableType> TableTypes => Set<TableType>();
 
     public DbSet<SeatingStandard> SeatingStandards => Set<SeatingStandard>();

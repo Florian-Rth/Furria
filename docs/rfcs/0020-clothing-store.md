@@ -346,19 +346,28 @@ Decided in phase 2 (2026-12-15):
 
 ### Phase 3 — Hand-out, payments, loans, push (server)
 Goal: pieces leave the shelf, cash is booked, loans live.
-- [ ] 3.1 Hand-out of lines: the *HandOut* movement, and Leihgabe lines open loans.
-- [ ] 3.2 `ClothingPayment` with undo; owed is derived on the order reads.
-- [ ] 3.3 *Ausgeben* (order handed out at once, plus cash).
-- [ ] 3.4 Loans: list, record, return (a *Return* movement plus allocation), retire. My loans go in
+- [x] 3.1 Hand-out of lines: the *HandOut* movement, and Leihgabe lines open loans.
+- [x] 3.2 `ClothingPayment` with undo; owed is derived on the order reads.
+- [x] 3.3 *Ausgeben* (order handed out at once, plus cash).
+- [x] 3.4 Loans: list, record, return (a *Return* movement plus allocation), retire. My loans go in
   `GET clothing/orders`.
-- [ ] 3.5 Push topics `ClothingOrders` / `ClothingDesk` via the outbox (`newerTopics`, web schema),
+- [x] 3.5 Push topics `ClothingOrders` / `ClothingDesk` via the outbox (`newerTopics`, web schema),
   `ReferencesToPerson`, `ChangedTables` / `DomainChange`.
-- [ ] 3.6 Follow-ups from phase 2:
+- [x] 3.6 Follow-ups from phase 2:
   - A `VariantsVersion` counter replaces `xmin` as the grid's concurrency token, so photo renders no longer cause false 409s.
   - An idempotency key on `POST clothing/orders` stops double submits from the PWA.
   - A mixed order reads *Teilweise abholbereit* (status `partlyReady`).
   - Archived articles accept counts and write-offs, but no receipts.
-- [ ] 3.7 Tests per endpoint.
+- [x] 3.7 Tests per endpoint.
+
+Decided in phase 3 (2026-12-15):
+- Owed = price of the non-cancelled lines − live payments.
+- A cancel is refused while it would leave more cash paid than the remaining lines are worth. The payment must be undone first.
+- *Ausgeben*, payments and loan records carry a request key, so a double tap books once.
+- *Ausgeben* may hand out free stock of switched-off variants and archived articles.
+- An order served from the shelf at placement gets no member push, only the desk push. Every later ready path pushes.
+- Loans record who ended them.
+- The loans list shows open loans only.
 
 ### Phase 4 — Club app: the store (member)
 Goal: a member shops end to end, without personalisation.
@@ -391,7 +400,7 @@ Goal: the Kleiderwart runs daily business on a phone.
   - Stock per variant with *Wareneingang*, *Bestand zählen* and *Ausmustern*.
   - *Wiederherstellen* for archived articles (unarchive endpoint lands here).
   - The manager read flags an article whose groups are all archived.
-- [ ] 5.4 Leihgaben: holders by group, *Leihgabe eintragen*, *Zurückgenommen*, *Ausgemustert*.
+- [ ] 5.4 Leihgaben (keyset-paged list): holders by group, *Leihgabe eintragen*, *Zurückgenommen*, *Ausgemustert*.
 - [ ] 5.5 Help sheets, dev seed, browser check on phone and desktop.
 
 ### Phase 6 — Integration (server + club app)

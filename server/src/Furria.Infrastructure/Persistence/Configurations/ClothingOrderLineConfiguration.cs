@@ -38,6 +38,11 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
                     $"(state = '{ClothingOrderLineState.Cancelled}') = (cancelled_at IS NOT NULL)"
                         + $" AND (state <> '{ClothingOrderLineState.Cancelled}' OR NOT holds_unit)"
                 );
+                table.HasCheckConstraint(
+                    "ck_clothing_order_line_handed_out",
+                    $"(state = '{ClothingOrderLineState.HandedOut}') = (handed_out_at IS NOT NULL)"
+                        + $" AND (state <> '{ClothingOrderLineState.HandedOut}' OR NOT holds_unit)"
+                );
             }
         );
         builder.HasKey(line => line.Id);
@@ -66,6 +71,13 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
             .HasConstraintName("fk_clothing_order_line_person_cancelled_by_person_id")
             .OnDelete(DeleteBehavior.SetNull);
 
+        builder
+            .HasOne(line => line.HandedOutBy)
+            .WithMany()
+            .HasForeignKey(line => line.HandedOutByPersonId)
+            .HasConstraintName("fk_clothing_order_line_person_handed_out_by_person_id")
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasIndex(line => line.ClothingOrderId);
         builder
             .HasIndex(line => new { line.ClothingVariantId, line.Id })
@@ -74,6 +86,7 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
             .HasFilter($"state = '{ClothingOrderLineState.Open}'");
         builder.HasIndex(line => line.ClothingVariantId);
         builder.HasIndex(line => line.CancelledByPersonId);
+        builder.HasIndex(line => line.HandedOutByPersonId);
     }
 
     private static string NamesOf<TEnum>()

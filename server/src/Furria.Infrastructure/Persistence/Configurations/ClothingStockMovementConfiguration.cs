@@ -14,12 +14,19 @@ public sealed class ClothingStockMovementConfiguration
         builder.ToTable(
             "clothing_stock_movement",
             table =>
+            {
                 table.HasCheckConstraint(
                     "ck_clothing_stock_movement_quantity",
                     $"(kind IN ('{ClothingStockMovementKind.Receipt}', '{ClothingStockMovementKind.Return}') AND quantity > 0)"
                         + $" OR (kind IN ('{ClothingStockMovementKind.HandOut}', '{ClothingStockMovementKind.WriteOff}') AND quantity < 0)"
                         + $" OR (kind = '{ClothingStockMovementKind.Correction}' AND quantity <> 0)"
-                )
+                );
+                table.HasCheckConstraint(
+                    "ck_clothing_stock_movement_links",
+                    $"(kind = '{ClothingStockMovementKind.HandOut}') = (clothing_order_line_id IS NOT NULL)"
+                        + $" AND (clothing_loan_id IS NULL OR kind = '{ClothingStockMovementKind.Return}')"
+                );
+            }
         );
         builder.HasKey(movement => movement.Id);
 
@@ -45,6 +52,13 @@ public sealed class ClothingStockMovementConfiguration
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
+            .HasOne(movement => movement.Loan)
+            .WithMany()
+            .HasForeignKey(movement => movement.ClothingLoanId)
+            .HasConstraintName("fk_clothing_stock_movement_clothing_loan_clothing_loan_id")
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
             .HasOne(movement => movement.By)
             .WithMany()
             .HasForeignKey(movement => movement.ByPersonId)
@@ -54,7 +68,8 @@ public sealed class ClothingStockMovementConfiguration
         builder
             .HasIndex(movement => new { movement.ClothingVariantId, movement.Kind })
             .IncludeProperties(movement => movement.Quantity);
-        builder.HasIndex(movement => movement.ClothingOrderLineId);
+        builder.HasIndex(movement => movement.ClothingOrderLineId).IsUnique();
+        builder.HasIndex(movement => movement.ClothingLoanId).IsUnique();
         builder.HasIndex(movement => movement.ByPersonId);
     }
 }

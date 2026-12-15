@@ -142,7 +142,16 @@ public sealed class ClothingCatalogueService
             [.. row.Variants.Select(variant => variant.ClothingVariantId)],
             ct
         );
-        return ShopDetailsOf(row, levels);
+        var holdsOpenLoan =
+            personId is not null
+            && await _dbContext.ClothingLoans.AnyAsync(
+                loan =>
+                    loan.PersonId == personId
+                    && loan.EndedOn == null
+                    && loan.Variant!.ClothingArticleId == clothingArticleId,
+                ct
+            );
+        return ShopDetailsOf(row, levels, holdsOpenLoan);
     }
 
     private ClothingCatalogueArticleSummary CatalogueSummaryOf(CatalogueRow row) =>
@@ -172,7 +181,8 @@ public sealed class ClothingCatalogueService
 
     private ClothingShopArticleDetails ShopDetailsOf(
         ShopArticleRow row,
-        IReadOnlyDictionary<int, ClothingStockLevel> levels
+        IReadOnlyDictionary<int, ClothingStockLevel> levels,
+        bool holdsOpenLoan
     ) =>
         new()
         {
@@ -194,6 +204,7 @@ public sealed class ClothingCatalogueService
                 row.BackPhotoRenderedAt
             ),
             ForGroups = row.ForGroups,
+            HoldsOpenLoan = holdsOpenLoan,
             Variants = [.. row.Variants.Select(variant => ShopVariantOf(variant, levels))],
         };
 

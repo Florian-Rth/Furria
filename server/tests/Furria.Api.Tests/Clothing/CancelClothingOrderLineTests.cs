@@ -6,6 +6,7 @@ using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -49,9 +50,21 @@ public sealed class CancelClothingOrderLineTests : IClassFixture<ApiTestFixture>
             ct
         );
 
+        var jonasPhone = await SubscribedDeviceAsync(
+            ctx,
+            SecondMember,
+            "clothing-cancel-jonas",
+            ct
+        );
+
         var response = await CancelAsync(ctx, ctx.Clothing.Lines.IdOf("mira-line"), ct);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Equal(
+            [$"/clothing/orders/{ctx.Clothing.Orders.IdOf("jonas-order")}"],
+            PushesAt(_fixture, jonasPhone).Select(UrlOf)
+        );
         await ctx
             .Expected.ClothingOrderLine(ctx.Clothing.Lines.IdOf("mira-line"))
             .ToBeCancelledBy(ctx.Identity.People.IdOf(Warden), now)
@@ -91,6 +104,93 @@ public sealed class CancelClothingOrderLineTests : IClassFixture<ApiTestFixture>
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Should_ReturnConflictAndKeepTheLine_When_TheCashTakenWouldExceedTheRestOfTheOrder()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildPaidOrderAsync(paidCents: 35_01, ct);
+        var xxlLine = ctx.Clothing.Lines.IdOf("xxl");
+
+        var response = await CancelAsync(ctx, xxlLine, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx
+            .Expected.ClothingOrderLine(xxlLine)
+            .ToBe(ClothingSupply.Waiting, false, ClothingOrderLineState.Open, null)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_CancelTheLine_When_TheCashTakenStillFitsTheRestOfTheOrder()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildPaidOrderAsync(paidCents: 35_00, ct);
+
+        var response = await CancelAsync(ctx, ctx.Clothing.Lines.IdOf("xxl"), ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_WaitForTheOrder_When_ACashTakeHoldsIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingReceipt(HoodieBlackM, 1)
+                            .AddClothingOrder(
+                                "order",
+                                Member,
+                                _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                            )
+                            .AddClothingOrderLine("line", "order", HoodieBlackM)
+                    ),
+            ct
+        );
+        var lineId = ctx.Clothing.Lines.IdOf("line");
+        await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var response = await _fixture.WhileClothingOrderIsLockedAsync(
+            ctx.Clothing.Orders.IdOf("order"),
+            waitingSessions: 1,
+            () => CancelAsync(ctx, lineId, ct),
+            ct
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    private Task<SeededContext> BuildPaidOrderAsync(int paidCents, CancellationToken ct) =>
+        _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingOrder(
+                                "order",
+                                Member,
+                                _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                            )
+                            .AddClothingOrderLine(
+                                "m",
+                                "order",
+                                HoodieBlackM,
+                                supply: ClothingSupply.Waiting
+                            )
+                            .AddClothingOrderLine(
+                                "xxl",
+                                "order",
+                                HoodieBlackXxl,
+                                supply: ClothingSupply.Waiting
+                            )
+                            .AddClothingPayment("cash", "order", paidCents)
+                    ),
+            ct
+        );
 
     private static async Task<HttpResponseMessage> CancelAsync(
         SeededContext ctx,

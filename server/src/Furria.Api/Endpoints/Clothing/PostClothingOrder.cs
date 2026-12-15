@@ -36,6 +36,7 @@ public sealed class PostClothingOrder
             new ClothingOrderCommand
             {
                 PersonId = personId,
+                RequestKey = req.RequestKey,
                 Items =
                 [
                     .. req.Lines.Select(line => new ClothingOrderItem(
@@ -61,6 +62,8 @@ public sealed class PostClothingOrder
 
 public sealed record PostClothingOrderRequest
 {
+    public required Guid RequestKey { get; init; }
+
     public required IReadOnlyList<ClothingOrderLineDataDto> Lines { get; init; }
 }
 
@@ -83,6 +86,7 @@ public sealed class PostClothingOrderValidator : Validator<PostClothingOrderRequ
 
     public PostClothingOrderValidator()
     {
+        RuleFor(request => request.RequestKey).NotEmpty();
         RuleFor(request => request.Lines)
             .Cascade(CascadeMode.Stop)
             .NotNull()

@@ -708,11 +708,9 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnName("updated_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
+                    b.Property<int>("VariantsVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("variants_version");
 
                     b.HasKey("Id")
                         .HasName("pk_clothing_article");
@@ -769,6 +767,81 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("clothing_article_group", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingLoan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ClothingOrderLineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_order_line_id");
+
+                    b.Property<int>("ClothingVariantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_variant_id");
+
+                    b.Property<int?>("EndedByPersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("ended_by_person_id");
+
+                    b.Property<DateOnly?>("EndedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ended_on");
+
+                    b.Property<string>("Ending")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("ending");
+
+                    b.Property<int?>("PersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("person_id");
+
+                    b.Property<int?>("RecordedByPersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("recorded_by_person_id");
+
+                    b.Property<Guid?>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
+                    b.Property<DateOnly>("SinceOn")
+                        .HasColumnType("date")
+                        .HasColumnName("since_on");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clothing_loan");
+
+                    b.HasIndex("ClothingOrderLineId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clothing_loan_clothing_order_line_id");
+
+                    b.HasIndex("ClothingVariantId")
+                        .HasDatabaseName("ix_clothing_loan_clothing_variant_id");
+
+                    b.HasIndex("EndedByPersonId")
+                        .HasDatabaseName("ix_clothing_loan_ended_by_person_id");
+
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_clothing_loan_person_id");
+
+                    b.HasIndex("RecordedByPersonId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clothing_loan_recorded_by_person_id_request_key")
+                        .HasFilter("request_key IS NOT NULL");
+
+                    b.ToTable("clothing_loan", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clothing_loan_ended", "(ended_on IS NULL) = (ending IS NULL) AND (ended_on IS NULL OR ended_on >= since_on) AND (ended_on IS NOT NULL OR ended_by_person_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_clothing_loan_ending", "ending IS NULL OR ending IN ('Returned', 'Retired')");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Clothing.ClothingOrder", b =>
                 {
                     b.Property<int>("Id")
@@ -790,14 +863,20 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("placed_by_person_id");
 
+                    b.Property<Guid?>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
                     b.HasKey("Id")
                         .HasName("pk_clothing_order");
 
-                    b.HasIndex("PlacedByPersonId")
-                        .HasDatabaseName("ix_clothing_order_placed_by_person_id");
-
                     b.HasIndex("PersonId", "PlacedAt")
                         .HasDatabaseName("ix_clothing_order_person_id_placed_at");
+
+                    b.HasIndex("PlacedByPersonId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clothing_order_placed_by_person_id_request_key")
+                        .HasFilter("request_key IS NOT NULL");
 
                     b.ToTable("clothing_order", (string)null);
                 });
@@ -826,6 +905,14 @@ namespace Furria.Infrastructure.Migrations
                     b.Property<int>("ClothingVariantId")
                         .HasColumnType("integer")
                         .HasColumnName("clothing_variant_id");
+
+                    b.Property<DateTimeOffset?>("HandedOutAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("handed_out_at");
+
+                    b.Property<int?>("HandedOutByPersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("handed_out_by_person_id");
 
                     b.Property<bool>("HoldsUnit")
                         .HasColumnType("boolean")
@@ -863,6 +950,9 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("ClothingVariantId")
                         .HasDatabaseName("ix_clothing_order_line_clothing_variant_id");
 
+                    b.HasIndex("HandedOutByPersonId")
+                        .HasDatabaseName("ix_clothing_order_line_handed_out_by_person_id");
+
                     b.HasIndex("ClothingVariantId", "Id")
                         .HasDatabaseName("ix_clothing_order_line_clothing_variant_id_open")
                         .HasFilter("state = 'Open'");
@@ -873,6 +963,8 @@ namespace Furria.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_clothing_order_line_cancelled", "(state = 'Cancelled') = (cancelled_at IS NOT NULL) AND (state <> 'Cancelled' OR NOT holds_unit)");
 
+                            t.HasCheckConstraint("ck_clothing_order_line_handed_out", "(state = 'HandedOut') = (handed_out_at IS NOT NULL) AND (state <> 'HandedOut' OR NOT holds_unit)");
+
                             t.HasCheckConstraint("ck_clothing_order_line_state", "state IN ('Open', 'HandedOut', 'Cancelled')");
 
                             t.HasCheckConstraint("ck_clothing_order_line_supply", "supply IN ('Stock', 'Waiting')");
@@ -880,6 +972,64 @@ namespace Furria.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_clothing_order_line_unit_price", "unit_price_cents >= 0");
 
                             t.HasCheckConstraint("ck_clothing_order_line_waiting_holds_nothing", "supply <> 'Waiting' OR NOT holds_unit");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingPayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AmountCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<DateTimeOffset>("BookedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("booked_at");
+
+                    b.Property<int?>("BookedByPersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("booked_by_person_id");
+
+                    b.Property<int>("ClothingOrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_order_id");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_key");
+
+                    b.Property<DateTimeOffset?>("UndoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("undone_at");
+
+                    b.Property<int?>("UndoneByPersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("undone_by_person_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clothing_payment");
+
+                    b.HasIndex("BookedByPersonId")
+                        .HasDatabaseName("ix_clothing_payment_booked_by_person_id");
+
+                    b.HasIndex("UndoneByPersonId")
+                        .HasDatabaseName("ix_clothing_payment_undone_by_person_id");
+
+                    b.HasIndex("ClothingOrderId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clothing_payment_clothing_order_id_request_key");
+
+                    b.ToTable("clothing_payment", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clothing_payment_amount", "amount_cents > 0 AND amount_cents <= 5500000");
+
+                            t.HasCheckConstraint("ck_clothing_payment_undone", "(undone_at IS NULL AND undone_by_person_id IS NULL) OR (undone_at IS NOT NULL AND undone_at >= booked_at)");
                         });
                 });
 
@@ -899,6 +1049,10 @@ namespace Furria.Infrastructure.Migrations
                     b.Property<int?>("ByPersonId")
                         .HasColumnType("integer")
                         .HasColumnName("by_person_id");
+
+                    b.Property<int?>("ClothingLoanId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_loan_id");
 
                     b.Property<int?>("ClothingOrderLineId")
                         .HasColumnType("integer")
@@ -924,7 +1078,12 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("ByPersonId")
                         .HasDatabaseName("ix_clothing_stock_movement_by_person_id");
 
+                    b.HasIndex("ClothingLoanId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clothing_stock_movement_clothing_loan_id");
+
                     b.HasIndex("ClothingOrderLineId")
+                        .IsUnique()
                         .HasDatabaseName("ix_clothing_stock_movement_clothing_order_line_id");
 
                     b.HasIndex("ClothingVariantId", "Kind")
@@ -934,6 +1093,8 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("clothing_stock_movement", null, t =>
                         {
+                            t.HasCheckConstraint("ck_clothing_stock_movement_links", "(kind = 'HandOut') = (clothing_order_line_id IS NOT NULL) AND (clothing_loan_id IS NULL OR kind = 'Return')");
+
                             t.HasCheckConstraint("ck_clothing_stock_movement_quantity", "(kind IN ('Receipt', 'Return') AND quantity > 0) OR (kind IN ('HandOut', 'WriteOff') AND quantity < 0) OR (kind = 'Correction' AND quantity <> 0)");
                         });
                 });
@@ -7812,6 +7973,50 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Group");
                 });
 
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingLoan", b =>
+                {
+                    b.HasOne("Furria.Core.Clothing.ClothingOrderLine", "OrderLine")
+                        .WithMany()
+                        .HasForeignKey("ClothingOrderLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_clothing_loan_clothing_order_line_clothing_order_line_id");
+
+                    b.HasOne("Furria.Core.Clothing.ClothingVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("ClothingVariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_loan_clothing_variant_clothing_variant_id");
+
+                    b.HasOne("Furria.Core.Identity.Person", "EndedBy")
+                        .WithMany()
+                        .HasForeignKey("EndedByPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_clothing_loan_person_ended_by_person_id");
+
+                    b.HasOne("Furria.Core.Identity.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_clothing_loan_person_person_id");
+
+                    b.HasOne("Furria.Core.Identity.Person", "RecordedBy")
+                        .WithMany()
+                        .HasForeignKey("RecordedByPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_clothing_loan_person_recorded_by_person_id");
+
+                    b.Navigation("EndedBy");
+
+                    b.Navigation("OrderLine");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("RecordedBy");
+
+                    b.Navigation("Variant");
+                });
+
             modelBuilder.Entity("Furria.Core.Clothing.ClothingOrder", b =>
                 {
                     b.HasOne("Furria.Core.Identity.Person", "Person")
@@ -7853,11 +8058,47 @@ namespace Furria.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_clothing_order_line_clothing_variant_clothing_variant_id");
 
+                    b.HasOne("Furria.Core.Identity.Person", "HandedOutBy")
+                        .WithMany()
+                        .HasForeignKey("HandedOutByPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_clothing_order_line_person_handed_out_by_person_id");
+
                     b.Navigation("CancelledBy");
+
+                    b.Navigation("HandedOutBy");
 
                     b.Navigation("Order");
 
                     b.Navigation("Variant");
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingPayment", b =>
+                {
+                    b.HasOne("Furria.Core.Identity.Person", "BookedBy")
+                        .WithMany()
+                        .HasForeignKey("BookedByPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_clothing_payment_person_booked_by_person_id");
+
+                    b.HasOne("Furria.Core.Clothing.ClothingOrder", "Order")
+                        .WithMany("Payments")
+                        .HasForeignKey("ClothingOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_payment_clothing_order_clothing_order_id");
+
+                    b.HasOne("Furria.Core.Identity.Person", "UndoneBy")
+                        .WithMany()
+                        .HasForeignKey("UndoneByPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_clothing_payment_person_undone_by_person_id");
+
+                    b.Navigation("BookedBy");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("UndoneBy");
                 });
 
             modelBuilder.Entity("Furria.Core.Clothing.ClothingStockMovement", b =>
@@ -7867,6 +8108,12 @@ namespace Furria.Infrastructure.Migrations
                         .HasForeignKey("ByPersonId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_clothing_stock_movement_person_by_person_id");
+
+                    b.HasOne("Furria.Core.Clothing.ClothingLoan", "Loan")
+                        .WithMany()
+                        .HasForeignKey("ClothingLoanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_clothing_stock_movement_clothing_loan_clothing_loan_id");
 
                     b.HasOne("Furria.Core.Clothing.ClothingOrderLine", "OrderLine")
                         .WithMany()
@@ -7882,6 +8129,8 @@ namespace Furria.Infrastructure.Migrations
                         .HasConstraintName("fk_clothing_stock_movement_clothing_variant_clothing_variant_id");
 
                     b.Navigation("By");
+
+                    b.Navigation("Loan");
 
                     b.Navigation("OrderLine");
 
@@ -9808,6 +10057,8 @@ namespace Furria.Infrastructure.Migrations
             modelBuilder.Entity("Furria.Core.Clothing.ClothingOrder", b =>
                 {
                     b.Navigation("Lines");
+
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("Furria.Core.Club.Announcement", b =>

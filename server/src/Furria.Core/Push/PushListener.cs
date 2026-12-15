@@ -15,4 +15,8 @@ public sealed record PushListener
     public required bool PerformsInActs { get; init; }
 
     public required bool RunsLiveDirection { get; init; }
+
+    public required bool ShopsClothing { get; init; }
+
+    public required bool ManagesClothing { get; init; }
 }

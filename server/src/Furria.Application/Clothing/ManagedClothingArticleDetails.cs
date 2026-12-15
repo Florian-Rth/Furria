@@ -31,5 +31,5 @@ public sealed record ManagedClothingArticleDetails
 
     public required DateTimeOffset? ArchivedAt { get; init; }
 
-    public required uint Version { get; init; }
+    public required int VariantsVersion { get; init; }
 }

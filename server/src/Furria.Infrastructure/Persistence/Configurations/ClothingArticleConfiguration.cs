@@ -89,8 +89,6 @@ public sealed class ClothingArticleConfiguration : IEntityTypeConfiguration<Clot
 
         builder.HasIndex(article => article.SortOrder);
 
-        builder.Property(article => article.Version).IsRowVersion();
-
         builder.Property(article => article.CreatedAt).HasDefaultValueSql("now()");
         builder.Property(article => article.UpdatedAt).HasDefaultValueSql("now()");
     }

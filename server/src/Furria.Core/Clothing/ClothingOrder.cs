@@ -14,9 +14,13 @@ public sealed class ClothingOrder
 
     public int? PlacedByPersonId { get; set; }
 
+    public Guid? RequestKey { get; set; }
+
     public Person? Person { get; set; }
 
     public Person? PlacedBy { get; set; }
 
     public ICollection<ClothingOrderLine> Lines { get; set; } = [];
+
+    public ICollection<ClothingPayment> Payments { get; set; } = [];
 }

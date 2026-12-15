@@ -4,6 +4,8 @@ public sealed record ClothingOrderCommand
 {
     public required int PersonId { get; init; }
 
+    public required Guid RequestKey { get; init; }
+
     public required IReadOnlyList<ClothingOrderItem> Items { get; init; }
 }
 

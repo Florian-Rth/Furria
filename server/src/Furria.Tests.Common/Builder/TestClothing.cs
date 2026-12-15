@@ -10,11 +10,17 @@ public sealed class TestClothing
 
     public AliasRegistry<int> Lines { get; }
 
+    public AliasRegistry<int> Payments { get; }
+
+    public AliasRegistry<int> Loans { get; }
+
     internal TestClothing(SeededClothing seeded)
     {
         Articles = new AliasRegistry<int>("ClothingArticle", seeded.ArticleIds);
         Variants = new AliasRegistry<int>("ClothingVariant", seeded.VariantIds);
         Orders = new AliasRegistry<int>("ClothingOrder", seeded.OrderIds);
         Lines = new AliasRegistry<int>("ClothingOrderLine", seeded.LineIds);
+        Payments = new AliasRegistry<int>("ClothingPayment", seeded.PaymentIds);
+        Loans = new AliasRegistry<int>("ClothingLoan", seeded.LoanIds);
     }
 }

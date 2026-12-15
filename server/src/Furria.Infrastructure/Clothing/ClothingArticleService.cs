@@ -127,11 +127,14 @@ public sealed class ClothingArticleService
                             )
                             || _dbContext.ClothingStockMovements.Any(movement =>
                                 movement.ClothingVariantId == variant.Id
+                            )
+                            || _dbContext.ClothingLoans.Any(loan =>
+                                loan.ClothingVariantId == variant.Id
                             ),
                     })
                     .ToList(),
                 article.ArchivedAt,
-                article.Version
+                article.VariantsVersion
             ))
             .SingleOrDefaultAsync(ct);
         if (row is null)
@@ -182,7 +185,7 @@ public sealed class ClothingArticleService
             return groups;
 
         await _stockLedger.LockVariantsOfArticleAsync(article.Id, ct);
-        if (command.Settings.Kind != article.Kind && await HasLinesAsync(article.Id, ct))
+        if (command.Settings.Kind != article.Kind && await HasLinesOrLoansAsync(article.Id, ct))
             return Result.Conflict(ClothingMessages.KindLocked);
 
         if (
@@ -227,7 +230,7 @@ public sealed class ClothingArticleService
         if (!editable.IsSuccess)
             return editable;
 
-        if (article!.Version != command.Version)
+        if (article!.VariantsVersion != command.VariantsVersion)
             return Result.Conflict(ClothingMessages.StaleVariants);
 
         if (
@@ -267,7 +270,7 @@ public sealed class ClothingArticleService
             command.Variants.Count
         );
 
-        _dbContext.Entry(article).Property(row => row.UpdatedAt).IsModified = true;
+        article.VariantsVersion++;
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success();
@@ -309,9 +312,13 @@ public sealed class ClothingArticleService
         variant.SortOrder = sortOrder;
     }
 
-    private Task<bool> HasLinesAsync(int clothingArticleId, CancellationToken ct) =>
-        _dbContext.ClothingOrderLines.AnyAsync(
+    private async Task<bool> HasLinesOrLoansAsync(int clothingArticleId, CancellationToken ct) =>
+        await _dbContext.ClothingOrderLines.AnyAsync(
             line => line.Variant!.ClothingArticleId == clothingArticleId,
+            ct
+        )
+        || await _dbContext.ClothingLoans.AnyAsync(
+            loan => loan.Variant!.ClothingArticleId == clothingArticleId,
             ct
         );
 
@@ -345,6 +352,9 @@ public sealed class ClothingArticleService
                         || _dbContext.ClothingStockMovements.Any(movement =>
                             movement.ClothingVariantId == variant.Id
                         )
+                        || _dbContext.ClothingLoans.Any(loan =>
+                            loan.ClothingVariantId == variant.Id
+                        )
                     )
                 )
                 .Select(variant => variant.Id)
@@ -357,7 +367,7 @@ public sealed class ClothingArticleService
     ) =>
         _dbContext
             .ClothingArticles.FromSql(
-                $"SELECT *, xmin FROM clothing_article WHERE id = {clothingArticleId} FOR UPDATE"
+                $"SELECT * FROM clothing_article WHERE id = {clothingArticleId} FOR UPDATE"
             )
             .Include(article => article.Groups)
             .SingleOrDefaultAsync(ct);
@@ -431,7 +441,7 @@ public sealed class ClothingArticleService
             BackPhoto = EditingOf(row, ClothingPhotoSide.Back, row.BackPhoto, stalledIds),
             Variants = row.Variants,
             ArchivedAt = row.ArchivedAt,
-            Version = row.Version,
+            VariantsVersion = row.VariantsVersion,
         };
 
     private PictureEditingDetails? EditingOf(
@@ -575,6 +585,6 @@ public sealed class ClothingArticleService
         MediaPictureRow? BackPhoto,
         List<ManagedClothingVariantDetails> Variants,
         DateTimeOffset? ArchivedAt,
-        uint Version
+        int VariantsVersion
     );
 }

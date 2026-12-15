@@ -64,6 +64,34 @@ public static class RowLockProbe
             ct
         );
 
+    public static Task<T> WhileClothingVariantsAreLockedAsync<T>(
+        this ApiTestFixture fixture,
+        int[] clothingVariantIds,
+        int waitingSessions,
+        Func<Task<T>> act,
+        CancellationToken ct
+    ) =>
+        fixture.WhileRowIsLockedAsync(
+            $"SELECT id AS \"Value\" FROM clothing_variant WHERE id = ANY({clothingVariantIds}) ORDER BY id FOR UPDATE",
+            waitingSessions,
+            act,
+            ct
+        );
+
+    public static Task<T> WhileClothingOrderIsLockedAsync<T>(
+        this ApiTestFixture fixture,
+        int clothingOrderId,
+        int waitingSessions,
+        Func<Task<T>> act,
+        CancellationToken ct
+    ) =>
+        fixture.WhileRowIsLockedAsync(
+            $"SELECT id AS \"Value\" FROM clothing_order WHERE id = {clothingOrderId} FOR UPDATE",
+            waitingSessions,
+            act,
+            ct
+        );
+
     private static async Task<T> WhileRowIsLockedAsync<T>(
         this ApiTestFixture fixture,
         FormattableString lockQuery,

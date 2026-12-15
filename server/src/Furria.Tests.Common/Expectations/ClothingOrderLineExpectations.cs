@@ -52,4 +52,23 @@ public sealed class ClothingOrderLineExpectations
                 );
             }
         );
+
+    public Expected ToBeHandedOutBy(int? personId, DateTimeOffset handedOutAt) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var line = await dbContext
+                    .ClothingOrderLines.AsNoTracking()
+                    .SingleAsync(row => row.Id == _clothingOrderLineId, ct);
+                Assert.Equal(
+                    (
+                        ClothingOrderLineState.HandedOut,
+                        false,
+                        personId,
+                        (DateTimeOffset?)handedOutAt
+                    ),
+                    (line.State, line.HoldsUnit, line.HandedOutByPersonId, line.HandedOutAt)
+                );
+            }
+        );
 }

@@ -53,6 +53,7 @@ public sealed class GetClothingArticleById
             FrontPhoto = PictureDto.From(article.FrontPhoto),
             BackPhoto = PictureDto.From(article.BackPhoto),
             ForGroups = [.. article.ForGroups.Select(ClothingGroupDto.From)],
+            HoldsOpenLoan = article.HoldsOpenLoan,
             Variants =
             [
                 .. article.Variants.Select(variant => new ClothingShopVariantDto
@@ -104,6 +105,8 @@ public sealed record GetClothingArticleByIdResponse
     public required PictureDto? BackPhoto { get; init; }
 
     public required IReadOnlyList<ClothingGroupDto> ForGroups { get; init; }
+
+    public required bool HoldsOpenLoan { get; init; }
 
     public required IReadOnlyList<ClothingShopVariantDto> Variants { get; init; }
 }

@@ -127,6 +127,34 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(30, false)]
+    public async Task Should_SayTheMemberHoldsOne_When_SheHasAnOpenLoanOfTheArticle(
+        int? endedAfterDays,
+        bool holdsOpenLoan
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var since = new DateOnly(2025, 11, 11);
+        var ctx = await BuildAsync(
+            clothing =>
+                GuardUniform(clothing)
+                    .AddClothingLoan(
+                        "loan",
+                        Member,
+                        Uniform38,
+                        since,
+                        endedAfterDays is { } days ? since.AddDays(days) : null
+                    ),
+            ct
+        );
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Uniform), ct);
+
+        Assert.Equal(holdsOpenLoan, result.HoldsOpenLoan);
+    }
+
     private static async Task<(HttpResponseMessage, GetClothingArticleByIdResponse)> ReadAsync(
         SeededContext ctx,
         int articleId,

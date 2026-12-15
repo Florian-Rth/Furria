@@ -51,6 +51,41 @@ public sealed class CancelMyClothingOrderLineTests : IClassFixture<ApiTestFixtur
     }
 
     [Fact]
+    public async Task Should_ReturnConflictAndKeepTheLine_When_TheWardenAlreadyTookCashForIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingOrder(
+                                "order",
+                                Member,
+                                _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                            )
+                            .AddClothingOrderLine(
+                                "line",
+                                "order",
+                                HoodieBlackM,
+                                supply: ClothingSupply.Waiting
+                            )
+                            .AddClothingPayment("cash", "order", 35_00)
+                    ),
+            ct
+        );
+        var lineId = ctx.Clothing.Lines.IdOf("line");
+
+        var response = await CancelAsync(ctx, Member, lineId, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx
+            .Expected.ClothingOrderLine(lineId)
+            .ToBe(ClothingSupply.Waiting, false, ClothingOrderLineState.Open, null)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
     public async Task Should_ReturnNotFound_When_TheLineBelongsToSomeoneElse()
     {
         var ct = TestContext.Current.CancellationToken;

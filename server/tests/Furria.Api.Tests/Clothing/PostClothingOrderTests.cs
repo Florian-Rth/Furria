@@ -6,6 +6,7 @@ using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -68,10 +69,10 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
             () =>
                 Task.WhenAll(
                     mira.POSTAsync<PostClothingOrder, PostClothingOrderRequest>(
-                        new() { Lines = [Line(blackM, 1)] }
+                        new() { RequestKey = Guid.NewGuid(), Lines = [Line(blackM, 1)] }
                     ),
                     jonas.POSTAsync<PostClothingOrder, PostClothingOrderRequest>(
-                        new() { Lines = [Line(blackM, 1)] }
+                        new() { RequestKey = Guid.NewGuid(), Lines = [Line(blackM, 1)] }
                     )
                 ),
             ct
@@ -194,12 +195,118 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Should_PlaceTheOrderOnce_When_TheSameRequestArrivesTwice()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing => HoodieInBlackAndRed(clothing).AddClothingReceipt(HoodieBlackM, 2),
+            ct
+        );
+        var blackM = ctx.Clothing.Variants.IdOf(HoodieBlackM);
+        var requestKey = Guid.NewGuid();
+
+        var (_, first) = await OrderAsync(ctx, Member, requestKey, ct, Line(blackM, 1));
+        var (response, repeated) = await OrderAsync(ctx, Member, requestKey, ct, Line(blackM, 1));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(first.ClothingOrderId, repeated.ClothingOrderId);
+        await ctx
+            .Expected.ClothingVariant(blackM)
+            .ToStandAt(onHand: 2, reserved: 1)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_TellOnlyTheWarden_When_AnOrderIsServedFromTheShelf()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing => HoodieInBlackAndRed(clothing).AddClothingReceipt(HoodieBlackM, 2),
+            ct
+        );
+        var membersPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-placed-mira", ct);
+        var wardensPhone = await SubscribedDeviceAsync(ctx, Warden, "clothing-placed-greta", ct);
+
+        var (_, placed) = await OrderAsync(
+            ctx,
+            Member,
+            ct,
+            Line(ctx.Clothing.Variants.IdOf(HoodieBlackM), 2)
+        );
+
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, membersPhone));
+        var desk = Assert.Single(PushesAt(_fixture, wardensPhone));
+        Assert.Equal($"/manage/clothing/orders/{placed.ClothingOrderId}", UrlOf(desk));
+    }
+
+    [Fact]
+    public async Task Should_NotTellTheMember_When_TheOrderWaitsForStock()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(clothing => HoodieInBlackAndRed(clothing), ct);
+        var membersPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-waiting-mira", ct);
+
+        await OrderAsync(ctx, Member, ct, Line(ctx.Clothing.Variants.IdOf(HoodieBlackM), 1));
+
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, membersPhone));
+    }
+
+    [Fact]
+    public async Task Should_PlaceOneOrder_When_TheSameRequestArrivesTwiceAtOnceWithOtherPieces()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing =>
+                HoodieInBlackAndRed(clothing)
+                    .AddClothingReceipt(HoodieBlackM, 1)
+                    .AddClothingReceipt(HoodieRedM, 1),
+            ct
+        );
+        var blackM = ctx.Clothing.Variants.IdOf(HoodieBlackM);
+        var redM = ctx.Clothing.Variants.IdOf(HoodieRedM);
+        var mira = await ctx.Identity.ClientForAsync(Member, ct);
+        var requestKey = Guid.NewGuid();
+
+        var placed = await _fixture.WhileClothingVariantsAreLockedAsync(
+            [blackM, redM],
+            waitingSessions: 2,
+            () =>
+                Task.WhenAll(
+                    mira.POSTAsync<
+                        PostClothingOrder,
+                        PostClothingOrderRequest,
+                        PostClothingOrderResponse
+                    >(new() { RequestKey = requestKey, Lines = [Line(blackM, 1)] }),
+                    mira.POSTAsync<
+                        PostClothingOrder,
+                        PostClothingOrderRequest,
+                        PostClothingOrderResponse
+                    >(new() { RequestKey = requestKey, Lines = [Line(redM, 1)] })
+                ),
+            ct
+        );
+
+        Assert.All(placed, result => Assert.Equal(HttpStatusCode.OK, result.Response.StatusCode));
+        Assert.Single(placed.Select(result => result.Result.ClothingOrderId).Distinct());
+    }
+
     private static ClothingOrderLineDataDto Line(int variantId, int quantity) =>
         new() { ClothingVariantId = variantId, Quantity = quantity };
+
+    private static Task<(HttpResponseMessage, PostClothingOrderResponse)> OrderAsync(
+        SeededContext ctx,
+        string personAlias,
+        CancellationToken ct,
+        params ClothingOrderLineDataDto[] lines
+    ) => OrderAsync(ctx, personAlias, Guid.NewGuid(), ct, lines);
 
     private static async Task<(HttpResponseMessage, PostClothingOrderResponse)> OrderAsync(
         SeededContext ctx,
         string personAlias,
+        Guid requestKey,
         CancellationToken ct,
         params ClothingOrderLineDataDto[] lines
     )
@@ -209,7 +316,7 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
             PostClothingOrder,
             PostClothingOrderRequest,
             PostClothingOrderResponse
-        >(new() { Lines = lines });
+        >(new() { RequestKey = requestKey, Lines = lines });
         return (response, result);
     }
 

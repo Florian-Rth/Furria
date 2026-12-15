@@ -7,6 +7,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
 using static Furria.Api.Tests.Clothing.ClothingStockSteps;
+using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -57,6 +58,93 @@ public sealed class PostClothingReceiptTests : IClassFixture<ApiTestFixture>
             .Expected.ClothingVariant(blackM)
             .ToStandAt(onHand: 5, reserved: 2)
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_TheArticleIsArchived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        clothing
+                            .AddClothingArticle(
+                                Hoodie,
+                                "Alter Hoodie",
+                                archivedAt: _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                            )
+                            .AddClothingVariant(HoodieBlackM, Hoodie, "Schwarz", "M")
+                    ),
+            ct
+        );
+        var blackM = ctx.Clothing.Variants.IdOf(HoodieBlackM);
+
+        var response = await ReceiveAsync(ctx, blackM, 1, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx
+            .Expected.ClothingVariant(blackM)
+            .ToStandAt(onHand: 0, reserved: 0)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_TellOnlyTheServedMember_When_AReceiptServesTheOldestWaitingLine()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => TwoWaitingForBlackM(builder, _fixture.TimeProvider.GetUtcNow()),
+            ct
+        );
+        var servedPhone = await SubscribedDeviceAsync(
+            ctx,
+            SecondMember,
+            "clothing-receipt-jonas",
+            ct
+        );
+        var waitingPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-receipt-mira", ct);
+
+        await ReceiveAsync(ctx, ctx.Clothing.Variants.IdOf(HoodieBlackM), 1, ct);
+
+        await _fixture.PushesDrainedAsync(ct);
+        var push = Assert.Single(PushesAt(_fixture, servedPhone));
+        Assert.Equal($"/clothing/orders/{ctx.Clothing.Orders.IdOf(OlderOrder)}", UrlOf(push));
+        Assert.Empty(PushesAt(_fixture, waitingPhone));
+    }
+
+    [Fact]
+    public async Task Should_NameOnlyTheNewlyReadyPiece_When_AReceiptServesTheRestOfAPartlyReadyOrder()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        GuardUniform(HoodieInBlackAndRed(clothing))
+                            .AddClothingReceipt(Uniform38, 1)
+                            .AddClothingOrder(
+                                "order",
+                                Member,
+                                _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                            )
+                            .AddClothingOrderLine("uniform-line", "order", Uniform38)
+                            .AddClothingOrderLine(
+                                "hoodie-line",
+                                "order",
+                                HoodieBlackM,
+                                supply: ClothingSupply.Waiting
+                            )
+                    ),
+            ct
+        );
+        var membersPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-rest-mira", ct);
+
+        await ReceiveAsync(ctx, ctx.Clothing.Variants.IdOf(HoodieBlackM), 1, ct);
+
+        await _fixture.PushesDrainedAsync(ct);
+        var push = Assert.Single(PushesAt(_fixture, membersPhone));
+        Assert.Equal("Vereinshoodie", push.GetProperty("body").GetString());
     }
 
     private static async Task<HttpResponseMessage> ReceiveAsync(

@@ -41,6 +41,8 @@ export const PushTopicSchema = z.enum([
   'intakes',
   'appearances',
   'liveEvenings',
+  'clothingOrders',
+  'clothingDesk',
 ]);
 export type PushTopic = z.infer<typeof PushTopicSchema>;
 

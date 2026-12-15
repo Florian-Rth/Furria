@@ -26,6 +26,9 @@ public sealed class ClothingOrderConfiguration : IEntityTypeConfiguration<Clothi
             .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasIndex(order => new { order.PersonId, order.PlacedAt });
-        builder.HasIndex(order => order.PlacedByPersonId);
+        builder
+            .HasIndex(order => new { order.PlacedByPersonId, order.RequestKey })
+            .IsUnique()
+            .HasFilter("request_key IS NOT NULL");
     }
 }

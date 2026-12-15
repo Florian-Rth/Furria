@@ -95,6 +95,12 @@ public sealed class PushTopicService
                 FurriaPermissions.EventsLiveDirection,
                 ct
             ),
+            ShopsClothing = await _authorizer.IsAffiliatedAsync(accountId, ct),
+            ManagesClothing = await _authorizer.IsGrantedAsync(
+                accountId,
+                FurriaPermissions.ClothingManage,
+                ct
+            ),
         };
 
     private async Task<bool> RunsIntakesAsync(int accountId, CancellationToken ct) =>

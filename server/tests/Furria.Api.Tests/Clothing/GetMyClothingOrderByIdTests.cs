@@ -27,7 +27,7 @@ public sealed class GetMyClothingOrderByIdTests : IClassFixture<ApiTestFixture>
         var (response, result) = await ReadAsync(ctx, Member, ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(ClothingOrderStatus.Ready, result.Order.Status);
+        Assert.Equal(ClothingOrderStatus.PartlyReady, result.Order.Status);
         Assert.Equal(
             [
                 ("M", 35_00, ClothingSupply.Stock, true, false),

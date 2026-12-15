@@ -7,13 +7,25 @@ namespace Furria.Infrastructure.Clothing;
 public sealed class ClothingStockLedger
 {
     private readonly AppDbContext _dbContext;
+    private readonly ClothingPushes _pushes;
     private readonly TimeProvider _timeProvider;
 
-    public ClothingStockLedger(AppDbContext dbContext, TimeProvider timeProvider)
+    public ClothingStockLedger(
+        AppDbContext dbContext,
+        ClothingPushes pushes,
+        TimeProvider timeProvider
+    )
     {
         _dbContext = dbContext;
+        _pushes = pushes;
         _timeProvider = timeProvider;
     }
+
+    public Task LockOrderAsync(int clothingOrderId, CancellationToken ct) =>
+        _dbContext.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM clothing_order WHERE id = {clothingOrderId} FOR UPDATE",
+            ct
+        );
 
     public async Task LockVariantsAsync(IEnumerable<int> clothingVariantIds, CancellationToken ct)
     {
@@ -100,6 +112,42 @@ public sealed class ClothingStockLedger
         await AllocateAsync(clothingVariantId, ct);
     }
 
+    public void BookHandOut(ClothingOrderLine line, int? byPersonId, DateTimeOffset now)
+    {
+        line.State = ClothingOrderLineState.HandedOut;
+        line.HoldsUnit = false;
+        line.HandedOutAt = now;
+        line.HandedOutByPersonId = byPersonId;
+        _dbContext.ClothingStockMovements.Add(
+            new ClothingStockMovement
+            {
+                ClothingVariantId = line.ClothingVariantId,
+                Kind = ClothingStockMovementKind.HandOut,
+                Quantity = -1,
+                OrderLine = line,
+                ByPersonId = byPersonId,
+                At = now,
+            }
+        );
+    }
+
+    public async Task BookReturnAsync(ClothingLoan loan, int? byPersonId, CancellationToken ct)
+    {
+        _dbContext.ClothingStockMovements.Add(
+            new ClothingStockMovement
+            {
+                ClothingVariantId = loan.ClothingVariantId,
+                Kind = ClothingStockMovementKind.Return,
+                Quantity = 1,
+                Loan = loan,
+                ByPersonId = byPersonId,
+                At = _timeProvider.GetUtcNow(),
+            }
+        );
+        await _dbContext.SaveChangesAsync(ct);
+        await AllocateAsync(loan.ClothingVariantId, ct);
+    }
+
     public async Task AllocateAsync(int clothingVariantId, CancellationToken ct)
     {
         await LockVariantsAsync([clothingVariantId], ct);
@@ -124,6 +172,7 @@ public sealed class ClothingStockLedger
         foreach (var line in served)
             Reserve(line, now);
         await _dbContext.SaveChangesAsync(ct);
+        await _pushes.StageReadyAsync(served.Select(line => line.Id), ct);
     }
 
     public static void Reserve(ClothingOrderLine line, DateTimeOffset now)

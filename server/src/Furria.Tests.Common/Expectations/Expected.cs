@@ -160,6 +160,8 @@ public sealed class Expected
     public ClothingOrderLineExpectations ClothingOrderLine(int clothingOrderLineId) =>
         new(this, clothingOrderLineId);
 
+    public ClothingLoanExpectations ClothingLoan(int clothingLoanId) => new(this, clothingLoanId);
+
     public BeerPotExpectations BeerPot(int beerPotId) => new(this, beerPotId);
 
     public BeerPotSetExpectations BeerPots() => new(this);

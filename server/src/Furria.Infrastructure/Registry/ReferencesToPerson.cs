@@ -68,6 +68,11 @@ public static class ReferencesToPerson
             OnAbsorption.BlocksIt,
             OnErasure.KeptNamingNobody
         ),
+        Reference<ClothingLoan>(
+            nameof(ClothingLoan.PersonId),
+            OnAbsorption.BlocksIt,
+            OnErasure.KeptNamingNobody
+        ),
         Reference<NewsPost>(
             nameof(NewsPost.AuthorPersonId),
             OnAbsorption.BlocksIt,
@@ -141,6 +146,11 @@ public static class ReferencesToPerson
         HerAct<ClothingOrder>(nameof(ClothingOrder.PlacedByPersonId)),
         HerAct<ClothingOrderLine>(nameof(ClothingOrderLine.CancelledByPersonId)),
         HerAct<ClothingStockMovement>(nameof(ClothingStockMovement.ByPersonId)),
+        HerAct<ClothingOrderLine>(nameof(ClothingOrderLine.HandedOutByPersonId)),
+        HerAct<ClothingPayment>(nameof(ClothingPayment.BookedByPersonId)),
+        HerAct<ClothingPayment>(nameof(ClothingPayment.UndoneByPersonId)),
+        HerAct<ClothingLoan>(nameof(ClothingLoan.RecordedByPersonId)),
+        HerAct<ClothingLoan>(nameof(ClothingLoan.EndedByPersonId)),
     ];
 
     [Pure]

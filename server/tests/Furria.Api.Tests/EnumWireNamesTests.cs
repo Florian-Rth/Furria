@@ -120,7 +120,8 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(ClothingPhotoSide)] = "front back",
         [typeof(ClothingSupply)] = "stock waiting",
         [typeof(ClothingOrderLineState)] = "open handedOut cancelled",
-        [typeof(ClothingOrderStatus)] = "ordered ready partlyPickedUp pickedUp cancelled",
+        [typeof(ClothingOrderStatus)] =
+            "ordered ready partlyPickedUp pickedUp cancelled partlyReady",
         [typeof(ClothingAvailability)] = "inStock notInStock",
         [typeof(ClothingOrderFilter)] = "open waiting ready handedOut cancelled",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
@@ -136,7 +137,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
             + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
-            + "actKind liveEvening liveMonitor clothingCatalogue clothingStock clothingOrder",
+            + "actKind liveEvening liveMonitor clothingCatalogue clothingStock clothingOrder clothingLoan",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =
@@ -144,7 +145,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(GroupStatementState)] = "answered open new changed",
         [typeof(PushTopic)] =
             "invitations changes reminders announcements beerTab beerStock intakes appearances "
-            + "liveEvenings",
+            + "liveEvenings clothingOrders clothingDesk",
         [typeof(WhatsAppConnectionState)] =
             "off unreachable stopped starting scanQrCode working failed",
     };

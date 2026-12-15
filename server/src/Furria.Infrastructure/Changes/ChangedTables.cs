@@ -87,6 +87,8 @@ public static class ChangedTables
         [typeof(ClothingStockMovement)] = [DomainChange.ClothingStock],
         [typeof(ClothingOrder)] = [DomainChange.ClothingOrder],
         [typeof(ClothingOrderLine)] = [DomainChange.ClothingOrder, DomainChange.ClothingStock],
+        [typeof(ClothingPayment)] = [DomainChange.ClothingOrder],
+        [typeof(ClothingLoan)] = [DomainChange.ClothingLoan],
         [typeof(ClubRecord)] = [DomainChange.ClubRecord],
         [typeof(Announcement)] = [DomainChange.Announcement],
         [typeof(AnnouncementMention)] = [DomainChange.Announcement],

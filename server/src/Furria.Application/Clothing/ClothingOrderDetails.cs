@@ -16,5 +16,11 @@ public sealed record ClothingOrderDetails
 
     public required int TotalCents { get; init; }
 
+    public required int PaidCents { get; init; }
+
+    public required int OwedCents { get; init; }
+
+    public required IReadOnlyList<ClothingPaymentSummary> Payments { get; init; }
+
     public required IReadOnlyList<ClothingOrderLineSummary> Lines { get; init; }
 }

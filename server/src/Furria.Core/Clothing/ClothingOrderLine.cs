@@ -24,9 +24,15 @@ public sealed class ClothingOrderLine
 
     public int? CancelledByPersonId { get; set; }
 
+    public DateTimeOffset? HandedOutAt { get; set; }
+
+    public int? HandedOutByPersonId { get; set; }
+
     public ClothingOrder? Order { get; set; }
 
     public ClothingVariant? Variant { get; set; }
 
     public Person? CancelledBy { get; set; }
+
+    public Person? HandedOutBy { get; set; }
 }

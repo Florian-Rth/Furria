@@ -57,7 +57,10 @@ public sealed class ClothingStockService
         BookAsync(
             command.ClothingVariantId,
             command.ByPersonId,
-            _ => Result<int>.Success(command.Quantity),
+            (level, isArchived) =>
+                isArchived
+                    ? Result<int>.Conflict(ClothingMessages.ReceiptOnArchivedArticle)
+                    : Result<int>.Success(command.Quantity),
             ClothingStockMovementKind.Receipt,
             ct
         );
@@ -66,7 +69,7 @@ public sealed class ClothingStockService
         BookAsync(
             command.ClothingVariantId,
             command.ByPersonId,
-            level =>
+            (level, _) =>
                 command.Counted < level.Reserved
                     ? Result<int>.Conflict(ClothingMessages.CountBelowReserved(level.Reserved))
                     : Result<int>.Success(command.Counted - level.OnHand),
@@ -78,7 +81,7 @@ public sealed class ClothingStockService
         BookAsync(
             command.ClothingVariantId,
             command.ByPersonId,
-            level =>
+            (level, _) =>
                 command.Quantity > level.Free
                     ? Result<int>.Conflict(ClothingMessages.WriteOffAboveFree(level.Free))
                     : Result<int>.Success(-command.Quantity),
@@ -89,22 +92,24 @@ public sealed class ClothingStockService
     private async Task<Result> BookAsync(
         int clothingVariantId,
         int? byPersonId,
-        Func<ClothingStockLevel, Result<int>> quantityOf,
+        Func<ClothingStockLevel, bool, Result<int>> quantityOf,
         ClothingStockMovementKind kind,
         CancellationToken ct
     )
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         await _stockLedger.LockVariantsAsync([clothingVariantId], ct);
-        if (
-            !await _dbContext.ClothingVariants.AnyAsync(
-                variant => variant.Id == clothingVariantId,
-                ct
-            )
-        )
+        var isArchived = await _dbContext
+            .ClothingVariants.Where(variant => variant.Id == clothingVariantId)
+            .Select(variant => (bool?)(variant.Article!.ArchivedAt != null))
+            .SingleOrDefaultAsync(ct);
+        if (isArchived is null)
             return Result.NotFound(ClothingMessages.UnknownVariantId);
 
-        var quantity = quantityOf(await _stockLedger.LevelAsync(clothingVariantId, ct));
+        var quantity = quantityOf(
+            await _stockLedger.LevelAsync(clothingVariantId, ct),
+            isArchived.Value
+        );
         if (!quantity.IsSuccess)
             return Result.Carrying(quantity);
 

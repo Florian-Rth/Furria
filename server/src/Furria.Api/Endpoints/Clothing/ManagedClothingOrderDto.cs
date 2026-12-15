@@ -19,6 +19,12 @@ public sealed record ManagedClothingOrderDto
 
     public required int TotalCents { get; init; }
 
+    public required int PaidCents { get; init; }
+
+    public required int OwedCents { get; init; }
+
+    public required IReadOnlyList<ClothingPaymentDto> Payments { get; init; }
+
     public required IReadOnlyList<ManagedClothingOrderLineDto> Lines { get; init; }
 
     [Pure]
@@ -31,6 +37,9 @@ public sealed record ManagedClothingOrderDto
             PlacedAt = order.PlacedAt,
             Status = order.Status,
             TotalCents = order.TotalCents,
+            PaidCents = order.PaidCents,
+            OwedCents = order.OwedCents,
+            Payments = [.. order.Payments.Select(ClothingPaymentDto.From)],
             Lines = [.. order.Lines.Select(ManagedClothingOrderLineDto.From)],
         };
 }
@@ -73,6 +82,10 @@ public sealed record ManagedClothingOrderLineDto
 
     public required ClothingPersonDto? CancelledBy { get; init; }
 
+    public required DateTimeOffset? HandedOutAt { get; init; }
+
+    public required ClothingPersonDto? HandedOutBy { get; init; }
+
     [Pure]
     internal static ManagedClothingOrderLineDto From(ClothingOrderLineSummary line) =>
         new()
@@ -95,6 +108,35 @@ public sealed record ManagedClothingOrderLineDto
             ReadyAt = line.ReadyAt,
             CancelledAt = line.CancelledAt,
             CancelledBy = ClothingPersonDto.From(line.CancelledBy),
+            HandedOutAt = line.HandedOutAt,
+            HandedOutBy = ClothingPersonDto.From(line.HandedOutBy),
+        };
+}
+
+public sealed record ClothingPaymentDto
+{
+    public required int ClothingPaymentId { get; init; }
+
+    public required int AmountCents { get; init; }
+
+    public required DateTimeOffset BookedAt { get; init; }
+
+    public required ClothingPersonDto? BookedBy { get; init; }
+
+    public required DateTimeOffset? UndoneAt { get; init; }
+
+    public required ClothingPersonDto? UndoneBy { get; init; }
+
+    [Pure]
+    internal static ClothingPaymentDto From(ClothingPaymentSummary payment) =>
+        new()
+        {
+            ClothingPaymentId = payment.ClothingPaymentId,
+            AmountCents = payment.AmountCents,
+            BookedAt = payment.BookedAt,
+            BookedBy = ClothingPersonDto.From(payment.BookedBy),
+            UndoneAt = payment.UndoneAt,
+            UndoneBy = ClothingPersonDto.From(payment.UndoneBy),
         };
 }
 

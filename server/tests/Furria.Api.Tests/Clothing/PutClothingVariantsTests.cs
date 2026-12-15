@@ -286,6 +286,45 @@ public sealed class PutClothingVariantsTests : IClassFixture<ApiTestFixture>
             .AssertAsync(ct);
     }
 
+    [Fact]
+    public async Task Should_SaveTheGrid_When_OnlyTheArticleBasicsChangedSinceLoading()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(clothing => HoodieInBlackAndRed(clothing), ct);
+        var articleId = ctx.Clothing.Articles.IdOf(Hoodie);
+        var loadedVersion = await VersionOfAsync(ctx, articleId, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var renamed = await warden.PUTAsync<PutClothingArticle, PutClothingArticleRequest>(
+            new()
+            {
+                ClothingArticleId = articleId,
+                Name = "Neuer Hoodie",
+                Kind = ClothingArticleKind.Sale,
+                Category = ClothingCategory.Tops,
+                BasePriceCents = 40_00,
+                Silhouette = ClothingSilhouette.Hoodie,
+                IsPersonalisable = false,
+                Audience = ClothingAudience.AllMembers,
+                GroupIds = [],
+            }
+        );
+        renamed.EnsureSuccessStatusCode();
+
+        var response = await PutAtVersionAsync(
+            ctx,
+            articleId,
+            loadedVersion,
+            ct,
+            Variant(null, "Blau", "#0000FF", "M")
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingArticle(articleId)
+            .ToHaveVariants(("Blau", "#0000FF", "M", 0, true))
+            .AssertAsync(ct);
+    }
+
     private static ClothingVariantDataDto Variant(
         int? variantId,
         string colourName,
@@ -321,7 +360,7 @@ public sealed class PutClothingVariantsTests : IClassFixture<ApiTestFixture>
     private static async Task<HttpResponseMessage> PutAtVersionAsync(
         SeededContext ctx,
         int articleId,
-        uint version,
+        int version,
         CancellationToken ct,
         params ClothingVariantDataDto[] variants
     )
@@ -331,13 +370,13 @@ public sealed class PutClothingVariantsTests : IClassFixture<ApiTestFixture>
             new()
             {
                 ClothingArticleId = articleId,
-                Version = version,
+                VariantsVersion = version,
                 Variants = variants,
             }
         );
     }
 
-    private static async Task<uint> VersionOfAsync(
+    private static async Task<int> VersionOfAsync(
         SeededContext ctx,
         int articleId,
         CancellationToken ct
@@ -349,7 +388,7 @@ public sealed class PutClothingVariantsTests : IClassFixture<ApiTestFixture>
             GetManagedClothingArticleByIdRequest,
             GetManagedClothingArticleByIdResponse
         >(new() { ClothingArticleId = articleId });
-        return article.Version;
+        return article.VariantsVersion;
     }
 
     private Task<SeededContext> BuildAsync(

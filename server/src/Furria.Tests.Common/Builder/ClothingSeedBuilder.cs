@@ -12,6 +12,8 @@ public sealed class ClothingSeedBuilder
     private readonly List<ClothingReceiptIntent> _receipts = [];
     private readonly List<ClothingOrderIntent> _orders = [];
     private readonly List<ClothingOrderLineIntent> _lines = [];
+    private readonly List<ClothingPaymentIntent> _payments = [];
+    private readonly List<ClothingLoanIntent> _loans = [];
 
     internal IReadOnlyList<ClothingArticleIntent> Articles => _articles;
 
@@ -22,6 +24,10 @@ public sealed class ClothingSeedBuilder
     internal IReadOnlyList<ClothingOrderIntent> Orders => _orders;
 
     internal IReadOnlyList<ClothingOrderLineIntent> Lines => _lines;
+
+    internal IReadOnlyList<ClothingPaymentIntent> Payments => _payments;
+
+    internal IReadOnlyList<ClothingLoanIntent> Loans => _loans;
 
     public ClothingSeedBuilder AddClothingArticle(
         string alias,
@@ -102,6 +108,44 @@ public sealed class ClothingSeedBuilder
         _lines.Add(new ClothingOrderLineIntent(alias, orderAlias, variantAlias, supply, state));
         return this;
     }
+
+    public ClothingSeedBuilder AddClothingPayment(
+        string alias,
+        string orderAlias,
+        int amountCents,
+        bool isUndone = false
+    )
+    {
+        _payments.Add(new ClothingPaymentIntent(alias, orderAlias, amountCents, isUndone));
+        return this;
+    }
+
+    public ClothingSeedBuilder AddClothingLoan(
+        string alias,
+        string personAlias,
+        string variantAlias,
+        DateOnly sinceOn,
+        DateOnly? endedOn = null
+    )
+    {
+        _loans.Add(new ClothingLoanIntent(alias, personAlias, variantAlias, sinceOn, endedOn));
+        return this;
+    }
+
+    internal sealed record ClothingPaymentIntent(
+        string Alias,
+        string OrderAlias,
+        int AmountCents,
+        bool IsUndone
+    );
+
+    internal sealed record ClothingLoanIntent(
+        string Alias,
+        string PersonAlias,
+        string VariantAlias,
+        DateOnly SinceOn,
+        DateOnly? EndedOn
+    );
 
     internal sealed record ClothingReceiptIntent(string VariantAlias, int Quantity);
 

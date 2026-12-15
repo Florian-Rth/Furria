@@ -25,5 +25,7 @@ public sealed record ClothingShopArticleDetails
 
     public required IReadOnlyList<ClothingGroupSummary> ForGroups { get; init; }
 
+    public required bool HoldsOpenLoan { get; init; }
+
     public required IReadOnlyList<ClothingShopVariantSummary> Variants { get; init; }
 }

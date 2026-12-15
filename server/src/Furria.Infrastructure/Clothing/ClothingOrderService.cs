@@ -6,31 +6,58 @@ using Furria.Core.Clothing;
 using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Furria.Infrastructure.Clothing;
 
 public sealed partial class ClothingOrderService
 {
+    private const string RequestKeyIndex = "ix_clothing_order_placed_by_person_id_request_key";
+
     private readonly AppDbContext _dbContext;
     private readonly ClothingStockLedger _stockLedger;
+    private readonly ClothingPushes _pushes;
     private readonly MediaPictures _pictures;
     private readonly TimeProvider _timeProvider;
 
     public ClothingOrderService(
         AppDbContext dbContext,
         ClothingStockLedger stockLedger,
+        ClothingPushes pushes,
         MediaPictures pictures,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _stockLedger = stockLedger;
+        _pushes = pushes;
         _pictures = pictures;
         _timeProvider = timeProvider;
     }
 
     public async Task<Result<int>> PlaceAsync(ClothingOrderCommand command, CancellationToken ct)
     {
+        try
+        {
+            return await PlaceOnceAsync(command, ct);
+        }
+        catch (DbUpdateException exception) when (IsRepeatedRequest(exception))
+        {
+            _dbContext.ChangeTracker.Clear();
+            if (await OrderOfRequestAsync(command, ct) is { } placedConcurrently)
+                return Result<int>.Success(placedConcurrently);
+            throw;
+        }
+    }
+
+    private async Task<Result<int>> PlaceOnceAsync(
+        ClothingOrderCommand command,
+        CancellationToken ct
+    )
+    {
+        if (await OrderOfRequestAsync(command, ct) is { } placedBefore)
+            return Result<int>.Success(placedBefore);
+
         var variantIds = command.Items.Select(item => item.ClothingVariantId).Distinct().ToList();
         var groupIds = await ClothingAudiences.GroupIdsOfAsync(
             _dbContext,
@@ -44,6 +71,9 @@ public sealed partial class ClothingOrderService
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         await _stockLedger.LockVariantsAsync(variantIds, ct);
+        if (await OrderOfRequestAsync(command, ct) is { } placedMeanwhile)
+            return Result<int>.Success(placedMeanwhile);
+
         var variants = await VariantsAsync(variantIds, ct);
         var orderable = OrderableCheck(command, variants, groupIds);
         if (!orderable.IsSuccess)
@@ -57,6 +87,7 @@ public sealed partial class ClothingOrderService
             PersonId = command.PersonId,
             PlacedByPersonId = command.PersonId,
             PlacedAt = now,
+            RequestKey = command.RequestKey,
         };
         foreach (var item in command.Items)
         foreach (var _ in Enumerable.Range(0, item.Quantity))
@@ -64,8 +95,30 @@ public sealed partial class ClothingOrderService
 
         _dbContext.ClothingOrders.Add(order);
         await _dbContext.SaveChangesAsync(ct);
+        await _pushes.StageNewOrderAsync(order.Id, ct);
         await transaction.CommitAsync(ct);
         return Result<int>.Success(order.Id);
+    }
+
+    private Task<int?> OrderOfRequestAsync(ClothingOrderCommand command, CancellationToken ct) =>
+        OrderOfRequestAsync(command.PersonId, command.RequestKey, ct);
+
+    private async Task<int?> OrderOfRequestAsync(
+        int? placedByPersonId,
+        Guid requestKey,
+        CancellationToken ct
+    )
+    {
+        if (placedByPersonId is null)
+            return null;
+
+        return await _dbContext
+            .ClothingOrders.AsNoTracking()
+            .Where(order =>
+                order.PlacedByPersonId == placedByPersonId && order.RequestKey == requestKey
+            )
+            .Select(order => (int?)order.Id)
+            .SingleOrDefaultAsync(ct);
     }
 
     public Task<Result> CancelOwnLineAsync(
@@ -99,18 +152,21 @@ public sealed partial class ClothingOrderService
         var lines = _dbContext
             .ClothingOrderLines.Where(line => line.Id == cancellation.ClothingOrderLineId)
             .Where(cancellation.InScope);
-        var variantId = await lines
-            .Select(line => (int?)line.ClothingVariantId)
+        var target = await lines
+            .Select(line => new { line.ClothingVariantId, line.ClothingOrderId })
             .SingleOrDefaultAsync(ct);
-        if (variantId is null)
+        if (target is null)
             return Result.NotFound(ClothingMessages.UnknownOrderLine);
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        await _stockLedger.LockVariantsAsync([variantId.Value], ct);
+        await _stockLedger.LockVariantsAsync([target.ClothingVariantId], ct);
+        await _stockLedger.LockOrderAsync(target.ClothingOrderId, ct);
         var line = await lines.SingleAsync(ct);
         var cancellable = cancellation.Check(line);
         if (!cancellable.IsSuccess)
             return cancellable;
+        if (await IsPaidAboveRestAsync(line, ct))
+            return Result.Conflict(ClothingMessages.PaidAboveRest);
 
         var heldUnit = line.HoldsUnit;
         line.State = ClothingOrderLineState.Cancelled;
@@ -119,10 +175,28 @@ public sealed partial class ClothingOrderService
         line.CancelledByPersonId = cancellation.CancelledByPersonId;
         await _dbContext.SaveChangesAsync(ct);
         if (heldUnit)
-            await _stockLedger.AllocateAsync(variantId.Value, ct);
+            await _stockLedger.AllocateAsync(target.ClothingVariantId, ct);
 
         await transaction.CommitAsync(ct);
         return Result.Success();
+    }
+
+    private async Task<bool> IsPaidAboveRestAsync(ClothingOrderLine line, CancellationToken ct)
+    {
+        var rest = await _dbContext
+            .ClothingOrderLines.Where(other =>
+                other.ClothingOrderId == line.ClothingOrderId && other.Id != line.Id
+            )
+            .Select(other => new { other.State, other.UnitPriceCents })
+            .ToListAsync(ct);
+        var payments = await _dbContext
+            .ClothingPayments.Where(payment => payment.ClothingOrderId == line.ClothingOrderId)
+            .Select(payment => new { payment.AmountCents, payment.UndoneAt })
+            .ToListAsync(ct);
+        return ClothingOrderMoney.PaidOf(
+                payments.Select(payment => (payment.AmountCents, payment.UndoneAt))
+            )
+            > ClothingOrderMoney.TotalOf(rest.Select(other => (other.State, other.UnitPriceCents)));
     }
 
     private Task<Dictionary<int, ClothingVariant>> VariantsAsync(
@@ -168,7 +242,7 @@ public sealed partial class ClothingOrderService
         var line = new ClothingOrderLine
         {
             ClothingVariantId = variant.Id,
-            UnitPriceCents = variant.Article!.BasePriceCents + variant.SurchargeCents,
+            UnitPriceCents = PriceOf(variant),
             State = ClothingOrderLineState.Open,
             Supply = ClothingSupply.Waiting,
         };
@@ -179,6 +253,19 @@ public sealed partial class ClothingOrderService
         }
         return line;
     }
+
+    [Pure]
+    private static bool IsRepeatedRequest(DbUpdateException exception) =>
+        exception.InnerException
+            is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: RequestKeyIndex,
+            };
+
+    [Pure]
+    private static int PriceOf(ClothingVariant variant) =>
+        variant.Article!.BasePriceCents + variant.SurchargeCents;
 
     [Pure]
     private static Result ManagerCancellableCheck(ClothingOrderLine line) =>

@@ -59,13 +59,43 @@ internal static class ClothingSeedMaterializer
         );
         dbContext.ClothingOrderLines.AddRange(lines.Values);
 
+        var payments = recorded.Payments.ToDictionary(
+            intent => intent.Alias,
+            intent => new ClothingPayment
+            {
+                Order = Required(orders, intent.OrderAlias, "ClothingOrder"),
+                RequestKey = Guid.NewGuid(),
+                AmountCents = intent.AmountCents,
+                BookedAt = now,
+                UndoneAt = intent.IsUndone ? now : null,
+            },
+            StringComparer.Ordinal
+        );
+        dbContext.ClothingPayments.AddRange(payments.Values);
+
+        var loans = recorded.Loans.ToDictionary(
+            intent => intent.Alias,
+            intent => new ClothingLoan
+            {
+                PersonId = SeedAliases.RequireId(personIds, intent.PersonAlias, "Person"),
+                Variant = Required(variants, intent.VariantAlias, "ClothingVariant"),
+                SinceOn = intent.SinceOn,
+                EndedOn = intent.EndedOn,
+                Ending = intent.EndedOn is null ? null : ClothingLoanEnding.Returned,
+            },
+            StringComparer.Ordinal
+        );
+        dbContext.ClothingLoans.AddRange(loans.Values);
+
         await dbContext.SaveChangesAsync(ct);
 
         return new SeededClothing(
             articles.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
             variants.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
             orders.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
-            lines.ToDictionary(entry => entry.Key, entry => entry.Value.Id)
+            lines.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
+            payments.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
+            loans.ToDictionary(entry => entry.Key, entry => entry.Value.Id)
         );
     }
 
@@ -89,6 +119,7 @@ internal static class ClothingSeedMaterializer
             State = intent.State,
             ReadyAt = holdsUnit ? now : null,
             CancelledAt = intent.State == ClothingOrderLineState.Cancelled ? now : null,
+            HandedOutAt = intent.State == ClothingOrderLineState.HandedOut ? now : null,
         };
     }
 

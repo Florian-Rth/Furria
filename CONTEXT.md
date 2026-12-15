@@ -1926,11 +1926,14 @@ it like any ordinary webshop: a grid of **clothing articles**, an article page, 
 *Bestellen*, and *Mein Konto* with their **clothing orders** and the pieces they have borrowed
 (**loans**). It shows no club process: no forms, no codes. Everyone **affiliated** with the club
 shops; ordering for children or family waits for a household model. Members get pushes only, never
-mails — one when a line is *Abholbereit*. Like the **beer list**, the store knows no **session**
+mails — one when a line is *Abholbereit*. Two **push topics** carry the store (ruled 2026-12-15):
+*Klamotten* (`ClothingOrders`, members — a line of theirs is *Abholbereit*) and
+*Klamotten-Bestellungen* (`ClothingDesk`, the **Kleiderwart** — a new order). Like the **beer list**, the store knows no **session**
 boundary. The **Kleiderwart** runs all of it from one hub. Confirmed as a club domain 2026-09-08
 (as *Wardrobe*, app-shell handoff); made a store 2026-12-15 (Florian, RFC 0020), which retires the
 old entry's *Avoid* of "clothing" and "merch": the store now sells as well as lends.
-_UI copy_: Klamotten; *Mein Konto*; *Warenkorb*; *Bestellen*
+_UI copy_: Klamotten; *Mein Konto*; *Warenkorb*; *Bestellen*; *Klamotten* / *Klamotten-Bestellungen*
+(push topics)
 _Avoid_: wardrobe (in code that is the hall's coat check, *Garderobe* — `HallAreaKind.Wardrobe`),
 merch, shop (as the term), uniform (only one kind)
 
@@ -1980,17 +1983,22 @@ out and is paid as one piece; the app groups equal lines back together. A line f
 price and, if personalised, its print price. A Leihgabe line is never more than 1; while the
 member holds an open loan of that article the article page says *Du hast schon eine* (the
 Kleiderwart may still hand out more). A line is **ready** (*abholbereit*) when it holds a unit and,
-if personalised, is marked *bedruckt* — one rule for every path, and the member gets a push. An
+if personalised, is marked *bedruckt* — one rule for every path, and the member gets a push, except
+for lines already ready when she places the order (she sees that at once; ruled 2026-12-15). An
 order outside a batch is an ordinary order: with no stock its lines wait until a receipt or the
 next batch. *Ausgeben* lets the Kleiderwart hand pieces to a person on the spot (at training, say):
 it records an order whose lines are handed out at once, plus the cash taken; a size swap is a
 return plus a new hand-out. **Cancelling**: the member may cancel a line until it is ready, until
 its batch closes, or — personalised — until the plot has started; its unit is freed. A garment
 already pressed is written off, never returned to stock. The Kleiderwart may cancel any line not
-handed out. The member reads one word per order: *Bestellt*, *Abholbereit*, *Abgeholt* or
-*Storniert*, and *Teilweise abgeholt* in between (ruled 2026-12-15).
+handed out. No cancel may leave the order's live **clothing payments** above the price of its
+remaining lines: the Kleiderwart undoes the payment first (ruled 2026-12-15). The member reads one
+word per order: *Bestellt*, *Abholbereit*, *Abgeholt* or *Storniert*, and in between *Teilweise
+abholbereit* (`PartlyReady`: some live lines ready, none handed out yet) or *Teilweise abgeholt*
+(ruled 2026-12-15).
 _UI copy_: Bestellung; *Bestellen*; *reserviert*; *wartet*; *Abholbereit*; *Abgeholt*;
-*Storniert*; *Teilweise abgeholt*; *Du hast schon eine*; *Ausgeben*; *Stornieren*
+*Storniert*; *Teilweise abholbereit*; *Teilweise abgeholt*; *Du hast schon eine*; *Ausgeben*;
+*Stornieren*
 _Avoid_: the ticket **order** (a guest's ticket purchase — a different model), quantity on a line,
 booking
 

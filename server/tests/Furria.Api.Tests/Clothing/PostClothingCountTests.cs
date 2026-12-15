@@ -7,6 +7,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
 using static Furria.Api.Tests.Clothing.ClothingStockSteps;
+using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -95,6 +96,30 @@ public sealed class PostClothingCountTests : IClassFixture<ApiTestFixture>
             .Expected.ClothingVariant(blackM)
             .ToStandAt(onHand: 3, reserved: 2)
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_TellOnlyTheServedMember_When_ACountServesTheOldestWaitingLine()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => TwoWaitingForBlackM(builder, _fixture.TimeProvider.GetUtcNow()),
+            ct
+        );
+        var servedPhone = await SubscribedDeviceAsync(
+            ctx,
+            SecondMember,
+            "clothing-count-jonas",
+            ct
+        );
+        var waitingPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-count-mira", ct);
+
+        await CountAsync(ctx, ctx.Clothing.Variants.IdOf(HoodieBlackM), 1, ct);
+
+        await _fixture.PushesDrainedAsync(ct);
+        var push = Assert.Single(PushesAt(_fixture, servedPhone));
+        Assert.Equal($"/clothing/orders/{ctx.Clothing.Orders.IdOf(OlderOrder)}", UrlOf(push));
+        Assert.Empty(PushesAt(_fixture, waitingPhone));
     }
 
     private static async Task<HttpResponseMessage> CountAsync(

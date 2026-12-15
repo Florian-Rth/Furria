@@ -40,4 +40,8 @@ public sealed record ClothingOrderLineSummary
     public required DateTimeOffset? CancelledAt { get; init; }
 
     public required ClothingPerson? CancelledBy { get; init; }
+
+    public required DateTimeOffset? HandedOutAt { get; init; }
+
+    public required ClothingPerson? HandedOutBy { get; init; }
 }

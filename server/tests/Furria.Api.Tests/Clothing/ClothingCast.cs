@@ -1,4 +1,5 @@
 using Furria.Application.Authorization;
+using Furria.Core.Clothing;
 using Furria.Tests.Common.Builder;
 
 namespace Furria.Api.Tests.Clothing;
@@ -14,6 +15,8 @@ internal static class ClothingCast
     internal const string HoodieBlackM = "hoodie-black-m";
     internal const string HoodieBlackXxl = "hoodie-black-xxl";
     internal const string HoodieRedM = "hoodie-red-m";
+    internal const string Uniform = "uniform";
+    internal const string Uniform38 = "uniform-38";
 
     private static readonly DateOnly MemberSince2018 = new(2018, 4, 1);
 
@@ -57,4 +60,15 @@ internal static class ClothingCast
             .AddClothingVariant(HoodieBlackM, Hoodie, "Schwarz", "M")
             .AddClothingVariant(HoodieBlackXxl, Hoodie, "Schwarz", "XXL", surchargeCents: 3_00)
             .AddClothingVariant(HoodieRedM, Hoodie, "Rot", "M", colourHex: "#C8102E");
+
+    internal static ClothingSeedBuilder GuardUniform(ClothingSeedBuilder clothing) =>
+        clothing
+            .AddClothingArticle(
+                Uniform,
+                "Gardeuniform",
+                kind: ClothingArticleKind.Loan,
+                category: ClothingCategory.Uniform,
+                groupAliases: [Guard]
+            )
+            .AddClothingVariant(Uniform38, Uniform, "Rot", "38", colourHex: "#C8102E");
 }
