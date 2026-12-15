@@ -52,6 +52,7 @@ public sealed class GetClothingBatchById
             ArrivedAt = batch.ArrivedAt,
             CancelledAt = batch.CancelledAt,
             LineCount = batch.LineCount,
+            OpenDesignedLineCount = details.OpenDesignedLineCount,
             Articles =
             [
                 .. details.Articles.Select(article => new ClothingBatchArticleDto
@@ -120,6 +121,8 @@ public sealed record GetClothingBatchByIdResponse
     public required DateTimeOffset? CancelledAt { get; init; }
 
     public required int LineCount { get; init; }
+
+    public required int OpenDesignedLineCount { get; init; }
 
     public required IReadOnlyList<ClothingBatchArticleDto> Articles { get; init; }
 

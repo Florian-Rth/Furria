@@ -8,6 +8,7 @@ import {
   orderRequestFor,
   parseStoredCart,
   paymentOf,
+  replaceLine,
   repricePrints,
   setLineQuantity,
 } from './cart';
@@ -330,5 +331,36 @@ describe('designed lines', () => {
     );
 
     expect(cart.map((entry) => entry.design?.printPriceCents ?? null)).toEqual([1200, 950, null]);
+  });
+});
+
+describe('replaceLine', () => {
+  it('puts the new design in the old line place with its quantity', () => {
+    const cart = [line(sale(10), 1), line(designed(10, 'old', 900), 3), line(sale(11), 2)];
+
+    const change = replaceLine(cart, 'design:old', designed(12, 'new', 1100));
+
+    expect(change.outcome).toBe('replaced');
+    expect(
+      change.cart.map((entry) => [
+        entry.clothingVariantId,
+        entry.quantity,
+        entry.design?.designKey,
+      ]),
+    ).toEqual([
+      [10, 1, undefined],
+      [12, 3, 'new'],
+      [11, 2, undefined],
+    ]);
+  });
+
+  it('adds the design as one piece when the old line is gone', () => {
+    const change = replaceLine([line(sale(10), 1)], 'design:old', designed(12, 'new', 1100));
+
+    expect(change.outcome).toBe('added');
+    expect(quantities(change.cart)).toEqual([
+      [10, 1],
+      [12, 1],
+    ]);
   });
 });

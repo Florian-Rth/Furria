@@ -74,6 +74,11 @@ export const ClothingBatchActions: FC<ClothingBatchActionsProps> = ({ pane, batc
     </KkButton>
   ) : null;
 
+  const plotFiles =
+    batch.openDesignedLineCount > 0 ? (
+      <ClothingPlotFilesButton bundle={plotBundle} label={PLOT_FILES_BATCH} />
+    ) : null;
+
   return (
     <KkFormSection title={BATCH_ACTIONS_TITLE} landing={CLOTHING_HUB_SPOTS.batchActions}>
       <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -82,7 +87,7 @@ export const ClothingBatchActions: FC<ClothingBatchActionsProps> = ({ pane, batc
         <KkButton variant="outlined" onClick={openSupplierList}>
           {SUPPLIER_LIST_LABEL}
         </KkButton>
-        <ClothingPlotFilesButton bundle={plotBundle} label={PLOT_FILES_BATCH} />
+        {plotFiles}
         {edit}
         {cancel}
       </Stack>

@@ -7,12 +7,18 @@ import { RequireAffiliation } from '@/features/session/components/RequireAffilia
 
 const ClothingTemplateRoute: FC = () => {
   const { articleId } = Route.useParams();
-  const { variant } = Route.useSearch();
+  const { variant, redo } = Route.useSearch();
   const variantId = variant ?? null;
+  const redoKey = redo ?? null;
 
   return (
     <RequireAffiliation origin={CLOTHING_ORIGIN}>
-      <ClothingTemplatePage key={articleId} articleId={articleId} variantId={variantId} />
+      <ClothingTemplatePage
+        key={articleId}
+        articleId={articleId}
+        variantId={variantId}
+        redoKey={redoKey}
+      />
     </RequireAffiliation>
   );
 };

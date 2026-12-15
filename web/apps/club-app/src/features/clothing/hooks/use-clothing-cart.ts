@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import { useMeQuery } from '@/features/session/api';
-import type { Cart, CartSaveOutcome, CartTotals } from '../cart';
+import type { Cart, CartChange, CartSaveOutcome, CartTotals } from '../cart';
 import {
   addToCart,
   cartTotals,
   orderRequestFor,
   removeFromCart,
+  replaceLine,
   repricePrints,
   setLineQuantity,
 } from '../cart';
@@ -25,6 +26,7 @@ export interface ClothingCart {
   lines: Cart;
   totals: CartTotals;
   add: (item: CartItem, quantity: number) => CartSaveOutcome;
+  replace: (lineKey: string, item: CartItem) => CartSaveOutcome;
   setQuantity: (lineKey: string, quantity: number) => void;
   remove: (lineKey: string) => void;
   repricePrints: (printPrices: ReadonlyMap<string, number>) => void;
@@ -38,15 +40,15 @@ export const useClothingCart = (): ClothingCart => {
 
   const write = (next: Cart): boolean => accountId !== null && storeCart(accountId, next);
 
-  const add = (item: CartItem, quantity: number): CartSaveOutcome => {
+  const save = (change: (current: Cart) => CartChange): CartSaveOutcome => {
     const current = readCart(accountId);
-    const change = addToCart(current, item, quantity);
+    const changed = change(current);
 
-    if (change.cart === current) {
-      return change.outcome;
+    if (changed.cart === current) {
+      return changed.outcome;
     }
 
-    return write(change.cart) ? change.outcome : 'unsaved';
+    return write(changed.cart) ? changed.outcome : 'unsaved';
   };
 
   const orderRequestKey = (ordered: Cart): string => {
@@ -64,7 +66,8 @@ export const useClothingCart = (): ClothingCart => {
     ready: accountId !== null,
     lines,
     totals: cartTotals(lines),
-    add,
+    add: (item, quantity) => save((current) => addToCart(current, item, quantity)),
+    replace: (lineKey, item) => save((current) => replaceLine(current, lineKey, item)),
     setQuantity: (lineKey, quantity) => {
       write(setLineQuantity(readCart(accountId), lineKey, quantity));
     },

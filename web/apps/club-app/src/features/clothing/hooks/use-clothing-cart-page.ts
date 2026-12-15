@@ -1,5 +1,6 @@
 import { refusalMessageOf } from '@furria/api-client';
 import type { KkScreenActionBar } from '@furria/ui/screen-declaration';
+import { useNavigate } from '@tanstack/react-router';
 import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
 import type { Picture } from '@/lib/api/schemas';
 import { formatEuroCents } from '@/lib/money';
@@ -29,11 +30,13 @@ import {
   piecesLabel,
   placedOrderLine,
 } from '../clothing-copy';
+import { redesignTargetOf } from '../clothing-paths';
 import type { DesignPlate } from '../design-plates';
 import { cartPlatesOf } from '../design-plates';
 import type { MyClothingOrder } from '../schemas';
 import { designLineOf } from '../template-copy';
 import { useClothingCart } from './use-clothing-cart';
+import { useDesignRefusals } from './use-design-refusals';
 import { usePrintRequote } from './use-print-requote';
 
 export interface ClothingCartRow {
@@ -45,6 +48,7 @@ export interface ClothingCartRow {
   price: string;
   maxQuantity: number;
   unavailable: boolean;
+  needsRedesign: boolean;
   batchFact: string | null;
 }
 
@@ -64,6 +68,7 @@ export interface ClothingCartPage {
   refusal: string | null;
   setQuantity: (lineKey: string, quantity: number) => void;
   remove: (lineKey: string) => void;
+  redesign: (lineKey: string) => void;
   action: KkScreenActionBar | undefined;
 }
 
@@ -120,11 +125,18 @@ export const useClothingCartPage = (): ClothingCartPage => {
   const logoIds =
     logosQuery.data === undefined
       ? null
-      : new Set(logosQuery.data.logos.map((logo) => logo.printLogoId));
+      : new Set(
+          logosQuery.data.logos.flatMap((logo) => (logo.isPending ? [] : [logo.printLogoId])),
+        );
   const requote = usePrintRequote(cart.repricePrints);
+  const refusals = useDesignRefusals();
+  const navigate = useNavigate();
   const placedOrderId = placement.data?.clothingOrderId ?? null;
   const placedOrder = useMyClothingOrderQuery(placedOrderId);
-  const reconciled = reconcileCart(cart.lines, fresh.articles, logoIds);
+  const reconciled = reconcileCart(cart.lines, fresh.articles, {
+    logoIds,
+    refusedLineKeys: refusals.refusedLineKeys,
+  });
   const totals = cartTotals(reconciled.orderable);
 
   const photos =
@@ -150,6 +162,7 @@ export const useClothingCartPage = (): ClothingCartPage => {
     price: formatEuroCents(linePriceCentsOf(line)),
     maxQuantity: maxQuantityOf(reconciled.orderable, line),
     unavailable: standing === 'unavailable',
+    needsRedesign: standing === 'redesign',
     batchFact: lineBatchFactOf(line, fresh.articles.get(line.clothingArticleId)),
   });
 
@@ -163,6 +176,7 @@ export const useClothingCartPage = (): ClothingCartPage => {
       {
         onError: (error) => {
           requote(error, ordered);
+          refusals.check(error, ordered);
         },
       },
     );
@@ -176,6 +190,14 @@ export const useClothingCartPage = (): ClothingCartPage => {
   const remove = (lineKey: string): void => {
     placement.reset();
     cart.remove(lineKey);
+  };
+
+  const redesign = (lineKey: string): void => {
+    const line = cart.lines.find((entry) => lineKeyOf(entry) === lineKey);
+    const target = line === undefined ? null : redesignTargetOf(line);
+    if (target !== null) {
+      void navigate(target);
+    }
   };
 
   const total = formatEuroCents(totals.totalCents);
@@ -198,6 +220,7 @@ export const useClothingCartPage = (): ClothingCartPage => {
     refusal: refusalMessageOf(placement.error),
     setQuantity,
     remove,
+    redesign,
     action:
       isEmpty || placedOrderId !== null
         ? undefined

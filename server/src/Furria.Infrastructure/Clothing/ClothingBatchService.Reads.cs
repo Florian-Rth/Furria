@@ -53,6 +53,13 @@ public sealed partial class ClothingBatchService
             Batch = SummaryOf(row, _timeProvider.GetUtcNow()),
             Articles = articles,
             Variants = await VariantsOfAsync(clothingBatchId, row.State, ct),
+            OpenDesignedLineCount = await _dbContext.ClothingOrderLines.CountAsync(
+                line =>
+                    line.ClothingBatchId == clothingBatchId
+                    && line.State == ClothingOrderLineState.Open
+                    && line.ClothingDesignId != null,
+                ct
+            ),
         };
     }
 

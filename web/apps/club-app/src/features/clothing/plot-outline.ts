@@ -85,6 +85,28 @@ export const outlineText = (
   };
 };
 
+const CAP_PROBE = 'H';
+
+const capHeightUnitsOf = (face: Font): number | null => {
+  const declared = face.tables.os2?.sCapHeight;
+  if (typeof declared === 'number' && declared > 0) {
+    return declared;
+  }
+  if (face.charToGlyphIndex(CAP_PROBE) === MISSING_GLYPH) {
+    return null;
+  }
+  const bounds = face.charToGlyph(CAP_PROBE).getPath(0, 0, face.unitsPerEm).getBoundingBox();
+
+  return bounds.y1 < 0 ? -bounds.y1 : null;
+};
+
+export const capHeightOf = (faces: readonly Font[], sizeMm: number): number | null => {
+  const face = faces[0];
+  const units = face === undefined ? null : capHeightUnitsOf(face);
+
+  return face === undefined || units === null ? null : (units * sizeMm) / face.unitsPerEm;
+};
+
 export const fitText = (
   faces: readonly Font[],
   text: string,
@@ -92,7 +114,9 @@ export const fitText = (
   textHeightMm: number | null,
 ): FittedText | null => {
   const probe = outlineText(faces, text, PROBE_SIZE_MM);
-  const sizeMm = probe === null ? null : slotFontSizeOf(probe, PROBE_SIZE_MM, box, textHeightMm);
+  const capHeightMm = capHeightOf(faces, PROBE_SIZE_MM) ?? probe?.heightMm ?? 0;
+  const sizeMm =
+    probe === null ? null : slotFontSizeOf(probe, PROBE_SIZE_MM, box, textHeightMm, capHeightMm);
   const outline = sizeMm === null ? null : outlineText(faces, text, sizeMm);
 
   return outline === null ? null : { ...outline, ...centredOffsetOf(outline, box) };

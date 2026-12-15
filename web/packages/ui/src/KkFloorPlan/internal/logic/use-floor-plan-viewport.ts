@@ -36,6 +36,11 @@ export interface KkPlanPointerEvent {
   pointerId: number;
 }
 
+export interface KkPlanPinchEvent {
+  first: KkPlanPoint;
+  second: KkPlanPoint;
+}
+
 export interface KkFloorPlanHandle {
   fit: (bounds: KkPlanBounds, paddingPx?: number) => void;
   zoomBy: (factor: number) => void;
@@ -52,11 +57,14 @@ export interface FloorPlanViewportOptions {
   onPlanPointerUp: ((event: KkPlanPointerEvent) => void) | undefined;
   onPlanPointerCancel: ((event: KkPlanPointerEvent) => void) | undefined;
   onPlanDoubleClick: ((event: KkPlanPointerEvent) => void) | undefined;
+  onPlanPinchStart: ((event: KkPlanPinchEvent) => boolean) | undefined;
+  onPlanPinchMove: ((event: KkPlanPinchEvent) => void) | undefined;
+  onPlanPinchEnd: (() => void) | undefined;
   onViewportResize: ((size: KkPlanViewportSize) => void) | undefined;
   handle: Ref<KkFloorPlanHandle> | undefined;
 }
 
-type GestureMode = 'idle' | 'plan' | 'pan' | 'pinch';
+type GestureMode = 'idle' | 'plan' | 'pan' | 'pinch' | 'claimed' | 'done';
 
 interface Gesture {
   mode: GestureMode;
@@ -240,6 +248,18 @@ export const useFloorPlanViewport = (options: FloorPlanViewportOptions): FloorPl
     };
   };
 
+  const pinchEventOf = (pair: [KkPlanPoint, KkPlanPoint]): KkPlanPinchEvent => ({
+    first: screenToPlan(latest.current.view, latest.current.size, pair[0]),
+    second: screenToPlan(latest.current.view, latest.current.size, pair[1]),
+  });
+
+  const claimsPinch = (): boolean => {
+    const pair = firstTwo(gesture.current.pointers);
+    const claim = latest.current.options.onPlanPinchStart;
+
+    return pair !== null && claim?.(pinchEventOf(pair)) === true;
+  };
+
   const startPinch = (): void => {
     const pair = firstTwo(gesture.current.pointers);
     if (pair === null) {
@@ -260,6 +280,10 @@ export const useFloorPlanViewport = (options: FloorPlanViewportOptions): FloorPl
     if (current.pointers.size === PINCH_POINTERS) {
       if (current.mode === 'plan') {
         latest.current.options.onPlanPointerCancel?.(planEventOf(event));
+      }
+      if (claimsPinch()) {
+        current.mode = 'claimed';
+        return;
       }
       current.mode = 'pinch';
       startPinch();
@@ -285,6 +309,16 @@ export const useFloorPlanViewport = (options: FloorPlanViewportOptions): FloorPl
     const screen = screenOf(event);
     if (current.pointers.has(event.pointerId)) {
       current.pointers.set(event.pointerId, screen);
+    }
+    if (current.mode === 'claimed') {
+      const pair = firstTwo(current.pointers);
+      if (pair !== null) {
+        latest.current.options.onPlanPinchMove?.(pinchEventOf(pair));
+      }
+      return;
+    }
+    if (current.mode === 'done') {
+      return;
     }
     if (current.mode === 'pinch') {
       const pair = firstTwo(current.pointers);
@@ -317,6 +351,10 @@ export const useFloorPlanViewport = (options: FloorPlanViewportOptions): FloorPl
     current.pointers.delete(event.pointerId);
     if (current.mode === 'plan') {
       report?.(planEventOf(event));
+    }
+    if (current.mode === 'claimed' && current.pointers.size < PINCH_POINTERS) {
+      current.mode = 'done';
+      latest.current.options.onPlanPinchEnd?.();
     }
     if (current.pointers.size === 0) {
       current.mode = 'idle';

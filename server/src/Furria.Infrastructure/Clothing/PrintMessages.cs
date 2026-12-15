@@ -58,8 +58,6 @@ internal static class PrintMessages
     public const string UndoPrintedFirst =
         "Diese Position ist schon bedruckt. Nimm erst „bedruckt“ zurück.";
     public const string NothingToPlot = "Hier gibt es keine Plotdateien.";
-    public const string LogoArtworkMissing =
-        "Ein geplottetes Logo hat keine Vektordatei mehr – die Plotdatei lässt sich nicht erstellen.";
 
     public static readonly string UnusableArtwork =
         $"Das SVG lässt sich nicht verwenden. Es braucht eine viewBox und darf höchstens {PrintLogo.MaxSvgBytes / 1024} KB groß sein.";

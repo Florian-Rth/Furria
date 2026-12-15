@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { FreshArticle } from './cart-reconcile';
 import { reconcileCart } from './cart-reconcile';
 import type { CartLine } from './cart-schemas';
+import type { ClothingDesignLayer, ClothingShopTemplateSlot } from './design-schemas';
+import type { PrintArea } from './print-schemas';
 import type { ClothingShopArticle } from './schemas';
 
 const hoodieLine = (clothingVariantId: number, quantity: number): CartLine => ({
@@ -56,12 +58,16 @@ const summaryOf = (
   cart: readonly CartLine[],
   fresh: FreshArticle | null,
   logoIds: ReadonlySet<number> | null = null,
+  refusedLineKeys: ReadonlySet<string> = new Set(),
 ): {
   standings: string[];
   orderable: [number, number, number][];
   names: string[];
 } => {
-  const reconciled = reconcileCart(cart, new Map(fresh === null ? [] : [[1, fresh]]), logoIds);
+  const reconciled = reconcileCart(cart, new Map(fresh === null ? [] : [[1, fresh]]), {
+    logoIds,
+    refusedLineKeys,
+  });
 
   return {
     standings: reconciled.lines.map((entry) => entry.standing),
@@ -152,7 +158,7 @@ describe('reconcileCart with designs', () => {
     ...hoodieLine(10, 1),
     design: {
       designKey: 'a',
-      data: { printTemplateId: 2, areas: [] },
+      data: { printTemplateId: null, areas: [] },
       printPriceCents: 1200,
       templateName: 'Name + Nummer',
       texts: ['LENA'],
@@ -177,7 +183,7 @@ describe('reconcileCart with designs', () => {
     design: {
       designKey: 'b',
       data: {
-        printTemplateId: 2,
+        printTemplateId: null,
         areas: [
           {
             printAreaId: 1,
@@ -209,12 +215,156 @@ describe('reconcileCart with designs', () => {
   it.each([
     { name: 'keeps a logo design while the logo list is loading', logoIds: null, standing: 'kept' },
     { name: 'keeps a logo design while its logo is held', logoIds: [6], standing: 'kept' },
-    { name: 'flags a logo design once its logo is gone', logoIds: [7], standing: 'unavailable' },
+    { name: 'asks to redesign once its logo is gone', logoIds: [7], standing: 'redesign' },
   ])('$name', ({ logoIds, standing }) => {
-    const fresh = found(hoodie({ isPersonalisationOffered: true }, [[10, 3900]]));
+    const breast = {
+      printAreaId: 1,
+      name: 'Brust links',
+      side: 'front',
+      placement: 'breastLeft',
+      rectLeft: 0.5,
+      rectTop: 0.2,
+      rectWidth: 0.2,
+      rectHeight: 0.1,
+      maxWidthMm: 100,
+      maxHeightMm: 100,
+    } as const;
+    const fresh = found(
+      hoodie({ isPersonalisationOffered: true, printAreas: [breast] }, [[10, 3900]]),
+    );
 
     expect(
       summaryOf([logoLine], fresh, logoIds === null ? null : new Set(logoIds)).standings,
     ).toEqual([standing]);
+  });
+});
+
+describe('reconcileCart asking for a new design', () => {
+  const textLayer = (overrides: Partial<ClothingDesignLayer>): ClothingDesignLayer => ({
+    kind: 'text',
+    xMm: 0,
+    yMm: 0,
+    rotationDeg: 0,
+    scale: 1,
+    plotFoilId: 3,
+    text: 'LENA',
+    fontKey: 'block',
+    pathData: 'M0 0H10V10H0Z',
+    printLogoId: null,
+    boxWidthMm: null,
+    boxHeightMm: null,
+    ...overrides,
+  });
+
+  const lineWith = (layer: ClothingDesignLayer, printTemplateId: number | null): CartLine => ({
+    ...hoodieLine(10, 1),
+    design: {
+      designKey: 'name',
+      data: { printTemplateId, areas: [{ printAreaId: 4, layers: [layer] }] },
+      printPriceCents: 900,
+      templateName: printTemplateId === null ? null : 'Name',
+      texts: ['LENA'],
+    },
+  });
+
+  const area: PrintArea = {
+    printAreaId: 4,
+    name: 'Rücken oben',
+    side: 'back',
+    placement: 'backTop',
+    rectLeft: 0.2,
+    rectTop: 0.1,
+    rectWidth: 0.6,
+    rectHeight: 0.2,
+    maxWidthMm: 300,
+    maxHeightMm: 100,
+  };
+
+  const slot: ClothingShopTemplateSlot = {
+    placement: 'backTop',
+    element: 'text',
+    maxChars: 12,
+    fontKey: 'block',
+    plotFoilId: 3,
+    textHeightMm: 60,
+  };
+
+  const shop = (overrides: Partial<ClothingShopArticle>): FreshArticle =>
+    found(
+      hoodie(
+        {
+          isPersonalisable: true,
+          isPersonalisationOffered: true,
+          printAreas: [area],
+          templates: [{ printTemplateId: 2, name: 'Name', slots: [slot] }],
+          foils: [{ plotFoilId: 3, name: 'Weiß', colourHex: '#FFFFFF', material: 'flex' }],
+          ...overrides,
+        },
+        [[10, 3900]],
+      ),
+    );
+
+  it.each([
+    { name: 'keeps a design that still fits', overrides: {}, layer: {}, standing: 'kept' },
+    {
+      name: 'asks again when its foil is no longer in stock',
+      overrides: { foils: [] },
+      layer: {},
+      standing: 'redesign',
+    },
+    {
+      name: 'asks again when its template is gone',
+      overrides: { templates: [] },
+      layer: {},
+      standing: 'redesign',
+    },
+    {
+      name: 'asks again when its template took another font',
+      overrides: {
+        templates: [
+          { printTemplateId: 2, name: 'Name', slots: [{ ...slot, fontKey: 'clear' as const }] },
+        ],
+      },
+      layer: {},
+      standing: 'redesign',
+    },
+    {
+      name: 'asks again when the name is now too long for its template',
+      overrides: {},
+      layer: { text: 'MAXIMILIANE-SOPHIE' },
+      standing: 'redesign',
+    },
+    {
+      name: 'asks again when its print area is gone',
+      overrides: { printAreas: [{ ...area, printAreaId: 5 }] },
+      layer: {},
+      standing: 'redesign',
+    },
+    {
+      name: 'cannot be redesigned once personalisation is no longer offered',
+      overrides: { isPersonalisationOffered: false },
+      layer: {},
+      standing: 'unavailable',
+    },
+  ])('$name', ({ overrides, layer, standing }) => {
+    const summary = summaryOf([lineWith(textLayer(layer), 2)], shop(overrides));
+
+    expect(summary.standings).toEqual([standing]);
+    expect(summary.orderable.length).toBe(standing === 'kept' ? 1 : 0);
+  });
+
+  it('keeps a free design without a template while its foils and areas hold', () => {
+    expect(summaryOf([lineWith(textLayer({}), null)], shop({ templates: [] })).standings).toEqual([
+      'kept',
+    ]);
+  });
+
+  it.each([
+    { name: 'with its article at hand', fresh: shop({}) },
+    { name: 'before its article is checked', fresh: null },
+  ])('asks again for a design the order refused, $name', ({ fresh }) => {
+    const summary = summaryOf([lineWith(textLayer({}), 2)], fresh, null, new Set(['design:name']));
+
+    expect(summary).toEqual({ standings: ['redesign'], orderable: [], names: ['Vereinshoodie'] });
   });
 });

@@ -621,7 +621,7 @@ Decided in phase 11b (2026-12-15):
   design. The designer lives at `/clothing/articles/$articleId/template`.
 - Plot fonts are the @fontsource woff files parsed by opentype.js in a lazy chunk.
 
-- [ ] 11.8 Follow-ups from phase 11c:
+- [x] 11.8 Follow-ups from phase 11c:
   - Text is set so its capital height matches the slot height, and shrinks only when its ink would
     exceed the slot height or the area width (so "anna" and "Anna" come out the same size).
   - The batch read carries the count of open designed lines; the batch plot ZIP button shows only
@@ -649,21 +649,44 @@ Decided in phase 11c (2026-12-15):
 
 ### Phase 12 — Club app: free plot designer
 Goal: a member designs freely inside the print areas.
-- [ ] 12.1 Designer canvas on `KkFloorPlan`:
+- [x] 12.1 Designer canvas on `KkFloorPlan`:
   - text, logo and shape layers
   - move, scale and rotate, clamped to the area
   - undo/redo (`PlanHistory`)
-- [ ] 12.2 Phone layout on `KkPlanTouch`: canvas, float action bar, and a tray with Text, Logo,
+- [x] 12.2 Phone layout on `KkPlanTouch`: canvas, float action bar, and a tray with Text, Logo,
   Form and Ebenen, plus foils, fonts and front/back. Desktop layout on `KkPlanDesk`.
-- [ ] 12.3 Saving outlines the text and adds the design to the cart, with a live quote.
-- [ ] 12.4 Help sheet, browser check at phone sizes, and a check by eye of a free design's plot
+- [x] 12.3 Saving outlines the text and adds the design to the cart, with a live quote.
+- [x] 12.4 Help sheet, browser check at phone sizes, and a check by eye of a free design's plot
   file.
+
+Decided in phase 12 (2026-12-15):
+- The free designer lives at `/clothing/articles/$articleId/design`; the article page offers
+  *Mit Vorlage* and *Frei gestalten* side by side.
+- Editor layers are kept by their centre and converted to the wire's translate → rotate → scale;
+  every change is clamped into the area (5 mm minimum side, 20 layers per area). Rotation snaps
+  to 90° near the axes.
+- Shapes are rectangle, circle, star and heart, built from lines and cubics only.
+- Two fingers on the selected layer move, scale and rotate it; elsewhere they zoom the view
+  (`KkFloorPlan` pinch hooks, optional, the hall planner is unchanged).
+- The default foil is the vorrätig foil with the most contrast to the garment colour.
+- *Design neu anlegen* reopens the matching designer prefilled and replaces the cart line.
+- The hub pane deep links open on first load; the earlier sighting was a stale dev server.
 
 ### Phase 13 — Finish
 - [ ] 13.1 Screenshot pass of every screen (phone and desktop, light and dark); fix what it finds.
 - [ ] 13.2 Old-build check (ADR-0031): the previous app build against the new API.
 - [ ] 13.4 `PrintLogoKeeper` and its hook move into their own print-logos feature (group hub and
   manage-clothing both use it).
+- [ ] 13.5 Designer follow-ups from phase 12:
+  - One shared module for what both designers repeat (cart item, logo choice, garment photo,
+    colour/size/quote/add-to-cart).
+  - Text layers keep their intended height, so typing and deleting letters does not shrink the
+    text for good.
+  - A template design whose template is no longer offered opens the free designer instead.
+  - The design is stringified once per debounce, and the designer context is split.
+  - Refused orders re-quote only on design refusals, a few at a time, and a successful quote
+    clears the mark.
+  - Desktop keyboard: arrow-key nudge, Delete, Ctrl+Z / Ctrl+Shift+Z, focusable layers.
 - [ ] 13.3 RFC status done, docs synced, dev seed leftovers removed.
 
 ## Risks & alternatives

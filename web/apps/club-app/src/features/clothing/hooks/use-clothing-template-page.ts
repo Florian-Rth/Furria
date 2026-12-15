@@ -25,6 +25,7 @@ import {
   useMyPrintLogosQuery,
 } from '../api';
 import { chosenColourOf, chosenVariantOf, coloursOf, sizesOf } from '../article-view';
+import { lineKeyOf } from '../cart';
 import type { CartItem } from '../cart-schemas';
 import { ADD_TO_CART_LABEL, addNoticeOf } from '../clothing-copy';
 import type { ClothingLoad } from '../clothing-load';
@@ -40,6 +41,7 @@ import {
   FILL_SLOTS_CONTEXT,
   LOGO_PENDING_CONTEXT,
   LOGO_PENDING_LABEL,
+  LOGO_UNREADABLE_LABEL,
   logoRemoveLabelOf,
   PICK_SIZE_CONTEXT,
   printContext,
@@ -54,11 +56,12 @@ import {
   inkLayerOf,
   isTemplateOffered,
   plannedLayersOf,
+  slotFillsOf,
   slotPlansOf,
   slotTextOf,
 } from '../template-design';
 import { useClothingCart } from './use-clothing-cart';
-import { useLogoAspects } from './use-logo-aspects';
+import { useLogoReadings } from './use-logo-aspects';
 import type { OwnLogoHide } from './use-own-logo-hide';
 import { useOwnLogoHide } from './use-own-logo-hide';
 import { usePlotFaces } from './use-plot-faces';
@@ -132,6 +135,7 @@ export interface ClothingTemplatePage {
   fontsFailed: boolean;
   retryFonts: () => void;
   action: KkScreenActionBar;
+  isRedo: boolean;
 }
 
 const offeredTemplatesOf = (article: ClothingShopArticle | null): ClothingShopTemplate[] =>
@@ -151,14 +155,22 @@ const cartItemOf = (article: ClothingShopArticle, variant: ClothingShopVariant):
   unitPriceCents: variant.priceCents,
 });
 
-const logoChoiceOf = (logo: PrintLogo): TemplateLogoChoice => ({
+const unusableLabelOf = (logo: PrintLogo, unreadable: ReadonlySet<number>): string | null => {
+  if (logo.isPending) {
+    return LOGO_PENDING_LABEL;
+  }
+
+  return unreadable.has(logo.printLogoId) ? LOGO_UNREADABLE_LABEL : null;
+};
+
+const logoChoiceOf = (logo: PrintLogo, unreadable: ReadonlySet<number>): TemplateLogoChoice => ({
   printLogoId: logo.printLogoId,
   label: logo.ownerGroup?.name ?? logo.name,
   image:
     logo.svgMarkup === null
       ? toImageSource(logo.image, SQUARE, LOGO_THUMB_SIZES)
       : { src: svgSourceOf(logo.svgMarkup) },
-  pendingLabel: logo.isPending ? LOGO_PENDING_LABEL : null,
+  pendingLabel: unusableLabelOf(logo, unreadable),
   removeLabel: logo.isMine ? logoRemoveLabelOf(logo.name) : null,
 });
 
@@ -196,6 +208,7 @@ const photoOf = (article: ClothingShopArticle | null, side: KkGarmentSide): KkIm
 export const useClothingTemplatePage = (
   rawArticleId: string,
   variantId: number | null,
+  redoKey: string | null,
 ): ClothingTemplatePage => {
   const articleId = parsePositiveId(rawArticleId);
   const query = useClothingArticleQuery(articleId);
@@ -208,12 +221,20 @@ export const useClothingTemplatePage = (
   const [pickedColour, setPickedColour] = useState<string | null>(null);
   const [pickedSize, setPickedSize] = useState<string | null>(null);
   const [pickedSide, setPickedSide] = useState<KkGarmentSide | null>(null);
-  const [fills, setFills] = useState<SlotFills>(NO_FILLS);
+  const [editedFills, setEditedFills] = useState<SlotFills | null>(null);
   const [uploadSlot, setUploadSlot] = useState<PrintPlacement | null>(null);
 
   const article = query.data ?? null;
+  const redoLine =
+    redoKey === null
+      ? null
+      : (cart.lines.find(
+          (line) => line.design?.designKey === redoKey && line.clothingArticleId === articleId,
+        ) ?? null);
+  const redoDesign = redoLine?.design?.data ?? null;
   const variants = article?.variants ?? [];
-  const preset = variants.find((variant) => variant.clothingVariantId === variantId) ?? null;
+  const presetVariantId = variantId ?? redoLine?.clothingVariantId ?? null;
+  const preset = variants.find((variant) => variant.clothingVariantId === presetVariantId) ?? null;
   const colours = coloursOf(variants);
   const colourName = chosenColourOf(colours, pickedColour ?? preset?.colourName ?? null);
   const colourVariants = sizesOf(variants, colourName);
@@ -223,7 +244,11 @@ export const useClothingTemplatePage = (
 
   const templates = offeredTemplatesOf(article);
   const template =
-    templates.find((entry) => String(entry.printTemplateId) === pickedTemplate) ??
+    templates.find(
+      (entry) =>
+        String(entry.printTemplateId) ===
+        (pickedTemplate ?? String(redoDesign?.printTemplateId ?? '')),
+    ) ??
     templates[0] ??
     null;
   const plans =
@@ -233,7 +258,19 @@ export const useClothingTemplatePage = (
   const faces = plotFaces.faces;
   const logos = logosQuery.data?.logos ?? NO_LOGOS;
   const foils = article?.foils ?? [];
-  const logoAspects = useLogoAspects(logos);
+  const prefill =
+    redoDesign === null || article === null
+      ? NO_FILLS
+      : slotFillsOf(redoDesign, article.printAreas, {
+          foilIds: new Set(foils.map((foil) => foil.plotFoilId)),
+          logoIds: new Set(logos.flatMap((logo) => (logo.isPending ? [] : [logo.printLogoId]))),
+        });
+  const fills = editedFills ?? prefill;
+  const setFills = (change: (current: SlotFills) => SlotFills): void => {
+    setEditedFills((current) => change(current ?? prefill));
+  };
+  const logoReadings = useLogoReadings(logos);
+  const logoAspects = logoReadings.aspects;
   const inputs: DesignInputs = { faces, logos, logoAspects, foils, fills };
   const planned = plannedLayersOf(plans, inputs);
   const design: ClothingDesignData | null =
@@ -328,19 +365,17 @@ export const useClothingTemplatePage = (
     if (article === null || variant === null || design === null || printPriceCents === null) {
       return;
     }
-    const outcome = cart.add(
-      {
-        ...cartItemOf(article, variant),
-        design: {
-          designKey: newRequestKey(),
-          data: design,
-          printPriceCents,
-          templateName: template?.name ?? null,
-          texts: designTextsOf(planned),
-        },
+    const item = {
+      ...cartItemOf(article, variant),
+      design: {
+        designKey: newRequestKey(),
+        data: design,
+        printPriceCents,
+        templateName: template?.name ?? null,
+        texts: designTextsOf(planned),
       },
-      1,
-    );
+    };
+    const outcome = redoLine === null ? cart.add(item, 1) : cart.replace(lineKeyOf(redoLine), item);
     raiseNotice(addNoticeOf(outcome, toCart));
     if (outcome !== 'unsaved' && outcome !== 'full') {
       toCart();
@@ -373,8 +408,19 @@ export const useClothingTemplatePage = (
         );
   };
 
+  const loadOf = (): ClothingLoad => {
+    if (articleId === null) {
+      return missingLoadOf(query);
+    }
+    const load = clothingLoadOf(query);
+    const awaitsRedoLogos =
+      redoDesign !== null && logosQuery.data === undefined && logosQuery.error === null;
+
+    return load.state === 'ready' && awaitsRedoLogos ? { ...load, state: 'loading' } : load;
+  };
+
   return {
-    load: articleId === null ? missingLoadOf(query) : clothingLoadOf(query),
+    load: loadOf(),
     article,
     templateChoices: templates.map((entry) => ({
       id: String(entry.printTemplateId),
@@ -405,7 +451,7 @@ export const useClothingTemplatePage = (
     photo: photoOf(article, side),
     stageAreas: stageAreasOf(planned, inputs, side),
     slots: plans.map(slotView),
-    logoChoices: logos.map(logoChoiceOf),
+    logoChoices: logos.map((logo) => logoChoiceOf(logo, logoReadings.unreadable)),
     logoHide,
     foilSwatches: foils.map((foil) => ({
       id: String(foil.plotFoilId),
@@ -431,5 +477,6 @@ export const useClothingTemplatePage = (
         disabled: !cart.ready || variant === null || printPriceCents === null,
       },
     },
+    isRedo: redoLine !== null,
   };
 };

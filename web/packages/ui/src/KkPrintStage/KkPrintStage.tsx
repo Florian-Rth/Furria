@@ -3,6 +3,7 @@ import { KkPrintStageRoot } from './internal/layout/KkPrintStageRoot';
 import { KkPrintStageArea } from './internal/ui/KkPrintStageArea';
 import { KkPrintStageInk } from './internal/ui/KkPrintStageInk';
 import { KkPrintStagePicture } from './internal/ui/KkPrintStagePicture';
+import { KkPrintStagePlate } from './internal/ui/KkPrintStagePlate';
 import { KkPrintStageSides } from './internal/ui/KkPrintStageSides';
 
 export const KkPrintStage = Object.assign(KkPrintStageRoot, {
@@ -11,4 +12,5 @@ export const KkPrintStage = Object.assign(KkPrintStageRoot, {
   Area: KkPrintStageArea,
   Ink: KkPrintStageInk,
   Sides: KkPrintStageSides,
+  Plate: KkPrintStagePlate,
 });

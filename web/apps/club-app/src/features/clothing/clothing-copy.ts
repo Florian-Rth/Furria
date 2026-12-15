@@ -107,6 +107,7 @@ export const MORE_LABEL = 'Eins mehr';
 export const ORDER_LABEL = 'Bestellen';
 export const LOAN_PRICE = 'Leihgabe';
 export const UNAVAILABLE_TAG = 'Nicht mehr erhältlich';
+export const REDESIGN_LABEL = 'Design neu anlegen';
 
 export const PAYMENT_LABELS: Record<CartPayment, string> = {
   cashOnPickup: 'Bar bei Abholung',

@@ -46,6 +46,7 @@ import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import EuroOutlinedIcon from '@mui/icons-material/EuroOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
+import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 import FitScreenOutlinedIcon from '@mui/icons-material/FitScreenOutlined';
@@ -129,6 +130,7 @@ import ShortTextOutlinedIcon from '@mui/icons-material/ShortTextOutlined';
 import SkipNextRoundedIcon from '@mui/icons-material/SkipNextRounded';
 import SkipPreviousRoundedIcon from '@mui/icons-material/SkipPreviousRounded';
 import SportsBarOutlinedIcon from '@mui/icons-material/SportsBarOutlined';
+import StarBorderOutlinedIcon from '@mui/icons-material/StarBorderOutlined';
 import StartOutlinedIcon from '@mui/icons-material/StartOutlined';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
@@ -313,7 +315,9 @@ export type KkIconName =
   | 'video'
   | 'videoAdd'
   | 'sound'
-  | 'replay';
+  | 'replay'
+  | 'star'
+  | 'heart';
 type KkIconSize = 'small' | 'medium' | 'large';
 
 interface KkIconProps {
@@ -485,6 +489,8 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   videoAdd: VideoCallOutlinedIcon,
   sound: VolumeUpOutlinedIcon,
   replay: ReplayOutlinedIcon,
+  star: StarBorderOutlinedIcon,
+  heart: FavoriteBorderOutlinedIcon,
 };
 
 export const KkIcon: FC<KkIconProps> = ({ name, size = 'medium', sx }) => {

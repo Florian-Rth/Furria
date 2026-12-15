@@ -150,5 +150,6 @@ export type PlacedClothingOrder = z.infer<typeof PlacedClothingOrderSchema>;
 
 export const ClothingDesignerSearchSchema = z.object({
   variant: z.coerce.number().int().positive().optional().catch(undefined),
+  redo: z.string().min(1).optional().catch(undefined),
 });
 export type ClothingDesignerSearch = z.infer<typeof ClothingDesignerSearchSchema>;

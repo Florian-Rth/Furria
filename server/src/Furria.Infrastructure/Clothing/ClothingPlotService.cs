@@ -108,8 +108,6 @@ public sealed class ClothingPlotService
             return Result<PlotBundle>.NotFound(PrintMessages.NothingToPlot);
 
         var logos = await LogoArtAsync(lines, ct);
-        if (lines.Any(line => LacksCutArtwork(line.Document, logos.Art)))
-            return Result<PlotBundle>.Conflict(PrintMessages.LogoArtworkMissing);
 
         var entries = lines
             .SelectMany(line => SheetsOf(line, logos.Art))
@@ -172,18 +170,6 @@ public sealed class ClothingPlotService
             await File.ReadAllBytesAsync(_mediaRoot.OriginalPathOf(storageKey), ct)
         );
     }
-
-    [Pure]
-    private static bool LacksCutArtwork(
-        ClothingDesignDocument document,
-        IReadOnlyDictionary<int, PlotLogoArt> logos
-    ) =>
-        document
-            .Areas.SelectMany(area => area.Layers)
-            .Any(layer =>
-                layer is { Foil: not null, Logo: { } logo }
-                && logos.GetValueOrDefault(logo.PrintLogoId)?.SvgMarkup is null
-            );
 
     [Pure]
     private static IEnumerable<PlotBundleEntry> SheetsOf(

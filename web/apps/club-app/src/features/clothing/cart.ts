@@ -117,6 +117,26 @@ const addSale = (cart: Cart, item: CartItem, quantity: number): CartChange => {
 export const addToCart = (cart: Cart, item: CartItem, quantity: number): CartChange =>
   isLoan(item) ? addLoan(cart, item) : addSale(cart, item, quantity);
 
+export const replaceLine = (cart: Cart, lineKey: string, item: CartItem): CartChange => {
+  const held = cart.find((line) => lineKeyOf(line) === lineKey);
+
+  if (held === undefined) {
+    return addToCart(cart, item, 1);
+  }
+
+  const beside = cart.filter((line) => line !== held);
+  const kept = addToCart(beside, item, held.quantity);
+  const index = cart.indexOf(held);
+  const placed = kept.cart.find((line) => lineKeyOf(line) === lineKeyOf(item));
+
+  return placed === undefined || kept.cart.length !== cart.length
+    ? { cart: kept.cart, outcome: kept.outcome }
+    : {
+        cart: cart.map((line, position) => (position === index ? placed : line)),
+        outcome: 'replaced',
+      };
+};
+
 export const setLineQuantity = (cart: Cart, lineKey: string, quantity: number): Cart =>
   cart.map((line) =>
     lineKeyOf(line) === lineKey

@@ -22,6 +22,7 @@ export const ClothingCartBody: FC<ClothingCartBodyProps> = ({ page }) => {
       disabled={page.busy}
       onQuantity={page.setQuantity}
       onRemove={page.remove}
+      onRedesign={page.redesign}
     />
   ));
 

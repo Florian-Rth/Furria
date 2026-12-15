@@ -31,12 +31,14 @@ export const slotFontSizeOf = (
   fontSizeMm: number,
   box: MmSize,
   textHeightMm: number | null,
+  capHeightMm: number,
 ): number | null => {
   if (textHeightMm === null) {
     return fittedFontSizeOf(ink, fontSizeMm, box);
   }
   if (
     textHeightMm <= 0 ||
+    capHeightMm <= 0 ||
     ink.widthMm <= 0 ||
     ink.heightMm <= 0 ||
     box.widthMm <= 0 ||
@@ -45,9 +47,13 @@ export const slotFontSizeOf = (
     return null;
   }
 
-  const heightScale =
-    (Math.min(textHeightMm, box.heightMm) - BILLED_HEIGHT_MARGIN_MM) / ink.heightMm;
-  const widthScale = (box.widthMm * FIT_SHARE) / ink.widthMm;
+  const heightLimitMm = Math.min(textHeightMm, box.heightMm) - BILLED_HEIGHT_MARGIN_MM;
+  if (heightLimitMm <= 0) {
+    return null;
+  }
+  const capScale = heightLimitMm / capHeightMm;
+  const inkScale = heightLimitMm / ink.heightMm;
+  const widthScale = box.widthMm / ink.widthMm;
 
-  return fontSizeMm * Math.min(heightScale, widthScale);
+  return fontSizeMm * Math.min(capScale, inkScale, widthScale);
 };

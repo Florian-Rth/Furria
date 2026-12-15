@@ -121,7 +121,7 @@ public sealed class GetClothingOrderLinePlotFilesTests : IClassFixture<ApiTestFi
     }
 
     [Fact]
-    public async Task Should_ReturnConflict_When_TheCutLogosArtworkIsGone()
+    public async Task Should_DrawADashedBoxInThePrintLayer_When_TheCutLogosArtworkIsGone()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await _fixture.BuildAsync(
@@ -161,9 +161,12 @@ public sealed class GetClothingOrderLinePlotFilesTests : IClassFixture<ApiTestFi
         );
         Assert.Equal(HttpStatusCode.NoContent, erased.StatusCode);
 
-        var response = await DownloadAsync(warden, lineId);
+        var entries = await ZipEntriesAsync(await DownloadAsync(warden, lineId));
 
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var sheet = SvgOf(Assert.Single(entries).Value);
+        var layer = Assert.Single(sheet.Elements(Svg + "g"));
+        Assert.Equal(PlotFile.PrintLayerId, (string?)layer.Attribute("id"));
+        Assert.NotNull(layer.Descendants(Svg + "rect").Single().Attribute("stroke-dasharray"));
     }
 
     private static Task<HttpResponseMessage> DownloadAsync(HttpClient warden, int lineId) =>

@@ -64,6 +64,42 @@ export const slotTextOf = (slot: ClothingShopTemplateSlot, typed: string): strin
   return slot.maxChars === null ? cleaned : Array.from(cleaned).slice(0, slot.maxChars).join('');
 };
 
+export interface UsableInks {
+  foilIds: ReadonlySet<number>;
+  logoIds: ReadonlySet<number>;
+}
+
+export const slotFillsOf = (
+  data: ClothingDesignData,
+  areas: readonly PrintArea[],
+  usable: UsableInks,
+): SlotFills =>
+  data.areas.reduce<SlotFills>(
+    (fills, designArea) => {
+      const placement = areas.find(
+        (area) => area.printAreaId === designArea.printAreaId,
+      )?.placement;
+      const [layer] = designArea.layers;
+      if (placement === undefined || layer === undefined) {
+        return fills;
+      }
+      const { plotFoilId, printLogoId, text } = layer;
+
+      return {
+        texts: text === null ? fills.texts : { ...fills.texts, [placement]: text },
+        logos:
+          printLogoId === null || !usable.logoIds.has(printLogoId)
+            ? fills.logos
+            : { ...fills.logos, [placement]: printLogoId },
+        foils:
+          plotFoilId === null || !usable.foilIds.has(plotFoilId)
+            ? fills.foils
+            : { ...fills.foils, [placement]: plotFoilId },
+      };
+    },
+    { texts: {}, logos: {}, foils: {} },
+  );
+
 export const foilOf = (slot: ClothingShopTemplateSlot, fills: SlotFills): number =>
   fills.foils[slot.placement] ?? slot.plotFoilId;
 

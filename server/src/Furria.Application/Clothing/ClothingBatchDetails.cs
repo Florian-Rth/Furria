@@ -7,4 +7,6 @@ public sealed record ClothingBatchDetails
     public required IReadOnlyList<ClothingBatchArticleSummary> Articles { get; init; }
 
     public required IReadOnlyList<ClothingBatchVariantSummary> Variants { get; init; }
+
+    public required int OpenDesignedLineCount { get; init; }
 }

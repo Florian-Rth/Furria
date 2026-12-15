@@ -30,12 +30,10 @@ public static class PlotFile
             new XAttribute("viewBox", $"0 0 {Number(area.MaxWidthMm)} {Number(area.MaxHeightMm)}"),
             new XElement(Svg + "title", title)
         );
-        foreach (var foil in FoilsOf(area))
+        foreach (var foil in FoilsOf(area, logos))
             root.Add(FoilLayerOf(foil, area, logos));
 
-        var printed = area
-            .Layers.Where(layer => layer.Foil is null && layer.Logo is not null)
-            .ToList();
+        var printed = area.Layers.Where(layer => IsPrinted(layer, logos)).ToList();
         if (printed.Count > 0)
             root.Add(PrintLayerOf(printed, logos));
 
@@ -46,9 +44,18 @@ public static class PlotFile
     public static string FoilLayerIdOf(int plotFoilId) => $"{FoilLayerPrefix}{plotFoilId}";
 
     [Pure]
-    private static IEnumerable<DesignFoil> FoilsOf(DesignArea area) =>
+    private static bool IsPrinted(DesignLayer layer, IReadOnlyDictionary<int, PlotLogoArt> logos) =>
+        layer.Logo is { } logo
+        && (layer.Foil is null || logos.GetValueOrDefault(logo.PrintLogoId)?.SvgMarkup is null);
+
+    [Pure]
+    private static IEnumerable<DesignFoil> FoilsOf(
+        DesignArea area,
+        IReadOnlyDictionary<int, PlotLogoArt> logos
+    ) =>
         area
-            .Layers.Select(layer => layer.Foil)
+            .Layers.Where(layer => !IsPrinted(layer, logos))
+            .Select(layer => layer.Foil)
             .OfType<DesignFoil>()
             .DistinctBy(foil => foil.PlotFoilId)
             .OrderBy(foil => foil.PlotFoilId);
@@ -65,7 +72,9 @@ public static class PlotFile
         foreach (
             var (designLayer, index) in area
                 .Layers.Select((row, index) => (row, index))
-                .Where(row => row.row.Foil?.PlotFoilId == foil.PlotFoilId)
+                .Where(row =>
+                    row.row.Foil?.PlotFoilId == foil.PlotFoilId && !IsPrinted(row.row, logos)
+                )
         )
             layer.Add(CutShapeOf(designLayer, $"layer-{Text(index)}-", logos));
         return layer;
@@ -92,11 +101,11 @@ public static class PlotFile
         IReadOnlyDictionary<int, PlotLogoArt> logos
     )
     {
-        if (layer.Logo is { } logo)
-            return Placed(
-                layer,
-                VectorLogoOf(layer, logos.GetValueOrDefault(logo.PrintLogoId), idPrefix)
-            );
+        if (
+            layer.Logo is { } logo
+            && logos.GetValueOrDefault(logo.PrintLogoId)?.SvgMarkup is { } markup
+        )
+            return Placed(layer, VectorLogoOf(layer, markup, idPrefix));
 
         return new XElement(
             Svg + "path",
@@ -106,12 +115,8 @@ public static class PlotFile
     }
 
     [Pure]
-    private static XElement VectorLogoOf(DesignLayer layer, PlotLogoArt? art, string idPrefix)
+    private static XElement VectorLogoOf(DesignLayer layer, string markup, string idPrefix)
     {
-        var box = BoxOf(layer);
-        if (art?.SvgMarkup is not { } markup)
-            return box;
-
         var source = XElement.Parse(markup);
         PlotLogoIds.Scope(source, idPrefix);
         var nested = new XElement(

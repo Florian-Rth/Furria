@@ -266,6 +266,7 @@ export type ClothingBatchVariant = z.infer<typeof ClothingBatchVariantSchema>;
 export const ClothingBatchSchema = ClothingBatchFactsSchema.extend({
   articles: z.array(ClothingBatchArticleSchema),
   variants: z.array(ClothingBatchVariantSchema),
+  openDesignedLineCount: z.int().nonnegative(),
 });
 export type ClothingBatch = z.infer<typeof ClothingBatchSchema>;
 

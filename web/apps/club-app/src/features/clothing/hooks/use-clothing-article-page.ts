@@ -24,7 +24,11 @@ import {
 import type { ClothingAvailability } from '../clothing-enums';
 import type { ClothingLoad } from '../clothing-load';
 import { clothingLoadOf, missingLoadOf } from '../clothing-load';
-import { CLOTHING_CART_PATH, CLOTHING_TEMPLATE_PATH } from '../clothing-paths';
+import {
+  CLOTHING_CART_PATH,
+  CLOTHING_FREE_DESIGN_PATH,
+  CLOTHING_TEMPLATE_PATH,
+} from '../clothing-paths';
 import type { ClothingShopArticle, ClothingShopVariant } from '../schemas';
 import { isTemplateOffered } from '../template-design';
 import { useClothingCart } from './use-clothing-cart';
@@ -54,6 +58,7 @@ export interface ClothingArticlePage {
   availability: ClothingAvailability | null;
   batchFact: string | null;
   personalise: (() => void) | null;
+  designFreely: (() => void) | null;
   action: KkScreenActionBar;
 }
 
@@ -128,10 +133,22 @@ export const useClothingArticlePage = (rawArticleId: string): ClothingArticlePag
     });
   };
 
+  const designFreely = (): void => {
+    if (article === null) {
+      return;
+    }
+    void navigate({
+      to: CLOTHING_FREE_DESIGN_PATH,
+      params: { articleId: String(article.clothingArticleId) },
+      search: variant === null ? {} : { variant: variant.clothingVariantId },
+    });
+  };
+
+  const isPersonalisationOffered = article?.kind === 'sale' && article.isPersonalisationOffered;
   const isPersonalisable =
-    article?.kind === 'sale' &&
-    article.isPersonalisationOffered &&
+    isPersonalisationOffered &&
     article.templates.some((template) => isTemplateOffered(template, article.printAreas));
+  const isFreelyDesignable = isPersonalisationOffered && article.printAreas.length > 0;
 
   const action: KkScreenActionBar = {
     context: variant === null ? PICK_SIZE_CONTEXT : price,
@@ -169,6 +186,7 @@ export const useClothingArticlePage = (rawArticleId: string): ClothingArticlePag
     availability: variant?.availability ?? null,
     batchFact: batchFactOf(article?.batch ?? null),
     personalise: isPersonalisable ? personalise : null,
+    designFreely: isFreelyDesignable ? designFreely : null,
     action,
   };
 };

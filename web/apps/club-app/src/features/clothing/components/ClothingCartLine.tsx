@@ -8,6 +8,7 @@ import {
   LOAN_PRICE,
   LOAN_TAG,
   MORE_LABEL,
+  REDESIGN_LABEL,
   REMOVE_LABEL,
   UNAVAILABLE_TAG,
   variantLabel,
@@ -25,6 +26,7 @@ interface ClothingCartLineProps {
   disabled: boolean;
   onQuantity: (lineKey: string, quantity: number) => void;
   onRemove: (lineKey: string) => void;
+  onRedesign: (lineKey: string) => void;
 }
 
 export const ClothingCartLine: FC<ClothingCartLineProps> = ({
@@ -32,6 +34,7 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
   disabled,
   onQuantity,
   onRemove,
+  onRedesign,
 }) => {
   const { line } = row;
   const isLoan = line.kind === 'loan';
@@ -43,6 +46,8 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
   ) : null;
   const changeQuantity = (quantity: number): void => onQuantity(row.lineKey, quantity);
   const remove = (): void => onRemove(row.lineKey);
+  const redesign = (): void => onRedesign(row.lineKey);
+  const isHeld = row.unavailable || row.needsRedesign;
   const unavailableTag = (
     <KkChip tone="accent" size="small">
       {UNAVAILABLE_TAG}
@@ -60,8 +65,14 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
       onChange={changeQuantity}
     />
   );
-  const stepper = row.unavailable ? unavailableTag : quantityControl;
-  const shownPrice = row.unavailable ? null : <KkLineItem.Price>{price}</KkLineItem.Price>;
+  const redesignButton = (
+    <KkButton variant="outlined" size="small" disabled={disabled} onClick={redesign}>
+      {REDESIGN_LABEL}
+    </KkButton>
+  );
+  const heldControl = row.needsRedesign ? redesignButton : unavailableTag;
+  const stepper = isHeld ? heldControl : quantityControl;
+  const shownPrice = isHeld ? null : <KkLineItem.Price>{price}</KkLineItem.Price>;
   const designLine =
     row.designLine === null ? null : <KkLineItem.Meta>{row.designLine}</KkLineItem.Meta>;
   const plates =
@@ -69,9 +80,7 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
       <ClothingDesignPlates plates={row.plates} fabric={line.colourHex} />
     );
   const batchFact =
-    row.batchFact === null || row.unavailable ? null : (
-      <KkLineItem.Meta>{row.batchFact}</KkLineItem.Meta>
-    );
+    row.batchFact === null || isHeld ? null : <KkLineItem.Meta>{row.batchFact}</KkLineItem.Meta>;
 
   return (
     <KkLineItem>

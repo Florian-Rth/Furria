@@ -40,7 +40,12 @@ const measureOnce = (printLogoId: number, src: string): Promise<number | null> =
   return started;
 };
 
-export const useLogoAspects = (logos: readonly PrintLogo[]): ReadonlyMap<number, number> => {
+export interface LogoReadings {
+  aspects: ReadonlyMap<number, number>;
+  unreadable: ReadonlySet<number>;
+}
+
+export const useLogoReadings = (logos: readonly PrintLogo[]): LogoReadings => {
   const [measured, setMeasured] = useState<Measured>(NO_MEASURES);
   const unmeasured = logos
     .flatMap((logo) => {
@@ -80,12 +85,16 @@ export const useLogoAspects = (logos: readonly PrintLogo[]): ReadonlyMap<number,
   };
 
   const aspects = new Map<number, number>();
+  const unreadable = new Set<number>();
   for (const logo of logos) {
     const aspect = aspectOf(logo);
     if (aspect !== undefined) {
       aspects.set(logo.printLogoId, aspect);
     }
+    if (rasterSourceOf(logo) !== null && measured.get(logo.printLogoId) === null) {
+      unreadable.add(logo.printLogoId);
+    }
   }
 
-  return aspects;
+  return { aspects, unreadable };
 };

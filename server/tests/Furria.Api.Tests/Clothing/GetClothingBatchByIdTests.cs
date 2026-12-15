@@ -8,6 +8,8 @@ using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingBatchSteps;
 using static Furria.Api.Tests.Clothing.ClothingCast;
 using static Furria.Api.Tests.Clothing.ClothingStockSteps;
+using static Furria.Api.Tests.Clothing.DesignSteps;
+using static Furria.Api.Tests.Clothing.PrintSteps;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -143,6 +145,51 @@ public sealed class GetClothingBatchByIdTests : IClassFixture<ApiTestFixture>
                     (variant.Size, variant.ColourName, variant.LineCount, variant.OpenLineCount)
                 )
         );
+    }
+
+    [Fact]
+    public async Task Should_CountOnlyTheOpenDesignedLines_When_TheBatchHoldsPlainAndCancelledDesignedPieces()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenMemberAndShirt(builder)
+                    .Clothing(clothing =>
+                        clothing.AddClothingBatch(Batch, BatchTitle, now.AddDays(3), [Shirt])
+                    ),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt), quantity: 3);
+        await warden.POSTAsync<CancelClothingOrderLine, CancelClothingOrderLineRequest>(
+            new()
+            {
+                ClothingOrderLineId = (await MyLinesAsync(member, orderId))[0].ClothingOrderLineId,
+            }
+        );
+
+        var (response, result) = await ReadAsync(ctx, ctx.Clothing.Batches.IdOf(Batch), ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, result.OpenDesignedLineCount);
+    }
+
+    [Fact]
+    public async Task Should_CountNoDesignedLines_When_TheBatchHoldsOnlyPlainPieces()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await _fixture.BuildAsync(
+            builder => HoodieBatchWithTwoLines(builder, now, now.AddDays(2)),
+            ct
+        );
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Batches.IdOf(Batch), ct);
+
+        Assert.Equal((2, 0), (result.LineCount, result.OpenDesignedLineCount));
     }
 
     private static async Task<(HttpResponseMessage, GetClothingBatchByIdResponse)> ReadAsync(
