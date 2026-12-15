@@ -7,6 +7,7 @@ internal static class ClothingCast
 {
     internal const string Warden = "greta";
     internal const string Member = "mira";
+    internal const string SecondMember = "jonas";
     internal const string Guard = "garde";
     internal const string Council = "elferrat";
     internal const string Hoodie = "hoodie";
@@ -41,6 +42,14 @@ internal static class ClothingCast
                     FurriaPermissions.ClothingManage
                 )
             );
+
+    internal static SeedContextBuilder WithSecondMember(SeedContextBuilder builder) =>
+        builder.Identity(identity =>
+            identity
+                .AddPerson(SecondMember, "Jonas", "Jung")
+                .AddAccount(SecondMember)
+                .AddMembership("jonas-first", SecondMember, MemberSince2018)
+        );
 
     internal static ClothingSeedBuilder HoodieInBlackAndRed(ClothingSeedBuilder clothing) =>
         clothing

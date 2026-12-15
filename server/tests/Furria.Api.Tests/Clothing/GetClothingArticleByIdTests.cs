@@ -1,6 +1,7 @@
 using System.Net;
 using FastEndpoints;
 using Furria.Api.Endpoints.Clothing;
+using Furria.Core.Clothing;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -37,6 +38,36 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
             result.Variants.Select(variant =>
                 (variant.ColourName, variant.Size, variant.PriceCents)
             )
+        );
+    }
+
+    [Fact]
+    public async Task Should_SayWhichVariantsAreInStock_When_OnlySomeHaveAFreeUnit()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing =>
+                HoodieInBlackAndRed(clothing)
+                    .AddClothingReceipt(HoodieBlackM, 1)
+                    .AddClothingReceipt(HoodieRedM, 1)
+                    .AddClothingOrder(
+                        "order",
+                        Warden,
+                        _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                    )
+                    .AddClothingOrderLine("red", "order", HoodieRedM),
+            ct
+        );
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Hoodie), ct);
+
+        Assert.Equal(
+            [
+                ClothingAvailability.InStock,
+                ClothingAvailability.NotInStock,
+                ClothingAvailability.NotInStock,
+            ],
+            result.Variants.Select(variant => variant.Availability)
         );
     }
 

@@ -11,6 +11,7 @@ internal static class ClothingArticleRules
     private const int MaxGroups = 50;
     private const string PriceMessage = "Der Preis liegt zwischen 0 € und 1.000 €.";
     private const string LoanPriceMessage = "Eine Leihgabe kostet nichts.";
+    private const string LoanPersonalisableMessage = "Eine Leihgabe wird nicht personalisiert.";
     private const string GroupsMessage =
         "Nur für Gruppen sichtbar braucht mindestens eine Gruppe, für alle Mitglieder keine.";
     private const string GroupIdMessage = "Die Gruppen-IDs sind positiv und kommen einmal vor.";
@@ -65,6 +66,11 @@ internal static class ClothingArticleRules
             .Must(fields => fields.Kind != ClothingArticleKind.Loan || fields.BasePriceCents == 0)
             .WithMessage(LoanPriceMessage)
             .OverridePropertyName("basePriceCents");
+        validator
+            .RuleFor(request => fieldsOf(request))
+            .Must(fields => fields.Kind != ClothingArticleKind.Loan || !fields.IsPersonalisable)
+            .WithMessage(LoanPersonalisableMessage)
+            .OverridePropertyName("isPersonalisable");
         validator
             .RuleFor(request => fieldsOf(request))
             .Must(HasFittingGroups)

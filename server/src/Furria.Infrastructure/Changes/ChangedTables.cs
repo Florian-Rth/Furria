@@ -3,6 +3,7 @@ using System.Diagnostics.Contracts;
 using Furria.Application.Changes;
 using Furria.Core.Assistant;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
@@ -80,6 +81,12 @@ public static class ChangedTables
         [typeof(Venue)] = [DomainChange.Venue],
         [typeof(VenueOpeningSlot)] = [DomainChange.Venue],
         [typeof(KeyHolding)] = [DomainChange.KeyHolding],
+        [typeof(ClothingArticle)] = [DomainChange.ClothingCatalogue],
+        [typeof(ClothingArticleGroup)] = [DomainChange.ClothingCatalogue],
+        [typeof(ClothingVariant)] = [DomainChange.ClothingCatalogue, DomainChange.ClothingStock],
+        [typeof(ClothingStockMovement)] = [DomainChange.ClothingStock],
+        [typeof(ClothingOrder)] = [DomainChange.ClothingOrder],
+        [typeof(ClothingOrderLine)] = [DomainChange.ClothingOrder, DomainChange.ClothingStock],
         [typeof(ClubRecord)] = [DomainChange.ClubRecord],
         [typeof(Announcement)] = [DomainChange.Announcement],
         [typeof(AnnouncementMention)] = [DomainChange.Announcement],

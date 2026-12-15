@@ -96,6 +96,8 @@ internal static class SeedMaterializer
             dbContext,
             recorded.RecordedClothing,
             groups.GroupIds,
+            identity.PersonIds,
+            scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow(),
             ct
         );
 

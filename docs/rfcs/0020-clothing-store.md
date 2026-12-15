@@ -316,19 +316,19 @@ Decided in phase 1 (2026-12-15):
 
 ### Phase 2 — Stock and orders (server)
 Goal: members order, lines reserve or wait, stock moves, receipts serve waiting lines.
-- [ ] 2.1 `ClothingStockMovement`:
+- [x] 2.1 `ClothingStockMovement`:
   - On-hand / reserved / free reads.
   - Ascending variant locks.
   - Allocation on every rise in free stock.
   - Manager stock read, *Wareneingang*, *Bestand zählen*, *Ausmustern*.
-- [ ] 2.2 `ClothingOrder` and `ClothingOrderLine` (one unit, frozen prices):
+- [x] 2.2 `ClothingOrder` and `ClothingOrderLine` (one unit, frozen prices):
   - `POST clothing/orders`, `GET clothing/orders`, `GET clothing/orders/{id}`, member cancel.
   - Manager orders list and detail, and cancel.
   - Stock facts and the open-loan hint on the article read.
-- [ ] 2.3 Readiness function (`LineReadiness`) used by every path.
-- [ ] 2.4 Tests per endpoint, including the last unit with two orders, cancel freeing a waiting
+- [x] 2.3 Readiness function (`LineReadiness`) used by every path.
+- [x] 2.4 Tests per endpoint, including the last unit with two orders, cancel freeing a waiting
   line, and a count correction.
-- [ ] 2.5 Catalogue guards, now that lines exist:
+- [x] 2.5 Catalogue guards, now that lines exist:
   - A variant that anything references is switched off, never deleted.
   - Its colour and size are locked once it is referenced.
   - The article kind is locked once it has lines or loans.
@@ -336,6 +336,13 @@ Goal: members order, lines reserve or wait, stock moves, receipts serve waiting 
   - New foreign keys use `ON DELETE RESTRICT`.
   - An `xmin` concurrency token on the article guards the grid PUT against stale clients.
   - A loan article cannot be personalisable: validator plus CHECK constraint.
+
+Decided in phase 2 (2026-12-15):
+- Each order line asks for 1–20 units, and an order holds at most 50 units. A Leihgabe article appears at most once per order.
+- Stock bookings: up to 500 per booking, and a count of up to 10,000.
+- Member reads carry no staff names. Manager and member order DTOs are separate.
+- Persons on clothing rows are SET NULL on erase. Variants, lines and orders are RESTRICT.
+- The clothing tables join the change feed: `clothingCatalogue`, `clothingStock`, `clothingOrder`.
 
 ### Phase 3 — Hand-out, payments, loans, push (server)
 Goal: pieces leave the shelf, cash is booked, loans live.
@@ -346,7 +353,12 @@ Goal: pieces leave the shelf, cash is booked, loans live.
   `GET clothing/orders`.
 - [ ] 3.5 Push topics `ClothingOrders` / `ClothingDesk` via the outbox (`newerTopics`, web schema),
   `ReferencesToPerson`, `ChangedTables` / `DomainChange`.
-- [ ] 3.6 Tests per endpoint.
+- [ ] 3.6 Follow-ups from phase 2:
+  - A `VariantsVersion` counter replaces `xmin` as the grid's concurrency token, so photo renders no longer cause false 409s.
+  - An idempotency key on `POST clothing/orders` stops double submits from the PWA.
+  - A mixed order reads *Teilweise abholbereit* (status `partlyReady`).
+  - Archived articles accept counts and write-offs, but no receipts.
+- [ ] 3.7 Tests per endpoint.
 
 ### Phase 4 — Club app: the store (member)
 Goal: a member shops end to end, without personalisation.
@@ -369,7 +381,7 @@ Goal: a member shops end to end, without personalisation.
 Goal: the Kleiderwart runs daily business on a phone.
 - [ ] 5.1 `/manage/clothing` working hub with child routes (beer-hub pattern), the /manage panel
   link and the More › Verwaltung entry.
-- [ ] 5.2 Bestellungen:
+- [ ] 5.2 Bestellungen (handed-out and cancelled lists are keyset-paged; the endpoint changes here):
   - hand-out queue by person: tick lines, *Bar erhalten* / undo, cancel
   - filters
   - order detail
@@ -391,6 +403,7 @@ Goal: the store shows up where the club works.
 - [ ] 6.4 Archive:
   - Preview and confirmation list open loans (not ended) and open lines (cancelled, units freed).
   - The person screen lists loans.
+  - Person erasure cancels open lines through the cancel path, freeing their units.
 - [ ] 6.5 Tests and browser check.
 
 ### Phase 7 — Sammelbestellung (server)

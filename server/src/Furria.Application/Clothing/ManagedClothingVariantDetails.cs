@@ -13,4 +13,6 @@ public sealed record ManagedClothingVariantDetails
     public required int SurchargeCents { get; init; }
 
     public required bool IsActive { get; init; }
+
+    public required bool IsReferenced { get; init; }
 }

@@ -1,10 +1,7 @@
 using System.Diagnostics.Contracts;
-using System.Linq.Expressions;
 using Furria.Application.Clothing;
 using Furria.Core.Clothing;
-using Furria.Core.Club;
 using Furria.Core.Media;
-using Furria.Core.Ties;
 using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -15,16 +12,19 @@ public sealed class ClothingCatalogueService
 {
     private readonly AppDbContext _dbContext;
     private readonly MediaPictures _pictures;
+    private readonly ClothingStockLedger _stockLedger;
     private readonly TimeProvider _timeProvider;
 
     public ClothingCatalogueService(
         AppDbContext dbContext,
         MediaPictures pictures,
+        ClothingStockLedger stockLedger,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _pictures = pictures;
+        _stockLedger = stockLedger;
         _timeProvider = timeProvider;
     }
 
@@ -33,10 +33,15 @@ public sealed class ClothingCatalogueService
         CancellationToken ct
     )
     {
-        var groupIds = await GroupIdsOfAsync(personId, ct);
+        var groupIds = await ClothingAudiences.GroupIdsOfAsync(
+            _dbContext,
+            personId,
+            _timeProvider,
+            ct
+        );
         var rows = await _dbContext
             .ClothingArticles.AsNoTracking()
-            .Where(ShownTo(groupIds))
+            .Where(ClothingAudiences.ShownTo(groupIds))
             .OrderBy(article => article.SortOrder)
             .ThenBy(article => article.Id)
             .Select(article => new CatalogueRow(
@@ -83,11 +88,16 @@ public sealed class ClothingCatalogueService
         CancellationToken ct
     )
     {
-        var groupIds = await GroupIdsOfAsync(personId, ct);
+        var groupIds = await ClothingAudiences.GroupIdsOfAsync(
+            _dbContext,
+            personId,
+            _timeProvider,
+            ct
+        );
         var row = await _dbContext
             .ClothingArticles.AsNoTracking()
             .Where(article => article.Id == clothingArticleId)
-            .Where(ShownTo(groupIds))
+            .Where(ClothingAudiences.ShownTo(groupIds))
             .Select(article => new ShopArticleRow(
                 article.Id,
                 article.Name,
@@ -113,42 +123,27 @@ public sealed class ClothingCatalogueService
                     .Variants.Where(variant => variant.IsActive)
                     .OrderBy(variant => variant.SortOrder)
                     .ThenBy(variant => variant.Id)
-                    .Select(variant => new ClothingShopVariantSummary
-                    {
-                        ClothingVariantId = variant.Id,
-                        ColourName = variant.ColourName,
-                        ColourHex = variant.ColourHex,
-                        Size = variant.Size,
-                        SurchargeCents = variant.SurchargeCents,
-                        PriceCents = article.BasePriceCents + variant.SurchargeCents,
-                    })
+                    .Select(variant => new ShopVariantRow(
+                        variant.Id,
+                        variant.ColourName,
+                        variant.ColourHex,
+                        variant.Size,
+                        variant.SurchargeCents,
+                        article.BasePriceCents + variant.SurchargeCents
+                    ))
                     .ToList()
             ))
             .SingleOrDefaultAsync(ct);
 
-        return row is null ? null : ShopDetailsOf(row);
+        if (row is null)
+            return null;
+
+        var levels = await _stockLedger.LevelsAsync(
+            [.. row.Variants.Select(variant => variant.ClothingVariantId)],
+            ct
+        );
+        return ShopDetailsOf(row, levels);
     }
-
-    private async Task<List<int>> GroupIdsOfAsync(int? personId, CancellationToken ct) =>
-        personId is null
-            ? []
-            : await _dbContext
-                .GroupMemberships.AsNoTracking()
-                .Where(Conferring.GroupMemberships(ClubClock.Today(_timeProvider)))
-                .Where(membership => membership.PersonId == personId)
-                .Select(membership => membership.GroupId)
-                .Distinct()
-                .ToListAsync(ct);
-
-    [Pure]
-    private static Expression<Func<ClothingArticle, bool>> ShownTo(List<int> groupIds) =>
-        article =>
-            article.ArchivedAt == null
-            && article.Variants.Any(variant => variant.IsActive)
-            && (
-                article.Audience == ClothingAudience.AllMembers
-                || article.Groups.Any(link => groupIds.Contains(link.GroupId))
-            );
 
     private ClothingCatalogueArticleSummary CatalogueSummaryOf(CatalogueRow row) =>
         new()
@@ -175,7 +170,10 @@ public sealed class ClothingCatalogueService
             ForGroups = row.ForGroups,
         };
 
-    private ClothingShopArticleDetails ShopDetailsOf(ShopArticleRow row) =>
+    private ClothingShopArticleDetails ShopDetailsOf(
+        ShopArticleRow row,
+        IReadOnlyDictionary<int, ClothingStockLevel> levels
+    ) =>
         new()
         {
             ClothingArticleId = row.ClothingArticleId,
@@ -196,7 +194,26 @@ public sealed class ClothingCatalogueService
                 row.BackPhotoRenderedAt
             ),
             ForGroups = row.ForGroups,
-            Variants = row.Variants,
+            Variants = [.. row.Variants.Select(variant => ShopVariantOf(variant, levels))],
+        };
+
+    [Pure]
+    private static ClothingShopVariantSummary ShopVariantOf(
+        ShopVariantRow variant,
+        IReadOnlyDictionary<int, ClothingStockLevel> levels
+    ) =>
+        new()
+        {
+            ClothingVariantId = variant.ClothingVariantId,
+            ColourName = variant.ColourName,
+            ColourHex = variant.ColourHex,
+            Size = variant.Size,
+            SurchargeCents = variant.SurchargeCents,
+            PriceCents = variant.PriceCents,
+            Availability =
+                levels[variant.ClothingVariantId].Free > 0
+                    ? ClothingAvailability.InStock
+                    : ClothingAvailability.NotInStock,
         };
 
     private sealed record CatalogueRow(
@@ -226,6 +243,15 @@ public sealed class ClothingCatalogueService
         int? BackPhotoId,
         DateTimeOffset? BackPhotoRenderedAt,
         List<ClothingGroupSummary> ForGroups,
-        List<ClothingShopVariantSummary> Variants
+        List<ShopVariantRow> Variants
+    );
+
+    private sealed record ShopVariantRow(
+        int ClothingVariantId,
+        string ColourName,
+        string ColourHex,
+        string Size,
+        int SurchargeCents,
+        int PriceCents
     );
 }

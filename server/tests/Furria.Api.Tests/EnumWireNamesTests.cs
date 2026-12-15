@@ -118,6 +118,11 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             "hoodie tShirt polo softshell jacket uniformJacket trousers beanie cap hat scarf",
         [typeof(ClothingAudience)] = "allMembers groups",
         [typeof(ClothingPhotoSide)] = "front back",
+        [typeof(ClothingSupply)] = "stock waiting",
+        [typeof(ClothingOrderLineState)] = "open handedOut cancelled",
+        [typeof(ClothingOrderStatus)] = "ordered ready partlyPickedUp pickedUp cancelled",
+        [typeof(ClothingAvailability)] = "inStock notInStock",
+        [typeof(ClothingOrderFilter)] = "open waiting ready handedOut cancelled",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
         [typeof(AccountEventKind)] =
             "invited reminded redeemed recovered disabled enabled deleted loginEmailChanged "
@@ -131,7 +136,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
             + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
-            + "actKind liveEvening liveMonitor",
+            + "actKind liveEvening liveMonitor clothingCatalogue clothingStock clothingOrder",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =

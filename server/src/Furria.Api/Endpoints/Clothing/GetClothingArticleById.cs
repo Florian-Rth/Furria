@@ -63,6 +63,7 @@ public sealed class GetClothingArticleById
                     Size = variant.Size,
                     SurchargeCents = variant.SurchargeCents,
                     PriceCents = variant.PriceCents,
+                    Availability = variant.Availability,
                 }),
             ],
         };
@@ -120,4 +121,6 @@ public sealed record ClothingShopVariantDto
     public required int SurchargeCents { get; init; }
 
     public required int PriceCents { get; init; }
+
+    public required ClothingAvailability Availability { get; init; }
 }

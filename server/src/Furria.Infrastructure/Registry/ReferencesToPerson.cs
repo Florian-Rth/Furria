@@ -1,6 +1,7 @@
 using System.Diagnostics.Contracts;
 using Furria.Core.Assistant;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Gallery;
 using Furria.Core.Groups;
@@ -59,6 +60,11 @@ public static class ReferencesToPerson
         ),
         Reference<BeerPayment>(
             nameof(BeerPayment.PersonId),
+            OnAbsorption.BlocksIt,
+            OnErasure.KeptNamingNobody
+        ),
+        Reference<ClothingOrder>(
+            nameof(ClothingOrder.PersonId),
             OnAbsorption.BlocksIt,
             OnErasure.KeptNamingNobody
         ),
@@ -132,6 +138,9 @@ public static class ReferencesToPerson
         HerAct<BeerCrate>(nameof(BeerCrate.UndoneByPersonId)),
         HerAct<BeerPayment>(nameof(BeerPayment.BookedByPersonId)),
         HerAct<BeerPayment>(nameof(BeerPayment.UndoneByPersonId)),
+        HerAct<ClothingOrder>(nameof(ClothingOrder.PlacedByPersonId)),
+        HerAct<ClothingOrderLine>(nameof(ClothingOrderLine.CancelledByPersonId)),
+        HerAct<ClothingStockMovement>(nameof(ClothingStockMovement.ByPersonId)),
     ];
 
     [Pure]

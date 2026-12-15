@@ -124,6 +124,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<BeerDrinkService>();
         services.AddScoped<ClothingArticleService>();
         services.AddScoped<ClothingCatalogueService>();
+        services.AddScoped<ClothingStockLedger>();
+        services.AddScoped<ClothingStockService>();
+        services.AddScoped<ClothingOrderService>();
         services.AddScoped<BeerStockService>();
         services.AddScoped<BeerTabService>();
         services.AddScoped<BeerPaymentService>();

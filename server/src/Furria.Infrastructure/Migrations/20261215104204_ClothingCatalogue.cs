@@ -1,4 +1,5 @@
 ﻿using System;
+using Furria.Infrastructure.Changes;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -318,6 +319,10 @@ namespace Furria.Infrastructure.Migrations
                 principalColumn: "id",
                 onDelete: ReferentialAction.Cascade
             );
+
+            migrationBuilder.NotifyChangesOf("clothing_article");
+            migrationBuilder.NotifyChangesOf("clothing_article_group");
+            migrationBuilder.NotifyChangesOf("clothing_variant");
         }
 
         /// <inheritdoc />

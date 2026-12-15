@@ -182,6 +182,110 @@ public sealed class PutClothingVariantsTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Should_SwitchAReferencedVariantOffInsteadOfDeletingIt_When_TheWardenDropsItFromTheGrid()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing => HoodieInBlackAndRed(clothing).AddClothingReceipt(HoodieBlackXxl, 1),
+            ct
+        );
+        var articleId = ctx.Clothing.Articles.IdOf(Hoodie);
+        var blackXxl = ctx.Clothing.Variants.IdOf(HoodieBlackXxl);
+
+        var response = await PutAsync(
+            ctx,
+            articleId,
+            ct,
+            Variant(ctx.Clothing.Variants.IdOf(HoodieBlackM), "Schwarz", Black, "M"),
+            Variant(ctx.Clothing.Variants.IdOf(HoodieRedM), "Rot", Red, "M")
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingArticle(articleId)
+            .ToHaveVariants(
+                ("Schwarz", Black, "M", 0, true),
+                ("Rot", Red, "M", 0, true),
+                ("Schwarz", Black, "XXL", 3_00, false)
+            )
+            .ClothingArticle(articleId)
+            .ToKeepVariant(blackXxl, "Schwarz", "XXL")
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_AReferencedVariantChangesItsSize()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing => HoodieInBlackAndRed(clothing).AddClothingReceipt(HoodieBlackM, 1),
+            ct
+        );
+
+        var response = await PutAsync(
+            ctx,
+            ctx.Clothing.Articles.IdOf(Hoodie),
+            ct,
+            Variant(ctx.Clothing.Variants.IdOf(HoodieBlackM), "Schwarz", Black, "L")
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_AVariantWithOpenLinesIsSwitchedOff()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing =>
+                HoodieInBlackAndRed(clothing)
+                    .AddClothingOrder("order", Member, _fixture.TimeProvider.GetUtcNow())
+                    .AddClothingOrderLine(
+                        "line",
+                        "order",
+                        HoodieRedM,
+                        supply: ClothingSupply.Waiting
+                    ),
+            ct
+        );
+        var redM = ctx.Clothing.Variants.IdOf(HoodieRedM);
+
+        var response = await PutAsync(
+            ctx,
+            ctx.Clothing.Articles.IdOf(Hoodie),
+            ct,
+            Variant(redM, "Rot", Red, "M", isActive: false)
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx.Expected.ClothingVariant(redM).ToBeActive(true).AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_TheGridChangedSinceTheWardenLoadedIt()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(clothing => HoodieInBlackAndRed(clothing), ct);
+        var articleId = ctx.Clothing.Articles.IdOf(Hoodie);
+        var loadedVersion = await VersionOfAsync(ctx, articleId, ct);
+        await PutAsync(ctx, articleId, ct, Variant(null, "Grün", "#00FF00", "M"));
+
+        var response = await PutAtVersionAsync(
+            ctx,
+            articleId,
+            loadedVersion,
+            ct,
+            Variant(null, "Blau", "#0000FF", "M")
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx
+            .Expected.ClothingArticle(articleId)
+            .ToHaveVariants(("Grün", "#00FF00", "M", 0, true))
+            .AssertAsync(ct);
+    }
+
     private static ClothingVariantDataDto Variant(
         int? variantId,
         string colourName,
@@ -205,12 +309,47 @@ public sealed class PutClothingVariantsTests : IClassFixture<ApiTestFixture>
         int articleId,
         CancellationToken ct,
         params ClothingVariantDataDto[] variants
+    ) =>
+        await PutAtVersionAsync(
+            ctx,
+            articleId,
+            await VersionOfAsync(ctx, articleId, ct),
+            ct,
+            variants
+        );
+
+    private static async Task<HttpResponseMessage> PutAtVersionAsync(
+        SeededContext ctx,
+        int articleId,
+        uint version,
+        CancellationToken ct,
+        params ClothingVariantDataDto[] variants
     )
     {
         var client = await ctx.Identity.ClientForAsync(Warden, ct);
         return await client.PUTAsync<PutClothingVariants, PutClothingVariantsRequest>(
-            new() { ClothingArticleId = articleId, Variants = variants }
+            new()
+            {
+                ClothingArticleId = articleId,
+                Version = version,
+                Variants = variants,
+            }
         );
+    }
+
+    private static async Task<uint> VersionOfAsync(
+        SeededContext ctx,
+        int articleId,
+        CancellationToken ct
+    )
+    {
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+        var (_, article) = await client.GETAsync<
+            GetManagedClothingArticleById,
+            GetManagedClothingArticleByIdRequest,
+            GetManagedClothingArticleByIdResponse
+        >(new() { ClothingArticleId = articleId });
+        return article.Version;
     }
 
     private Task<SeededContext> BuildAsync(

@@ -1,0 +1,111 @@
+using FastEndpoints;
+using FluentValidation;
+using Furria.Api.Authorization;
+using Furria.Api.Results;
+using Furria.Application.Clothing;
+using Furria.Core.Clothing;
+using Furria.Infrastructure.Clothing;
+
+namespace Furria.Api.Endpoints.Clothing;
+
+public sealed class PostClothingOrder
+    : Endpoint<PostClothingOrderRequest, PostClothingOrderResponse>
+{
+    private readonly ClothingOrderService _clothingOrderService;
+
+    public PostClothingOrder(ClothingOrderService clothingOrderService)
+    {
+        _clothingOrderService = clothingOrderService;
+    }
+
+    public override void Configure()
+    {
+        Post("clothing/orders");
+        Definition.RequireAffiliation();
+    }
+
+    public override async Task HandleAsync(PostClothingOrderRequest req, CancellationToken ct)
+    {
+        if (User.PersonId() is not { } personId)
+        {
+            await Send.UnauthorizedAsync(ct);
+            return;
+        }
+
+        var result = await _clothingOrderService.PlaceAsync(
+            new ClothingOrderCommand
+            {
+                PersonId = personId,
+                Items =
+                [
+                    .. req.Lines.Select(line => new ClothingOrderItem(
+                        line.ClothingVariantId,
+                        line.Quantity
+                    )),
+                ],
+            },
+            ct
+        );
+        if (!result.IsSuccess)
+        {
+            await HttpContext.Response.SendFailureAsync(result.Error, ct);
+            return;
+        }
+
+        await Send.OkAsync(
+            new PostClothingOrderResponse { ClothingOrderId = result.Value },
+            cancellation: ct
+        );
+    }
+}
+
+public sealed record PostClothingOrderRequest
+{
+    public required IReadOnlyList<ClothingOrderLineDataDto> Lines { get; init; }
+}
+
+public sealed record ClothingOrderLineDataDto
+{
+    public required int ClothingVariantId { get; init; }
+
+    public required int Quantity { get; init; }
+}
+
+public sealed class PostClothingOrderValidator : Validator<PostClothingOrderRequest>
+{
+    private const int MaxQuantity = 20;
+    private const string DistinctMessage = "Jede Variante kommt einmal vor.";
+
+    private static readonly string QuantityMessage =
+        $"Du bestellst 1 bis {MaxQuantity} Stück je Variante.";
+    private static readonly string LinesMessage =
+        $"Eine Bestellung hat 1 bis {ClothingOrder.MaxLines} Stück.";
+
+    public PostClothingOrderValidator()
+    {
+        RuleFor(request => request.Lines)
+            .Cascade(CascadeMode.Stop)
+            .NotNull()
+            .Must(lines =>
+                lines.Count > 0 && lines.Sum(line => (long)line.Quantity) <= ClothingOrder.MaxLines
+            )
+            .WithMessage(LinesMessage)
+            .Must(lines =>
+                lines.Select(line => line.ClothingVariantId).Distinct().Count() == lines.Count
+            )
+            .WithMessage(DistinctMessage);
+        RuleForEach(request => request.Lines)
+            .ChildRules(line =>
+            {
+                line.RuleFor(fields => fields.ClothingVariantId).GreaterThan(0);
+                line.RuleFor(fields => fields.Quantity)
+                    .InclusiveBetween(1, MaxQuantity)
+                    .WithMessage(QuantityMessage);
+            });
+    }
+}
+
+public sealed record PostClothingOrderResponse
+{
+    public required int ClothingOrderId { get; init; }
+}

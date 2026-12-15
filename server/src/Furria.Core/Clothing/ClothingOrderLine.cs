@@ -1,0 +1,32 @@
+using Furria.Core.Identity;
+
+namespace Furria.Core.Clothing;
+
+public sealed class ClothingOrderLine
+{
+    public int Id { get; set; }
+
+    public int ClothingOrderId { get; set; }
+
+    public int ClothingVariantId { get; set; }
+
+    public int UnitPriceCents { get; set; }
+
+    public ClothingSupply Supply { get; set; }
+
+    public bool HoldsUnit { get; set; }
+
+    public ClothingOrderLineState State { get; set; }
+
+    public DateTimeOffset? ReadyAt { get; set; }
+
+    public DateTimeOffset? CancelledAt { get; set; }
+
+    public int? CancelledByPersonId { get; set; }
+
+    public ClothingOrder? Order { get; set; }
+
+    public ClothingVariant? Variant { get; set; }
+
+    public Person? CancelledBy { get; set; }
+}

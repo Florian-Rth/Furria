@@ -9,10 +9,19 @@ public sealed class ClothingSeedBuilder
 
     private readonly List<ClothingArticleIntent> _articles = [];
     private readonly List<ClothingVariantIntent> _variants = [];
+    private readonly List<ClothingReceiptIntent> _receipts = [];
+    private readonly List<ClothingOrderIntent> _orders = [];
+    private readonly List<ClothingOrderLineIntent> _lines = [];
 
     internal IReadOnlyList<ClothingArticleIntent> Articles => _articles;
 
     internal IReadOnlyList<ClothingVariantIntent> Variants => _variants;
+
+    internal IReadOnlyList<ClothingReceiptIntent> Receipts => _receipts;
+
+    internal IReadOnlyList<ClothingOrderIntent> Orders => _orders;
+
+    internal IReadOnlyList<ClothingOrderLineIntent> Lines => _lines;
 
     public ClothingSeedBuilder AddClothingArticle(
         string alias,
@@ -65,6 +74,50 @@ public sealed class ClothingSeedBuilder
         );
         return this;
     }
+
+    public ClothingSeedBuilder AddClothingReceipt(string variantAlias, int quantity)
+    {
+        _receipts.Add(new ClothingReceiptIntent(variantAlias, quantity));
+        return this;
+    }
+
+    public ClothingSeedBuilder AddClothingOrder(
+        string alias,
+        string personAlias,
+        DateTimeOffset placedAt
+    )
+    {
+        _orders.Add(new ClothingOrderIntent(alias, personAlias, placedAt));
+        return this;
+    }
+
+    public ClothingSeedBuilder AddClothingOrderLine(
+        string alias,
+        string orderAlias,
+        string variantAlias,
+        ClothingSupply supply = ClothingSupply.Stock,
+        ClothingOrderLineState state = ClothingOrderLineState.Open
+    )
+    {
+        _lines.Add(new ClothingOrderLineIntent(alias, orderAlias, variantAlias, supply, state));
+        return this;
+    }
+
+    internal sealed record ClothingReceiptIntent(string VariantAlias, int Quantity);
+
+    internal sealed record ClothingOrderIntent(
+        string Alias,
+        string PersonAlias,
+        DateTimeOffset PlacedAt
+    );
+
+    internal sealed record ClothingOrderLineIntent(
+        string Alias,
+        string OrderAlias,
+        string VariantAlias,
+        ClothingSupply Supply,
+        ClothingOrderLineState State
+    );
 
     internal sealed record ClothingArticleIntent(
         string Alias,

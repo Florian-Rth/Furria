@@ -36,6 +36,8 @@ public sealed class ClothingArticle : ITimestamped
 
     public DateTimeOffset UpdatedAt { get; set; }
 
+    public uint Version { get; set; }
+
     public MediaItem? FrontPhoto { get; set; }
 
     public MediaItem? BackPhoto { get; set; }

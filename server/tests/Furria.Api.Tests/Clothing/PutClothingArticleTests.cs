@@ -60,6 +60,64 @@ public sealed class PutClothingArticleTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_ReturnConflict_When_AnArticleWithOrdersTurnsIntoALoan()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing =>
+                clothing
+                    .AddClothingArticle(Hoodie, "Vereinshoodie", groupAliases: [Guard])
+                    .AddClothingVariant("hoodie-black-m", Hoodie, "Schwarz", "M")
+                    .AddClothingOrder("order", Member, _fixture.TimeProvider.GetUtcNow())
+                    .AddClothingOrderLine(
+                        "line",
+                        "order",
+                        "hoodie-black-m",
+                        supply: ClothingSupply.Waiting,
+                        state: ClothingOrderLineState.Cancelled
+                    ),
+            ct
+        );
+        var articleId = ctx.Clothing.Articles.IdOf(Hoodie);
+
+        var response = await PutAsync(
+            ctx,
+            EditOf(articleId, ctx.Groups.Groups.IdOf(Guard)) with
+            {
+                Kind = ClothingArticleKind.Loan,
+                BasePriceCents = 0,
+            },
+            ct
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_ALoanIsMadePersonalisable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing => clothing.AddClothingArticle(Hoodie, "Vereinshoodie", groupAliases: [Guard]),
+            ct
+        );
+        var articleId = ctx.Clothing.Articles.IdOf(Hoodie);
+
+        var response = await PutAsync(
+            ctx,
+            EditOf(articleId, ctx.Groups.Groups.IdOf(Guard)) with
+            {
+                Kind = ClothingArticleKind.Loan,
+                BasePriceCents = 0,
+                IsPersonalisable = true,
+            },
+            ct
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Should_DropAllGroups_When_TheArticleOpensToEveryMember()
     {
         var ct = TestContext.Current.CancellationToken;

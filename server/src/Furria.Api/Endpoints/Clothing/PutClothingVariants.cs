@@ -29,6 +29,7 @@ public sealed class PutClothingVariants : Endpoint<PutClothingVariantsRequest>
             new ClothingVariantsCommand
             {
                 ClothingArticleId = req.ClothingArticleId,
+                Version = req.Version,
                 Variants =
                 [
                     .. PutClothingVariantsValidator
@@ -52,6 +53,8 @@ public sealed record PutClothingVariantsRequest
 {
     [RouteParam]
     public required int ClothingArticleId { get; init; }
+
+    public required uint Version { get; init; }
 
     public required IReadOnlyList<ClothingVariantDataDto> Variants { get; init; }
 }

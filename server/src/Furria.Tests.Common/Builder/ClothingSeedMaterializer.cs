@@ -9,6 +9,8 @@ internal static class ClothingSeedMaterializer
         AppDbContext dbContext,
         ClothingSeedBuilder recorded,
         IReadOnlyDictionary<string, int> groupIds,
+        IReadOnlyDictionary<string, int> personIds,
+        DateTimeOffset now,
         CancellationToken ct
     )
     {
@@ -28,13 +30,76 @@ internal static class ClothingSeedMaterializer
         }
         dbContext.ClothingVariants.AddRange(variants.Values);
 
+        dbContext.ClothingStockMovements.AddRange(
+            recorded.Receipts.Select(intent => new ClothingStockMovement
+            {
+                Variant = Required(variants, intent.VariantAlias, "ClothingVariant"),
+                Kind = ClothingStockMovementKind.Receipt,
+                Quantity = intent.Quantity,
+                At = now,
+            })
+        );
+
+        var orders = recorded.Orders.ToDictionary(
+            intent => intent.Alias,
+            intent => new ClothingOrder
+            {
+                PersonId = SeedAliases.RequireId(personIds, intent.PersonAlias, "Person"),
+                PlacedByPersonId = SeedAliases.RequireId(personIds, intent.PersonAlias, "Person"),
+                PlacedAt = intent.PlacedAt,
+            },
+            StringComparer.Ordinal
+        );
+        dbContext.ClothingOrders.AddRange(orders.Values);
+
+        var lines = recorded.Lines.ToDictionary(
+            intent => intent.Alias,
+            intent => NewLine(intent, orders, variants, now),
+            StringComparer.Ordinal
+        );
+        dbContext.ClothingOrderLines.AddRange(lines.Values);
+
         await dbContext.SaveChangesAsync(ct);
 
         return new SeededClothing(
             articles.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
-            variants.ToDictionary(entry => entry.Key, entry => entry.Value.Id)
+            variants.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
+            orders.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
+            lines.ToDictionary(entry => entry.Key, entry => entry.Value.Id)
         );
     }
+
+    private static ClothingOrderLine NewLine(
+        ClothingSeedBuilder.ClothingOrderLineIntent intent,
+        IReadOnlyDictionary<string, ClothingOrder> orders,
+        IReadOnlyDictionary<string, ClothingVariant> variants,
+        DateTimeOffset now
+    )
+    {
+        var variant = Required(variants, intent.VariantAlias, "ClothingVariant");
+        var holdsUnit =
+            intent.Supply == ClothingSupply.Stock && intent.State == ClothingOrderLineState.Open;
+        return new ClothingOrderLine
+        {
+            Order = Required(orders, intent.OrderAlias, "ClothingOrder"),
+            Variant = variant,
+            UnitPriceCents = variant.Article!.BasePriceCents + variant.SurchargeCents,
+            Supply = intent.Supply,
+            HoldsUnit = holdsUnit,
+            State = intent.State,
+            ReadyAt = holdsUnit ? now : null,
+            CancelledAt = intent.State == ClothingOrderLineState.Cancelled ? now : null,
+        };
+    }
+
+    private static TValue Required<TValue>(
+        IReadOnlyDictionary<string, TValue> entities,
+        string alias,
+        string kind
+    ) =>
+        entities.TryGetValue(alias, out var entity)
+            ? entity
+            : throw new KeyNotFoundException($"Unknown {kind} alias \"{alias}\".");
 
     private static ClothingArticle NewArticle(
         ClothingSeedBuilder.ClothingArticleIntent intent,

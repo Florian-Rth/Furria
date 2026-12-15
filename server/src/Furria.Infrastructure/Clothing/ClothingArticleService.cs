@@ -17,16 +17,19 @@ public sealed class ClothingArticleService
 
     private readonly AppDbContext _dbContext;
     private readonly MediaPictures _pictures;
+    private readonly ClothingStockLedger _stockLedger;
     private readonly TimeProvider _timeProvider;
 
     public ClothingArticleService(
         AppDbContext dbContext,
         MediaPictures pictures,
+        ClothingStockLedger stockLedger,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _pictures = pictures;
+        _stockLedger = stockLedger;
         _timeProvider = timeProvider;
     }
 
@@ -118,9 +121,17 @@ public sealed class ClothingArticleService
                         Size = variant.Size,
                         SurchargeCents = variant.SurchargeCents,
                         IsActive = variant.IsActive,
+                        IsReferenced =
+                            _dbContext.ClothingOrderLines.Any(line =>
+                                line.ClothingVariantId == variant.Id
+                            )
+                            || _dbContext.ClothingStockMovements.Any(movement =>
+                                movement.ClothingVariantId == variant.Id
+                            ),
                     })
                     .ToList(),
-                article.ArchivedAt
+                article.ArchivedAt,
+                article.Version
             ))
             .SingleOrDefaultAsync(ct);
         if (row is null)
@@ -170,6 +181,10 @@ public sealed class ClothingArticleService
         if (!groups.IsSuccess)
             return groups;
 
+        await _stockLedger.LockVariantsOfArticleAsync(article.Id, ct);
+        if (command.Settings.Kind != article.Kind && await HasLinesAsync(article.Id, ct))
+            return Result.Conflict(ClothingMessages.KindLocked);
+
         if (
             command.Settings.Kind == ClothingArticleKind.Loan
             && await HasSurchargedVariantsAsync(article.Id, ct)
@@ -191,6 +206,10 @@ public sealed class ClothingArticleService
         if (article.ArchivedAt is not null)
             return Result.Conflict(ClothingMessages.AlreadyArchived);
 
+        await _stockLedger.LockVariantsOfArticleAsync(article.Id, ct);
+        if (await OpenLineVariantIdsAsync(article.Id, ct) is { Count: > 0 })
+            return Result.Conflict(ClothingMessages.OpenLinesBlockArchive);
+
         article.ArchivedAt = _timeProvider.GetUtcNow();
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -208,12 +227,16 @@ public sealed class ClothingArticleService
         if (!editable.IsSuccess)
             return editable;
 
+        if (article!.Version != command.Version)
+            return Result.Conflict(ClothingMessages.StaleVariants);
+
         if (
-            article!.Kind == ClothingArticleKind.Loan
+            article.Kind == ClothingArticleKind.Loan
             && command.Variants.Any(variant => variant.SurchargeCents != 0)
         )
             return Result.Validation(ClothingMessages.LoanSurcharge);
 
+        await _stockLedger.LockVariantsOfArticleAsync(article.Id, ct);
         var existing = await _dbContext
             .ClothingVariants.Where(variant => variant.ClothingArticleId == article.Id)
             .ToDictionaryAsync(variant => variant.Id, ct);
@@ -224,13 +247,27 @@ public sealed class ClothingArticleService
         )
             return Result.NotFound(ClothingMessages.UnknownVariant);
 
+        var usage = new VariantUsage(
+            await ReferencedVariantIdsAsync(article.Id, ct),
+            await OpenLineVariantIdsAsync(article.Id, ct)
+        );
+        var guarded = GuardCheck(command.Variants, existing, usage);
+        if (!guarded.IsSuccess)
+            return guarded;
+
         await _dbContext.Database.ExecuteSqlRawAsync(DeferVariantIdentity, ct);
+        var dropped = existing.Values.Where(variant => !IsKept(variant, command.Variants)).ToList();
         _dbContext.ClothingVariants.RemoveRange(
-            existing.Values.Where(variant => !IsKept(variant, command.Variants))
+            dropped.Where(variant => !usage.Referenced.Contains(variant.Id))
         );
         for (var index = 0; index < command.Variants.Count; index++)
             Place(article.Id, command.Variants[index], index + 1, existing);
+        SwitchOff(
+            dropped.Where(variant => usage.Referenced.Contains(variant.Id)),
+            command.Variants.Count
+        );
 
+        _dbContext.Entry(article).Property(row => row.UpdatedAt).IsModified = true;
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success();
@@ -272,13 +309,55 @@ public sealed class ClothingArticleService
         variant.SortOrder = sortOrder;
     }
 
+    private Task<bool> HasLinesAsync(int clothingArticleId, CancellationToken ct) =>
+        _dbContext.ClothingOrderLines.AnyAsync(
+            line => line.Variant!.ClothingArticleId == clothingArticleId,
+            ct
+        );
+
+    private async Task<HashSet<int>> OpenLineVariantIdsAsync(
+        int clothingArticleId,
+        CancellationToken ct
+    ) =>
+        [
+            .. await _dbContext
+                .ClothingOrderLines.Where(line =>
+                    line.Variant!.ClothingArticleId == clothingArticleId
+                    && line.State == ClothingOrderLineState.Open
+                )
+                .Select(line => line.ClothingVariantId)
+                .Distinct()
+                .ToListAsync(ct),
+        ];
+
+    private async Task<HashSet<int>> ReferencedVariantIdsAsync(
+        int clothingArticleId,
+        CancellationToken ct
+    ) =>
+        [
+            .. await _dbContext
+                .ClothingVariants.Where(variant =>
+                    variant.ClothingArticleId == clothingArticleId
+                    && (
+                        _dbContext.ClothingOrderLines.Any(line =>
+                            line.ClothingVariantId == variant.Id
+                        )
+                        || _dbContext.ClothingStockMovements.Any(movement =>
+                            movement.ClothingVariantId == variant.Id
+                        )
+                    )
+                )
+                .Select(variant => variant.Id)
+                .ToListAsync(ct),
+        ];
+
     private Task<ClothingArticle?> LockedArticleAsync(
         int clothingArticleId,
         CancellationToken ct
     ) =>
         _dbContext
             .ClothingArticles.FromSql(
-                $"SELECT * FROM clothing_article WHERE id = {clothingArticleId} FOR UPDATE"
+                $"SELECT *, xmin FROM clothing_article WHERE id = {clothingArticleId} FOR UPDATE"
             )
             .Include(article => article.Groups)
             .SingleOrDefaultAsync(ct);
@@ -352,6 +431,7 @@ public sealed class ClothingArticleService
             BackPhoto = EditingOf(row, ClothingPhotoSide.Back, row.BackPhoto, stalledIds),
             Variants = row.Variants,
             ArchivedAt = row.ArchivedAt,
+            Version = row.Version,
         };
 
     private PictureEditingDetails? EditingOf(
@@ -376,6 +456,59 @@ public sealed class ClothingArticleService
             { ArchivedAt: not null } => Result.Conflict(ClothingMessages.ArchivedArticle),
             _ => Result.Success(),
         };
+
+    [Pure]
+    private static Result GuardCheck(
+        IReadOnlyList<ClothingVariantSettings> settings,
+        IReadOnlyDictionary<int, ClothingVariant> existing,
+        VariantUsage usage
+    )
+    {
+        var kept = settings
+            .Where(variant => variant.ClothingVariantId is not null)
+            .Select(variant =>
+                (Settings: variant, Stored: existing[variant.ClothingVariantId!.Value])
+            )
+            .ToList();
+        if (
+            kept.Any(pair =>
+                usage.Referenced.Contains(pair.Stored.Id)
+                && (
+                    pair.Stored.ColourName != pair.Settings.ColourName
+                    || pair.Stored.Size != pair.Settings.Size
+                )
+            )
+        )
+            return Result.Conflict(ClothingMessages.ReferencedVariantIdentity);
+
+        var dropped = existing.Values.Where(variant => !IsKept(variant, settings)).ToList();
+        var switchedOff = kept.Where(pair => !pair.Settings.IsActive)
+            .Select(pair => pair.Stored.Id)
+            .Concat(dropped.Select(variant => variant.Id));
+        if (switchedOff.Any(usage.OpenLines.Contains))
+            return Result.Conflict(ClothingMessages.OpenLinesBlockSwitchOff);
+
+        return dropped
+            .Where(variant => usage.Referenced.Contains(variant.Id))
+            .Any(retained => settings.Any(variant => IsSameIdentity(retained, variant)))
+            ? Result.Conflict(ClothingMessages.RetainedVariantIdentity)
+            : Result.Success();
+    }
+
+    [Pure]
+    private static bool IsSameIdentity(ClothingVariant stored, ClothingVariantSettings settings) =>
+        string.Equals(stored.ColourName, settings.ColourName, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(stored.Size, settings.Size, StringComparison.OrdinalIgnoreCase);
+
+    private static void SwitchOff(IEnumerable<ClothingVariant> variants, int keptCount)
+    {
+        var sortOrder = keptCount;
+        foreach (var variant in variants.OrderBy(variant => variant.SortOrder))
+        {
+            variant.IsActive = false;
+            variant.SortOrder = ++sortOrder;
+        }
+    }
 
     [Pure]
     private static bool IsKept(
@@ -410,6 +543,8 @@ public sealed class ClothingArticleService
     private static bool IsLinked(ClothingArticle article, int groupId) =>
         article.Groups.Any(link => link.GroupId == groupId);
 
+    private sealed record VariantUsage(HashSet<int> Referenced, HashSet<int> OpenLines);
+
     private sealed record ManagedSummaryRow(
         int ClothingArticleId,
         string Name,
@@ -439,6 +574,7 @@ public sealed class ClothingArticleService
         MediaPictureRow? FrontPhoto,
         MediaPictureRow? BackPhoto,
         List<ManagedClothingVariantDetails> Variants,
-        DateTimeOffset? ArchivedAt
+        DateTimeOffset? ArchivedAt,
+        uint Version
     );
 }

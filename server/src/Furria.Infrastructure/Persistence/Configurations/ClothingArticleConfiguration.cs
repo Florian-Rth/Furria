@@ -42,6 +42,10 @@ public sealed class ClothingArticleConfiguration : IEntityTypeConfiguration<Clot
                     $"kind <> '{ClothingArticleKind.Loan}' OR base_price_cents = 0"
                 );
                 table.HasCheckConstraint(
+                    "ck_clothing_article_loan_not_personalisable",
+                    $"kind <> '{ClothingArticleKind.Loan}' OR NOT is_personalisable"
+                );
+                table.HasCheckConstraint(
                     "ck_clothing_article_photos_apart",
                     "front_photo_id IS NULL OR back_photo_id IS NULL OR front_photo_id <> back_photo_id"
                 );
@@ -84,6 +88,8 @@ public sealed class ClothingArticleConfiguration : IEntityTypeConfiguration<Clot
         builder.HasIndex(article => article.BackPhotoId).IsUnique();
 
         builder.HasIndex(article => article.SortOrder);
+
+        builder.Property(article => article.Version).IsRowVersion();
 
         builder.Property(article => article.CreatedAt).HasDefaultValueSql("now()");
         builder.Property(article => article.UpdatedAt).HasDefaultValueSql("now()");

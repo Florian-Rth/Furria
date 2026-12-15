@@ -58,6 +58,7 @@ public sealed class GetManagedClothingArticleById
             BackPhoto = PictureEditingDto.From(article.BackPhoto),
             Variants = [.. article.Variants.Select(ToDto)],
             ArchivedAt = article.ArchivedAt,
+            Version = article.Version,
         };
 
     private static ManagedClothingVariantDto ToDto(ManagedClothingVariantDetails variant) =>
@@ -69,6 +70,7 @@ public sealed class GetManagedClothingArticleById
             Size = variant.Size,
             SurchargeCents = variant.SurchargeCents,
             IsActive = variant.IsActive,
+            IsReferenced = variant.IsReferenced,
         };
 }
 
@@ -114,6 +116,8 @@ public sealed record GetManagedClothingArticleByIdResponse
     public required IReadOnlyList<ManagedClothingVariantDto> Variants { get; init; }
 
     public required DateTimeOffset? ArchivedAt { get; init; }
+
+    public required uint Version { get; init; }
 }
 
 public sealed record ManagedClothingVariantDto
@@ -129,4 +133,6 @@ public sealed record ManagedClothingVariantDto
     public required int SurchargeCents { get; init; }
 
     public required bool IsActive { get; init; }
+
+    public required bool IsReferenced { get; init; }
 }

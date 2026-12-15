@@ -53,4 +53,7 @@ public enum DomainChange
     ActKind = 50,
     LiveEvening = 51,
     LiveMonitor = 52,
+    ClothingCatalogue = 53,
+    ClothingStock = 54,
+    ClothingOrder = 55,
 }

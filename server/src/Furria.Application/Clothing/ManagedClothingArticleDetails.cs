@@ -30,4 +30,6 @@ public sealed record ManagedClothingArticleDetails
     public required IReadOnlyList<ManagedClothingVariantDetails> Variants { get; init; }
 
     public required DateTimeOffset? ArchivedAt { get; init; }
+
+    public required uint Version { get; init; }
 }

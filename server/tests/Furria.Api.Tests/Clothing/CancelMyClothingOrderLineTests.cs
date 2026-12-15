@@ -1,0 +1,96 @@
+using System.Net;
+using FastEndpoints;
+using Furria.Api.Endpoints.Clothing;
+using Furria.Core.Clothing;
+using Furria.Tests.Common.Builder;
+using Furria.Tests.Common.Fixtures;
+using Xunit;
+using static Furria.Api.Tests.Clothing.ClothingCast;
+
+namespace Furria.Api.Tests.Clothing;
+
+public sealed class CancelMyClothingOrderLineTests : IClassFixture<ApiTestFixture>
+{
+    private readonly ApiTestFixture _fixture;
+
+    public CancelMyClothingOrderLineTests(ApiTestFixture fixture)
+    {
+        _fixture = fixture;
+    }
+
+    [Fact]
+    public async Task Should_CancelTheLine_When_TheMemberCancelsAWaitingLine()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(ClothingSupply.Waiting, ct);
+        var lineId = ctx.Clothing.Lines.IdOf("line");
+
+        var response = await CancelAsync(ctx, Member, lineId, ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingOrderLine(lineId)
+            .ToBeCancelledBy(ctx.Identity.People.IdOf(Member), _fixture.TimeProvider.GetUtcNow())
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_TheLineIsReadyForPickUp()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(ClothingSupply.Stock, ct);
+        var lineId = ctx.Clothing.Lines.IdOf("line");
+
+        var response = await CancelAsync(ctx, Member, lineId, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx
+            .Expected.ClothingVariant(ctx.Clothing.Variants.IdOf(HoodieBlackM))
+            .ToStandAt(onHand: 1, reserved: 1)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnNotFound_When_TheLineBelongsToSomeoneElse()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(ClothingSupply.Waiting, ct);
+
+        var response = await CancelAsync(ctx, Warden, ctx.Clothing.Lines.IdOf("line"), ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static async Task<HttpResponseMessage> CancelAsync(
+        SeededContext ctx,
+        string personAlias,
+        int lineId,
+        CancellationToken ct
+    )
+    {
+        var client = await ctx.Identity.ClientForAsync(personAlias, ct);
+        return await client.POSTAsync<CancelMyClothingOrderLine, CancelMyClothingOrderLineRequest>(
+            new() { ClothingOrderLineId = lineId }
+        );
+    }
+
+    private Task<SeededContext> BuildAsync(ClothingSupply supply, CancellationToken ct) =>
+        _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Identity(identity => identity.AddMembership("greta-first", Warden))
+                    .Clothing(clothing =>
+                    {
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingOrder(
+                                "order",
+                                Member,
+                                _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                            )
+                            .AddClothingOrderLine("line", "order", HoodieBlackM, supply: supply);
+                        if (supply == ClothingSupply.Stock)
+                            clothing.AddClothingReceipt(HoodieBlackM, 1);
+                    }),
+            ct
+        );
+}
