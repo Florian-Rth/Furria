@@ -46,22 +46,42 @@ public sealed partial class ClothingOrderService
             ct
         );
 
-    public async Task<ClothingOrderPage> ManagedOrdersAsync(
+    public Task<ClothingOrderPage> ManagedOrdersAsync(
+        ClothingOrderPageQuery query,
+        CancellationToken ct
+    ) =>
+        query.Filter.IsPagedHistory()
+            ? HistoryPageAsync(query, ct)
+            : WholeQueueAsync(query.Filter, ct);
+
+    private async Task<ClothingOrderPage> WholeQueueAsync(
+        ClothingOrderFilter filter,
+        CancellationToken ct
+    )
+    {
+        var rows = await RowsOf(
+                _dbContext
+                    .ClothingOrders.AsNoTracking()
+                    .Where(Matching(filter))
+                    .OrderBy(order => order.PlacedAt)
+                    .ThenBy(order => order.Id)
+            )
+            .ToListAsync(ct);
+        return new() { Orders = [.. rows.Select(DetailsOf)], Next = null };
+    }
+
+    private async Task<ClothingOrderPage> HistoryPageAsync(
         ClothingOrderPageQuery query,
         CancellationToken ct
     )
     {
-        var isHistory = IsHistory(query.Filter);
         var matching = _dbContext.ClothingOrders.AsNoTracking().Where(Matching(query.Filter));
         if (query.After is { } after)
-            matching = matching.Where(isHistory ? Before(after) : Beyond(after));
+            matching = matching.Where(Before(after));
 
-        var ordered = isHistory
-            ? matching
-                .OrderByDescending(order => order.PlacedAt)
-                .ThenByDescending(order => order.Id)
-            : matching.OrderBy(order => order.PlacedAt).ThenBy(order => order.Id);
-
+        var ordered = matching
+            .OrderByDescending(order => order.PlacedAt)
+            .ThenByDescending(order => order.Id);
         var rows = await RowsOf(ordered.Take(query.Limit + 1)).ToListAsync(ct);
         var page = rows.Take(query.Limit).ToList();
         return new()
@@ -226,20 +246,10 @@ public sealed partial class ClothingOrderService
         };
 
     [Pure]
-    private static Expression<Func<ClothingOrder, bool>> Beyond(ClothingOrderCursor after) =>
-        order =>
-            order.PlacedAt > after.PlacedAt
-            || (order.PlacedAt == after.PlacedAt && order.Id > after.ClothingOrderId);
-
-    [Pure]
     private static Expression<Func<ClothingOrder, bool>> Before(ClothingOrderCursor after) =>
         order =>
             order.PlacedAt < after.PlacedAt
             || (order.PlacedAt == after.PlacedAt && order.Id < after.ClothingOrderId);
-
-    [Pure]
-    private static bool IsHistory(ClothingOrderFilter filter) =>
-        filter is ClothingOrderFilter.HandedOut or ClothingOrderFilter.Cancelled;
 
     [Pure]
     private static Expression<Func<ClothingOrder, bool>> Matching(ClothingOrderFilter filter) =>
@@ -256,7 +266,14 @@ public sealed partial class ClothingOrderService
                 order.Lines.Any(line => line.State == ClothingOrderLineState.HandedOut),
             ClothingOrderFilter.Cancelled => order =>
                 order.Lines.Any(line => line.State == ClothingOrderLineState.Cancelled),
-            _ => order => order.Lines.Any(line => line.State == ClothingOrderLineState.Open),
+            _ => order =>
+                order.Lines.Any(line => line.State == ClothingOrderLineState.Open)
+                || order
+                    .Lines.Where(line => line.State != ClothingOrderLineState.Cancelled)
+                    .Sum(line => line.UnitPriceCents)
+                    > order
+                        .Payments.Where(payment => payment.UndoneAt == null)
+                        .Sum(payment => payment.AmountCents),
         };
 
     private sealed record OrderRow(

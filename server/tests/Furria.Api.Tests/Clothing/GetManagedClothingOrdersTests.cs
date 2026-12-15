@@ -48,6 +48,25 @@ public sealed class GetManagedClothingOrdersTests : IClassFixture<ApiTestFixture
     }
 
     [Fact]
+    public async Task Should_KeepAHandedOutOrderInTheQueue_When_ItStillOwesMoney()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildHandedOutAsync(ct);
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var (_, result) = await client.GETAsync<
+            GetManagedClothingOrders,
+            GetManagedClothingOrdersRequest,
+            GetManagedClothingOrdersResponse
+        >(new() { Filter = ClothingOrderFilter.Open });
+
+        Assert.Equal(
+            [ctx.Clothing.Orders.IdOf("owing")],
+            result.Orders.Select(order => order.ClothingOrderId)
+        );
+    }
+
+    [Fact]
     public async Task Should_NameWhoOrdered_When_TheWardenListsOpenOrders()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -80,46 +99,43 @@ public sealed class GetManagedClothingOrdersTests : IClassFixture<ApiTestFixture
         Assert.Empty(result!.Orders);
     }
 
-    [Fact]
-    public async Task Should_PageTheQueueOldestFirst_When_TheWardenFollowsTheCursor()
+    [Theory]
+    [InlineData(ClothingOrderFilter.Open)]
+    [InlineData(ClothingOrderFilter.Waiting)]
+    public async Task Should_ReturnTheWholeQueueOldestFirst_When_TheFilterIsAQueueFilter(
+        ClothingOrderFilter filter
+    )
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await BuildWaitingQueueAsync(ct);
         var client = await ctx.Identity.ClientForAsync(Warden, ct);
 
-        var first = await PageAsync(client, ClothingOrderFilter.Open, null, ct);
-        var second = await PageAsync(client, ClothingOrderFilter.Open, first.NextCursor, ct);
+        var page = await PageAsync(client, filter, null, ct);
 
         Assert.Equal(
-            new[] { "first", "second" }.Select(ctx.Clothing.Orders.IdOf),
-            first.Orders.Select(order => order.ClothingOrderId)
+            new[] { "first", "second", "third" }.Select(ctx.Clothing.Orders.IdOf),
+            page.Orders.Select(order => order.ClothingOrderId)
         );
-        Assert.Equal(
-            [ctx.Clothing.Orders.IdOf("third")],
-            second.Orders.Select(order => order.ClothingOrderId)
-        );
-        Assert.Null(second.NextCursor);
+        Assert.Null(page.NextCursor);
     }
 
-    [Fact]
-    public async Task Should_ContinueAfterTheLastSeenOrder_When_AnOrderOfTheFirstPageLeavesTheFilter()
+    [Theory]
+    [InlineData("open")]
+    [InlineData("waiting")]
+    [InlineData("ready")]
+    public async Task Should_ReturnBadRequest_When_AQueueFilterIsAskedForACursor(string filter)
     {
         var ct = TestContext.Current.CancellationToken;
-        var ctx = await BuildWaitingQueueAsync(ct);
+        var ctx = await BuildWaitingQueueAsync(ct, ClothingOrderLineState.Cancelled);
         var client = await ctx.Identity.ClientForAsync(Warden, ct);
+        var history = await PageAsync(client, ClothingOrderFilter.Cancelled, null, ct);
 
-        var first = await PageAsync(client, ClothingOrderFilter.Open, null, ct);
-        var cancelled = await client.POSTAsync<
-            CancelClothingOrderLine,
-            CancelClothingOrderLineRequest
-        >(new() { ClothingOrderLineId = ctx.Clothing.Lines.IdOf("first-line") });
-        var second = await PageAsync(client, ClothingOrderFilter.Open, first.NextCursor, ct);
-
-        Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);
-        Assert.Equal(
-            [ctx.Clothing.Orders.IdOf("third")],
-            second.Orders.Select(order => order.ClothingOrderId)
+        var response = await client.GetAsync(
+            $"/api/manage/clothing/orders?filter={filter}&cursor={history.NextCursor}",
+            ct
         );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -146,7 +162,10 @@ public sealed class GetManagedClothingOrdersTests : IClassFixture<ApiTestFixture
         var ctx = await BuildWaitingQueueAsync(ct);
         var client = await ctx.Identity.ClientForAsync(Warden, ct);
 
-        var response = await client.GetAsync("/api/manage/clothing/orders?cursor=bogus", ct);
+        var response = await client.GetAsync(
+            "/api/manage/clothing/orders?filter=cancelled&cursor=bogus",
+            ct
+        );
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -208,6 +227,57 @@ public sealed class GetManagedClothingOrdersTests : IClassFixture<ApiTestFixture
                                 HoodieRedM,
                                 supply: ClothingSupply.Waiting,
                                 state: state
+                            )
+                    ),
+            ct
+        );
+    }
+
+    private Task<SeededContext> BuildHandedOutAsync(CancellationToken ct)
+    {
+        var now = _fixture.TimeProvider.GetUtcNow();
+        return _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingOrder("owing", Member, now.AddDays(-3))
+                            .AddClothingOrderLine(
+                                "owing-line",
+                                "owing",
+                                HoodieBlackM,
+                                state: ClothingOrderLineState.HandedOut
+                            )
+                            .AddClothingOrderLine(
+                                "owing-cancelled-line",
+                                "owing",
+                                HoodieRedM,
+                                state: ClothingOrderLineState.Cancelled
+                            )
+                            .AddClothingPayment("owing-part", "owing", 10_00)
+                            .AddClothingPayment(
+                                "owing-undone",
+                                "owing",
+                                ClothingSeedBuilder.DefaultBasePriceCents,
+                                isUndone: true
+                            )
+                            .AddClothingOrder("settled", Member, now.AddDays(-2))
+                            .AddClothingOrderLine(
+                                "settled-line",
+                                "settled",
+                                HoodieBlackM,
+                                state: ClothingOrderLineState.HandedOut
+                            )
+                            .AddClothingOrderLine(
+                                "settled-cancelled-line",
+                                "settled",
+                                HoodieRedM,
+                                state: ClothingOrderLineState.Cancelled
+                            )
+                            .AddClothingPayment(
+                                "settled-payment",
+                                "settled",
+                                ClothingSeedBuilder.DefaultBasePriceCents
                             )
                     ),
             ct

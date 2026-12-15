@@ -44,6 +44,32 @@ public sealed class PersonSearchAccessTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_Allow_When_TheCallerHoldsClothingManage()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                builder
+                    .Identity(identity => identity.AddAccount("kleiderwart"))
+                    .Roles(roles =>
+                        roles.AddRoleWithHolder(
+                            "kleiderwart",
+                            "kleiderwart-holding",
+                            "Kleiderwart",
+                            "kleiderwart",
+                            FurriaPermissions.ClothingManage
+                        )
+                    ),
+            ct
+        );
+
+        var client = await ctx.Identity.ClientForAsync("kleiderwart", ct);
+        var (response, _) = await client.GETAsync<PersonSearchProbe, EmptyResponse>();
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Should_Allow_When_TheCallerAdministersAnyGroup()
     {
         var ct = TestContext.Current.CancellationToken;

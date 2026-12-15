@@ -15,6 +15,7 @@ public static class PersonSearchKeys
         FurriaPermissions.BoardManage,
         FurriaPermissions.CalendarManageClub,
         FurriaPermissions.AccountsManage,
+        FurriaPermissions.ClothingManage,
         .. RunningOrderKeys.Planners,
     ];
 }

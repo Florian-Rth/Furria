@@ -162,6 +162,12 @@ export const READ_NAMES = [
   'clothingArticle',
   'myClothingOrders',
   'myClothingOrder',
+  'managedClothingOrders',
+  'managedClothingOrder',
+  'managedClothingArticles',
+  'managedClothingArticle',
+  'clothingArticleStock',
+  'managedClothingLoans',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -268,6 +274,12 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   clothingArticle: ['clothing', 'article'],
   myClothingOrders: ['clothing', 'orders', 'mine'],
   myClothingOrder: ['clothing', 'orders', 'detail'],
+  managedClothingOrders: ['manage', 'clothing', 'orders', 'list'],
+  managedClothingOrder: ['manage', 'clothing', 'orders', 'detail'],
+  managedClothingArticles: ['manage', 'clothing', 'articles', 'list'],
+  managedClothingArticle: ['manage', 'clothing', 'articles', 'detail'],
+  clothingArticleStock: ['manage', 'clothing', 'stock'],
+  managedClothingLoans: ['manage', 'clothing', 'loans'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -678,6 +690,19 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   ],
   myClothingOrders: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media'],
   myClothingOrder: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media'],
+  managedClothingOrders: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media', 'person'],
+  managedClothingOrder: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media', 'person'],
+  managedClothingArticles: ['clothingCatalogue', 'media', 'group'],
+  managedClothingArticle: ['clothingCatalogue', 'clothingOrder', 'clothingLoan', 'media', 'group'],
+  clothingArticleStock: ['clothingCatalogue', 'clothingStock', 'clothingOrder', 'clothingLoan'],
+  managedClothingLoans: [
+    'clothingLoan',
+    'clothingCatalogue',
+    'media',
+    'person',
+    'membership',
+    'groupMembership',
+  ],
 };
 
 export const staleReadsAfter = (changes: readonly DomainChange[]): ReadName[] =>
@@ -816,4 +841,14 @@ export const queryKeys = {
   myClothingOrders: READ_ROOTS.myClothingOrders,
   myClothingOrder: (clothingOrderId: number | null): QueryKey =>
     keyOf('myClothingOrder', clothingOrderId),
+  managedClothingOrders: (filter: string): QueryKey => keyOf('managedClothingOrders', filter),
+  managedClothingOrder: (clothingOrderId: number | null): QueryKey =>
+    keyOf('managedClothingOrder', clothingOrderId),
+  managedClothingArticles: READ_ROOTS.managedClothingArticles,
+  managedClothingArticle: (clothingArticleId: number | null): QueryKey =>
+    keyOf('managedClothingArticle', clothingArticleId),
+  clothingArticleStock: (clothingArticleId: number | null): QueryKey =>
+    keyOf('clothingArticleStock', clothingArticleId),
+  managedClothingLoans: (groupId: number | null, toTakeBack: boolean): QueryKey =>
+    keyOf('managedClothingLoans', groupId, toTakeBack),
 } as const;

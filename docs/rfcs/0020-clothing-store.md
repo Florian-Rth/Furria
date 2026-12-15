@@ -395,20 +395,30 @@ Decided in phase 4 (2026-12-15):
 
 ### Phase 5 — Club app: Kleiderwart hub, orders and stock (mobile first)
 Goal: the Kleiderwart runs daily business on a phone.
-- [ ] 5.1 `/manage/clothing` working hub with child routes (beer-hub pattern), the /manage panel
+- [x] 5.1 `/manage/clothing` working hub with child routes (beer-hub pattern), the /manage panel
   link and the More › Verwaltung entry.
-- [ ] 5.2 Bestellungen (handed-out and cancelled lists are keyset-paged; the endpoint changes here):
+- [x] 5.2 Bestellungen (handed-out and cancelled lists are keyset-paged; the endpoint changes here):
   - hand-out queue by person: tick lines, *Bar erhalten* / undo, cancel
   - filters
   - order detail
   - *Ausgeben*
-- [ ] 5.3 Artikel:
+- [x] 5.3 Artikel:
   - List, then editor (basics, kind, category, price, visibility, photos, variants).
   - Stock per variant with *Wareneingang*, *Bestand zählen* and *Ausmustern*.
   - *Wiederherstellen* for archived articles (unarchive endpoint lands here).
   - The manager read flags an article whose groups are all archived.
-- [ ] 5.4 Leihgaben (keyset-paged list): holders by group, *Leihgabe eintragen*, *Zurückgenommen*, *Ausgemustert*.
-- [ ] 5.5 Help sheets, dev seed, browser check on phone and desktop.
+- [x] 5.4 Leihgaben (keyset-paged list): holders by group, *Leihgabe eintragen*, *Zurückgenommen*, *Ausgemustert*.
+- [x] 5.5 Help sheets, dev seed, browser check on phone and desktop.
+
+Decided in phase 5 (2026-12-15):
+- The hub has three tabs (Bestellungen, Artikel, Leihgaben). Each pane is a child route.
+- Entry is from More › Verwaltung and the *Mein Konto* screen action. The /manage panel follows in phase 6.
+- *Offen* covers orders with open lines or cash still owed.
+- The queue filters (open, waiting, ready) load whole; only handed-out and cancelled are keyset-paged.
+- Surcharges are set per size.
+- Person search is open to `clothing.manage` holders.
+- New `@furria/ui` parts: `KkTickBox`, `KkColourDot`.
+- Dev seed: orders 4–7 and loans 2–5.
 
 ### Phase 6 — Integration (server + club app)
 Goal: the store shows up where the club works.

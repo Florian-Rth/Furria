@@ -1,0 +1,72 @@
+import type { ClothingHubTab } from './clothing-hub-copy';
+
+export const CLOTHING_HUB_SPOTS = {
+  filters: 'clothing-hub-filters',
+  basics: 'clothing-hub-basics',
+  photos: 'clothing-hub-photos',
+  variants: 'clothing-hub-variants',
+  stock: 'clothing-hub-stock',
+  loanFilters: 'clothing-hub-loan-filters',
+} as const;
+
+interface HelpHint {
+  title: string;
+  text: string;
+}
+
+export const CLOTHING_HUB_HELP: Record<ClothingHubTab, readonly HelpHint[]> = {
+  orders: [
+    {
+      title: 'Ausgabe',
+      text: 'Offene Bestellungen stehen nach Person, Abholbereites zuerst. Stücke anhaken und „ausgeben“ tippen.',
+    },
+    {
+      title: 'Bar erhalten',
+      text: '„Bar erhalten“ bucht den offenen Betrag. Der Betrag lässt sich ändern. In der Bestellung nimmst du eine Zahlung zurück.',
+    },
+    {
+      title: 'Stornieren',
+      text: 'Jedes Stück, das noch nicht ausgegeben ist, lässt sich stornieren. Reservierte Ware wird wieder frei.',
+    },
+    {
+      title: 'Ausgeben ohne Bestellung',
+      text: 'Oben „Ausgeben“: Person wählen, Stücke aus dem freien Bestand dazulegen, bei Bedarf Bargeld eintragen.',
+    },
+  ],
+  articles: [
+    {
+      title: 'Artikel',
+      text: 'Kaufen-Artikel haben einen Preis, Leihgaben kosten nichts. „Nur Gruppen“ zeigt den Artikel nur deren Mitgliedern.',
+    },
+    {
+      title: 'Varianten',
+      text: 'Jede Farbe gibt es in jeder Größe. Tippen auf ein Feld schaltet: aktiv, aus, nicht angeboten. Bestellte Farben und Größen bleiben.',
+    },
+    {
+      title: 'Bestand',
+      text: '„Bestand“ zeigt je Variante Lager, reserviert, frei und wartend. Dort buchst du Wareneingang, Zählung und Ausmustern.',
+    },
+    {
+      title: 'Archiv',
+      text: 'Archivierte Artikel verschwinden aus dem Shop und stehen unten. „Wiederherstellen“ holt sie zurück.',
+    },
+  ],
+  loans: [
+    {
+      title: 'Leihgaben',
+      text: 'Hier stehen alle offenen Leihgaben. Nach Gruppe filtern oder nur die, die zurückgeholt werden sollten.',
+    },
+    {
+      title: 'Zurückholen',
+      text: 'Markiert sind Leihgaben von Personen, die nicht mehr aktiv sind oder nicht mehr in der Gruppe des Artikels.',
+    },
+    {
+      title: 'Ende einer Leihgabe',
+      text: '„Zurückgenommen“ legt das Stück wieder ins Lager. „Ausgemustert“ beendet die Leihgabe ohne Lagerbuchung.',
+    },
+    {
+      title: 'Leihgabe eintragen',
+      text: 'Für Stücke, die schon vor der App verliehen waren. Es wird kein Bestand gebucht.',
+    },
+  ],
+};
