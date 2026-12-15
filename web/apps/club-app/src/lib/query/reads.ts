@@ -52,6 +52,10 @@ export const DOMAIN_CHANGES = [
   'actKind',
   'liveEvening',
   'liveMonitor',
+  'clothingCatalogue',
+  'clothingStock',
+  'clothingOrder',
+  'clothingLoan',
 ] as const;
 export type DomainChange = (typeof DOMAIN_CHANGES)[number];
 
@@ -154,6 +158,10 @@ export const READ_NAMES = [
   'liveDirectionEvent',
   'memberLiveEvening',
   'currentLive',
+  'clothingCatalogue',
+  'clothingArticle',
+  'myClothingOrders',
+  'myClothingOrder',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -256,6 +264,10 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   liveDirectionEvent: ['live-direction', 'event'],
   memberLiveEvening: ['live', 'evening'],
   currentLive: ['live', 'current'],
+  clothingCatalogue: ['clothing', 'catalogue'],
+  clothingArticle: ['clothing', 'article'],
+  myClothingOrders: ['clothing', 'orders', 'mine'],
+  myClothingOrder: ['clothing', 'orders', 'detail'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -654,6 +666,18 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
     'event',
     'calendarEntry',
   ],
+  clothingCatalogue: ['clothingCatalogue', 'media', 'group', 'groupMembership'],
+  clothingArticle: [
+    'clothingCatalogue',
+    'clothingStock',
+    'clothingOrder',
+    'clothingLoan',
+    'media',
+    'group',
+    'groupMembership',
+  ],
+  myClothingOrders: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media'],
+  myClothingOrder: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media'],
 };
 
 export const staleReadsAfter = (changes: readonly DomainChange[]): ReadName[] =>
@@ -786,4 +810,10 @@ export const queryKeys = {
   memberLiveEvening: (calendarEntryId: number | null): QueryKey =>
     keyOf('memberLiveEvening', calendarEntryId),
   currentLive: READ_ROOTS.currentLive,
+  clothingCatalogue: READ_ROOTS.clothingCatalogue,
+  clothingArticle: (clothingArticleId: number | null): QueryKey =>
+    keyOf('clothingArticle', clothingArticleId),
+  myClothingOrders: READ_ROOTS.myClothingOrders,
+  myClothingOrder: (clothingOrderId: number | null): QueryKey =>
+    keyOf('myClothingOrder', clothingOrderId),
 } as const;

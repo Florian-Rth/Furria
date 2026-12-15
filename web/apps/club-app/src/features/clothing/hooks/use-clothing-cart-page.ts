@@ -1,0 +1,138 @@
+import { refusalMessageOf } from '@furria/api-client';
+import type { KkScreenActionBar } from '@furria/ui/screen-declaration';
+import type { Picture } from '@/lib/api/schemas';
+import { formatEuroCents } from '@/lib/money';
+import {
+  useClothingCatalogueQuery,
+  useClothingOrderPlacement,
+  useFreshCartArticles,
+  useMyClothingOrderQuery,
+} from '../api';
+import type { Cart, CartPayment } from '../cart';
+import { cartTotals, maxQuantityOf, orderLinesOf, paymentOf } from '../cart';
+import type { ReconciledLine } from '../cart-reconcile';
+import { reconcileCart } from '../cart-reconcile';
+import type { CartLine } from '../cart-schemas';
+import { ORDER_LABEL, PAYMENT_LABELS, piecesLabel, placedOrderLine } from '../clothing-copy';
+import type { MyClothingOrder } from '../schemas';
+import { useClothingCart } from './use-clothing-cart';
+
+export interface ClothingCartRow {
+  line: CartLine;
+  photo: Picture | null;
+  price: string;
+  maxQuantity: number;
+  unavailable: boolean;
+}
+
+export interface ClothingPlacedOrder {
+  clothingOrderId: number;
+  summary: string;
+}
+
+export interface ClothingCartPage {
+  ready: boolean;
+  busy: boolean;
+  rows: readonly ClothingCartRow[];
+  total: string;
+  units: number;
+  payment: CartPayment;
+  placed: ClothingPlacedOrder | null;
+  refusal: string | null;
+  setQuantity: (clothingVariantId: number, quantity: number) => void;
+  remove: (clothingVariantId: number) => void;
+  action: KkScreenActionBar | undefined;
+}
+
+const placedSummaryOf = (clothingOrderId: number, order: MyClothingOrder | null): string =>
+  order === null
+    ? placedOrderLine(clothingOrderId)
+    : [
+        placedOrderLine(clothingOrderId),
+        formatEuroCents(order.totalCents),
+        PAYMENT_LABELS[paymentOf(order.totalCents)],
+      ].join(' · ');
+
+const NO_PHOTOS = new Map<number, Picture | null>();
+
+const articleIdsOf = (cart: Cart): number[] => [
+  ...new Set(cart.map((line) => line.clothingArticleId)),
+];
+
+export const useClothingCartPage = (): ClothingCartPage => {
+  const cart = useClothingCart();
+  const catalogue = useClothingCatalogueQuery();
+  const fresh = useFreshCartArticles(articleIdsOf(cart.lines));
+  const placement = useClothingOrderPlacement(cart.accountId);
+  const placedOrderId = placement.data?.clothingOrderId ?? null;
+  const placedOrder = useMyClothingOrderQuery(placedOrderId);
+  const reconciled = reconcileCart(cart.lines, fresh.articles);
+  const totals = cartTotals(reconciled.orderable);
+
+  const photos =
+    catalogue.data === undefined
+      ? NO_PHOTOS
+      : new Map(
+          catalogue.data.articles.map((article) => [article.clothingArticleId, article.frontPhoto]),
+        );
+
+  const rowOf = ({ line, standing }: ReconciledLine): ClothingCartRow => ({
+    line,
+    photo: photos.get(line.clothingArticleId) ?? null,
+    price: formatEuroCents(line.unitPriceCents * line.quantity),
+    maxQuantity: maxQuantityOf(reconciled.orderable, line),
+    unavailable: standing === 'unavailable',
+  });
+
+  const order = (): void => {
+    placement.mutate({
+      requestKey: cart.orderRequestKey(reconciled.orderable),
+      lines: orderLinesOf(reconciled.orderable),
+    });
+  };
+
+  const setQuantity = (clothingVariantId: number, quantity: number): void => {
+    placement.reset();
+    cart.setQuantity(clothingVariantId, quantity);
+  };
+
+  const remove = (clothingVariantId: number): void => {
+    placement.reset();
+    cart.remove(clothingVariantId);
+  };
+
+  const total = formatEuroCents(totals.totalCents);
+  const isEmpty = reconciled.orderable.length === 0;
+
+  return {
+    ready: cart.ready,
+    busy: placement.isPending,
+    rows: reconciled.lines.map(rowOf),
+    total,
+    units: totals.units,
+    payment: paymentOf(totals.totalCents),
+    placed:
+      placedOrderId === null
+        ? null
+        : {
+            clothingOrderId: placedOrderId,
+            summary: placedSummaryOf(placedOrderId, placedOrder.data?.order ?? null),
+          },
+    refusal: refusalMessageOf(placement.error),
+    setQuantity,
+    remove,
+    action:
+      isEmpty || placedOrderId !== null
+        ? undefined
+        : {
+            context: `${piecesLabel(totals.units)} · ${total}`,
+            primary: {
+              label: ORDER_LABEL,
+              icon: 'check',
+              onSelect: order,
+              loading: placement.isPending,
+              disabled: !cart.ready || fresh.checking,
+            },
+          },
+  };
+};

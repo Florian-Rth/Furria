@@ -422,7 +422,14 @@
     "./KkRehearsalStep": "./src/KkRehearsalStep/KkRehearsalStep.tsx",
     "./KkRehearsalSettings": "./src/KkRehearsalSettings/KkRehearsalSettings.tsx",
     "./KkRehearsalPractice": "./src/KkRehearsalPractice/KkRehearsalPractice.tsx",
-    "./KkRehearsalEditor": "./src/KkRehearsalEditor/KkRehearsalEditor.tsx"
+    "./KkRehearsalEditor": "./src/KkRehearsalEditor/KkRehearsalEditor.tsx",
+    "./KkGarment": "./src/KkGarment/KkGarment.tsx",
+    "./garment-silhouette": "./src/KkGarment/garment-silhouette.ts",
+    "./KkProductCard": "./src/KkProductCard/KkProductCard.tsx",
+    "./KkLineItem": "./src/KkLineItem/KkLineItem.tsx",
+    "./KkSwatchPicker": "./src/KkSwatchPicker.tsx",
+    "./KkSizePicker": "./src/KkSizePicker.tsx",
+    "./KkQuantityStepper": "./src/KkQuantityStepper.tsx"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",

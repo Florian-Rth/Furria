@@ -1,0 +1,66 @@
+import { KkButton } from '@furria/ui/KkButton';
+import { KkChip } from '@furria/ui/KkChip';
+import { KkLineItem } from '@furria/ui/KkLineItem';
+import type { FC } from 'react';
+import { formatEuroCents } from '@/lib/money';
+import {
+  CANCEL_ONE_LABEL,
+  LINE_WORD_LABELS,
+  LOAN_PRICE,
+  quantityTimes,
+  variantLabel,
+} from '../clothing-copy';
+import type { ClothingLineGroup } from '../order-view';
+import { LINE_WORD_TONES } from '../order-view';
+import { ClothingPack } from './ClothingPack';
+
+const THUMB_SIZES = '5rem';
+
+interface ClothingOrderLineProps {
+  group: ClothingLineGroup;
+  onCancel: (clothingOrderLineId: number) => void;
+}
+
+export const ClothingOrderLine: FC<ClothingOrderLineProps> = ({ group, onCancel }) => {
+  const { line, quantity, word, cancellableLineId } = group;
+  const price = line.kind === 'loan' ? LOAN_PRICE : formatEuroCents(line.unitPriceCents * quantity);
+  const meta = `${quantityTimes(quantity)} · ${variantLabel(line.colourName, line.size)}`;
+  const cancelOne = (): void => {
+    if (cancellableLineId !== null) {
+      onCancel(cancellableLineId);
+    }
+  };
+  const cancel =
+    cancellableLineId === null ? null : (
+      <KkButton variant="text" size="small" tone="danger" onClick={cancelOne}>
+        {CANCEL_ONE_LABEL}
+      </KkButton>
+    );
+
+  return (
+    <KkLineItem dimmed={word === 'cancelled'}>
+      <KkLineItem.Thumb>
+        <ClothingPack
+          silhouette={line.silhouette}
+          colourHex={line.colourHex}
+          photo={line.frontPhoto}
+          alt={line.articleName}
+          sizes={THUMB_SIZES}
+        />
+      </KkLineItem.Thumb>
+      <KkLineItem.Body>
+        <KkLineItem.Head>
+          <KkLineItem.Title>{line.articleName}</KkLineItem.Title>
+          <KkLineItem.Price>{price}</KkLineItem.Price>
+        </KkLineItem.Head>
+        <KkLineItem.Meta>{meta}</KkLineItem.Meta>
+        <KkLineItem.Foot>
+          <KkChip tone={LINE_WORD_TONES[word]} size="small">
+            {LINE_WORD_LABELS[word]}
+          </KkChip>
+          {cancel}
+        </KkLineItem.Foot>
+      </KkLineItem.Body>
+    </KkLineItem>
+  );
+};

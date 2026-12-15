@@ -124,6 +124,7 @@ import SelectAllOutlinedIcon from '@mui/icons-material/SelectAllOutlined';
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import SensorsOutlinedIcon from '@mui/icons-material/SensorsOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import ShortTextOutlinedIcon from '@mui/icons-material/ShortTextOutlined';
 import SkipNextRoundedIcon from '@mui/icons-material/SkipNextRounded';
 import SkipPreviousRoundedIcon from '@mui/icons-material/SkipPreviousRounded';
@@ -248,6 +249,7 @@ export type KkIconName =
   | 'clock'
   | 'door'
   | 'storefront'
+  | 'shoppingBag'
   | 'teaser'
   | 'tables'
   | 'campaign'
@@ -424,6 +426,7 @@ const icons: Record<KkIconName, typeof HomeIcon> = {
   clock: ScheduleOutlinedIcon,
   door: DoorFrontOutlinedIcon,
   storefront: StorefrontOutlinedIcon,
+  shoppingBag: ShoppingBagOutlinedIcon,
   teaser: ShortTextOutlinedIcon,
   tables: TableRestaurantOutlinedIcon,
   campaign: CampaignOutlinedIcon,

@@ -28,6 +28,7 @@ interface KkScreenActionBase {
   label: string;
   icon: KkIconName;
   link?: KkScreenActionLink;
+  count?: number;
   onSelect: () => void;
 }
 

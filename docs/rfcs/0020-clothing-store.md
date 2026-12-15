@@ -371,20 +371,27 @@ Decided in phase 3 (2026-12-15):
 
 ### Phase 4 — Club app: the store (member)
 Goal: a member shops end to end, without personalisation.
-- [ ] 4.1 `features/clothing`:
+- [x] 4.1 `features/clothing`:
   - schemas, requests, reads and domain changes
   - routes `/clothing`, `/clothing/articles/$articleId`, `/clothing/cart`, `/clothing/orders`,
     `/clothing/orders/$orderId`
-- [ ] 4.2 Shop:
+- [x] 4.2 Shop:
   - Shop grid with category and *Für <Gruppe>* chips, and cards showing the photo or a built-in
     silhouette in the variant's colour.
   - Article page: colour and size pickers, stock or batch fact, *Du hast schon eine*, sticky
     add-to-cart.
-- [ ] 4.3 Device cart per account; pure cart logic is tested (merge, bounds, loan quantity 1,
+- [x] 4.3 Device cart per account; pure cart logic is tested (merge, bounds, loan quantity 1,
   totals). Checkout covers the payment line, *Bestellen* and the confirmation.
-- [ ] 4.4 *Mein Konto*: orders with one status word, order detail with cancel, my loans.
-- [ ] 4.5 More hub row, help sheets for every screen, dev seed (ids listed), browser check at phone
+- [x] 4.4 *Mein Konto*: orders with one status word, order detail with cancel, my loans.
+- [x] 4.5 More hub row, help sheets for every screen, dev seed (ids listed), browser check at phone
   sizes.
+
+Decided in phase 4 (2026-12-15):
+- New `@furria/ui` kits: `KkGarment` (11 silhouettes, front and back), `KkProductCard`, `KkLineItem`, `KkSwatchPicker`, `KkSizePicker`, `KkQuantityStepper`.
+- `KkScreenAction` gains a count badge (the cart).
+- The cart is checked against fresh article data before ordering: stale lines are updated, and lines that are gone are flagged and excluded.
+- The request key is derived from the ordered lines. The cart clears on success even after leaving the page.
+- Dev seed: articles 1–8 (Kaufen) and 9–11 (Leihgaben, Prinzengarde group 11), variants 1–58, loan 1 (person 49, variant 48), orders 1–2.
 
 ### Phase 5 — Club app: Kleiderwart hub, orders and stock (mobile first)
 Goal: the Kleiderwart runs daily business on a phone.

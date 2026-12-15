@@ -29,6 +29,7 @@ import { Route as AppGroupsRouteImport } from './routes/_app/groups'
 import { Route as AppGalleryRouteImport } from './routes/_app/gallery'
 import { Route as AppEventsRouteImport } from './routes/_app/events'
 import { Route as AppClubRouteImport } from './routes/_app/club'
+import { Route as AppClothingRouteImport } from './routes/_app/clothing'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppBeerListRouteImport } from './routes/_app/beer-list'
 import { Route as AppAnnouncementsRouteImport } from './routes/_app/announcements'
@@ -74,6 +75,8 @@ import { Route as AppEventsNewRouteImport } from './routes/_app/events_.new'
 import { Route as AppEventsActsRouteImport } from './routes/_app/events_.acts'
 import { Route as AppEventsEventIdRouteImport } from './routes/_app/events_.$eventId'
 import { Route as AppClubNewsRouteImport } from './routes/_app/club_.news'
+import { Route as AppClothingOrdersRouteImport } from './routes/_app/clothing_.orders'
+import { Route as AppClothingCartRouteImport } from './routes/_app/clothing_.cart'
 import { Route as AppCalendarNewRouteImport } from './routes/_app/calendar_.new'
 import { Route as AppCalendarCalendarEntryIdRouteImport } from './routes/_app/calendar_.$calendarEntryId'
 import { Route as AppBeerListManageRouteImport } from './routes/_app/beer-list_.manage'
@@ -116,6 +119,8 @@ import { Route as AppEventsEventIdRunningOrderRouteImport } from './routes/_app/
 import { Route as AppEventsEventIdManageRouteImport } from './routes/_app/events_.$eventId_.manage'
 import { Route as AppEventsEventIdEditRouteImport } from './routes/_app/events_.$eventId_.edit'
 import { Route as AppClubNewsSlugRouteImport } from './routes/_app/club_.news_.$slug'
+import { Route as AppClothingOrdersOrderIdRouteImport } from './routes/_app/clothing_.orders_.$orderId'
+import { Route as AppClothingArticlesArticleIdRouteImport } from './routes/_app/clothing_.articles.$articleId'
 import { Route as AppBeerListManageStockRouteImport } from './routes/_app/beer-list_.manage.stock'
 import { Route as AppBeerListManageSettingsRouteImport } from './routes/_app/beer-list_.manage.settings'
 import { Route as AppBeerListManagePotsRouteImport } from './routes/_app/beer-list_.manage.pots'
@@ -286,6 +291,11 @@ const AppEventsRoute = AppEventsRouteImport.update({
 const AppClubRoute = AppClubRouteImport.update({
   id: '/club',
   path: '/club',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClothingRoute = AppClothingRouteImport.update({
+  id: '/clothing',
+  path: '/clothing',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCalendarRoute = AppCalendarRouteImport.update({
@@ -509,6 +519,16 @@ const AppEventsEventIdRoute = AppEventsEventIdRouteImport.update({
 const AppClubNewsRoute = AppClubNewsRouteImport.update({
   id: '/club_/news',
   path: '/club/news',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClothingOrdersRoute = AppClothingOrdersRouteImport.update({
+  id: '/clothing_/orders',
+  path: '/clothing/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClothingCartRoute = AppClothingCartRouteImport.update({
+  id: '/clothing_/cart',
+  path: '/clothing/cart',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCalendarNewRoute = AppCalendarNewRouteImport.update({
@@ -738,6 +758,18 @@ const AppClubNewsSlugRoute = AppClubNewsSlugRouteImport.update({
   path: '/club/news/$slug',
   getParentRoute: () => AppRoute,
 } as any)
+const AppClothingOrdersOrderIdRoute =
+  AppClothingOrdersOrderIdRouteImport.update({
+    id: '/clothing_/orders_/$orderId',
+    path: '/clothing/orders/$orderId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppClothingArticlesArticleIdRoute =
+  AppClothingArticlesArticleIdRouteImport.update({
+    id: '/clothing_/articles/$articleId',
+    path: '/clothing/articles/$articleId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppBeerListManageStockRoute = AppBeerListManageStockRouteImport.update({
   id: '/stock',
   path: '/stock',
@@ -1168,6 +1200,7 @@ export interface FileRoutesByFullPath {
   '/announcements': typeof AppAnnouncementsRoute
   '/beer-list': typeof AppBeerListRoute
   '/calendar': typeof AppCalendarRoute
+  '/clothing': typeof AppClothingRoute
   '/club': typeof AppClubRoute
   '/events': typeof AppEventsRoute
   '/gallery': typeof AppGalleryRoute
@@ -1185,6 +1218,8 @@ export interface FileRoutesByFullPath {
   '/beer-list/manage': typeof AppBeerListManageRouteWithChildren
   '/calendar/$calendarEntryId': typeof AppCalendarCalendarEntryIdRoute
   '/calendar/new': typeof AppCalendarNewRoute
+  '/clothing/cart': typeof AppClothingCartRoute
+  '/clothing/orders': typeof AppClothingOrdersRoute
   '/club/news': typeof AppClubNewsRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/events/acts': typeof AppEventsActsRouteWithChildren
@@ -1240,6 +1275,8 @@ export interface FileRoutesByFullPath {
   '/beer-list/manage/pots': typeof AppBeerListManagePotsRoute
   '/beer-list/manage/settings': typeof AppBeerListManageSettingsRoute
   '/beer-list/manage/stock': typeof AppBeerListManageStockRoute
+  '/clothing/articles/$articleId': typeof AppClothingArticlesArticleIdRoute
+  '/clothing/orders/$orderId': typeof AppClothingOrdersOrderIdRoute
   '/club/news/$slug': typeof AppClubNewsSlugRoute
   '/events/$eventId/edit': typeof AppEventsEventIdEditRoute
   '/events/$eventId/manage': typeof AppEventsEventIdManageRoute
@@ -1346,6 +1383,7 @@ export interface FileRoutesByTo {
   '/announcements': typeof AppAnnouncementsRoute
   '/beer-list': typeof AppBeerListRoute
   '/calendar': typeof AppCalendarRoute
+  '/clothing': typeof AppClothingRoute
   '/club': typeof AppClubRoute
   '/events': typeof AppEventsRoute
   '/gallery': typeof AppGalleryRoute
@@ -1362,6 +1400,8 @@ export interface FileRoutesByTo {
   '/announcements/new': typeof AppAnnouncementsNewRoute
   '/calendar/$calendarEntryId': typeof AppCalendarCalendarEntryIdRoute
   '/calendar/new': typeof AppCalendarNewRoute
+  '/clothing/cart': typeof AppClothingCartRoute
+  '/clothing/orders': typeof AppClothingOrdersRoute
   '/club/news': typeof AppClubNewsRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/events/new': typeof AppEventsNewRoute
@@ -1415,6 +1455,8 @@ export interface FileRoutesByTo {
   '/beer-list/manage/pots': typeof AppBeerListManagePotsRoute
   '/beer-list/manage/settings': typeof AppBeerListManageSettingsRoute
   '/beer-list/manage/stock': typeof AppBeerListManageStockRoute
+  '/clothing/articles/$articleId': typeof AppClothingArticlesArticleIdRoute
+  '/clothing/orders/$orderId': typeof AppClothingOrdersOrderIdRoute
   '/club/news/$slug': typeof AppClubNewsSlugRoute
   '/events/$eventId/edit': typeof AppEventsEventIdEditRoute
   '/events/$eventId/manage': typeof AppEventsEventIdManageRoute
@@ -1524,6 +1566,7 @@ export interface FileRoutesById {
   '/_app/announcements': typeof AppAnnouncementsRoute
   '/_app/beer-list': typeof AppBeerListRoute
   '/_app/calendar': typeof AppCalendarRoute
+  '/_app/clothing': typeof AppClothingRoute
   '/_app/club': typeof AppClubRoute
   '/_app/events': typeof AppEventsRoute
   '/_app/gallery': typeof AppGalleryRoute
@@ -1542,6 +1585,8 @@ export interface FileRoutesById {
   '/_app/beer-list_/manage': typeof AppBeerListManageRouteWithChildren
   '/_app/calendar_/$calendarEntryId': typeof AppCalendarCalendarEntryIdRoute
   '/_app/calendar_/new': typeof AppCalendarNewRoute
+  '/_app/clothing_/cart': typeof AppClothingCartRoute
+  '/_app/clothing_/orders': typeof AppClothingOrdersRoute
   '/_app/club_/news': typeof AppClubNewsRoute
   '/_app/events_/$eventId': typeof AppEventsEventIdRoute
   '/_app/events_/acts': typeof AppEventsActsRouteWithChildren
@@ -1597,6 +1642,8 @@ export interface FileRoutesById {
   '/_app/beer-list_/manage/pots': typeof AppBeerListManagePotsRoute
   '/_app/beer-list_/manage/settings': typeof AppBeerListManageSettingsRoute
   '/_app/beer-list_/manage/stock': typeof AppBeerListManageStockRoute
+  '/_app/clothing_/articles/$articleId': typeof AppClothingArticlesArticleIdRoute
+  '/_app/clothing_/orders_/$orderId': typeof AppClothingOrdersOrderIdRoute
   '/_app/club_/news_/$slug': typeof AppClubNewsSlugRoute
   '/_app/events_/$eventId_/edit': typeof AppEventsEventIdEditRoute
   '/_app/events_/$eventId_/manage': typeof AppEventsEventIdManageRoute
@@ -1705,6 +1752,7 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/beer-list'
     | '/calendar'
+    | '/clothing'
     | '/club'
     | '/events'
     | '/gallery'
@@ -1722,6 +1770,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage'
     | '/calendar/$calendarEntryId'
     | '/calendar/new'
+    | '/clothing/cart'
+    | '/clothing/orders'
     | '/club/news'
     | '/events/$eventId'
     | '/events/acts'
@@ -1777,6 +1827,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage/pots'
     | '/beer-list/manage/settings'
     | '/beer-list/manage/stock'
+    | '/clothing/articles/$articleId'
+    | '/clothing/orders/$orderId'
     | '/club/news/$slug'
     | '/events/$eventId/edit'
     | '/events/$eventId/manage'
@@ -1883,6 +1935,7 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/beer-list'
     | '/calendar'
+    | '/clothing'
     | '/club'
     | '/events'
     | '/gallery'
@@ -1899,6 +1952,8 @@ export interface FileRouteTypes {
     | '/announcements/new'
     | '/calendar/$calendarEntryId'
     | '/calendar/new'
+    | '/clothing/cart'
+    | '/clothing/orders'
     | '/club/news'
     | '/events/$eventId'
     | '/events/new'
@@ -1952,6 +2007,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage/pots'
     | '/beer-list/manage/settings'
     | '/beer-list/manage/stock'
+    | '/clothing/articles/$articleId'
+    | '/clothing/orders/$orderId'
     | '/club/news/$slug'
     | '/events/$eventId/edit'
     | '/events/$eventId/manage'
@@ -2060,6 +2117,7 @@ export interface FileRouteTypes {
     | '/_app/announcements'
     | '/_app/beer-list'
     | '/_app/calendar'
+    | '/_app/clothing'
     | '/_app/club'
     | '/_app/events'
     | '/_app/gallery'
@@ -2078,6 +2136,8 @@ export interface FileRouteTypes {
     | '/_app/beer-list_/manage'
     | '/_app/calendar_/$calendarEntryId'
     | '/_app/calendar_/new'
+    | '/_app/clothing_/cart'
+    | '/_app/clothing_/orders'
     | '/_app/club_/news'
     | '/_app/events_/$eventId'
     | '/_app/events_/acts'
@@ -2133,6 +2193,8 @@ export interface FileRouteTypes {
     | '/_app/beer-list_/manage/pots'
     | '/_app/beer-list_/manage/settings'
     | '/_app/beer-list_/manage/stock'
+    | '/_app/clothing_/articles/$articleId'
+    | '/_app/clothing_/orders_/$orderId'
     | '/_app/club_/news_/$slug'
     | '/_app/events_/$eventId_/edit'
     | '/_app/events_/$eventId_/manage'
@@ -2380,6 +2442,13 @@ declare module '@tanstack/react-router' {
       path: '/club'
       fullPath: '/club'
       preLoaderRoute: typeof AppClubRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing': {
+      id: '/_app/clothing'
+      path: '/clothing'
+      fullPath: '/clothing'
+      preLoaderRoute: typeof AppClothingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/calendar': {
@@ -2697,6 +2766,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClubNewsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/clothing_/orders': {
+      id: '/_app/clothing_/orders'
+      path: '/clothing/orders'
+      fullPath: '/clothing/orders'
+      preLoaderRoute: typeof AppClothingOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/cart': {
+      id: '/_app/clothing_/cart'
+      path: '/clothing/cart'
+      fullPath: '/clothing/cart'
+      preLoaderRoute: typeof AppClothingCartRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/calendar_/new': {
       id: '/_app/calendar_/new'
       path: '/calendar/new'
@@ -2989,6 +3072,20 @@ declare module '@tanstack/react-router' {
       path: '/club/news/$slug'
       fullPath: '/club/news/$slug'
       preLoaderRoute: typeof AppClubNewsSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/orders_/$orderId': {
+      id: '/_app/clothing_/orders_/$orderId'
+      path: '/clothing/orders/$orderId'
+      fullPath: '/clothing/orders/$orderId'
+      preLoaderRoute: typeof AppClothingOrdersOrderIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/articles/$articleId': {
+      id: '/_app/clothing_/articles/$articleId'
+      path: '/clothing/articles/$articleId'
+      fullPath: '/clothing/articles/$articleId'
+      preLoaderRoute: typeof AppClothingArticlesArticleIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/beer-list_/manage/stock': {
@@ -3662,6 +3759,7 @@ interface AppRouteChildren {
   AppAnnouncementsRoute: typeof AppAnnouncementsRoute
   AppBeerListRoute: typeof AppBeerListRoute
   AppCalendarRoute: typeof AppCalendarRoute
+  AppClothingRoute: typeof AppClothingRoute
   AppClubRoute: typeof AppClubRoute
   AppEventsRoute: typeof AppEventsRoute
   AppGalleryRoute: typeof AppGalleryRoute
@@ -3676,6 +3774,8 @@ interface AppRouteChildren {
   AppBeerListManageRoute: typeof AppBeerListManageRouteWithChildren
   AppCalendarCalendarEntryIdRoute: typeof AppCalendarCalendarEntryIdRoute
   AppCalendarNewRoute: typeof AppCalendarNewRoute
+  AppClothingCartRoute: typeof AppClothingCartRoute
+  AppClothingOrdersRoute: typeof AppClothingOrdersRoute
   AppClubNewsRoute: typeof AppClubNewsRoute
   AppEventsEventIdRoute: typeof AppEventsEventIdRoute
   AppEventsActsRoute: typeof AppEventsActsRouteWithChildren
@@ -3720,6 +3820,8 @@ interface AppRouteChildren {
   AppActsActIdSettingsRoute: typeof AppActsActIdSettingsRoute
   AppActsActIdStepsRoute: typeof AppActsActIdStepsRouteWithChildren
   AppAnnouncementsAnnouncementIdEditRoute: typeof AppAnnouncementsAnnouncementIdEditRoute
+  AppClothingArticlesArticleIdRoute: typeof AppClothingArticlesArticleIdRoute
+  AppClothingOrdersOrderIdRoute: typeof AppClothingOrdersOrderIdRoute
   AppClubNewsSlugRoute: typeof AppClubNewsSlugRoute
   AppEventsEventIdEditRoute: typeof AppEventsEventIdEditRoute
   AppEventsEventIdManageRoute: typeof AppEventsEventIdManageRoute
@@ -3791,6 +3893,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAnnouncementsRoute: AppAnnouncementsRoute,
   AppBeerListRoute: AppBeerListRoute,
   AppCalendarRoute: AppCalendarRoute,
+  AppClothingRoute: AppClothingRoute,
   AppClubRoute: AppClubRoute,
   AppEventsRoute: AppEventsRoute,
   AppGalleryRoute: AppGalleryRoute,
@@ -3805,6 +3908,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppBeerListManageRoute: AppBeerListManageRouteWithChildren,
   AppCalendarCalendarEntryIdRoute: AppCalendarCalendarEntryIdRoute,
   AppCalendarNewRoute: AppCalendarNewRoute,
+  AppClothingCartRoute: AppClothingCartRoute,
+  AppClothingOrdersRoute: AppClothingOrdersRoute,
   AppClubNewsRoute: AppClubNewsRoute,
   AppEventsEventIdRoute: AppEventsEventIdRoute,
   AppEventsActsRoute: AppEventsActsRouteWithChildren,
@@ -3850,6 +3955,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppActsActIdStepsRoute: AppActsActIdStepsRouteWithChildren,
   AppAnnouncementsAnnouncementIdEditRoute:
     AppAnnouncementsAnnouncementIdEditRoute,
+  AppClothingArticlesArticleIdRoute: AppClothingArticlesArticleIdRoute,
+  AppClothingOrdersOrderIdRoute: AppClothingOrdersOrderIdRoute,
   AppClubNewsSlugRoute: AppClubNewsSlugRoute,
   AppEventsEventIdEditRoute: AppEventsEventIdEditRoute,
   AppEventsEventIdManageRoute: AppEventsEventIdManageRoute,
