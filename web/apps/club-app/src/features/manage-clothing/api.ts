@@ -128,7 +128,7 @@ export const useManagedClothingHistoryQuery = (
     QueryKey,
     Cursor
   >({
-    queryKey: queryKeys.managedClothingOrders(filter),
+    queryKey: queryKeys.managedClothingOrderPages(filter),
     queryFn: ({ pageParam }) =>
       withFreshAccessToken((accessToken) =>
         requestManagedClothingOrders({ filter, cursor: pageParam }, accessToken),

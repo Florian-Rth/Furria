@@ -180,6 +180,8 @@ export const READ_NAMES = [
   'groupPrintLogoCounts',
   'myPrintLogos',
   'clothingDesignQuote',
+  'myClothingLineDesign',
+  'managedClothingLineDesign',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -302,6 +304,8 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   groupPrintLogoCounts: ['manage', 'clothing', 'group-logo-counts'],
   myPrintLogos: ['clothing', 'logos'],
   clothingDesignQuote: ['clothing', 'design-quote'],
+  myClothingLineDesign: ['clothing', 'orders', 'line-design'],
+  managedClothingLineDesign: ['manage', 'clothing', 'orders', 'line-design'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -774,6 +778,8 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   groupPrintLogoCounts: ['clothingPersonalisation', 'group'],
   myPrintLogos: ['clothingPersonalisation', 'media', 'group', 'groupMembership'],
   clothingDesignQuote: ['clothingPersonalisation', 'clothingCatalogue'],
+  myClothingLineDesign: ['media'],
+  managedClothingLineDesign: ['media', 'person'],
   managedClothingLoans: [
     'clothingLoan',
     'clothingCatalogue',
@@ -921,6 +927,8 @@ export const queryKeys = {
   myClothingOrder: (clothingOrderId: number | null): QueryKey =>
     keyOf('myClothingOrder', clothingOrderId),
   managedClothingOrders: (filter: string): QueryKey => keyOf('managedClothingOrders', filter),
+  managedClothingOrderPages: (filter: string): QueryKey =>
+    keyOf('managedClothingOrders', filter, 'pages'),
   managedClothingOrder: (clothingOrderId: number | null): QueryKey =>
     keyOf('managedClothingOrder', clothingOrderId),
   managedClothingArticles: READ_ROOTS.managedClothingArticles,
@@ -943,4 +951,8 @@ export const queryKeys = {
   myPrintLogos: READ_ROOTS.myPrintLogos,
   clothingDesignQuote: (clothingArticleId: number, design: string): QueryKey =>
     keyOf('clothingDesignQuote', clothingArticleId, design),
+  myClothingLineDesign: (clothingOrderLineId: number): QueryKey =>
+    keyOf('myClothingLineDesign', clothingOrderLineId),
+  managedClothingLineDesign: (clothingOrderLineId: number): QueryKey =>
+    keyOf('managedClothingLineDesign', clothingOrderLineId),
 } as const;

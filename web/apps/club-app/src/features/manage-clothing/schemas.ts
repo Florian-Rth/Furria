@@ -7,6 +7,7 @@ import {
   ClothingSilhouetteSchema,
   ClothingSupplySchema,
 } from '@/features/clothing/clothing-enums';
+import { ClothingDesignSummarySchema } from '@/features/clothing/design-schemas';
 import { PrintAreaSchema } from '@/features/clothing/print-schemas';
 import { ClothingGroupSchema } from '@/features/clothing/schemas';
 import { PictureEditingSchema, PictureSchema } from '@/lib/api/schemas';
@@ -20,6 +21,7 @@ export const ClothingOrderFilterSchema = z.enum([
   'open',
   'waiting',
   'ready',
+  'toPrint',
   'handedOut',
   'cancelled',
 ]);
@@ -51,6 +53,10 @@ export const ManagedClothingOrderLineSchema = z.object({
   colourHex: z.string(),
   size: z.string(),
   unitPriceCents: z.int().nonnegative(),
+  printPriceCents: z.int().nonnegative(),
+  design: ClothingDesignSummarySchema.nullable(),
+  plotStartedAt: MomentSchema.nullable(),
+  printedAt: MomentSchema.nullable(),
   supply: ClothingSupplySchema,
   state: ClothingOrderLineStateSchema,
   isReady: z.boolean(),

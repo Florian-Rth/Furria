@@ -84,6 +84,11 @@ export const SLOT_ADD = 'Stelle hinzufügen';
 export const SLOT_PLACEMENT_LABEL = 'Stelle';
 export const SLOT_ELEMENT_LABEL = 'Inhalt';
 export const SLOT_MAX_CHARS_LABEL = 'Höchstens Zeichen';
+export const SLOT_TEXT_HEIGHT_LABEL = 'Schrifthöhe (mm)';
+export const TEXT_HEIGHT_STEP_LABELS = {
+  less: 'Einen Millimeter kleiner',
+  more: 'Einen Millimeter größer',
+};
 export const SLOT_FONT_LABEL = 'Schrift';
 export const SLOT_FOIL_LABEL = 'Folie';
 export const SLOT_UP = 'Nach oben';
@@ -93,6 +98,8 @@ export const SLOT_COUNT_MAX = 8;
 export const SLOTS_INVALID = 'Jede Stelle nur einmal, jede mit Folie, 1 bis 8 Stellen.';
 export const TEXT_CHARS_MAX = 30;
 export const NUMBER_CHARS_MAX = 3;
+export const TEXT_HEIGHT_MIN_MM = 10;
+export const TEXT_HEIGHT_MAX_MM = 300;
 export const TEMPLATE_DELETE = 'Vorlage entfernen';
 export const TEMPLATE_DELETE_CONFIRM = {
   eyebrow: 'Vorlage',

@@ -38,6 +38,7 @@ internal static class PrintMessages
     public const string TemplateFontMismatch =
         "Die Vorlage gibt für diese Stelle eine andere Schrift vor.";
     public const string TemplateTextTooLong = "Ein Text ist länger, als die Vorlage erlaubt.";
+    public const string TemplateTextTooTall = "Ein Text ist höher, als die Vorlage erlaubt.";
     public const string NumberNotDigits = "Eine Nummer besteht nur aus Ziffern.";
     public const string ShapeInTemplate = "In einer Vorlage gibt es keine Formen.";
     public const string UnknownDesignFoil = "Eine der gewählten Folien gibt es nicht.";

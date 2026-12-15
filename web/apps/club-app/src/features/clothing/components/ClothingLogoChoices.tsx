@@ -16,15 +16,22 @@ interface ClothingLogoChoicesProps {
   slot: TemplateSlotView;
   choices: readonly TemplateLogoChoice[];
   uploading: boolean;
+  onRemove: (printLogoId: number) => void;
 }
 
-export const ClothingLogoChoices: FC<ClothingLogoChoicesProps> = ({ slot, choices, uploading }) => {
+export const ClothingLogoChoices: FC<ClothingLogoChoicesProps> = ({
+  slot,
+  choices,
+  uploading,
+  onRemove,
+}) => {
   const logos = choices.map((choice) => (
     <ClothingLogoChoice
       key={choice.printLogoId}
       choice={choice}
       selected={choice.printLogoId === slot.printLogoId}
       onPick={slot.pickLogo}
+      onRemove={onRemove}
     />
   ));
   const empty =

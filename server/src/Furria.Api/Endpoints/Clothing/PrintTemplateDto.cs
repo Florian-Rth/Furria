@@ -38,6 +38,8 @@ public sealed record PrintTemplateSlotDto
 
     public required PlotFont? FontKey { get; init; }
 
+    public required int? TextHeightMm { get; init; }
+
     public required int PlotFoilId { get; init; }
 
     [Pure]
@@ -48,6 +50,7 @@ public sealed record PrintTemplateSlotDto
             Element = slot.Element,
             MaxChars = slot.MaxChars,
             FontKey = slot.FontKey,
+            TextHeightMm = slot.TextHeightMm,
             PlotFoilId = slot.PlotFoilId,
         };
 }

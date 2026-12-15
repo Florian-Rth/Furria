@@ -1,5 +1,6 @@
 import { refusalMessageOf } from '@furria/api-client';
 import type { KkScreenActionBar } from '@furria/ui/screen-declaration';
+import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
 import type { Picture } from '@/lib/api/schemas';
 import { formatEuroCents } from '@/lib/money';
 import {
@@ -7,6 +8,7 @@ import {
   useClothingOrderPlacement,
   useFreshCartArticles,
   useMyClothingOrderQuery,
+  useMyPrintLogosQuery,
 } from '../api';
 import type { Cart, CartPayment } from '../cart';
 import {
@@ -27,6 +29,8 @@ import {
   piecesLabel,
   placedOrderLine,
 } from '../clothing-copy';
+import type { DesignPlate } from '../design-plates';
+import { cartPlatesOf } from '../design-plates';
 import type { MyClothingOrder } from '../schemas';
 import { designLineOf } from '../template-copy';
 import { useClothingCart } from './use-clothing-cart';
@@ -36,6 +40,7 @@ export interface ClothingCartRow {
   lineKey: string;
   line: CartLine;
   designLine: string | null;
+  plates: readonly DesignPlate[];
   photo: Picture | null;
   price: string;
   maxQuantity: number;
@@ -72,6 +77,20 @@ const placedSummaryOf = (clothingOrderId: number, order: MyClothingOrder | null)
       ].join(' · ');
 
 const NO_PHOTOS = new Map<number, Picture | null>();
+const NO_PLATES: readonly DesignPlate[] = [];
+const NO_LOGOS: readonly PrintLogo[] = [];
+
+const linePlatesOf = (
+  line: CartLine,
+  fresh: FreshArticle | undefined,
+  logos: readonly PrintLogo[],
+): readonly DesignPlate[] =>
+  line.design === undefined || fresh?.state !== 'found'
+    ? NO_PLATES
+    : cartPlatesOf(line.design.data, fresh.article.printAreas, {
+        logos,
+        foils: fresh.article.foils,
+      });
 
 const lineBatchFactOf = (line: CartLine, fresh: FreshArticle | undefined): string | null => {
   if (fresh?.state !== 'found') {
@@ -85,6 +104,8 @@ const lineBatchFactOf = (line: CartLine, fresh: FreshArticle | undefined): strin
   return variant?.availability === 'inBatch' ? batchFactOf(fresh.article.batch) : null;
 };
 
+const hasDesignedLine = (cart: Cart): boolean => cart.some((line) => line.design !== undefined);
+
 const articleIdsOf = (cart: Cart): number[] => [
   ...new Set(cart.map((line) => line.clothingArticleId)),
 ];
@@ -94,10 +115,16 @@ export const useClothingCartPage = (): ClothingCartPage => {
   const catalogue = useClothingCatalogueQuery();
   const fresh = useFreshCartArticles(articleIdsOf(cart.lines));
   const placement = useClothingOrderPlacement(cart.accountId);
+  const logosQuery = useMyPrintLogosQuery(hasDesignedLine(cart.lines));
+  const logos = logosQuery.data?.logos ?? NO_LOGOS;
+  const logoIds =
+    logosQuery.data === undefined
+      ? null
+      : new Set(logosQuery.data.logos.map((logo) => logo.printLogoId));
   const requote = usePrintRequote(cart.repricePrints);
   const placedOrderId = placement.data?.clothingOrderId ?? null;
   const placedOrder = useMyClothingOrderQuery(placedOrderId);
-  const reconciled = reconcileCart(cart.lines, fresh.articles);
+  const reconciled = reconcileCart(cart.lines, fresh.articles, logoIds);
   const totals = cartTotals(reconciled.orderable);
 
   const photos =
@@ -118,6 +145,7 @@ export const useClothingCartPage = (): ClothingCartPage => {
             line.design.texts,
             formatEuroCents(line.design.printPriceCents),
           ),
+    plates: linePlatesOf(line, fresh.articles.get(line.clothingArticleId), logos),
     photo: photos.get(line.clothingArticleId) ?? null,
     price: formatEuroCents(linePriceCentsOf(line)),
     maxQuantity: maxQuantityOf(reconciled.orderable, line),

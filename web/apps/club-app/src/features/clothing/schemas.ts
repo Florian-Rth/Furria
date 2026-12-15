@@ -9,7 +9,11 @@ import {
   ClothingSilhouetteSchema,
   ClothingSupplySchema,
 } from './clothing-enums';
-import { ClothingShopFoilSchema, ClothingShopTemplateSchema } from './design-schemas';
+import {
+  ClothingDesignSummarySchema,
+  ClothingShopFoilSchema,
+  ClothingShopTemplateSchema,
+} from './design-schemas';
 import { PlotFontSchema, PrintAreaSchema } from './print-schemas';
 
 export const ClothingGroupSchema = z.object({
@@ -94,6 +98,8 @@ export const MyClothingOrderLineSchema = z.object({
   colourHex: z.string(),
   size: z.string(),
   unitPriceCents: z.int().nonnegative(),
+  printPriceCents: z.int().nonnegative(),
+  design: ClothingDesignSummarySchema.nullable(),
   supply: ClothingSupplySchema,
   state: ClothingOrderLineStateSchema,
   isReady: z.boolean(),

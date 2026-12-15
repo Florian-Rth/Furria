@@ -27,6 +27,7 @@ export const ClothingTemplateSlot: FC<ClothingTemplateSlotProps> = ({ slot, page
         slot={slot}
         choices={page.logoChoices}
         uploading={page.upload.uploading}
+        onRemove={page.logoHide.ask}
       />
     ) : (
       <KkTextField

@@ -31,7 +31,7 @@ export const lineGroupsOf = (lines: readonly MyClothingOrderLine[]): ClothingLin
 
   for (const line of lines) {
     const word = lineWordOf(line);
-    const key = `${line.clothingVariantId}:${word}`;
+    const key = `${line.clothingVariantId}:${line.design?.clothingDesignId ?? 'plain'}:${word}`;
     const held = groups.get(key);
     const cancellable = line.isCancellableByMember ? line.clothingOrderLineId : null;
 
@@ -66,6 +66,9 @@ export const LINE_WORD_TONES: Record<ClothingLineWord, KkChipTone> = {
   pickedUp: 'ink',
   cancelled: 'neutral',
 };
+
+export const groupPriceCentsOf = (group: ClothingLineGroup): number =>
+  (group.line.unitPriceCents + group.line.printPriceCents) * group.quantity;
 
 const THUMB_COUNT = 4;
 

@@ -231,7 +231,10 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
         var crest = await TemplateAsync(
             warden,
             "Wappen und Name",
-            [LogoSlot(PrintPlacement.BreastLeft, gold), TextSlot(PrintPlacement.BackTop, gold)]
+            [
+                LogoSlot(PrintPlacement.BreastLeft, gold),
+                TextSlot(PrintPlacement.BackTop, gold, textHeightMm: 45),
+            ]
         );
         await TemplateAsync(
             warden,
@@ -253,6 +256,10 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
             result.PrintAreas.Select(area => area.Placement)
         );
         Assert.Equal([crest], result.Templates.Select(template => template.PrintTemplateId));
+        Assert.Equal(
+            [null, 45],
+            Assert.Single(result.Templates).Slots.Select(slot => slot.TextHeightMm)
+        );
     }
 
     [Fact]

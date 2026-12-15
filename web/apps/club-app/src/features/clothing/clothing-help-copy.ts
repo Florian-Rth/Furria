@@ -84,7 +84,7 @@ export const TEMPLATE_HELP_COPY = {
   },
   logo: {
     title: 'Logo',
-    text: 'Du wählst ein Logo deiner Gruppe oder lädst ein eigenes hoch. Ein SVG wird aus Folie geschnitten, ein Bild wird gedruckt.',
+    text: 'Du wählst ein Logo deiner Gruppe oder lädst ein eigenes hoch. Ein SVG wird aus Folie geschnitten, ein Bild wird gedruckt. Eigene Logos entfernst du mit dem Kreuz.',
   },
   foil: {
     title: 'Folie',
@@ -92,6 +92,6 @@ export const TEMPLATE_HELP_COPY = {
   },
   price: {
     title: 'Preis',
-    text: 'Der Druck kostet nach Höhe. Unten siehst du den Preis mit Druck, er gilt so, wie er im Warenkorb steht.',
+    text: 'Der Druck kostet nach Höhe. Namen und Nummern haben eine feste Schrifthöhe, nur sehr lange Namen werden kleiner. Unten siehst du den Preis mit Druck, er gilt so, wie er im Warenkorb steht.',
   },
 } as const;

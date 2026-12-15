@@ -24,8 +24,10 @@ export const ClothingOrderBlock: FC<ClothingOrderBlockProps> = ({
   const lines = linesInQueueOrder(order.lines).map((line) => (
     <ClothingManagedLine
       key={line.clothingOrderLineId}
+      clothingOrderId={order.clothingOrderId}
       line={line}
       ticked={ticked}
+      showsPlot={!opensDetail}
       onToggle={onToggle}
     />
   ));

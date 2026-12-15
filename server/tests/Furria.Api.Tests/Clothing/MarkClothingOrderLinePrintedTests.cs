@@ -1,4 +1,6 @@
 using System.Net;
+using FastEndpoints;
+using Furria.Api.Endpoints.Clothing;
 using Furria.Core.Clothing;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
@@ -43,6 +45,31 @@ public sealed class MarkClothingOrderLinePrintedTests : IClassFixture<ApiTestFix
         await _fixture.PushesDrainedAsync(ct);
         var push = Assert.Single(PushesAt(_fixture, membersPhone));
         Assert.Equal($"/clothing/orders/{orderId}", UrlOf(push));
+    }
+
+    [Fact]
+    public async Task Should_NotTellTheMemberAgain_When_TheWardenMarksItPrintedAfterAnUndo()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(unitsOnShelf: 1, ct);
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt));
+        var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
+        await PrintedAsync(warden, lineId);
+        await warden.DELETEAsync<UndoClothingOrderLinePrinted, UndoClothingOrderLinePrintedRequest>(
+            new() { ClothingOrderLineId = lineId }
+        );
+        await _fixture.PushesDrainedAsync(ct);
+        var membersPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-reprinted-mira", ct);
+
+        var response = await PrintedAsync(warden, lineId);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.True(Assert.Single(await MyLinesAsync(member, orderId)).IsReady);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, membersPhone));
     }
 
     [Fact]

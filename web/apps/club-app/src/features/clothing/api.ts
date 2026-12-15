@@ -9,9 +9,13 @@ import { isNotFoundError } from '@/lib/query-error';
 import { toWriteErrorMessage } from '@/lib/write-error';
 import type { FreshArticle } from './cart-reconcile';
 import { clearCart } from './cart-store';
-import type { ClothingDesignData, ClothingDesignQuote } from './design-schemas';
+import type {
+  ClothingDesignData,
+  ClothingDesignDocumentResponse,
+  ClothingDesignQuote,
+} from './design-schemas';
 import { ClothingDesignDataSchema } from './design-schemas';
-import type { ClothingOrderBody, MyPrintLogoBody } from './requests';
+import type { ClothingOrderBody, MyClothingLineRef, MyPrintLogoBody } from './requests';
 import {
   requestClothingArticle,
   requestClothingCatalogue,
@@ -20,6 +24,7 @@ import {
   requestClothingOrderLineCancel,
   requestMyClothingOrder,
   requestMyClothingOrders,
+  requestMyLineDesign,
   requestMyPrintLogoCreation,
   requestMyPrintLogoHiding,
   requestMyPrintLogos,
@@ -165,10 +170,11 @@ export const useClothingDesignQuoteQuery = (
     retry: false,
   });
 
-export const useMyPrintLogosQuery = (): UseQueryResult<PrintLogos, Error> =>
+export const useMyPrintLogosQuery = (enabled: boolean): UseQueryResult<PrintLogos, Error> =>
   useQuery({
     queryKey: queryKeys.myPrintLogos,
     queryFn: () => withFreshAccessToken(requestMyPrintLogos),
+    enabled,
   });
 
 export const useMyPrintLogoCreation = (): UseMutationResult<
@@ -187,4 +193,12 @@ export const useMyPrintLogoHiding = (): UseMutationResult<void, Error, number> =
     request: requestMyPrintLogoHiding,
     changes: LOGO_CHANGES,
     notice: { failure: (error) => toWriteErrorMessage(error) },
+  });
+
+export const useMyLineDesignQuery = (
+  ref: MyClothingLineRef,
+): UseQueryResult<ClothingDesignDocumentResponse, Error> =>
+  useQuery({
+    queryKey: queryKeys.myClothingLineDesign(ref.clothingOrderLineId),
+    queryFn: () => withFreshAccessToken((accessToken) => requestMyLineDesign(ref, accessToken)),
   });

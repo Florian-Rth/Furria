@@ -6,12 +6,23 @@ interface ClothingLogoChoiceProps {
   choice: TemplateLogoChoice;
   selected: boolean;
   onPick: (printLogoId: number) => void;
+  onRemove: (printLogoId: number) => void;
 }
 
-export const ClothingLogoChoice: FC<ClothingLogoChoiceProps> = ({ choice, selected, onPick }) => {
+export const ClothingLogoChoice: FC<ClothingLogoChoiceProps> = ({
+  choice,
+  selected,
+  onPick,
+  onRemove,
+}) => {
   const pick = (): void => {
     onPick(choice.printLogoId);
   };
+  const remove = (): void => {
+    onRemove(choice.printLogoId);
+  };
+  const removal =
+    choice.removeLabel === null ? null : { label: choice.removeLabel, onRemove: remove };
 
   return (
     <KkLogoPicker.Logo
@@ -19,6 +30,7 @@ export const ClothingLogoChoice: FC<ClothingLogoChoiceProps> = ({ choice, select
       image={choice.image}
       selected={selected}
       pendingLabel={choice.pendingLabel}
+      remove={removal}
       onSelect={pick}
     />
   );

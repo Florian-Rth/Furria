@@ -40,6 +40,7 @@ import {
   FILL_SLOTS_CONTEXT,
   LOGO_PENDING_CONTEXT,
   LOGO_PENDING_LABEL,
+  logoRemoveLabelOf,
   PICK_SIZE_CONTEXT,
   printContext,
   QUOTE_FAILED_CONTEXT,
@@ -57,6 +58,9 @@ import {
   slotTextOf,
 } from '../template-design';
 import { useClothingCart } from './use-clothing-cart';
+import { useLogoAspects } from './use-logo-aspects';
+import type { OwnLogoHide } from './use-own-logo-hide';
+import { useOwnLogoHide } from './use-own-logo-hide';
 import { usePlotFaces } from './use-plot-faces';
 
 const FALLBACK_COLOUR = '#9AA0A8';
@@ -71,6 +75,7 @@ export interface TemplateLogoChoice {
   label: string;
   image: KkImageSource | null;
   pendingLabel: string | null;
+  removeLabel: string | null;
 }
 
 export interface TemplateSlotView {
@@ -116,6 +121,7 @@ export interface ClothingTemplatePage {
   stageAreas: readonly TemplateStageArea[];
   slots: readonly TemplateSlotView[];
   logoChoices: readonly TemplateLogoChoice[];
+  logoHide: OwnLogoHide;
   foilSwatches: readonly KkSwatch[];
   foilNameOf: (plotFoilId: number) => string;
   upload: PrintLogoUpload;
@@ -153,6 +159,7 @@ const logoChoiceOf = (logo: PrintLogo): TemplateLogoChoice => ({
       ? toImageSource(logo.image, SQUARE, LOGO_THUMB_SIZES)
       : { src: svgSourceOf(logo.svgMarkup) },
   pendingLabel: logo.isPending ? LOGO_PENDING_LABEL : null,
+  removeLabel: logo.isMine ? logoRemoveLabelOf(logo.name) : null,
 });
 
 const stageAreasOf = (
@@ -192,7 +199,7 @@ export const useClothingTemplatePage = (
 ): ClothingTemplatePage => {
   const articleId = parsePositiveId(rawArticleId);
   const query = useClothingArticleQuery(articleId);
-  const logosQuery = useMyPrintLogosQuery();
+  const logosQuery = useMyPrintLogosQuery(true);
   const creation = useMyPrintLogoCreation();
   const cart = useClothingCart();
   const raiseNotice = useKkNotice();
@@ -226,7 +233,8 @@ export const useClothingTemplatePage = (
   const faces = plotFaces.faces;
   const logos = logosQuery.data?.logos ?? NO_LOGOS;
   const foils = article?.foils ?? [];
-  const inputs: DesignInputs = { faces, logos, foils, fills };
+  const logoAspects = useLogoAspects(logos);
+  const inputs: DesignInputs = { faces, logos, logoAspects, foils, fills };
   const planned = plannedLayersOf(plans, inputs);
   const design: ClothingDesignData | null =
     template === null ? null : designDataOf(template, planned);
@@ -256,6 +264,15 @@ export const useClothingTemplatePage = (
         }));
       }
     },
+  });
+
+  const logoHide = useOwnLogoHide(logos, (printLogoId) => {
+    setFills((current) => ({
+      ...current,
+      logos: Object.fromEntries(
+        Object.entries(current.logos).filter(([, picked]) => picked !== printLogoId),
+      ),
+    }));
   });
 
   const slotView = ({ slot, area }: (typeof plans)[number]): TemplateSlotView => {
@@ -389,6 +406,7 @@ export const useClothingTemplatePage = (
     stageAreas: stageAreasOf(planned, inputs, side),
     slots: plans.map(slotView),
     logoChoices: logos.map(logoChoiceOf),
+    logoHide,
     foilSwatches: foils.map((foil) => ({
       id: String(foil.plotFoilId),
       label: foil.name,

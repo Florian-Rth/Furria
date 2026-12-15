@@ -16,6 +16,7 @@ import {
   TEMPLATE_LABEL,
 } from '../template-copy';
 import { ClothingArticlePickers } from './ClothingArticlePickers';
+import { ClothingLogoHideDialog } from './ClothingLogoHideDialog';
 import { ClothingTemplateSlot } from './ClothingTemplateSlot';
 import { ClothingTemplateStage } from './ClothingTemplateStage';
 
@@ -87,6 +88,7 @@ export const ClothingTemplateBody: FC<ClothingTemplateBodyProps> = ({ page, arti
           hidden
         />
       </Grid>
+      <ClothingLogoHideDialog hide={page.logoHide} />
     </Grid>
   );
 };

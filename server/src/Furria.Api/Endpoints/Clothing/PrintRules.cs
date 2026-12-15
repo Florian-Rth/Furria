@@ -15,8 +15,6 @@ internal static class PrintRules
     private const string PlacementSideMessage = "Diese Stelle liegt nicht auf dieser Seite.";
     private const string RectangleMessage =
         "Das Rechteck liegt ganz auf dem Bild: Anteile zwischen 0 und 1, Breite und Höhe über 0.";
-    private const string LetteringMessage =
-        "Ein Logo hat weder Zeichenzahl noch Schrift; Text (1–30) und Nummer (1–3) haben beides.";
     private const string FoilIdMessage = "Jede Stelle nennt ihre Folie.";
     private const string ArtworkMessage = "Ein SVG-Logo bringt sein SVG mit, ein Bild-Logo keines.";
 
@@ -32,6 +30,8 @@ internal static class PrintRules
         $"Die Höchstmaße liegen zwischen {PrintArea.SmallestSideMm} und {PrintArea.LargestSideMm} mm.";
     private static readonly string LogoNameMessage =
         $"Der Name hat 1 bis {PrintLogo.NameLength} Zeichen.";
+    private static readonly string LetteringMessage =
+        $"Ein Logo hat weder Zeichenzahl, Schrift noch Schrifthöhe; Text (1–{PrintTemplateSlot.MaxTextChars}) und Nummer (1–{PrintTemplateSlot.MaxNumberChars}) haben alle drei, die Schrifthöhe zwischen {PrintTemplateSlot.MinTextHeightMm} und {PrintTemplateSlot.MaxTextHeightMm} mm.";
     private static readonly int PlacementCount = Enum.GetValues<PrintPlacement>().Length;
 
     internal static void FoilSettings<T>(
@@ -180,6 +180,7 @@ internal static class PrintRules
                     Element = slot.Element,
                     MaxChars = slot.MaxChars,
                     FontKey = slot.FontKey,
+                    TextHeightMm = slot.TextHeightMm,
                     PlotFoilId = slot.PlotFoilId,
                 }),
             ],
@@ -196,13 +197,23 @@ internal static class PrintRules
     private static bool HasFittingLettering(PrintTemplateSlotDataDto slot) =>
         slot.Element switch
         {
-            PrintElement.Logo => slot.MaxChars is null && slot.FontKey is null,
+            PrintElement.Logo => slot.MaxChars is null
+                && slot.FontKey is null
+                && slot.TextHeightMm is null,
             PrintElement.Text => slot.FontKey is not null
+                && HasFittingTextHeight(slot.TextHeightMm)
                 && slot.MaxChars is >= 1 and <= PrintTemplateSlot.MaxTextChars,
             PrintElement.Number => slot.FontKey is not null
+                && HasFittingTextHeight(slot.TextHeightMm)
                 && slot.MaxChars is >= 1 and <= PrintTemplateSlot.MaxNumberChars,
             _ => false,
         };
+
+    [Pure]
+    private static bool HasFittingTextHeight(int? textHeightMm) =>
+        textHeightMm
+            is >= PrintTemplateSlot.MinTextHeightMm
+                and <= PrintTemplateSlot.MaxTextHeightMm;
 
     [Pure]
     private static bool LiesOnThePicture(PrintAreaSettings area) =>
@@ -256,6 +267,8 @@ public sealed record PrintTemplateSlotDataDto
     public required int? MaxChars { get; init; }
 
     public required PlotFont? FontKey { get; init; }
+
+    public required int? TextHeightMm { get; init; }
 
     public required int PlotFoilId { get; init; }
 }

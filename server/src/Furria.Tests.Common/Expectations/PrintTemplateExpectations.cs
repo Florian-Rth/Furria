@@ -36,6 +36,7 @@ public sealed class PrintTemplateExpectations
             PrintElement Element,
             int? MaxChars,
             PlotFont? FontKey,
+            int? TextHeightMm,
             int PlotFoilId
         )[] slots
     ) =>
@@ -50,7 +51,14 @@ public sealed class PrintTemplateExpectations
                 Assert.Equal(
                     slots,
                     stored.Select(slot =>
-                        (slot.Placement, slot.Element, slot.MaxChars, slot.FontKey, slot.PlotFoilId)
+                        (
+                            slot.Placement,
+                            slot.Element,
+                            slot.MaxChars,
+                            slot.FontKey,
+                            slot.TextHeightMm,
+                            slot.PlotFoilId
+                        )
                     )
                 );
             }

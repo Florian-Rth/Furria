@@ -1,6 +1,6 @@
 import type { Font, Glyph, Path } from 'opentype.js';
 import type { MmOffset, MmSize } from './slot-fit';
-import { centredOffsetOf, fittedFontSizeOf } from './slot-fit';
+import { centredOffsetOf, slotFontSizeOf } from './slot-fit';
 
 export interface TextOutline extends MmSize {
   pathData: string;
@@ -85,9 +85,14 @@ export const outlineText = (
   };
 };
 
-export const fitText = (faces: readonly Font[], text: string, box: MmSize): FittedText | null => {
+export const fitText = (
+  faces: readonly Font[],
+  text: string,
+  box: MmSize,
+  textHeightMm: number | null,
+): FittedText | null => {
   const probe = outlineText(faces, text, PROBE_SIZE_MM);
-  const sizeMm = probe === null ? null : fittedFontSizeOf(probe, PROBE_SIZE_MM, box);
+  const sizeMm = probe === null ? null : slotFontSizeOf(probe, PROBE_SIZE_MM, box, textHeightMm);
   const outline = sizeMm === null ? null : outlineText(faces, text, sizeMm);
 
   return outline === null ? null : { ...outline, ...centredOffsetOf(outline, box) };

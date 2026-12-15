@@ -14,7 +14,9 @@ import {
 } from '../clothing-hub-copy';
 import { CLOTHING_HUB_SPOTS } from '../clothing-hub-help-copy';
 import type { BatchPane } from '../hooks/use-batch-pane';
+import { PLOT_FILES_BATCH } from '../plot-copy';
 import type { ClothingBatch } from '../schemas';
+import { ClothingPlotFilesButton } from './ClothingPlotFilesButton';
 
 interface ClothingBatchActionsProps {
   pane: BatchPane;
@@ -31,6 +33,7 @@ export const ClothingBatchActions: FC<ClothingBatchActionsProps> = ({ pane, batc
   }
 
   const id = batch.clothingBatchId;
+  const plotBundle = { kind: 'batch', clothingBatchId: id } as const;
   const busy = pane.stepping !== null;
   const ordering = pane.stepping === 'ordered';
   const cancelling = pane.stepping === 'cancel';
@@ -79,6 +82,7 @@ export const ClothingBatchActions: FC<ClothingBatchActionsProps> = ({ pane, batc
         <KkButton variant="outlined" onClick={openSupplierList}>
           {SUPPLIER_LIST_LABEL}
         </KkButton>
+        <ClothingPlotFilesButton bundle={plotBundle} label={PLOT_FILES_BATCH} />
         {edit}
         {cancel}
       </Stack>

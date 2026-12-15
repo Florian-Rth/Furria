@@ -44,3 +44,11 @@ export const SLOT_ELEMENT_LABELS: Record<PrintElement, string> = {
 
 export const slotHeading = (element: PrintElement, areaName: string): string =>
   `${SLOT_ELEMENT_LABELS[element]} · ${areaName}`;
+export const logoRemoveLabelOf = (logoName: string): string => `${logoName} entfernen`;
+export const LOGO_HIDE_EYEBROW = 'Eigenes Logo';
+export const LOGO_HIDE_QUESTION = 'Logo entfernen?';
+export const LOGO_HIDE_TEXT = 'Es verschwindet aus deiner Auswahl. Bestellte Stücke behalten es.';
+export const LOGO_HIDE_CONFIRM = 'Entfernen';
+export const LOGO_HIDE_KEEP = 'Behalten';
+export const LOGO_HIDDEN_NOTICE = 'Logo entfernt.';
+export const DESIGN_LOAD_FAILED = 'Die Vorschau ließ sich gerade nicht laden.';

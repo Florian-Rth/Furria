@@ -43,4 +43,4 @@ export const STATUS_TONES: Record<ClothingOrderStatus, KkChipTone> = {
 };
 
 export const linePriceOf = (line: ManagedClothingOrderLine): string =>
-  line.kind === 'loan' ? LOAN_PRICE : euroOf(line.unitPriceCents);
+  line.kind === 'loan' ? LOAN_PRICE : euroOf(line.unitPriceCents + line.printPriceCents);

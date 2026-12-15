@@ -103,6 +103,11 @@ public sealed class ClothingDesignService
         );
         if (!document.IsSuccess)
             return Result<ClothingDesign>.Carrying(document);
+        if (
+            template.Value is { } filledTemplate
+            && !FitsTextHeights(filledTemplate, document.Value)
+        )
+            return Result<ClothingDesign>.Validation(PrintMessages.TemplateTextTooTall);
 
         var design = new ClothingDesign
         {
@@ -252,6 +257,18 @@ public sealed class ClothingDesignService
                 return filled;
         }
         return Result.Success();
+    }
+
+    [Pure]
+    private static bool FitsTextHeights(PrintTemplate template, ClothingDesignDocument document)
+    {
+        var textHeightOf = template
+            .Slots.Where(slot => slot.TextHeightMm is not null)
+            .ToDictionary(slot => slot.Placement, slot => slot.TextHeightMm!.Value);
+        return document.Areas.All(area =>
+            !textHeightOf.TryGetValue(area.Placement, out var textHeightMm)
+            || area.DesignHeightMm <= textHeightMm + PrintTemplateSlot.TextHeightToleranceMm
+        );
     }
 
     [Pure]

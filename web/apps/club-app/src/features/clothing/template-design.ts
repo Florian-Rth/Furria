@@ -1,6 +1,7 @@
 import type { KkPrintInkLayer } from '@furria/ui/print-stage-geometry';
 import { svgSourceOf } from '@/features/manage-clothing/print-logo-file';
 import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
+import type { Picture } from '@/lib/api/schemas';
 import type {
   ClothingDesignData,
   ClothingDesignLayer,
@@ -8,6 +9,7 @@ import type {
   ClothingShopTemplate,
   ClothingShopTemplateSlot,
 } from './design-schemas';
+import { logoBoxOf } from './logo-box';
 import type { PlotFaces } from './plot-faces';
 import { fitText, plottableTextOf } from './plot-outline';
 import type { PrintArea, PrintPlacement } from './print-schemas';
@@ -23,10 +25,14 @@ export interface SlotFills {
   foils: Partial<Record<PrintPlacement, number>>;
 }
 
-export interface DesignInputs {
-  faces: PlotFaces;
+export interface InkInputs {
   logos: readonly PrintLogo[];
   foils: readonly ClothingShopFoil[];
+}
+
+export interface DesignInputs extends InkInputs {
+  faces: PlotFaces;
+  logoAspects: ReadonlyMap<number, number>;
   fills: SlotFills;
 }
 
@@ -73,7 +79,12 @@ const textLayerOf = (plan: SlotPlan, inputs: DesignInputs): ClothingDesignLayer 
     return null;
   }
 
-  const fitted = fitText(faces, text, { widthMm: area.maxWidthMm, heightMm: area.maxHeightMm });
+  const fitted = fitText(
+    faces,
+    text,
+    { widthMm: area.maxWidthMm, heightMm: area.maxHeightMm },
+    slot.textHeightMm,
+  );
 
   return fitted === null
     ? null
@@ -97,14 +108,19 @@ const logoLayerOf = (plan: SlotPlan, inputs: DesignInputs): ClothingDesignLayer 
   const { slot, area } = plan;
   const printLogoId = inputs.fills.logos[slot.placement];
   const logo = inputs.logos.find((entry) => entry.printLogoId === printLogoId);
-  if (logo === undefined || logo.isPending) {
+  const aspect = logo === undefined ? undefined : inputs.logoAspects.get(logo.printLogoId);
+  const box =
+    aspect === undefined
+      ? null
+      : logoBoxOf(aspect, { widthMm: area.maxWidthMm, heightMm: area.maxHeightMm });
+  if (logo === undefined || logo.isPending || box === null) {
     return null;
   }
 
   return {
     kind: 'logo',
-    xMm: 0,
-    yMm: 0,
+    xMm: box.xMm,
+    yMm: box.yMm,
     rotationDeg: 0,
     scale: 1,
     plotFoilId: logo.kind === 'vector' ? foilOf(slot, inputs.fills) : null,
@@ -112,8 +128,8 @@ const logoLayerOf = (plan: SlotPlan, inputs: DesignInputs): ClothingDesignLayer 
     fontKey: null,
     pathData: null,
     printLogoId: logo.printLogoId,
-    boxWidthMm: area.maxWidthMm,
-    boxHeightMm: area.maxHeightMm,
+    boxWidthMm: box.widthMm,
+    boxHeightMm: box.heightMm,
   };
 };
 
@@ -139,7 +155,12 @@ export const designDataOf = (
 export const designTextsOf = (planned: readonly PlannedLayer[]): string[] =>
   planned.flatMap(({ layer }) => (layer === null || layer.text === null ? [] : [layer.text]));
 
-const logoSourceOf = (logo: PrintLogo): string | null => {
+export interface LogoArtwork {
+  svgMarkup: string | null;
+  image: Picture | null;
+}
+
+export const logoSourceOf = (logo: LogoArtwork): string | null => {
   if (logo.svgMarkup !== null) {
     return svgSourceOf(logo.svgMarkup);
   }
@@ -149,7 +170,7 @@ const logoSourceOf = (logo: PrintLogo): string | null => {
 
 export const inkLayerOf = (
   layer: ClothingDesignLayer,
-  inputs: DesignInputs,
+  inputs: InkInputs,
 ): KkPrintInkLayer | null => {
   const colour = inputs.foils.find((foil) => foil.plotFoilId === layer.plotFoilId)?.colourHex;
   const transform = {

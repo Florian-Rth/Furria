@@ -3,8 +3,9 @@ import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
 import type { KkImageSource } from '../../../image-source';
+import { KkIconButton } from '../../../KkIconButton';
 import { KkPhoto } from '../../../KkPhoto';
-import { logoFacePaint, logoTilePaint } from '../logo-tile-paint';
+import { logoFacePaint, logoRemovePaint, logoTilePaint } from '../logo-tile-paint';
 
 const CAPTION_PAINT = {
   width: '100%',
@@ -14,11 +15,17 @@ const CAPTION_PAINT = {
   overflowWrap: 'anywhere',
 } as const;
 
+interface KkLogoPickerLogoRemoval {
+  label: string;
+  onRemove: () => void;
+}
+
 interface KkLogoPickerLogoProps {
   label: string;
   image: KkImageSource | null;
   selected: boolean;
   pendingLabel?: string | null;
+  remove?: KkLogoPickerLogoRemoval | null;
   onSelect: () => void;
 }
 
@@ -27,13 +34,14 @@ export const KkLogoPickerLogo: FC<KkLogoPickerLogoProps> = ({
   image,
   selected,
   pendingLabel = null,
+  remove = null,
   onSelect,
 }) => {
   const pending = pendingLabel !== null;
   const caption = pending ? pendingLabel : label;
   const accessibleName = pending ? `${label}, ${pendingLabel}` : label;
 
-  return (
+  const tile = (
     <ButtonBase
       aria-pressed={selected}
       aria-label={accessibleName}
@@ -49,5 +57,22 @@ export const KkLogoPickerLogo: FC<KkLogoPickerLogoProps> = ({
         {caption}
       </Typography>
     </ButtonBase>
+  );
+
+  if (remove === null) {
+    return tile;
+  }
+
+  return (
+    <Box data-kk-logo-pick-removable sx={{ position: 'relative' }}>
+      {tile}
+      <KkIconButton
+        label={remove.label}
+        icon="close"
+        size="small"
+        onClick={remove.onRemove}
+        sx={logoRemovePaint}
+      />
+    </Box>
   );
 };

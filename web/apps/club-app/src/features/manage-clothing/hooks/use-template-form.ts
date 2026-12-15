@@ -38,6 +38,7 @@ export interface SlotControl {
   choosePlacement: (value: string) => void;
   chooseElement: (value: string) => void;
   setMaxChars: (value: string) => void;
+  setTextHeight: (value: string) => void;
   chooseFont: (value: string) => void;
   chooseFoil: (value: string) => void;
   moveUp: () => void;
@@ -135,6 +136,9 @@ export const useTemplateForm = (
     },
     setMaxChars: (value) => {
       update(slot.key, (held) => ({ ...held, maxChars: value }));
+    },
+    setTextHeight: (value) => {
+      update(slot.key, (held) => ({ ...held, textHeightMm: value }));
     },
     chooseFont: (value) => {
       const font = PlotFontSchema.safeParse(value);

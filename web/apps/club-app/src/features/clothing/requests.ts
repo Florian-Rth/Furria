@@ -3,8 +3,12 @@ import { CreatedPrintLogoSchema, PrintLogosSchema } from '@/features/manage-clot
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
 import type { CartOrderLine } from './cart';
-import type { ClothingDesignData, ClothingDesignQuote } from './design-schemas';
-import { ClothingDesignQuoteSchema } from './design-schemas';
+import type {
+  ClothingDesignData,
+  ClothingDesignDocumentResponse,
+  ClothingDesignQuote,
+} from './design-schemas';
+import { ClothingDesignDocumentResponseSchema, ClothingDesignQuoteSchema } from './design-schemas';
 import type { PrintLogoKind } from './print-schemas';
 import type {
   ClothingCatalogue,
@@ -118,5 +122,19 @@ export const requestMyPrintLogoHiding = (printLogoId: number, accessToken: strin
   apiFetch(`/api/clothing/logos/${printLogoId}`, {
     method: 'DELETE',
     schema: NoContentSchema,
+    accessToken,
+  });
+
+export interface MyClothingLineRef {
+  clothingOrderId: number;
+  clothingOrderLineId: number;
+}
+
+export const requestMyLineDesign = (
+  ref: MyClothingLineRef,
+  accessToken: string,
+): Promise<ClothingDesignDocumentResponse> =>
+  apiFetch(`/api/clothing/orders/${ref.clothingOrderId}/lines/${ref.clothingOrderLineId}/design`, {
+    schema: ClothingDesignDocumentResponseSchema,
     accessToken,
   });

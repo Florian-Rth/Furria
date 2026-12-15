@@ -271,6 +271,52 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_RefuseTheTemplateDesign_When_TheNameIsTallerThanTheSlotsTextHeight()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (ctx, shirt) = await BuildAsync(ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var templateId = await JerseyTemplateAsync(warden, shirt, maxChars: 12, textHeightMm: 40);
+        var crest = await GroupLogoAsync(warden, ctx.Groups.Groups.IdOf(Guard), "Gardewappen");
+
+        var (response, _) = await QuoteAsync(
+            member,
+            shirt.ArticleId,
+            FromTemplate(
+                templateId,
+                On(shirt.BreastAreaId, LogoLayer(crest, shirt.WhiteFoilId)),
+                On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, pathData: Outline20By42))
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_PriceTheTemplateDesign_When_TheNameOvershootsTheTextHeightByHalfAMillimetre()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (ctx, shirt) = await BuildAsync(ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var templateId = await JerseyTemplateAsync(warden, shirt, maxChars: 12, textHeightMm: 42);
+        var crest = await GroupLogoAsync(warden, ctx.Groups.Groups.IdOf(Guard), "Gardewappen");
+
+        var (response, _) = await QuoteAsync(
+            member,
+            shirt.ArticleId,
+            FromTemplate(
+                templateId,
+                On(shirt.BreastAreaId, LogoLayer(crest, shirt.WhiteFoilId)),
+                On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, pathData: "M0 0H20V42.5H0Z"))
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Should_RefuseTheTemplateDesign_When_ASlotIsLeftEmpty()
     {
         var ct = TestContext.Current.CancellationToken;
@@ -302,14 +348,20 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
     private static Task<int> JerseyTemplateAsync(
         HttpClient warden,
         ShirtSetup shirt,
-        int maxChars
+        int maxChars,
+        int textHeightMm = 60
     ) =>
         TemplateAsync(
             warden,
             "Trikot",
             [
                 LogoSlot(PrintPlacement.BreastLeft, shirt.WhiteFoilId),
-                TextSlot(PrintPlacement.BackTop, shirt.WhiteFoilId, maxChars),
+                TextSlot(
+                    PrintPlacement.BackTop,
+                    shirt.WhiteFoilId,
+                    maxChars,
+                    textHeightMm: textHeightMm
+                ),
             ]
         );
 

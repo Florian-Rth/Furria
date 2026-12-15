@@ -78,6 +78,7 @@ export const ORDER_FILTER_LABELS: Record<ClothingOrderFilter, string> = {
   open: 'Offen',
   waiting: 'Wartet',
   ready: 'Abholbereit',
+  toPrint: 'Zu bedrucken',
   handedOut: 'Ausgegeben',
   cancelled: 'Storniert',
 };
@@ -85,6 +86,7 @@ export const NO_ORDERS: Record<ClothingOrderFilter, string> = {
   open: 'Keine offenen Bestellungen.',
   waiting: 'Nichts wartet auf Ware.',
   ready: 'Nichts liegt zur Abholung bereit.',
+  toPrint: 'Nichts zu bedrucken.',
   handedOut: 'Noch nichts ausgegeben.',
   cancelled: 'Nichts storniert.',
 };

@@ -30,6 +30,8 @@ public sealed class ClothingOrderLine
 
     public DateTimeOffset? ReadyAt { get; set; }
 
+    public DateTimeOffset? ReadyNotifiedAt { get; set; }
+
     public DateTimeOffset? CancelledAt { get; set; }
 
     public int? CancelledByPersonId { get; set; }

@@ -13,6 +13,7 @@ import {
   variantLabel,
 } from '../clothing-copy';
 import type { ClothingCartRow } from '../hooks/use-clothing-cart-page';
+import { ClothingDesignPlates } from './ClothingDesignPlates';
 import { ClothingPack } from './ClothingPack';
 
 const STEP_LABELS = { less: LESS_LABEL, more: MORE_LABEL } as const;
@@ -63,6 +64,10 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
   const shownPrice = row.unavailable ? null : <KkLineItem.Price>{price}</KkLineItem.Price>;
   const designLine =
     row.designLine === null ? null : <KkLineItem.Meta>{row.designLine}</KkLineItem.Meta>;
+  const plates =
+    row.plates.length === 0 || row.unavailable ? null : (
+      <ClothingDesignPlates plates={row.plates} fabric={line.colourHex} />
+    );
   const batchFact =
     row.batchFact === null || row.unavailable ? null : (
       <KkLineItem.Meta>{row.batchFact}</KkLineItem.Meta>
@@ -86,6 +91,7 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
         </KkLineItem.Head>
         <KkLineItem.Meta>{variantLabel(line.colourName, line.size)}</KkLineItem.Meta>
         {designLine}
+        {plates}
         {batchFact}
         <KkLineItem.Foot>
           {stepper}

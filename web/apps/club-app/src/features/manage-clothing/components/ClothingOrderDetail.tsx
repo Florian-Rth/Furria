@@ -8,8 +8,10 @@ import {
 } from '../clothing-hub-copy';
 import { canHandOut } from '../hand-out-queue';
 import type { OrderPane } from '../hooks/use-order-pane';
+import { hasOpenDesignedLine } from '../plot-view';
 import type { ManagedClothingOrder } from '../schemas';
 import { ClothingOrderBlock } from './ClothingOrderBlock';
+import { ClothingOrderPlotFiles } from './ClothingOrderPlotFiles';
 import { ClothingPaneFrame } from './ClothingPaneFrame';
 import { ClothingPayments } from './ClothingPayments';
 
@@ -31,6 +33,9 @@ export const ClothingOrderDetail: FC<ClothingOrderDetailProps> = ({ order, pane 
       {handOutTickedOf(pane.tickedCount)}
     </KkButton>
   ) : null;
+  const plotFiles = hasOpenDesignedLine(order) ? (
+    <ClothingOrderPlotFiles clothingOrderId={order.clothingOrderId} />
+  ) : null;
   const payments =
     order.payments.length === 0 ? null : <ClothingPayments payments={order.payments} />;
 
@@ -43,6 +48,7 @@ export const ClothingOrderDetail: FC<ClothingOrderDetailProps> = ({ order, pane 
         opensDetail={false}
       />
       {handOut}
+      {plotFiles}
       {payments}
     </ClothingPaneFrame>
   );

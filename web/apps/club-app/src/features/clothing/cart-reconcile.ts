@@ -22,12 +22,27 @@ export interface ReconciledCart {
 const UNKNOWN: FreshArticle = { state: 'unknown' };
 const LOAN_QUANTITY = 1;
 
-const freshLineOf = (line: CartLine, article: ClothingShopArticle): CartLine | null => {
+const holdsDesignLogos = (line: CartLine, logoIds: ReadonlySet<number> | null): boolean =>
+  logoIds === null ||
+  line.design === undefined ||
+  line.design.data.areas.every((area) =>
+    area.layers.every((layer) => layer.printLogoId === null || logoIds.has(layer.printLogoId)),
+  );
+
+const freshLineOf = (
+  line: CartLine,
+  article: ClothingShopArticle,
+  logoIds: ReadonlySet<number> | null,
+): CartLine | null => {
   const variant = article.variants.find(
     (entry) => entry.clothingVariantId === line.clothingVariantId,
   );
 
-  if (variant === undefined || (line.design !== undefined && !article.isPersonalisationOffered)) {
+  if (
+    variant === undefined ||
+    (line.design !== undefined && !article.isPersonalisationOffered) ||
+    !holdsDesignLogos(line, logoIds)
+  ) {
     return null;
   }
 
@@ -54,7 +69,11 @@ const isSameLine = (stored: CartLine, fresh: CartLine): boolean =>
   stored.unitPriceCents === fresh.unitPriceCents &&
   stored.quantity === fresh.quantity;
 
-const reconcileLine = (line: CartLine, fresh: FreshArticle): ReconciledLine => {
+const reconcileLine = (
+  line: CartLine,
+  fresh: FreshArticle,
+  logoIds: ReadonlySet<number> | null,
+): ReconciledLine => {
   if (fresh.state === 'unknown') {
     return { line, standing: 'kept' };
   }
@@ -62,7 +81,7 @@ const reconcileLine = (line: CartLine, fresh: FreshArticle): ReconciledLine => {
     return { line, standing: 'unavailable' };
   }
 
-  const freshLine = freshLineOf(line, fresh.article);
+  const freshLine = freshLineOf(line, fresh.article, logoIds);
 
   if (freshLine === null) {
     return { line, standing: 'unavailable' };
@@ -76,9 +95,10 @@ const reconcileLine = (line: CartLine, fresh: FreshArticle): ReconciledLine => {
 export const reconcileCart = (
   cart: Cart,
   freshArticles: ReadonlyMap<number, FreshArticle>,
+  logoIds: ReadonlySet<number> | null,
 ): ReconciledCart => {
   const lines = cart.map((line) =>
-    reconcileLine(line, freshArticles.get(line.clothingArticleId) ?? UNKNOWN),
+    reconcileLine(line, freshArticles.get(line.clothingArticleId) ?? UNKNOWN, logoIds),
   );
 
   return {

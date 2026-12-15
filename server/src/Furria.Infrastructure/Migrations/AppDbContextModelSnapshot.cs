@@ -1166,6 +1166,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ready_at");
 
+                    b.Property<DateTimeOffset?>("ReadyNotifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ready_notified_at");
+
                     b.Property<string>("State")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -1821,6 +1825,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
 
+                    b.Property<int?>("TextHeightMm")
+                        .HasColumnType("integer")
+                        .HasColumnName("text_height_mm");
+
                     b.HasKey("Id")
                         .HasName("pk_print_template_slot");
 
@@ -1837,7 +1845,7 @@ namespace Furria.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_print_template_slot_font", "font_key IS NULL OR font_key IN ('Block', 'Clear', 'Classic', 'Script')");
 
-                            t.HasCheckConstraint("ck_print_template_slot_lettering", "(element = 'Logo' AND max_chars IS NULL AND font_key IS NULL)\nOR (element = 'Text' AND max_chars BETWEEN 1 AND 30 AND font_key IS NOT NULL)\nOR (element = 'Number' AND max_chars BETWEEN 1 AND 3 AND font_key IS NOT NULL)");
+                            t.HasCheckConstraint("ck_print_template_slot_lettering", "(element = 'Logo' AND max_chars IS NULL AND font_key IS NULL AND text_height_mm IS NULL)\nOR (element = 'Text' AND max_chars BETWEEN 1 AND 30 AND font_key IS NOT NULL AND text_height_mm BETWEEN 10 AND 300)\nOR (element = 'Number' AND max_chars BETWEEN 1 AND 3 AND font_key IS NOT NULL AND text_height_mm BETWEEN 10 AND 300)");
 
                             t.HasCheckConstraint("ck_print_template_slot_placement", "placement IN ('BreastLeft', 'BreastRight', 'FrontCenter', 'BackTop', 'BackCenter', 'BackBottom', 'SleeveLeft', 'SleeveRight')");
                         });

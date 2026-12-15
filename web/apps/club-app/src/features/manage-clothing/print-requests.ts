@@ -101,6 +101,7 @@ export interface PrintTemplateSlotFields {
   maxChars: number | null;
   fontKey: PlotFont | null;
   plotFoilId: number;
+  textHeightMm: number | null;
 }
 
 export interface PrintTemplateFields {

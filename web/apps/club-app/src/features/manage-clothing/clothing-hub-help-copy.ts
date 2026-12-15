@@ -42,6 +42,10 @@ export const CLOTHING_HUB_HELP: Record<ClothingHubTab, readonly HelpHint[]> = {
       text: 'Jedes Stück, das noch nicht ausgegeben ist, lässt sich stornieren. Reservierte Ware wird wieder frei.',
     },
     {
+      title: 'Bedrucken',
+      text: '„Zu bedrucken“ zeigt Bestellungen mit personalisierten Stücken, die schon da sind. In der Bestellung lädst du die Plotdateien und tippst „Plot begonnen“ und „Bedruckt“. Erst bedruckt ist ein Stück abholbereit.',
+    },
+    {
       title: 'Ausgeben ohne Bestellung',
       text: 'Oben „Ausgeben“: Person wählen, Stücke aus dem freien Bestand dazulegen, bei Bedarf Bargeld eintragen.',
     },
@@ -80,6 +84,10 @@ export const CLOTHING_HUB_HELP: Record<ClothingHubTab, readonly HelpHint[]> = {
     {
       title: 'Lieferliste',
       text: 'Die Lieferliste zählt je Farbe und Größe, was zu bestellen ist. Teilen, kopieren oder drucken.',
+    },
+    {
+      title: 'Plotdateien',
+      text: 'Die Plotdateien der Sammelbestellung kommen als ZIP: je Stück und Druckstelle eine SVG in echter Größe, eine Ebene je Folie.',
     },
     {
       title: 'Bestellt und eingetroffen',

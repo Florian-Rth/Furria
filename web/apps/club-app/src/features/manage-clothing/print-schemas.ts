@@ -38,6 +38,7 @@ export const PrintTemplateSlotSchema = z.object({
   maxChars: z.int().nullable(),
   fontKey: PlotFontSchema.nullable(),
   plotFoilId: z.int().positive(),
+  textHeightMm: z.int().positive().nullable(),
 });
 export type PrintTemplateSlot = z.infer<typeof PrintTemplateSlotSchema>;
 

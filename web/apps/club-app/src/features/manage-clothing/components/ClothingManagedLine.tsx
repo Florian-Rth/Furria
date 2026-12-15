@@ -6,18 +6,28 @@ import { ClothingPack } from '@/features/clothing/components/ClothingPack';
 import { LINE_WORDS, tickLabelOf, variantLineOf } from '../clothing-hub-copy';
 import { canCancel, canHandOut } from '../hand-out-queue';
 import { LINE_WORD_TONES, linePriceOf, lineWordOf } from '../order-view';
+import { managedDesignLineOf } from '../plot-view';
 import type { ManagedClothingOrderLine } from '../schemas';
 import { ClothingLineCancel } from './ClothingLineCancel';
+import { ClothingLinePlot } from './ClothingLinePlot';
 
 const THUMB_SIZES = '3.5rem';
 
 interface ClothingManagedLineProps {
+  clothingOrderId: number;
   line: ManagedClothingOrderLine;
   ticked: ReadonlySet<number> | null;
+  showsPlot: boolean;
   onToggle: (clothingOrderLineId: number, checked: boolean) => void;
 }
 
-export const ClothingManagedLine: FC<ClothingManagedLineProps> = ({ line, ticked, onToggle }) => {
+export const ClothingManagedLine: FC<ClothingManagedLineProps> = ({
+  clothingOrderId,
+  line,
+  ticked,
+  showsPlot,
+  onToggle,
+}) => {
   const word = lineWordOf(line);
   const toggle = (checked: boolean): void => {
     onToggle(line.clothingOrderLineId, checked);
@@ -38,6 +48,12 @@ export const ClothingManagedLine: FC<ClothingManagedLineProps> = ({ line, ticked
   ) : null;
   const meta = variantLineOf(line.colourName, line.size);
   const price = linePriceOf(line);
+  const designLine = managedDesignLineOf(line);
+  const designMeta = designLine === null ? null : <KkLineItem.Meta>{designLine}</KkLineItem.Meta>;
+  const plot =
+    showsPlot && line.design !== null && line.state !== 'cancelled' ? (
+      <ClothingLinePlot clothingOrderId={clothingOrderId} line={line} />
+    ) : null;
 
   return (
     <KkLineItem dimmed={word === 'cancelled'}>
@@ -57,6 +73,8 @@ export const ClothingManagedLine: FC<ClothingManagedLineProps> = ({ line, ticked
           <KkLineItem.Price>{price}</KkLineItem.Price>
         </KkLineItem.Head>
         <KkLineItem.Meta>{meta}</KkLineItem.Meta>
+        {designMeta}
+        {plot}
         <KkLineItem.Foot>
           <KkChip tone={LINE_WORD_TONES[word]} size="small">
             {LINE_WORDS[word]}

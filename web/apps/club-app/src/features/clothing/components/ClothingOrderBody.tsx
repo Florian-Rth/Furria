@@ -18,7 +18,12 @@ interface ClothingOrderBodyProps {
 
 export const ClothingOrderBody: FC<ClothingOrderBodyProps> = ({ page, order, facts }) => {
   const lines = page.groups.map((group) => (
-    <ClothingOrderLine key={group.key} group={group} onCancel={page.cancel.ask} />
+    <ClothingOrderLine
+      key={group.key}
+      clothingOrderId={order.clothingOrderId}
+      group={group}
+      onCancel={page.cancel.ask}
+    />
   ));
 
   return (

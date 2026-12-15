@@ -30,8 +30,14 @@ public sealed class PostPrintTemplateTests : IClassFixture<ApiTestFixture>
         var (response, result) = await PostAsync(
             warden,
             LogoSlot(PrintPlacement.BreastLeft, gold),
-            TextSlot(PrintPlacement.BackTop, white, maxChars: 14, font: PlotFont.Script),
-            NumberSlot(PrintPlacement.BackCenter, white)
+            TextSlot(
+                PrintPlacement.BackTop,
+                white,
+                maxChars: 14,
+                font: PlotFont.Script,
+                textHeightMm: 55
+            ),
+            NumberSlot(PrintPlacement.BackCenter, white, textHeightMm: 180)
         );
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -40,9 +46,9 @@ public sealed class PostPrintTemplateTests : IClassFixture<ApiTestFixture>
             .ToRead("Garde-Trikot", 3, true)
             .PrintTemplate(result.PrintTemplateId)
             .ToHaveSlots(
-                (PrintPlacement.BreastLeft, PrintElement.Logo, null, null, gold),
-                (PrintPlacement.BackTop, PrintElement.Text, 14, PlotFont.Script, white),
-                (PrintPlacement.BackCenter, PrintElement.Number, 2, PlotFont.Clear, white)
+                (PrintPlacement.BreastLeft, PrintElement.Logo, null, null, null, gold),
+                (PrintPlacement.BackTop, PrintElement.Text, 14, PlotFont.Script, 55, white),
+                (PrintPlacement.BackCenter, PrintElement.Number, 2, PlotFont.Clear, 180, white)
             )
             .AssertAsync(ct);
     }
@@ -77,6 +83,60 @@ public sealed class PostPrintTemplateTests : IClassFixture<ApiTestFixture>
             LogoSlot(PrintPlacement.BreastLeft, gold) with
             {
                 FontKey = PlotFont.Block,
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_ATextSlotHasNoTextHeight()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenAndMember(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var gold = await FoilAsync(warden, "Gold");
+
+        var (response, _) = await PostAsync(
+            warden,
+            TextSlot(PrintPlacement.BackTop, gold) with
+            {
+                TextHeightMm = null,
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_ANumberIsTallerThanThirtyCentimetres()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenAndMember(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var gold = await FoilAsync(warden, "Gold");
+
+        var (response, _) = await PostAsync(
+            warden,
+            NumberSlot(PrintPlacement.BackCenter, gold, textHeightMm: 301)
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_ALogoSlotHasATextHeight()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenAndMember(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var gold = await FoilAsync(warden, "Gold");
+
+        var (response, _) = await PostAsync(
+            warden,
+            LogoSlot(PrintPlacement.BreastLeft, gold) with
+            {
+                TextHeightMm = 60,
             }
         );
 

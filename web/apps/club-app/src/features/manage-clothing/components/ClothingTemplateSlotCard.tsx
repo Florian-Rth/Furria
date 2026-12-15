@@ -22,7 +22,11 @@ import {
   SLOT_MAX_CHARS_LABEL,
   SLOT_PLACEMENT_LABEL,
   SLOT_REMOVE,
+  SLOT_TEXT_HEIGHT_LABEL,
   SLOT_UP,
+  TEXT_HEIGHT_MAX_MM,
+  TEXT_HEIGHT_MIN_MM,
+  TEXT_HEIGHT_STEP_LABELS,
 } from '../print-copy';
 import { charsLimitOf } from '../template-draft';
 import { ClothingFontPreview } from './ClothingFontPreview';
@@ -55,6 +59,15 @@ export const ClothingTemplateSlotCard: FC<ClothingTemplateSlotCardProps> = ({
           stepLabels={CHARS_STEP_LABELS}
           min={1}
           max={charsLimitOf(slot.element)}
+        />
+        <KkNumberField
+          name={`${fieldName}-height`}
+          label={SLOT_TEXT_HEIGHT_LABEL}
+          value={slot.textHeightMm}
+          onChange={control.setTextHeight}
+          stepLabels={TEXT_HEIGHT_STEP_LABELS}
+          min={TEXT_HEIGHT_MIN_MM}
+          max={TEXT_HEIGHT_MAX_MM}
         />
         <KkSelectField
           name={`${fieldName}-font`}

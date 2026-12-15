@@ -55,12 +55,13 @@ const found = (article: ClothingShopArticle): FreshArticle => ({ state: 'found',
 const summaryOf = (
   cart: readonly CartLine[],
   fresh: FreshArticle | null,
+  logoIds: ReadonlySet<number> | null = null,
 ): {
   standings: string[];
   orderable: [number, number, number][];
   names: string[];
 } => {
-  const reconciled = reconcileCart(cart, new Map(fresh === null ? [] : [[1, fresh]]));
+  const reconciled = reconcileCart(cart, new Map(fresh === null ? [] : [[1, fresh]]), logoIds);
 
   return {
     standings: reconciled.lines.map((entry) => entry.standing),
@@ -169,5 +170,51 @@ describe('reconcileCart with designs', () => {
     const fresh = found(hoodie({ isPersonalisationOffered: offered }, [[10, 3900]]));
 
     expect(summaryOf([designedLine], fresh).standings).toEqual([standing]);
+  });
+
+  const logoLine: CartLine = {
+    ...designedLine,
+    design: {
+      designKey: 'b',
+      data: {
+        printTemplateId: 2,
+        areas: [
+          {
+            printAreaId: 1,
+            layers: [
+              {
+                kind: 'logo',
+                xMm: 0,
+                yMm: 0,
+                rotationDeg: 0,
+                scale: 1,
+                plotFoilId: null,
+                text: null,
+                fontKey: null,
+                pathData: null,
+                printLogoId: 6,
+                boxWidthMm: 80,
+                boxHeightMm: 40,
+              },
+            ],
+          },
+        ],
+      },
+      printPriceCents: 600,
+      templateName: 'Logo Brust',
+      texts: [],
+    },
+  };
+
+  it.each([
+    { name: 'keeps a logo design while the logo list is loading', logoIds: null, standing: 'kept' },
+    { name: 'keeps a logo design while its logo is held', logoIds: [6], standing: 'kept' },
+    { name: 'flags a logo design once its logo is gone', logoIds: [7], standing: 'unavailable' },
+  ])('$name', ({ logoIds, standing }) => {
+    const fresh = found(hoodie({ isPersonalisationOffered: true }, [[10, 3900]]));
+
+    expect(
+      summaryOf([logoLine], fresh, logoIds === null ? null : new Set(logoIds)).standings,
+    ).toEqual([standing]);
   });
 });

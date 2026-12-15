@@ -25,6 +25,7 @@ public sealed class PrintTemplateService
                     Element = slot.Element,
                     MaxChars = slot.MaxChars,
                     FontKey = slot.FontKey,
+                    TextHeightMm = slot.TextHeightMm,
                     PlotFoilId = slot.PlotFoilId,
                 })
                 .ToList(),
@@ -71,11 +72,7 @@ public sealed class PrintTemplateService
             return Result.NotFound(PrintMessages.UnknownTemplate);
 
         var heldFoilIds = template.Slots.Select(slot => slot.PlotFoilId).ToList();
-        var foils = await FoilsCheckAsync(
-            command.Settings.Slots,
-            [.. template.Slots.Select(slot => slot.PlotFoilId)],
-            ct
-        );
+        var foils = await FoilsCheckAsync(command.Settings.Slots, heldFoilIds, ct);
         if (!foils.IsSuccess)
             return foils;
 
@@ -177,6 +174,7 @@ public sealed class PrintTemplateService
         slot.Element = settings.Element;
         slot.MaxChars = settings.MaxChars;
         slot.FontKey = settings.FontKey;
+        slot.TextHeightMm = settings.TextHeightMm;
         slot.PlotFoilId = settings.PlotFoilId;
         slot.SortOrder = sortOrder;
     }

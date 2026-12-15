@@ -35,3 +35,14 @@ export const logoFacePaint = (theme: Theme): CSSObject => ({
   borderStyle: 'solid',
   borderColor: (theme.vars ?? theme).palette.divider,
 });
+
+export const logoRemovePaint = (theme: Theme): CSSObject => ({
+  position: 'absolute',
+  top: theme.spacing(-0.75),
+  right: theme.spacing(-0.25),
+  backgroundColor: (theme.vars ?? theme).palette.background.paper,
+  borderWidth: kkTokens.line.hair,
+  borderStyle: 'solid',
+  borderColor: (theme.vars ?? theme).palette.divider,
+  '&:hover': { backgroundColor: (theme.vars ?? theme).palette.background.paper },
+});

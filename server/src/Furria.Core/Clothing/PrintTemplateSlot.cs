@@ -4,6 +4,9 @@ public sealed class PrintTemplateSlot
 {
     public const int MaxTextChars = 30;
     public const int MaxNumberChars = 3;
+    public const int MinTextHeightMm = 10;
+    public const int MaxTextHeightMm = 300;
+    public const double TextHeightToleranceMm = 0.5;
 
     public int Id { get; set; }
 
@@ -18,6 +21,8 @@ public sealed class PrintTemplateSlot
     public int? MaxChars { get; set; }
 
     public PlotFont? FontKey { get; set; }
+
+    public int? TextHeightMm { get; set; }
 
     public int PlotFoilId { get; set; }
 

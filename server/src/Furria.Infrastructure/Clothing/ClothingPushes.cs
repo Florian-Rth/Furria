@@ -28,11 +28,16 @@ public sealed class ClothingPushes
 
         var readyLines = await _dbContext
             .ClothingOrderLines.AsNoTracking()
-            .Where(line => lineIds.Contains(line.Id) && line.Order!.PersonId != null)
+            .Where(line =>
+                lineIds.Contains(line.Id)
+                && line.ReadyNotifiedAt == null
+                && line.Order!.PersonId != null
+            )
             .Where(LineReadiness.ReadyLine)
             .OrderBy(line => line.Id)
             .Select(line => new
             {
+                line.Id,
                 line.ClothingOrderId,
                 PersonId = line.Order!.PersonId!.Value,
                 line.Variant!.Article!.Name,
@@ -41,6 +46,8 @@ public sealed class ClothingPushes
         if (readyLines.Count == 0)
             return;
 
+        var now = _timeProvider.GetUtcNow();
+        await MarkNotifiedAsync([.. readyLines.Select(line => line.Id)], now, ct);
         var personIds = readyLines.Select(line => line.PersonId).Distinct().ToList();
         var accounts = await ListeningAccounts(
                 _dbContext.Users.Where(account =>
@@ -50,7 +57,6 @@ public sealed class ClothingPushes
             )
             .Select(account => new { account.Id, PersonId = account.PersonId!.Value })
             .ToListAsync(ct);
-        var now = _timeProvider.GetUtcNow();
         foreach (var order in readyLines.GroupBy(line => (line.ClothingOrderId, line.PersonId)))
         {
             var names = order.Select(line => line.Name).ToList();
@@ -131,6 +137,18 @@ public sealed class ClothingPushes
         );
         await _dbContext.SaveChangesAsync(ct);
     }
+
+    private Task<int> MarkNotifiedAsync(
+        IReadOnlyList<int> clothingOrderLineIds,
+        DateTimeOffset now,
+        CancellationToken ct
+    ) =>
+        _dbContext
+            .ClothingOrderLines.Where(line => clothingOrderLineIds.Contains(line.Id))
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(line => line.ReadyNotifiedAt, now),
+                ct
+            );
 
     private Task<List<int>> DeskAccountIdsAsync(
         int? exceptPersonId,

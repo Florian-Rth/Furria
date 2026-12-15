@@ -78,6 +78,7 @@ internal static class PrintSteps
             Element = PrintElement.Logo,
             MaxChars = null,
             FontKey = null,
+            TextHeightMm = null,
             PlotFoilId = plotFoilId,
         };
 
@@ -85,7 +86,8 @@ internal static class PrintSteps
         PrintPlacement placement,
         int plotFoilId,
         int maxChars = 12,
-        PlotFont font = PlotFont.Block
+        PlotFont font = PlotFont.Block,
+        int textHeightMm = 60
     ) =>
         new()
         {
@@ -93,16 +95,22 @@ internal static class PrintSteps
             Element = PrintElement.Text,
             MaxChars = maxChars,
             FontKey = font,
+            TextHeightMm = textHeightMm,
             PlotFoilId = plotFoilId,
         };
 
-    internal static PrintTemplateSlotDataDto NumberSlot(PrintPlacement placement, int plotFoilId) =>
+    internal static PrintTemplateSlotDataDto NumberSlot(
+        PrintPlacement placement,
+        int plotFoilId,
+        int textHeightMm = 200
+    ) =>
         new()
         {
             Placement = placement,
             Element = PrintElement.Number,
             MaxChars = 2,
             FontKey = PlotFont.Clear,
+            TextHeightMm = textHeightMm,
             PlotFoilId = plotFoilId,
         };
 

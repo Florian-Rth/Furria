@@ -1,6 +1,12 @@
 import type { PlotFont, PrintElement, PrintPlacement } from '@/features/clothing/print-schemas';
 import { PrintPlacementSchema } from '@/features/clothing/print-schemas';
-import { NUMBER_CHARS_MAX, SLOT_COUNT_MAX, TEXT_CHARS_MAX } from './print-copy';
+import {
+  NUMBER_CHARS_MAX,
+  SLOT_COUNT_MAX,
+  TEXT_CHARS_MAX,
+  TEXT_HEIGHT_MAX_MM,
+  TEXT_HEIGHT_MIN_MM,
+} from './print-copy';
 import type { PrintTemplateSlotFields } from './print-requests';
 import type { PrintTemplateSlot } from './print-schemas';
 
@@ -11,9 +17,11 @@ export interface SlotDraft {
   maxChars: string;
   fontKey: PlotFont;
   plotFoilId: number | null;
+  textHeightMm: string;
 }
 
 const DEFAULT_MAX_CHARS: Record<PrintElement, string> = { logo: '', text: '12', number: '2' };
+const DEFAULT_TEXT_HEIGHTS: Record<PrintElement, string> = { logo: '', text: '60', number: '200' };
 const CHAR_LIMITS: Record<Exclude<PrintElement, 'logo'>, number> = {
   text: TEXT_CHARS_MAX,
   number: NUMBER_CHARS_MAX,
@@ -26,6 +34,8 @@ export const slotDraftOf = (slot: PrintTemplateSlot, key: number): SlotDraft => 
   maxChars: slot.maxChars === null ? DEFAULT_MAX_CHARS[slot.element] : String(slot.maxChars),
   fontKey: slot.fontKey ?? 'block',
   plotFoilId: slot.plotFoilId,
+  textHeightMm:
+    slot.textHeightMm === null ? DEFAULT_TEXT_HEIGHTS[slot.element] : String(slot.textHeightMm),
 });
 
 export const freePlacementOf = (slots: readonly SlotDraft[]): PrintPlacement | null =>
@@ -44,12 +54,14 @@ export const newSlotDraftOf = (
   maxChars: DEFAULT_MAX_CHARS.text,
   fontKey: 'block',
   plotFoilId,
+  textHeightMm: DEFAULT_TEXT_HEIGHTS.text,
 });
 
 export const withElement = (slot: SlotDraft, element: PrintElement): SlotDraft => ({
   ...slot,
   element,
   maxChars: DEFAULT_MAX_CHARS[element],
+  textHeightMm: DEFAULT_TEXT_HEIGHTS[element],
 });
 
 const charsOf = (slot: SlotDraft): number | null => {
@@ -64,8 +76,20 @@ const charsOf = (slot: SlotDraft): number | null => {
 export const charsLimitOf = (element: PrintElement): number =>
   element === 'logo' ? 0 : CHAR_LIMITS[element];
 
+const textHeightOf = (slot: SlotDraft): number | null => {
+  if (slot.element === 'logo') {
+    return null;
+  }
+  const height = Number(slot.textHeightMm);
+
+  return Number.isInteger(height) && height >= TEXT_HEIGHT_MIN_MM && height <= TEXT_HEIGHT_MAX_MM
+    ? height
+    : null;
+};
+
 const isSlotComplete = (slot: SlotDraft): boolean =>
-  slot.plotFoilId !== null && (slot.element === 'logo' || charsOf(slot) !== null);
+  slot.plotFoilId !== null &&
+  (slot.element === 'logo' || (charsOf(slot) !== null && textHeightOf(slot) !== null));
 
 export const areSlotsValid = (slots: readonly SlotDraft[]): boolean =>
   slots.length > 0 &&
@@ -79,6 +103,7 @@ export const slotFieldsOf = (slot: SlotDraft): PrintTemplateSlotFields => ({
   maxChars: charsOf(slot),
   fontKey: slot.element === 'logo' ? null : slot.fontKey,
   plotFoilId: slot.plotFoilId ?? 0,
+  textHeightMm: textHeightOf(slot),
 });
 
 export const movedSlots = (

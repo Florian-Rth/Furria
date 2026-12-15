@@ -557,7 +557,7 @@ Goal: a member personalises from a template, the Kleiderwart plots it.
   - template designer: template, logo picker plus *Eigenes Logo hochladen*, name and number,
     foil, live preview, quote, add to cart with design
   - *Personalisieren* entry on the article page
-- [ ] 11.4 App:
+- [x] 11.4 App:
   - cart and order lines show the design and its price
   - Kleiderwart order detail shows the design, *Plot begonnen* / *bedruckt* and the plot
     downloads
@@ -597,7 +597,7 @@ Decided in phase 11a (2026-12-15):
 - Pending raster logos show only to their owner and to group-logo keepers; an hourly sweep
   deletes image-less logos older than a day.
 
-- [ ] 11.7 Follow-ups from phase 11b:
+- [x] 11.7 Follow-ups from phase 11b:
   - A logo layer's box follows the logo's aspect ratio (SVG viewBox or the image's natural size),
     so a wide, short logo is priced by its real height.
   - Each text slot of a template carries a text height in mm, set by the Kleiderwart; the member's
@@ -620,6 +620,32 @@ Decided in phase 11b (2026-12-15):
 - Cart lines are keyed per variant or per design, so one variant can sit in the cart once per
   design. The designer lives at `/clothing/articles/$articleId/template`.
 - Plot fonts are the @fontsource woff files parsed by opentype.js in a lazy chunk.
+
+- [ ] 11.8 Follow-ups from phase 11c:
+  - Text is set so its capital height matches the slot height, and shrinks only when its ink would
+    exceed the slot height or the area width (so "anna" and "Anna" come out the same size).
+  - The batch read carries the count of open designed lines; the batch plot ZIP button shows only
+    when there are any.
+  - A cart design whose foil, logo or template no longer fits (retired foil, hidden logo, template
+    changed: 422 at order time) marks the line *Design neu anlegen*, opening the designer prefilled.
+  - A raster logo whose image cannot be read is shown as unavailable in the logo picker.
+  - A logo without artwork no longer blocks a ZIP: its place becomes a dashed box in the *Druck*
+    layer, like a missing raster original.
+  - Hub pane deep links (`/manage/clothing/orders/$id`, `/manage/clothing/print/…`) open their
+    pane on first load.
+
+Decided in phase 11c (2026-12-15):
+- The slot text height is a whole mm from 10 to 300 on text and number slots (60 and 200 by
+  default); a template design's text may be at most 0.5 mm taller. The app aims 0.02 mm below it
+  so rounding never bills an extra cm.
+- The *fertig* push is marked per line (`ReadyNotifiedAt`) on every ready path.
+- Members hide their own logos through `DELETE clothing/logos/{id}`; a hidden logo makes cart
+  lines using it unavailable.
+- Smaller text than the slot height is billed by its real height; that is fair, not a leak. A
+  logo box shorter than the logo cannot happen: the logo is fitted inside the box and the box is
+  priced.
+- The plot files download fetches with the token and saves through the share sheet on iOS.
+- The queue and the paged order history now use separate cache keys (the queue showed empty).
 
 ### Phase 12 — Club app: free plot designer
 Goal: a member designs freely inside the print areas.

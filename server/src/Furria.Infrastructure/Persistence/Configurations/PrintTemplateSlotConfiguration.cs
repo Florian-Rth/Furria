@@ -11,6 +11,8 @@ public sealed class PrintTemplateSlotConfiguration : IEntityTypeConfiguration<Pr
     private static readonly string KnownPlacements = NamesOf<PrintPlacement>();
     private static readonly string KnownElements = NamesOf<PrintElement>();
     private static readonly string KnownFonts = NamesOf<PlotFont>();
+    private static readonly string TextHeightCheck =
+        $"text_height_mm BETWEEN {PrintTemplateSlot.MinTextHeightMm} AND {PrintTemplateSlot.MaxTextHeightMm}";
 
     public void Configure(EntityTypeBuilder<PrintTemplateSlot> builder)
     {
@@ -33,9 +35,9 @@ public sealed class PrintTemplateSlotConfiguration : IEntityTypeConfiguration<Pr
                 table.HasCheckConstraint(
                     "ck_print_template_slot_lettering",
                     $"""
-                    (element = '{PrintElement.Logo}' AND max_chars IS NULL AND font_key IS NULL)
-                    OR (element = '{PrintElement.Text}' AND max_chars BETWEEN 1 AND {PrintTemplateSlot.MaxTextChars} AND font_key IS NOT NULL)
-                    OR (element = '{PrintElement.Number}' AND max_chars BETWEEN 1 AND {PrintTemplateSlot.MaxNumberChars} AND font_key IS NOT NULL)
+                    (element = '{PrintElement.Logo}' AND max_chars IS NULL AND font_key IS NULL AND text_height_mm IS NULL)
+                    OR (element = '{PrintElement.Text}' AND max_chars BETWEEN 1 AND {PrintTemplateSlot.MaxTextChars} AND font_key IS NOT NULL AND {TextHeightCheck})
+                    OR (element = '{PrintElement.Number}' AND max_chars BETWEEN 1 AND {PrintTemplateSlot.MaxNumberChars} AND font_key IS NOT NULL AND {TextHeightCheck})
                     """
                 );
             }

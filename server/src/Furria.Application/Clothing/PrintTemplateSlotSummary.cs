@@ -12,5 +12,7 @@ public sealed record PrintTemplateSlotSummary
 
     public required PlotFont? FontKey { get; init; }
 
+    public required int? TextHeightMm { get; init; }
+
     public required int PlotFoilId { get; init; }
 }
