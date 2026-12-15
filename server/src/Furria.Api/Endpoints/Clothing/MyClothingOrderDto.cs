@@ -59,6 +59,10 @@ public sealed record MyClothingOrderLineDto
 
     public required int UnitPriceCents { get; init; }
 
+    public required int PrintPriceCents { get; init; }
+
+    public required ClothingDesignDto? Design { get; init; }
+
     public required ClothingSupply Supply { get; init; }
 
     public required ClothingOrderLineState State { get; init; }
@@ -90,6 +94,8 @@ public sealed record MyClothingOrderLineDto
             ColourHex = line.ColourHex,
             Size = line.Size,
             UnitPriceCents = line.UnitPriceCents,
+            PrintPriceCents = line.PrintPriceCents,
+            Design = ClothingDesignDto.From(line.Design),
             Supply = line.Supply,
             State = line.State,
             IsReady = line.IsReady,

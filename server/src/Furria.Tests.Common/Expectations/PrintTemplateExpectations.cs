@@ -56,6 +56,20 @@ public sealed class PrintTemplateExpectations
             }
         );
 
+    public Expected ToBeRetiredAt(DateTimeOffset retiredAt) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var template = await dbContext
+                    .PrintTemplates.AsNoTracking()
+                    .SingleAsync(row => row.Id == _printTemplateId, ct);
+                Assert.Equal(
+                    ((DateTimeOffset?)retiredAt, false),
+                    (template.RetiredAt, template.IsActive)
+                );
+            }
+        );
+
     public Expected ToNotExist() =>
         _expected.Enqueue(
             async (dbContext, ct) =>

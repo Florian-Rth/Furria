@@ -534,13 +534,13 @@ Decided in phase 10 (2026-12-15):
 
 ### Phase 11 — Designs and template personalisation (server + club app)
 Goal: a member personalises from a template, the Kleiderwart plots it.
-- [ ] 11.1 Server:
+- [x] 11.1 Server:
   - `ClothingDesign` document and validation: layers inside their areas, foils in stock, logos
     visible to the orderer, template slots filled.
   - SVG path-bounds parser (tested) and the height/price quote endpoint.
   - Designs on order lines, with the price frozen.
   - Readiness requires *bedruckt*; tests cover all three ready paths.
-- [ ] 11.0 Server follow-ups from phase 9:
+- [x] 11.0 Server follow-ups from phase 9:
   - Templates and foils are deleted only while nothing references them; otherwise they are retired. A design's `TemplateId` is set to null on delete. Designs keep their own copy of fonts, foils and layers.
   - Raster logos still waiting for their image are shown to their owner as *pending*, so the upload can be retried or the logo hidden.
   - A sweep removes image-less logos older than one day.
@@ -548,7 +548,7 @@ Goal: a member personalises from a template, the Kleiderwart plots it.
     is deleted outright instead of vanishing from the list).
   - Group logo counts come from a summary read without SVG markup (the Vorlagen tab must not
     download every group's logos).
-- [ ] 11.2 Server: plot builder (mm SVG per line and area, one group per foil, raster marked
+- [x] 11.2 Server: plot builder (mm SVG per line and area, one group per foil, raster marked
   *Druck*), *Plot begonnen* / *bedruckt* endpoints, downloads per line, per order and per batch
   as a ZIP.
 - [ ] 11.3 App:
@@ -564,6 +564,38 @@ Goal: a member personalises from a template, the Kleiderwart plots it.
   - plot ZIP on the batch tab
 - [ ] 11.5 Pure tests for price-preview rounding and slot text fitting. Help sheet, dev seed,
   browser check.
+
+- [ ] 11.6 Server follow-ups from phase 11a:
+  - Order reads carry a slim stored design summary (areas, heights, prices, layer kinds and
+    texts) and never load the jsonb document; the geometry comes from a design read for the
+    member (own lines) and the Kleiderwart.
+  - Placing an order with a design sends the quoted print price; a different current price is
+    refused (409) so the app quotes again.
+  - Personalisation is refused until a print rate above 0 is set; the article read says whether
+    it is offered.
+  - *Plot begonnen* and *bedruckt* can be undone while the line is not handed out.
+  - The manager orders queue gets a *Zu bedrucken* filter (designed lines holding their unit,
+    not yet bedruckt).
+  - Erasing a person blanks the text and outlined text paths of their designs on kept lines.
+
+Decided in phase 11a (2026-12-15):
+- Invalid designs answer 422. Arcs are refused in paths (opentype.js never emits them); bounds
+  are the exact curve extrema after the layer transform.
+- A layer is translate → rotate → scale in mm from the area's top-left; a logo is a box the logo
+  is fitted into; a layer may stick out of its area by 0.1 mm.
+- The area height is rounded to 0.01 mm, then the price is rate × whole cm rounded up.
+- One design per ordered item, shared by its n lines; designed lines may repeat a variant.
+- A design keeps its own copy of area, foil, logo and template facts, so later changes to the
+  setup never change an ordered design. Foils it uses are listed in `clothing_design_foil` and
+  are retired, not deleted.
+- A template slot's foil is the default; the member may pick any vorrätig foil.
+- A vector logo is cut in one foil; a raster logo has no foil and lands in the *Druck* layer.
+- *bedruckt* needs the unit on hand; *Plot begonnen* does not, so plots can be cut before a
+  batch arrives. A cancelled bedruckt line is written off, not freed.
+- Order and batch ZIPs hold open lines; a single line downloads in any state. ZIPs are built in
+  memory — club volumes are tens of lines.
+- Pending raster logos show only to their owner and to group-logo keepers; an hourly sweep
+  deletes image-less logos older than a day.
 
 ### Phase 12 — Club app: free plot designer
 Goal: a member designs freely inside the print areas.

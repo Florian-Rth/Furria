@@ -23,7 +23,8 @@ public sealed class ClothingStockMovementConfiguration
                 );
                 table.HasCheckConstraint(
                     "ck_clothing_stock_movement_links",
-                    $"(kind = '{ClothingStockMovementKind.HandOut}') = (clothing_order_line_id IS NOT NULL)"
+                    $"(kind <> '{ClothingStockMovementKind.HandOut}' OR clothing_order_line_id IS NOT NULL)"
+                        + $" AND (clothing_order_line_id IS NULL OR kind IN ('{ClothingStockMovementKind.HandOut}', '{ClothingStockMovementKind.WriteOff}'))"
                         + $" AND (clothing_loan_id IS NULL OR kind = '{ClothingStockMovementKind.Return}')"
                 );
                 table.HasCheckConstraint(

@@ -7,6 +7,7 @@ using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
 using static Furria.Api.Tests.Clothing.ClothingStockSteps;
+using static Furria.Api.Tests.Clothing.DesignSteps;
 using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
@@ -145,6 +146,31 @@ public sealed class PostClothingReceiptTests : IClassFixture<ApiTestFixture>
         await _fixture.PushesDrainedAsync(ct);
         var push = Assert.Single(PushesAt(_fixture, membersPhone));
         Assert.Equal("Vereinshoodie", push.GetProperty("body").GetString());
+    }
+
+    [Fact]
+    public async Task Should_ServeAWaitingPersonalisedPieceWithoutMakingItReady_When_AReceiptArrives()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var membersPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-receipt-print", ct);
+        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
+
+        var response = await ReceiveAsync(ctx, shirt.VariantId, 1, ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingOrderLine(lineId)
+            .ToBe(ClothingSupply.Stock, true, ClothingOrderLineState.Open, null)
+            .AssertAsync(ct);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, membersPhone));
     }
 
     private static async Task<HttpResponseMessage> ReceiveAsync(

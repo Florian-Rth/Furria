@@ -177,6 +177,7 @@ export const READ_NAMES = [
   'plotFoils',
   'printTemplates',
   'groupPrintLogos',
+  'groupPrintLogoCounts',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -296,6 +297,7 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   plotFoils: ['manage', 'clothing', 'foils'],
   printTemplates: ['manage', 'clothing', 'templates'],
   groupPrintLogos: ['manage', 'clothing', 'group-logos'],
+  groupPrintLogoCounts: ['manage', 'clothing', 'group-logo-counts'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -764,6 +766,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   plotFoils: ['clothingPersonalisation'],
   printTemplates: ['clothingPersonalisation'],
   groupPrintLogos: ['clothingPersonalisation', 'media', 'group'],
+  groupPrintLogoCounts: ['clothingPersonalisation', 'group'],
   managedClothingLoans: [
     'clothingLoan',
     'clothingCatalogue',
@@ -929,4 +932,5 @@ export const queryKeys = {
   plotFoils: READ_ROOTS.plotFoils,
   printTemplates: READ_ROOTS.printTemplates,
   groupPrintLogos: (groupId: number | null): QueryKey => keyOf('groupPrintLogos', groupId),
+  groupPrintLogoCounts: READ_ROOTS.groupPrintLogoCounts,
 } as const;

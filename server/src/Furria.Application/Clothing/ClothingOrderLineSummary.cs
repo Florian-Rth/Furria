@@ -27,6 +27,14 @@ public sealed record ClothingOrderLineSummary
 
     public required int UnitPriceCents { get; init; }
 
+    public required int PrintPriceCents { get; init; }
+
+    public required ClothingDesignSummary? Design { get; init; }
+
+    public required DateTimeOffset? PlotStartedAt { get; init; }
+
+    public required DateTimeOffset? PrintedAt { get; init; }
+
     public required ClothingSupply Supply { get; init; }
 
     public required ClothingOrderLineState State { get; init; }

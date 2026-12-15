@@ -24,6 +24,7 @@ import type {
 import {
   requestClothingSettings,
   requestClothingSettingsChange,
+  requestGroupPrintLogoCounts,
   requestGroupPrintLogoCreation,
   requestGroupPrintLogoHiding,
   requestGroupPrintLogos,
@@ -43,6 +44,7 @@ import type {
   CreatedPlotFoil,
   CreatedPrintLogo,
   CreatedPrintTemplate,
+  GroupPrintLogoCounts,
   ManagedPlotFoils,
   ManagedPrintTemplates,
   PrintLogos,
@@ -85,6 +87,15 @@ export const useGroupPrintLogosQuery = (
     queryKey: queryKeys.groupPrintLogos(groupId),
     queryFn: () =>
       withFreshAccessToken((accessToken) => requestGroupPrintLogos(groupId, accessToken)),
+    enabled,
+  });
+
+export const useGroupPrintLogoCountsQuery = (
+  enabled: boolean,
+): UseQueryResult<GroupPrintLogoCounts, Error> =>
+  useQuery({
+    queryKey: queryKeys.groupPrintLogoCounts,
+    queryFn: () => withFreshAccessToken(requestGroupPrintLogoCounts),
     enabled,
   });
 

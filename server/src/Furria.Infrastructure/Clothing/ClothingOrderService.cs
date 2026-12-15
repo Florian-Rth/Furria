@@ -18,6 +18,7 @@ public sealed partial class ClothingOrderService
     private readonly ClothingStockLedger _stockLedger;
     private readonly ClothingBatches _batches;
     private readonly ClothingPushes _pushes;
+    private readonly ClothingDesignService _designs;
     private readonly MediaPictures _pictures;
     private readonly TimeProvider _timeProvider;
 
@@ -26,6 +27,7 @@ public sealed partial class ClothingOrderService
         ClothingStockLedger stockLedger,
         ClothingBatches batches,
         ClothingPushes pushes,
+        ClothingDesignService designs,
         MediaPictures pictures,
         TimeProvider timeProvider
     )
@@ -34,6 +36,7 @@ public sealed partial class ClothingOrderService
         _stockLedger = stockLedger;
         _batches = batches;
         _pushes = pushes;
+        _designs = designs;
         _pictures = pictures;
         _timeProvider = timeProvider;
     }
@@ -83,6 +86,11 @@ public sealed partial class ClothingOrderService
         if (!orderable.IsSuccess)
             return Result<int>.Carrying(orderable);
 
+        var basis = await _designs.BasisOfAsync(command.PersonId, groupIds, ct);
+        var designs = await DesignsAsync(command, basis, variants, ct);
+        if (!designs.IsSuccess)
+            return Result<int>.Carrying(designs);
+
         var levels = await _stockLedger.LevelsAsync(variantIds, ct);
         var free = levels.ToDictionary(entry => entry.Key, entry => entry.Value.Free);
         var now = _timeProvider.GetUtcNow();
@@ -94,15 +102,50 @@ public sealed partial class ClothingOrderService
             PlacedAt = now,
             RequestKey = command.RequestKey,
         };
-        foreach (var item in command.Items)
+        foreach (var (item, index) in command.Items.Select((item, index) => (item, index)))
         foreach (var _ in Enumerable.Range(0, item.Quantity))
-            order.Lines.Add(NewLine(variants[item.ClothingVariantId], free, collecting, now));
+            order.Lines.Add(
+                NewLine(
+                    variants[item.ClothingVariantId],
+                    designs.Value.GetValueOrDefault(index),
+                    free,
+                    collecting,
+                    now
+                )
+            );
 
         _dbContext.ClothingOrders.Add(order);
         await _dbContext.SaveChangesAsync(ct);
         await _pushes.StageNewOrderAsync(order.Id, ct);
         await transaction.CommitAsync(ct);
         return Result<int>.Success(order.Id);
+    }
+
+    private async Task<Result<Dictionary<int, ClothingDesign>>> DesignsAsync(
+        ClothingOrderCommand command,
+        DesignBasis basis,
+        IReadOnlyDictionary<int, ClothingVariant> variants,
+        CancellationToken ct
+    )
+    {
+        var designs = new Dictionary<int, ClothingDesign>();
+        foreach (var (item, index) in command.Items.Select((item, index) => (item, index)))
+        {
+            if (item.Design is not { } draft)
+                continue;
+
+            var design = await _designs.DesignOfAsync(
+                basis,
+                variants[item.ClothingVariantId].ClothingArticleId,
+                draft,
+                ct
+            );
+            if (!design.IsSuccess)
+                return Result<Dictionary<int, ClothingDesign>>.Carrying(design);
+
+            designs[index] = design.Value;
+        }
+        return Result<Dictionary<int, ClothingDesign>>.Success(designs);
     }
 
     private Task<int?> OrderOfRequestAsync(ClothingOrderCommand command, CancellationToken ct) =>
@@ -186,13 +229,15 @@ public sealed partial class ClothingOrderService
         return Result.Success();
     }
 
-    private static bool CancelLine(
-        ClothingOrderLine line,
-        int? cancelledByPersonId,
-        DateTimeOffset now
-    )
+    private bool CancelLine(ClothingOrderLine line, int? cancelledByPersonId, DateTimeOffset now)
     {
         var heldUnit = line.HoldsUnit;
+        if (heldUnit && line.PrintedAt is not null)
+        {
+            _stockLedger.BookPressedWriteOff(line, cancelledByPersonId, now);
+            heldUnit = false;
+        }
+
         line.State = ClothingOrderLineState.Cancelled;
         line.HoldsUnit = false;
         line.CancelledAt = now;
@@ -206,7 +251,11 @@ public sealed partial class ClothingOrderService
             .ClothingOrderLines.Where(other =>
                 other.ClothingOrderId == line.ClothingOrderId && other.Id != line.Id
             )
-            .Select(other => new { other.State, other.UnitPriceCents })
+            .Select(other => new
+            {
+                other.State,
+                PriceCents = other.UnitPriceCents + other.PrintPriceCents,
+            })
             .ToListAsync(ct);
         var payments = await _dbContext
             .ClothingPayments.Where(payment => payment.ClothingOrderId == line.ClothingOrderId)
@@ -214,8 +263,7 @@ public sealed partial class ClothingOrderService
             .ToListAsync(ct);
         return ClothingOrderMoney.PaidOf(
                 payments.Select(payment => (payment.AmountCents, payment.UndoneAt))
-            )
-            > ClothingOrderMoney.TotalOf(rest.Select(other => (other.State, other.UnitPriceCents)));
+            ) > ClothingOrderMoney.TotalOf(rest.Select(other => (other.State, other.PriceCents)));
     }
 
     private Task<Dictionary<int, ClothingVariant>> VariantsAsync(
@@ -254,6 +302,7 @@ public sealed partial class ClothingOrderService
 
     private static ClothingOrderLine NewLine(
         ClothingVariant variant,
+        ClothingDesign? design,
         Dictionary<int, int> free,
         CollectingBatch? collecting,
         DateTimeOffset now
@@ -263,6 +312,8 @@ public sealed partial class ClothingOrderService
         {
             ClothingVariantId = variant.Id,
             UnitPriceCents = PriceOf(variant),
+            PrintPriceCents = design?.PrintPriceCents ?? 0,
+            Design = design,
             State = ClothingOrderLineState.Open,
             Supply = ClothingSupply.Waiting,
         };
@@ -306,16 +357,26 @@ public sealed partial class ClothingOrderService
             return open;
         if (LineReadiness.IsReady(line))
             return Result.Conflict(ClothingMessages.LineReady);
+        if (line.PlotStartedAt is not null)
+            return Result.Conflict(ClothingMessages.PlotStarted);
 
         return LineReadiness.IsCancellableByMember(
-            line.State,
-            line.HoldsUnit,
+            FactsOf(line),
+            line.PlotStartedAt,
             BatchDeadlineOf(line.Supply, line.Batch?.OrderDeadline),
             now
         )
             ? Result.Success()
             : Result.Conflict(ClothingMessages.BatchLineClosed);
     }
+
+    [Pure]
+    private static ClothingOrderLineFacts FactsOf(ClothingOrderLine line) =>
+        new(
+            line.State,
+            line.HoldsUnit,
+            LineReadiness.AwaitsPrint(line.ClothingDesignId, line.PrintedAt)
+        );
 
     [Pure]
     private static DateTimeOffset? BatchDeadlineOf(

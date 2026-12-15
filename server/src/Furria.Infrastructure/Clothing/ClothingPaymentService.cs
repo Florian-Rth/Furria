@@ -95,14 +95,18 @@ public sealed class ClothingPaymentService
 
         var lines = await _dbContext
             .ClothingOrderLines.Where(line => line.ClothingOrderId == clothingOrderId)
-            .Select(line => new { line.State, line.UnitPriceCents })
+            .Select(line => new
+            {
+                line.State,
+                PriceCents = line.UnitPriceCents + line.PrintPriceCents,
+            })
             .ToListAsync(ct);
         var payments = await _dbContext
             .ClothingPayments.Where(payment => payment.ClothingOrderId == clothingOrderId)
             .Select(payment => new { payment.AmountCents, payment.UndoneAt })
             .ToListAsync(ct);
         return ClothingOrderMoney.OwedOf(
-            ClothingOrderMoney.TotalOf(lines.Select(line => (line.State, line.UnitPriceCents))),
+            ClothingOrderMoney.TotalOf(lines.Select(line => (line.State, line.PriceCents))),
             ClothingOrderMoney.PaidOf(
                 payments.Select(payment => (payment.AmountCents, payment.UndoneAt))
             )

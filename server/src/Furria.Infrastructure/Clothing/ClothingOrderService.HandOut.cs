@@ -217,7 +217,7 @@ public sealed partial class ClothingOrderService
     private static Result PaidCheck(int? paidCents, ClothingOrder order)
     {
         var totalCents = ClothingOrderMoney.TotalOf(
-            order.Lines.Select(line => (line.State, line.UnitPriceCents))
+            order.Lines.Select(line => (line.State, line.UnitPriceCents + line.PrintPriceCents))
         );
         return paidCents > totalCents
             ? Result.Conflict(ClothingMessages.PaymentAboveOwed(totalCents))

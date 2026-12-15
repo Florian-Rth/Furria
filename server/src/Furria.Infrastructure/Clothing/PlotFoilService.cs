@@ -20,10 +20,6 @@ public sealed class PlotFoilService
     public async Task<IReadOnlyList<PlotFoilSummary>> FoilsAsync(CancellationToken ct) =>
         await _dbContext
             .PlotFoils.AsNoTracking()
-            .Where(foil =>
-                foil.RetiredAt == null
-                || _dbContext.PrintTemplateSlots.Any(slot => slot.PlotFoilId == foil.Id)
-            )
             .OrderBy(foil => foil.SortOrder)
             .ThenBy(foil => foil.Id)
             .Select(foil => new PlotFoilSummary
@@ -72,7 +68,11 @@ public sealed class PlotFoilService
         if (foil is null)
             return Result.NotFound(PrintMessages.UnknownFoil);
 
-        if (await _dbContext.PrintTemplateSlots.AnyAsync(slot => slot.PlotFoilId == foil.Id, ct))
+        if (
+            await _dbContext
+                .PlotFoils.Where(row => row.Id == foil.Id)
+                .AnyAsync(RetiredFoils.IsReferenced(_dbContext), ct)
+        )
             Retire(foil);
         else
             _dbContext.PlotFoils.Remove(foil);

@@ -21,6 +21,8 @@ public sealed record PrintLogoDto
 
     public required bool IsMine { get; init; }
 
+    public required bool IsPending { get; init; }
+
     [Pure]
     internal static PrintLogoDto From(PrintLogoSummary logo) =>
         new()
@@ -32,5 +34,6 @@ public sealed record PrintLogoDto
             Image = PictureDto.From(logo.Image),
             OwnerGroup = logo.OwnerGroup is { } group ? ClothingGroupDto.From(group) : null,
             IsMine = logo.IsMine,
+            IsPending = logo.IsPending,
         };
 }

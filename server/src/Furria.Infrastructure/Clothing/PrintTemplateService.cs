@@ -31,15 +31,18 @@ public sealed class PrintTemplateService
         };
 
     private readonly AppDbContext _dbContext;
+    private readonly TimeProvider _timeProvider;
 
-    public PrintTemplateService(AppDbContext dbContext)
+    public PrintTemplateService(AppDbContext dbContext, TimeProvider timeProvider)
     {
         _dbContext = dbContext;
+        _timeProvider = timeProvider;
     }
 
     public async Task<IReadOnlyList<PrintTemplateSummary>> TemplatesAsync(CancellationToken ct) =>
         await _dbContext
             .PrintTemplates.AsNoTracking()
+            .Where(template => template.RetiredAt == null)
             .OrderBy(template => template.SortOrder)
             .ThenBy(template => template.Id)
             .Select(SummaryOf)
@@ -63,15 +66,11 @@ public sealed class PrintTemplateService
     public async Task<Result> UpdateAsync(PrintTemplateUpdateCommand command, CancellationToken ct)
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
-        var template = await _dbContext
-            .PrintTemplates.FromSql(
-                $"SELECT * FROM print_template WHERE id = {command.PrintTemplateId} FOR UPDATE"
-            )
-            .Include(row => row.Slots)
-            .SingleOrDefaultAsync(ct);
+        var template = await LockedLiveTemplateAsync(command.PrintTemplateId, ct);
         if (template is null)
             return Result.NotFound(PrintMessages.UnknownTemplate);
 
+        var heldFoilIds = template.Slots.Select(slot => slot.PlotFoilId).ToList();
         var foils = await FoilsCheckAsync(
             command.Settings.Slots,
             [.. template.Slots.Select(slot => slot.PlotFoilId)],
@@ -82,17 +81,49 @@ public sealed class PrintTemplateService
 
         Apply(template, command.Settings);
         await _dbContext.SaveChangesAsync(ct);
+        await RetiredFoils.DeleteUnreferencedAsync(_dbContext, heldFoilIds, ct);
         await transaction.CommitAsync(ct);
         return Result.Success();
     }
 
     public async Task<Result> DeleteAsync(int printTemplateId, CancellationToken ct)
     {
-        var deleted = await _dbContext
-            .PrintTemplates.Where(template => template.Id == printTemplateId)
-            .ExecuteDeleteAsync(ct);
-        return deleted == 0 ? Result.NotFound(PrintMessages.UnknownTemplate) : Result.Success();
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        var template = await LockedLiveTemplateAsync(printTemplateId, ct);
+        if (template is null)
+            return Result.NotFound(PrintMessages.UnknownTemplate);
+
+        var heldFoilIds = template.Slots.Select(slot => slot.PlotFoilId).ToList();
+        if (
+            await _dbContext.ClothingDesigns.AnyAsync(
+                design => design.PrintTemplateId == printTemplateId,
+                ct
+            )
+        )
+        {
+            template.RetiredAt = _timeProvider.GetUtcNow();
+            template.IsActive = false;
+            _dbContext.PrintTemplateSlots.RemoveRange(template.Slots);
+        }
+        else
+            _dbContext.PrintTemplates.Remove(template);
+
+        await _dbContext.SaveChangesAsync(ct);
+        await RetiredFoils.DeleteUnreferencedAsync(_dbContext, heldFoilIds, ct);
+        await transaction.CommitAsync(ct);
+        return Result.Success();
     }
+
+    private Task<PrintTemplate?> LockedLiveTemplateAsync(
+        int printTemplateId,
+        CancellationToken ct
+    ) =>
+        _dbContext
+            .PrintTemplates.FromSql(
+                $"SELECT * FROM print_template WHERE id = {printTemplateId} AND retired_at IS NULL FOR UPDATE"
+            )
+            .Include(row => row.Slots)
+            .SingleOrDefaultAsync(ct);
 
     private async Task<Result> FoilsCheckAsync(
         IReadOnlyList<PrintTemplateSlotSettings> slots,

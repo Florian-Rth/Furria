@@ -22,6 +22,12 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
                     "unit_price_cents >= 0"
                 );
                 table.HasCheckConstraint(
+                    "ck_clothing_order_line_print",
+                    "print_price_cents >= 0"
+                        + " AND (clothing_design_id IS NOT NULL OR (print_price_cents = 0 AND plot_started_at IS NULL AND printed_at IS NULL))"
+                        + " AND (printed_at IS NULL OR plot_started_at IS NOT NULL)"
+                );
+                table.HasCheckConstraint(
                     "ck_clothing_order_line_supply",
                     $"supply IN ({KnownSupplies})"
                 );
@@ -76,6 +82,13 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
+            .HasOne(line => line.Design)
+            .WithMany()
+            .HasForeignKey(line => line.ClothingDesignId)
+            .HasConstraintName("fk_clothing_order_line_clothing_design_clothing_design_id")
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
             .HasOne(line => line.CancelledBy)
             .WithMany()
             .HasForeignKey(line => line.CancelledByPersonId)
@@ -97,6 +110,7 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
             .HasFilter($"state = '{ClothingOrderLineState.Open}'");
         builder.HasIndex(line => line.ClothingVariantId);
         builder.HasIndex(line => line.ClothingBatchId);
+        builder.HasIndex(line => line.ClothingDesignId);
         builder.HasIndex(line => line.CancelledByPersonId);
         builder.HasIndex(line => line.HandedOutByPersonId);
     }

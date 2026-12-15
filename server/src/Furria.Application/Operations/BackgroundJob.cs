@@ -20,4 +20,5 @@ public enum BackgroundJob
     WhatsAppReplies = 17,
     ClubAssistantAnswers = 18,
     ClothingBatchDeadlines = 19,
+    PrintLogoSweep = 20,
 }

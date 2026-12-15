@@ -140,6 +140,16 @@ public sealed partial class ClothingOrderService
                     line.Variant.ColourHex,
                     line.Variant.Size,
                     line.UnitPriceCents,
+                    line.PrintPriceCents,
+                    line.Design == null
+                        ? null
+                        : new DesignRow(
+                            line.Design.Id,
+                            line.Design.TemplateName,
+                            line.Design.Document
+                        ),
+                    line.PlotStartedAt,
+                    line.PrintedAt,
                     line.Supply,
                     line.Batch == null ? null : line.Batch.OrderDeadline,
                     line.HoldsUnit,
@@ -195,7 +205,7 @@ public sealed partial class ClothingOrderService
     private ClothingOrderDetails DetailsOf(OrderRow row)
     {
         var totalCents = ClothingOrderMoney.TotalOf(
-            row.Lines.Select(line => (line.State, line.UnitPriceCents))
+            row.Lines.Select(line => (line.State, line.UnitPriceCents + line.PrintPriceCents))
         );
         var paidCents = ClothingOrderMoney.PaidOf(
             row.Payments.Select(payment => (payment.AmountCents, payment.UndoneAt))
@@ -206,9 +216,7 @@ public sealed partial class ClothingOrderService
             Person = row.Person,
             PlacedBy = row.PlacedBy,
             PlacedAt = row.PlacedAt,
-            Status = ClothingOrderStatuses.Of([
-                .. row.Lines.Select(line => new ClothingOrderLineFacts(line.State, line.HoldsUnit)),
-            ]),
+            Status = ClothingOrderStatuses.Of([.. row.Lines.Select(FactsOf)]),
             TotalCents = totalCents,
             PaidCents = paidCents,
             OwedCents = ClothingOrderMoney.OwedOf(totalCents, paidCents),
@@ -235,12 +243,22 @@ public sealed partial class ClothingOrderService
             ColourHex = row.ColourHex,
             Size = row.Size,
             UnitPriceCents = row.UnitPriceCents,
+            PrintPriceCents = row.PrintPriceCents,
+            Design = row.Design is { } design
+                ? ClothingDesigns.SummaryOf(
+                    design.ClothingDesignId,
+                    design.TemplateName,
+                    design.Document
+                )
+                : null,
+            PlotStartedAt = row.PlotStartedAt,
+            PrintedAt = row.PrintedAt,
             Supply = row.Supply,
             State = row.State,
-            IsReady = LineReadiness.IsReady(row.State, row.HoldsUnit),
+            IsReady = LineReadiness.IsReady(FactsOf(row)),
             IsCancellableByMember = LineReadiness.IsCancellableByMember(
-                row.State,
-                row.HoldsUnit,
+                FactsOf(row),
+                row.PlotStartedAt,
                 BatchDeadlineOf(row.Supply, row.BatchDeadline),
                 _timeProvider.GetUtcNow()
             ),
@@ -250,6 +268,14 @@ public sealed partial class ClothingOrderService
             HandedOutAt = row.HandedOutAt,
             HandedOutBy = row.HandedOutBy,
         };
+
+    [Pure]
+    private static ClothingOrderLineFacts FactsOf(LineRow row) =>
+        new(
+            row.State,
+            row.HoldsUnit,
+            LineReadiness.AwaitsPrint(row.Design?.ClothingDesignId, row.PrintedAt)
+        );
 
     [Pure]
     private static Expression<Func<ClothingOrder, bool>> Before(ClothingOrderCursor after) =>
@@ -294,6 +320,10 @@ public sealed partial class ClothingOrderService
         string ColourHex,
         string Size,
         int UnitPriceCents,
+        int PrintPriceCents,
+        DesignRow? Design,
+        DateTimeOffset? PlotStartedAt,
+        DateTimeOffset? PrintedAt,
         ClothingSupply Supply,
         DateTimeOffset? BatchDeadline,
         bool HoldsUnit,
@@ -303,5 +333,11 @@ public sealed partial class ClothingOrderService
         ClothingPerson? CancelledBy,
         DateTimeOffset? HandedOutAt,
         ClothingPerson? HandedOutBy
+    );
+
+    private sealed record DesignRow(
+        int ClothingDesignId,
+        string? TemplateName,
+        ClothingDesignDocument Document
     );
 }

@@ -26,6 +26,7 @@ public static class BackgroundJobSchedule
         [BackgroundJob.WhatsAppReplies] = TimeSpan.FromSeconds(5),
         [BackgroundJob.ClubAssistantAnswers] = TimeSpan.FromSeconds(2),
         [BackgroundJob.ClothingBatchDeadlines] = TimeSpan.FromMinutes(1),
+        [BackgroundJob.PrintLogoSweep] = TimeSpan.FromHours(1),
     };
 
     private static readonly IReadOnlyDictionary<BackgroundJob, TimeSpan> FirstRunDelays =

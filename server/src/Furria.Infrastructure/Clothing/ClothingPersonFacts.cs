@@ -63,7 +63,7 @@ public sealed class ClothingPersonFacts
                         line.Variant.ColourName,
                         line.Variant.Size,
                         line.State,
-                        line.UnitPriceCents
+                        line.UnitPriceCents + line.PrintPriceCents
                     ))
                     .ToList(),
                 order

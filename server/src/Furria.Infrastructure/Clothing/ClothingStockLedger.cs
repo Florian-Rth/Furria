@@ -135,6 +135,19 @@ public sealed class ClothingStockLedger
         );
     }
 
+    public void BookPressedWriteOff(ClothingOrderLine line, int? byPersonId, DateTimeOffset now) =>
+        _dbContext.ClothingStockMovements.Add(
+            new ClothingStockMovement
+            {
+                ClothingVariantId = line.ClothingVariantId,
+                Kind = ClothingStockMovementKind.WriteOff,
+                Quantity = -1,
+                OrderLine = line,
+                ByPersonId = byPersonId,
+                At = now,
+            }
+        );
+
     public async Task BookReturnAsync(ClothingLoan loan, int? byPersonId, CancellationToken ct)
     {
         _dbContext.ClothingStockMovements.Add(

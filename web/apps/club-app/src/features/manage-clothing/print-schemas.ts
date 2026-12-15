@@ -72,5 +72,10 @@ export type PrintLogo = z.infer<typeof PrintLogoSchema>;
 export const PrintLogosSchema = z.object({ logos: z.array(PrintLogoSchema) });
 export type PrintLogos = z.infer<typeof PrintLogosSchema>;
 
+export const GroupPrintLogoCountsSchema = z.object({
+  groups: z.array(z.object({ groupId: z.int().positive(), logoCount: z.int().nonnegative() })),
+});
+export type GroupPrintLogoCounts = z.infer<typeof GroupPrintLogoCountsSchema>;
+
 export const CreatedPrintLogoSchema = z.object({ printLogoId: z.int().positive() });
 export type CreatedPrintLogo = z.infer<typeof CreatedPrintLogoSchema>;

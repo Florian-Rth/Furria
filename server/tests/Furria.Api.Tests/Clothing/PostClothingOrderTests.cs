@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using FastEndpoints;
 using Furria.Api.Endpoints.Clothing;
 using Furria.Core.Clothing;
@@ -6,6 +7,7 @@ using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Clothing.DesignSteps;
 using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
@@ -397,6 +399,148 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
             .Expected.ClothingVariant(blackM)
             .ToHaveLines((ClothingSupply.Batch, false, Open), (ClothingSupply.Batch, false, Open))
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_FreezeThePrintPriceOnEveryPiece_When_AMemberOrdersAPersonalisedItem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+
+        var orderId = await OrderDesignAsync(
+            member,
+            shirt.VariantId,
+            Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId))),
+            quantity: 2
+        );
+        await RateAsync(warden, 2 * RateCentsPerCm);
+
+        var lines = await MyLinesAsync(member, orderId);
+        Assert.Equal(
+            [(5 * RateCentsPerCm, "MIRA"), (5 * RateCentsPerCm, "MIRA")],
+            lines.Select(line => (line.PrintPriceCents, line.Design!.Areas[0].Layers[0].Text))
+        );
+    }
+
+    [Fact]
+    public async Task Should_HoldTheUnitWithoutBeingReady_When_APersonalisedPieceIsServedFromTheShelf()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                PrintSteps
+                    .WardenMemberAndShirt(builder)
+                    .Clothing(clothing => clothing.AddClothingReceipt(PrintSteps.ShirtM, 1)),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+
+        var orderId = await OrderDesignAsync(
+            member,
+            shirt.VariantId,
+            Design(On(shirt.BreastAreaId, TextLayer(shirt.WhiteFoilId)))
+        );
+
+        var line = Assert.Single(await MyLinesAsync(member, orderId));
+        Assert.False(line.IsReady);
+        await ctx
+            .Expected.ClothingOrderLine(line.ClothingOrderLineId)
+            .ToBe(ClothingSupply.Stock, true, Open, null)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_TakeTheSameVariantTwice_When_EachPieceCarriesItsOwnDesign()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+
+        var (response, result) = await OrderAsync(
+            ctx,
+            Member,
+            ct,
+            new ClothingOrderLineDataDto
+            {
+                ClothingVariantId = shirt.VariantId,
+                Quantity = 1,
+                Design = Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, "MIRA"))),
+            },
+            new ClothingOrderLineDataDto
+            {
+                ClothingVariantId = shirt.VariantId,
+                Quantity = 1,
+                Design = Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, "PAPA"))),
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        Assert.Equal(
+            ["MIRA", "PAPA"],
+            (await MyLinesAsync(member, result.ClothingOrderId))
+                .Select(line => line.Design!.Areas[0].Layers[0].Text)
+                .Order()
+        );
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_TheOrdersDesignsTogetherCarryTooMuchPathData()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var bulkyOutline = string.Concat(
+            Enumerable.Repeat(Outline20By42, 190_000 / Outline20By42.Length)
+        );
+        var lines = Enumerable
+            .Range(0, 7)
+            .Select(_ => new ClothingOrderLineDataDto
+            {
+                ClothingVariantId = shirt.VariantId,
+                Quantity = 1,
+                Design = Design(
+                    On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, pathData: bulkyOutline))
+                ),
+            })
+            .ToArray();
+
+        var (response, _) = await OrderAsync(ctx, Member, ct, lines);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_ALineIsNull()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(clothing => HoodieInBlackAndRed(clothing), ct);
+        var client = await ctx.Identity.ClientForAsync(Member, ct);
+
+        var response = await client.PostAsync(
+            "/api/clothing/orders",
+            new StringContent(
+                $$"""{"requestKey":"{{Guid.NewGuid()}}","lines":[null]}""",
+                Encoding.UTF8,
+                "application/json"
+            ),
+            ct
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private async Task<HttpResponseMessage> OpenHoodieBatchAsync(

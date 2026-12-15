@@ -140,6 +140,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<PrintAreaService>();
         services.AddScoped<PrintLogoService>();
         services.AddScoped<PrintLogoKeepers>();
+        services.AddScoped<ClothingDesignService>();
+        services.AddScoped<ClothingPlotService>();
         services.AddScoped<BeerStockService>();
         services.AddScoped<BeerTabService>();
         services.AddScoped<BeerPaymentService>();
@@ -247,6 +249,7 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<BeerTabReminders>();
         services.AddHostedService<BeerStockWarnings>();
         services.AddHostedService<ClothingBatchDeadlines>();
+        services.AddHostedService<PrintLogoSweep>();
         services.AddScoped<LivePushRelease>();
         services.AddScoped<CalendarPushExpansion>();
         services.AddScoped<PushOutboxDelivery>();

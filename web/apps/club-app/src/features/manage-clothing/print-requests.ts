@@ -14,6 +14,7 @@ import type {
   CreatedPlotFoil,
   CreatedPrintLogo,
   CreatedPrintTemplate,
+  GroupPrintLogoCounts,
   ManagedPlotFoils,
   ManagedPrintTemplates,
   PrintLogos,
@@ -23,6 +24,7 @@ import {
   CreatedPlotFoilSchema,
   CreatedPrintLogoSchema,
   CreatedPrintTemplateSchema,
+  GroupPrintLogoCountsSchema,
   ManagedPlotFoilsSchema,
   ManagedPrintTemplatesSchema,
   PrintLogosSchema,
@@ -188,6 +190,9 @@ export const requestGroupPrintLogos = (
     schema: PrintLogosSchema,
     accessToken,
   });
+
+export const requestGroupPrintLogoCounts = (accessToken: string): Promise<GroupPrintLogoCounts> =>
+  apiFetch(`${BASE}/group-logo-counts`, { schema: GroupPrintLogoCountsSchema, accessToken });
 
 export interface GroupPrintLogoBody {
   groupId: number;

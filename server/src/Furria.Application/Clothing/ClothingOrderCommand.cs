@@ -9,4 +9,8 @@ public sealed record ClothingOrderCommand
     public required IReadOnlyList<ClothingOrderItem> Items { get; init; }
 }
 
-public sealed record ClothingOrderItem(int ClothingVariantId, int Quantity);
+public sealed record ClothingOrderItem(
+    int ClothingVariantId,
+    int Quantity,
+    ClothingDesignDraft? Design = null
+);

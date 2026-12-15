@@ -1104,6 +1104,9 @@ public sealed class ApiTestFixture : IAsyncLifetime
             .Single()
             .PushAsync(ct);
 
+    public Task SweepPrintLogosAsync(CancellationToken ct = default) =>
+        Services.GetServices<IHostedService>().OfType<PrintLogoSweep>().Single().SweepAsync(ct);
+
     public Task WarnOfBeerStockAsync(CancellationToken ct = default) =>
         Services.GetServices<IHostedService>().OfType<BeerStockWarnings>().Single().WarnAsync(ct);
 

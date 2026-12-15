@@ -8,6 +8,7 @@ using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingBatchSteps;
 using static Furria.Api.Tests.Clothing.ClothingCast;
 using static Furria.Api.Tests.Clothing.ClothingStockSteps;
+using static Furria.Api.Tests.Clothing.DesignSteps;
 using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
@@ -169,6 +170,52 @@ public sealed class MarkClothingBatchArrivedTests : IClassFixture<ApiTestFixture
         );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ServeThePersonalisedPieceWithoutMakingItReady_When_ItsBatchArrives()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                PrintSteps
+                    .WardenMemberAndShirt(builder)
+                    .Clothing(clothing =>
+                        clothing.AddClothingBatch(
+                            Batch,
+                            BatchTitle,
+                            now.AddDays(3),
+                            [PrintSteps.Shirt]
+                        )
+                    ),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var membersPhone = await SubscribedDeviceAsync(
+            ctx,
+            Member,
+            "clothing-batch-print-mira",
+            ct
+        );
+        var batchId = ctx.Clothing.Batches.IdOf(Batch);
+        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
+        await warden.POSTAsync<MarkClothingBatchOrdered, MarkClothingBatchOrderedRequest>(
+            new() { ClothingBatchId = batchId }
+        );
+
+        var response = await ArriveAsync(ctx, batchId, ct, (shirt.VariantId, 1));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingOrderLine(lineId)
+            .ToBe(ClothingSupply.Stock, true, Open, null)
+            .AssertAsync(ct);
+        await _fixture.PushesDrainedAsync(ct);
+        Assert.Empty(PushesAt(_fixture, membersPhone));
     }
 
     private Task<SeededContext> OrderedBatchAsync(DateTimeOffset now, CancellationToken ct) =>

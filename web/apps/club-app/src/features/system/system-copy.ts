@@ -170,6 +170,7 @@ export const SERVICE_NAMES: Readonly<Record<string, string>> = {
   whatsAppReplies: 'Private WhatsApp-Antworten senden',
   clubAssistantAnswers: 'Fragen an den Vereinsassistenten beantworten',
   clothingBatchDeadlines: 'Bestellschluss der Sammelbestellung melden',
+  printLogoSweep: 'Liegengebliebene Bild-Logos entfernen',
 };
 
 export const serviceNameOf = (job: string): string => SERVICE_NAMES[job] ?? job;

@@ -12,6 +12,14 @@ public sealed class ClothingOrderLine
 
     public int UnitPriceCents { get; set; }
 
+    public int PrintPriceCents { get; set; }
+
+    public int? ClothingDesignId { get; set; }
+
+    public DateTimeOffset? PlotStartedAt { get; set; }
+
+    public DateTimeOffset? PrintedAt { get; set; }
+
     public ClothingSupply Supply { get; set; }
 
     public bool HoldsUnit { get; set; }
@@ -35,6 +43,8 @@ public sealed class ClothingOrderLine
     public ClothingVariant? Variant { get; set; }
 
     public ClothingBatch? Batch { get; set; }
+
+    public ClothingDesign? Design { get; set; }
 
     public Person? CancelledBy { get; set; }
 

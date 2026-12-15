@@ -40,6 +40,8 @@ internal static class ClothingMessages
 
     public const string ReceiptOnArchivedArticle =
         "Dieser Artikel ist archiviert und nimmt keinen Wareneingang mehr an.";
+    public const string PlotStarted =
+        "Für diese Position läuft schon der Plot. Sie lässt sich nicht mehr stornieren.";
     public const string LineNotReady = "Nur abholbereite Positionen lassen sich ausgeben.";
     public const string UnknownOrder = "Diese Bestellung gibt es nicht.";
     public const string UnknownPayment = "Diese Zahlung gibt es nicht.";

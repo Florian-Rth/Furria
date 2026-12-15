@@ -6,6 +6,7 @@ using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Clothing.DesignSteps;
 using static Furria.Api.Tests.Push.SubscribedDevices;
 
 namespace Furria.Api.Tests.Clothing;
@@ -191,6 +192,38 @@ public sealed class CancelClothingOrderLineTests : IClassFixture<ApiTestFixture>
                     ),
             ct
         );
+
+    [Fact]
+    public async Task Should_WriteOffThePressedPiece_When_TheWardenCancelsAPrintedLine()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                PrintSteps
+                    .WardenMemberAndShirt(builder)
+                    .Clothing(clothing => clothing.AddClothingReceipt(PrintSteps.ShirtM, 1)),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
+        await PrintedAsync(warden, lineId);
+
+        var response = await CancelAsync(ctx, lineId, ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingVariant(shirt.VariantId)
+            .ToHaveMovements(
+                (ClothingStockMovementKind.Receipt, 1),
+                (ClothingStockMovementKind.WriteOff, -1)
+            )
+            .ClothingVariant(shirt.VariantId)
+            .ToStandAt(onHand: 0, reserved: 0)
+            .AssertAsync(ct);
+    }
 
     private static async Task<HttpResponseMessage> CancelAsync(
         SeededContext ctx,

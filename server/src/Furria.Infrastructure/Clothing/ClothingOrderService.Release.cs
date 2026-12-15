@@ -58,7 +58,7 @@ public sealed partial class ClothingOrderService
                 .. order.Lines.Select(line => new ClothingReleaseLine(
                     line.Id,
                     line.State,
-                    line.UnitPriceCents
+                    line.UnitPriceCents + line.PrintPriceCents
                 )),
             ],
             ClothingOrderMoney.PaidOf(
@@ -79,7 +79,7 @@ public sealed partial class ClothingOrderService
             && order.Lines.Any(line => line.State == ClothingOrderLineState.Open)
         );
 
-    private static List<int> CancelLines(
+    private List<int> CancelLines(
         ClothingOrder order,
         IReadOnlySet<int> cancelledLineIds,
         int? byPersonId,

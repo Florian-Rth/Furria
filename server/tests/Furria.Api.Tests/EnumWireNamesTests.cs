@@ -93,7 +93,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "unconfirmedApplicationPurge signedOutMailRequestWorker "
             + "logEntryPurge mediaStorageSurvey actCastFreeze beerTabReminders beerStockWarnings "
             + "pushDispatcher intakeExpirySweep whatsAppInbox whatsAppDispatcher whatsAppReplies "
-            + "clubAssistantAnswers clothingBatchDeadlines",
+            + "clubAssistantAnswers clothingBatchDeadlines printLogoSweep",
         [typeof(LogSource)] = "api mediaWorker",
         [typeof(LogEntryLevel)] = "information warning error fatal",
         [typeof(GroupTool)] = "rehearsalRoom",
@@ -134,6 +134,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(PlotFont)] = "block clear classic script",
         [typeof(PlotFoilMaterial)] = "flex flock glitter",
         [typeof(PrintLogoKind)] = "vector raster",
+        [typeof(DesignLayerKind)] = "text logo shape",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
         [typeof(AccountEventKind)] =
             "invited reminded redeemed recovered disabled enabled deleted loginEmailChanged "

@@ -19,11 +19,15 @@ public sealed partial class StartService
                 order.Id,
                 order.PlacedAt,
                 order
-                    .Lines.Select(line => new ClothingOrderLineFacts(line.State, line.HoldsUnit))
+                    .Lines.Select(line => new ClothingOrderLineFacts(
+                        line.State,
+                        line.HoldsUnit,
+                        line.ClothingDesignId != null && line.PrintedAt == null
+                    ))
                     .ToList(),
                 order
                     .Lines.Where(line => line.State != ClothingOrderLineState.Cancelled)
-                    .Sum(line => line.UnitPriceCents),
+                    .Sum(line => line.UnitPriceCents + line.PrintPriceCents),
                 order
                     .Payments.Where(payment => payment.UndoneAt == null)
                     .Sum(payment => payment.AmountCents)
@@ -44,9 +48,7 @@ public sealed partial class StartService
     [Pure]
     private static StartClothingOrderSummary? ReadyOrderOf(OpenOrderRow order)
     {
-        var readyLineCount = order.Lines.Count(line =>
-            LineReadiness.IsReady(line.State, line.HoldsUnit)
-        );
+        var readyLineCount = order.Lines.Count(LineReadiness.IsReady);
 
         return readyLineCount == 0
             ? null

@@ -6,6 +6,7 @@ using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Clothing.DesignSteps;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -128,6 +129,26 @@ public sealed class CancelMyClothingOrderLineTests : IClassFixture<ApiTestFixtur
             .Expected.ClothingOrderLine(lineId)
             .ToBeInBatch(ClothingSupply.Batch, ctx.Clothing.Batches.IdOf("batch"))
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_TheWardenHasStartedThePlot()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
+        await PlotStartedAsync(warden, lineId);
+
+        var response = await CancelAsync(ctx, Member, lineId, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
     private Task<SeededContext> BuildInBatchAsync(

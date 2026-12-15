@@ -18,4 +18,6 @@ public sealed record PrintLogoSummary
     public required ClothingGroupSummary? OwnerGroup { get; init; }
 
     public required bool IsMine { get; init; }
+
+    public required bool IsPending { get; init; }
 }

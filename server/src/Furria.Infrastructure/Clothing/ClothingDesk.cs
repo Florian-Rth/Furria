@@ -50,7 +50,7 @@ public sealed class ClothingDesk
             {
                 TotalCents = order
                     .Lines.Where(line => line.State != ClothingOrderLineState.Cancelled)
-                    .Sum(line => line.UnitPriceCents),
+                    .Sum(line => line.UnitPriceCents + line.PrintPriceCents),
                 PaidCents = order
                     .Payments.Where(payment => payment.UndoneAt == null)
                     .Sum(payment => payment.AmountCents),

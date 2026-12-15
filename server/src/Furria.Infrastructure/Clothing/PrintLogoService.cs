@@ -11,8 +11,10 @@ namespace Furria.Infrastructure.Clothing;
 
 public sealed class PrintLogoService
 {
-    private static readonly Expression<Func<PrintLogo, bool>> IsPickable = logo =>
-        logo.HiddenAt == null && (logo.Kind == PrintLogoKind.Vector || logo.ImageId != null);
+    private static readonly TimeSpan PendingKeptFor = TimeSpan.FromDays(1);
+
+    private static readonly Expression<Func<PrintLogo, bool>> IsKept = logo =>
+        logo.HiddenAt == null;
 
     private readonly AppDbContext _dbContext;
     private readonly MediaPictures _pictures;
@@ -38,14 +40,40 @@ public sealed class PrintLogoService
     )
     {
         var rows = await Rows(
-                _dbContext.PrintLogos.Where(logo =>
-                    logo.OwnerGroupId != null
-                    && logo.OwnerGroup!.ArchivedOn == null
-                    && (groupId == null || logo.OwnerGroupId == groupId)
-                )
+                _dbContext
+                    .PrintLogos.Where(IsKept)
+                    .Where(logo =>
+                        logo.OwnerGroupId != null
+                        && logo.OwnerGroup!.ArchivedOn == null
+                        && (groupId == null || logo.OwnerGroupId == groupId)
+                    )
             )
             .ToListAsync(ct);
         return [.. rows.Select(row => SummaryOf(row, null))];
+    }
+
+    public async Task<IReadOnlyList<PrintLogoGroupCount>> GroupLogoCountsAsync(
+        CancellationToken ct
+    ) =>
+        await _dbContext
+            .PrintLogos.AsNoTracking()
+            .Where(IsKept)
+            .Where(logo => logo.OwnerGroupId != null && logo.OwnerGroup!.ArchivedOn == null)
+            .GroupBy(logo => logo.OwnerGroupId!.Value)
+            .OrderBy(group => group.Key)
+            .Select(group => new PrintLogoGroupCount(group.Key, group.Count()))
+            .ToListAsync(ct);
+
+    public async Task<int> SweepPendingAsync(CancellationToken ct)
+    {
+        var abandonedBefore = _timeProvider.GetUtcNow() - PendingKeptFor;
+        return await _dbContext
+            .PrintLogos.Where(logo =>
+                logo.Kind == PrintLogoKind.Raster
+                && logo.ImageId == null
+                && logo.CreatedAt < abandonedBefore
+            )
+            .ExecuteDeleteAsync(ct);
     }
 
     public async Task<IReadOnlyList<PrintLogoSummary>> LogosOfAsync(
@@ -61,8 +89,13 @@ public sealed class PrintLogoService
         );
         var rows = await Rows(
                 _dbContext.PrintLogos.Where(logo =>
-                    logo.OwnerPersonId == personId
-                    || (logo.OwnerGroupId != null && groupIds.Contains(logo.OwnerGroupId.Value))
+                    (logo.OwnerPersonId == personId && logo.HiddenAt == null)
+                    || (
+                        logo.OwnerGroupId != null
+                        && groupIds.Contains(logo.OwnerGroupId.Value)
+                        && logo.HiddenAt == null
+                        && (logo.Kind == PrintLogoKind.Vector || logo.ImageId != null)
+                    )
                 )
             )
             .ToListAsync(ct);
@@ -196,7 +229,6 @@ public sealed class PrintLogoService
     private static IQueryable<LogoRow> Rows(IQueryable<PrintLogo> logos) =>
         logos
             .AsNoTracking()
-            .Where(IsPickable)
             .OrderBy(logo => logo.OwnerPersonId == null)
             .ThenBy(logo => logo.Name)
             .ThenBy(logo => logo.Id)
@@ -228,6 +260,7 @@ public sealed class PrintLogoService
                 ? new ClothingGroupSummary { GroupId = groupId, Name = row.OwnerGroupName! }
                 : null,
             IsMine = viewerPersonId is not null && row.OwnerPersonId == viewerPersonId,
+            IsPending = row.Kind == PrintLogoKind.Raster && row.ImageId is null,
         };
 
     private sealed record LogoRow(

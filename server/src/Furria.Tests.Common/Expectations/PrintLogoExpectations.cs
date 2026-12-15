@@ -70,6 +70,16 @@ public sealed class PrintLogoExpectations
             async (dbContext, ct) => Assert.Null((await SingleAsync(dbContext, ct)).HiddenAt)
         );
 
+    public Expected ToNotExist() =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+                Assert.False(
+                    await dbContext
+                        .PrintLogos.AsNoTracking()
+                        .AnyAsync(row => row.Id == _printLogoId, ct)
+                )
+        );
+
     private Task<PrintLogo> SingleAsync(AppDbContext dbContext, CancellationToken ct) =>
         dbContext.PrintLogos.AsNoTracking().SingleAsync(row => row.Id == _printLogoId, ct);
 }

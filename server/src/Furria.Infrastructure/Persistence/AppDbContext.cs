@@ -306,6 +306,10 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<PrintLogo> PrintLogos => Set<PrintLogo>();
 
+    public DbSet<ClothingDesign> ClothingDesigns => Set<ClothingDesign>();
+
+    public DbSet<ClothingDesignFoil> ClothingDesignFoils => Set<ClothingDesignFoil>();
+
     public DbSet<TableType> TableTypes => Set<TableType>();
 
     public DbSet<SeatingStandard> SeatingStandards => Set<SeatingStandard>();

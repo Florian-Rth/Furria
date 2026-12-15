@@ -17,7 +17,7 @@ public static class ClothingOrderStatuses
         if (handedOut > 0)
             return ClothingOrderStatus.PartlyPickedUp;
 
-        var ready = live.Count(line => LineReadiness.IsReady(line.State, line.HoldsUnit));
+        var ready = live.Count(line => LineReadiness.IsReady(line));
         if (ready == live.Count)
             return ClothingOrderStatus.Ready;
 

@@ -41,7 +41,8 @@ public sealed class PostClothingOrder
                 [
                     .. req.Lines.Select(line => new ClothingOrderItem(
                         line.ClothingVariantId,
-                        line.Quantity
+                        line.Quantity,
+                        line.Design?.ToDraft()
                     )),
                 ],
             },
@@ -72,12 +73,16 @@ public sealed record ClothingOrderLineDataDto
     public required int ClothingVariantId { get; init; }
 
     public required int Quantity { get; init; }
+
+    public ClothingDesignDataDto? Design { get; init; }
 }
 
 public sealed class PostClothingOrderValidator : Validator<PostClothingOrderRequest>
 {
     private const int MaxQuantity = 20;
-    private const string DistinctMessage = "Jede Variante kommt einmal vor.";
+    private const int MaxPathCharsPerOrder = 1_200_000;
+    private const string DistinctMessage = "Jede Variante ohne Personalisierung kommt einmal vor.";
+    private const string PathSizeMessage = "Die Personalisierungen sind zusammen zu groß.";
 
     private static readonly string QuantityMessage =
         $"Du bestellst 1 bis {MaxQuantity} Stück je Variante.";
@@ -90,14 +95,27 @@ public sealed class PostClothingOrderValidator : Validator<PostClothingOrderRequ
         RuleFor(request => request.Lines)
             .Cascade(CascadeMode.Stop)
             .NotNull()
+            .Must(lines => lines.All(line => line is not null))
+            .WithMessage(LinesMessage)
             .Must(lines =>
                 lines.Count > 0 && lines.Sum(line => (long)line.Quantity) <= ClothingOrder.MaxLines
             )
             .WithMessage(LinesMessage)
             .Must(lines =>
-                lines.Select(line => line.ClothingVariantId).Distinct().Count() == lines.Count
+            {
+                var plain = lines.Where(line => line.Design is null).ToList();
+                return plain.Select(line => line.ClothingVariantId).Distinct().Count()
+                    == plain.Count;
+            })
+            .WithMessage(DistinctMessage)
+            .Must(lines =>
+                lines.Sum(line =>
+                    line.Design?.Areas is { } areas
+                        ? ClothingDesignDataValidator.PathCharsOf(areas)
+                        : 0
+                ) <= MaxPathCharsPerOrder
             )
-            .WithMessage(DistinctMessage);
+            .WithMessage(PathSizeMessage);
         RuleForEach(request => request.Lines)
             .ChildRules(line =>
             {
@@ -105,6 +123,9 @@ public sealed class PostClothingOrderValidator : Validator<PostClothingOrderRequ
                 line.RuleFor(fields => fields.Quantity)
                     .InclusiveBetween(1, MaxQuantity)
                     .WithMessage(QuantityMessage);
+                line.RuleFor(fields => fields.Design!)
+                    .SetValidator(new ClothingDesignDataValidator())
+                    .When(fields => fields.Design is not null);
             });
     }
 }

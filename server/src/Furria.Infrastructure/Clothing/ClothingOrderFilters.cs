@@ -13,7 +13,7 @@ public static class ClothingOrderFilters
         order.Lines.Any(line => line.State == ClothingOrderLineState.Open)
         || order
             .Lines.Where(line => line.State != ClothingOrderLineState.Cancelled)
-            .Sum(line => line.UnitPriceCents)
+            .Sum(line => line.UnitPriceCents + line.PrintPriceCents)
             > order
                 .Payments.Where(payment => payment.UndoneAt == null)
                 .Sum(payment => payment.AmountCents);

@@ -111,6 +111,8 @@ public static class ChangedTables
         ],
         [typeof(PlotFoil)] = [DomainChange.ClothingPersonalisation, DomainChange.ClothingCatalogue],
         [typeof(PrintLogo)] = [DomainChange.ClothingPersonalisation],
+        [typeof(ClothingDesign)] = [DomainChange.ClothingOrder],
+        [typeof(ClothingDesignFoil)] = [DomainChange.ClothingOrder],
         [typeof(ClubRecord)] = [DomainChange.ClubRecord],
         [typeof(Announcement)] = [DomainChange.Announcement],
         [typeof(AnnouncementMention)] = [DomainChange.Announcement],

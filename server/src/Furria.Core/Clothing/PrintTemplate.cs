@@ -16,6 +16,8 @@ public sealed class PrintTemplate : ITimestamped
 
     public bool IsActive { get; set; }
 
+    public DateTimeOffset? RetiredAt { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
