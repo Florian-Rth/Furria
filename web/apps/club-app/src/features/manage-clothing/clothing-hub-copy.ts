@@ -2,9 +2,21 @@ import type { KkScreenOrigin } from '@furria/ui/screen-declaration';
 import type { ClothingArticleKind, ClothingSilhouette } from '@/features/clothing/clothing-enums';
 import { CLOTHING_HUB_PATH, CLOTHING_HUB_TITLE } from '@/features/session/app-sections';
 import { formatEuroCents } from '@/lib/money';
-import { ARTICLE_NAME_MAX, ARTICLE_PRICE_MAX_CENTS } from './limits';
-import type { ClothingLoanEnding, ClothingStockAction } from './requests';
-import type { ClothingAudience, ClothingOrderFilter, ClothingPerson } from './schemas';
+import type { ArrivalOutcome, BatchFormIssue } from './batch-rules';
+import type { BatchStage } from './batch-stages';
+import {
+  ARTICLE_NAME_MAX,
+  ARTICLE_PRICE_MAX_CENTS,
+  BATCH_DELIVERY_MAX,
+  BATCH_TITLE_MAX,
+} from './limits';
+import type { ClothingBatchStep, ClothingLoanEnding, ClothingStockAction } from './requests';
+import type {
+  ClothingAudience,
+  ClothingBatchSummary,
+  ClothingOrderFilter,
+  ClothingPerson,
+} from './schemas';
 
 export const HUB_PATH = CLOTHING_HUB_PATH;
 export const HUB_TITLE = CLOTHING_HUB_TITLE;
@@ -13,11 +25,12 @@ export const HUB_ORIGIN: KkScreenOrigin = { label: 'Klamotten', to: '/clothing' 
 export const CLOSE_LABEL = 'Schließen';
 export const TABS_LABEL = 'Bereich';
 
-export type ClothingHubTab = 'orders' | 'articles' | 'loans';
+export type ClothingHubTab = 'orders' | 'articles' | 'batches' | 'loans';
 
 export const TAB_LABELS: Record<ClothingHubTab, string> = {
   orders: 'Bestellungen',
   articles: 'Artikel',
+  batches: 'Sammeln',
   loans: 'Leihgaben',
 };
 
@@ -94,12 +107,13 @@ export const handOutTickedOf = (count: number): string =>
 export const tickLabelOf = (articleName: string, colourName: string, size: string): string =>
   `Zum Ausgeben wählen: ${articleName} ${variantLineOf(colourName, size)}`;
 
-export type LineWord = 'ready' | 'reserved' | 'waiting' | 'handedOut' | 'cancelled';
+export type LineWord = 'ready' | 'reserved' | 'waiting' | 'inBatch' | 'handedOut' | 'cancelled';
 
 export const LINE_WORDS: Record<LineWord, string> = {
   ready: 'Abholbereit',
   reserved: 'Reserviert',
   waiting: 'Wartet',
+  inBatch: 'Sammelbestellung',
   handedOut: 'Ausgegeben',
   cancelled: 'Storniert',
 };
@@ -270,6 +284,7 @@ export const STOCK_COLUMNS = {
   reserved: 'reserv.',
   free: 'frei',
   waiting: 'wartet',
+  inBatch: 'davon Sammelbestellung',
 } as const;
 export const STOCK_ACTION_LABEL = 'Buchung';
 export const STOCK_ACTION_LABELS: Record<ClothingStockAction, string> = {
@@ -283,6 +298,10 @@ export const STOCK_FIELD_LABELS: Record<ClothingStockAction, string> = {
   writeOff: 'Ausgemustert',
 };
 export const STEP_LABELS = { less: 'Weniger', more: 'Mehr' };
+export const variantStepLabelsOf = (name: string): { less: string; more: string } => ({
+  less: `${STEP_LABELS.less}: ${name}`,
+  more: `${STEP_LABELS.more}: ${name}`,
+});
 export const STOCK_NOTICES: Record<ClothingStockAction, string> = {
   receipt: 'Wareneingang gebucht',
   count: 'Bestand gezählt',
@@ -358,3 +377,183 @@ export const LOAN_ENDED_NOTICES: Record<ClothingLoanEnding, string> = {
   return: 'Zurückgenommen',
   retire: 'Ausgemustert',
 };
+
+export const BATCH_TAB_ACTION = 'Sammelbestellung öffnen';
+export const BATCH_OPEN_TITLE = 'Laufend';
+export const BATCH_HISTORY_TITLE = 'Verlauf';
+export const NO_OPEN_BATCH = 'Keine Sammelbestellung offen.';
+export const NO_BATCH_HISTORY = 'Noch keine früheren Sammelbestellungen.';
+
+export const BATCH_STAGE_WORDS: Record<BatchStage, string> = {
+  collecting: 'Sammelt',
+  closed: 'Bestellschluss erreicht',
+  ordered: 'Bestellt',
+  arrived: 'Eingetroffen',
+  cancelled: 'Abgebrochen',
+};
+
+export const articlesCountOf = (count: number): string =>
+  count === 1 ? '1 Artikel' : `${count} Artikel`;
+export const deadlineLineOf = (orderDeadline: string): string =>
+  `Bestellschluss ${momentOf(orderDeadline)}`;
+
+const batchDayOf = (batch: ClothingBatchSummary): string => {
+  switch (batch.state) {
+    case 'open':
+      return deadlineLineOf(batch.orderDeadline);
+    case 'ordered':
+      return `Bestellt ${shortDayOf(batch.orderedAt ?? batch.orderDeadline)}`;
+    case 'arrived':
+      return `Eingetroffen ${shortDayOf(batch.arrivedAt ?? batch.orderDeadline)}`;
+    case 'cancelled':
+      return `Abgebrochen ${shortDayOf(batch.cancelledAt ?? batch.openedAt)}`;
+  }
+};
+
+export const batchMetaOf = (batch: ClothingBatchSummary): string =>
+  [batchDayOf(batch), articlesCountOf(batch.articleCount), piecesOf(batch.lineCount)].join(' · ');
+
+export const BATCH_STEPS_LABEL = 'Ablauf';
+export const BATCH_STEP_LABELS = {
+  open: 'Offen',
+  ordered: 'Bestellt',
+  arrived: 'Eingetroffen',
+} as const;
+export const BATCH_PANE_TITLE = 'Sammelbestellung';
+export const NEW_BATCH_TITLE = 'Sammelbestellung öffnen';
+export const EDIT_BATCH_TITLE = 'Sammelbestellung bearbeiten';
+export const BATCH_FACTS_LABEL = 'Eckdaten';
+export const DEADLINE_LABEL = 'Bestellschluss';
+export const DEADLINE_FACT_LABEL = 'Schluss';
+export const STOCK_FACT_LABEL = 'Fürs Lager';
+export const DELIVERY_FACT_LABEL = 'Lieferung';
+export const PIECES_FACT_LABEL = 'Stück';
+export const NO_DELIVERY = '–';
+export const deliveryFactOf = (text: string | null): string =>
+  text === null ? NO_DELIVERY : `ca. ${text}`;
+
+export const BATCH_ALREADY_OPEN =
+  'Es ist schon eine Sammelbestellung offen. Erst wenn sie bestellt oder abgebrochen ist, lässt sich eine neue öffnen.';
+export const TO_OPEN_BATCH_LABEL = 'Zur offenen Sammelbestellung';
+export const BATCH_TITLE_LABEL = 'Titel';
+export const BATCH_TITLE_PLACEHOLDER = 'z. B. Hoodies Winter';
+export const DELIVERY_LABEL = 'Lieferung ca.';
+export const DELIVERY_PLACEHOLDER = 'z. B. Mitte Februar';
+export const DELIVERY_HINT = 'Steht im Shop beim Artikel, z. B. „Lieferung ca. Mitte Februar“.';
+export const BATCH_ARTICLES_TITLE = 'Artikel';
+export const BATCH_STOCK_TITLE = 'Zusätzlich fürs Lager';
+export const NO_BATCH_ARTICLES = 'Es gibt noch keine Artikel.';
+export const NO_STOCK_PICK = 'Erst Artikel wählen.';
+export const BATCH_LOCKED_NOTE =
+  'Der Bestellschluss ist erreicht. Bestellschluss und Artikel stehen fest, Lagermengen lassen sich bis „Bestellt“ ändern.';
+export const BATCH_ISSUES: Record<BatchFormIssue, string> = {
+  titleMissing: 'Titel eingeben.',
+  titleTooLong: `Titel mit höchstens ${BATCH_TITLE_MAX} Zeichen.`,
+  deliveryTooLong: `Lieferangabe mit höchstens ${BATCH_DELIVERY_MAX} Zeichen.`,
+  noArticles: 'Mindestens einen Artikel wählen.',
+  tooManyArticles: 'Zu viele Artikel gewählt.',
+  deadlineMissing: 'Tag und Uhrzeit für den Bestellschluss wählen.',
+  deadlinePast: 'Der Bestellschluss muss in der Zukunft liegen.',
+};
+export const OPEN_BATCH_LABEL = 'Öffnen';
+export const BATCH_NOT_ORDERED = 'Diese Sammelbestellung ist nicht als bestellt markiert.';
+export const BATCH_NOT_OPEN = 'Diese Sammelbestellung ist nicht mehr offen.';
+export const DEADLINE_QUICK_TIMES = ['12:00', '18:00', '20:00', '23:59'] as const;
+
+export const BATCH_ACTIONS_TITLE = 'Aktionen';
+export const EDIT_BATCH_LABEL = 'Bearbeiten';
+export const SUPPLIER_LIST_LABEL = 'Lieferliste';
+export const ORDERED_LABEL = 'Bestellt';
+export const ARRIVED_LABEL = 'Eingetroffen';
+export const CANCEL_BATCH_LABEL = 'Abbrechen';
+export const ORDERED_CONFIRMS = {
+  collecting: {
+    eyebrow: 'Sammelbestellung',
+    question: 'Jetzt als bestellt markieren?',
+    explanation:
+      'Der Bestellschluss ist noch nicht erreicht. Die Sammelbestellung schließt damit sofort, weitere Bestellungen laufen wieder über das Lager.',
+    confirmLabel: 'Bestellt',
+    cancelLabel: 'Noch nicht',
+    closeLabel: CLOSE_LABEL,
+  },
+  closed: {
+    eyebrow: 'Sammelbestellung',
+    question: 'Beim Lieferanten bestellt?',
+    explanation: 'Die Mengen der Lieferliste werden festgeschrieben.',
+    confirmLabel: 'Bestellt',
+    cancelLabel: 'Noch nicht',
+    closeLabel: CLOSE_LABEL,
+  },
+} as const;
+export const CANCEL_BATCH_CONFIRM = {
+  eyebrow: 'Sammelbestellung',
+  question: 'Sammelbestellung abbrechen?',
+  explanation:
+    'Die gesammelten Bestellungen bleiben bestehen und laufen wieder über das Lager. Ohne Bestand warten sie auf Ware.',
+  confirmLabel: 'Abbrechen',
+  cancelLabel: 'Behalten',
+  closeLabel: CLOSE_LABEL,
+};
+export const CANCELLED_BATCH_NOTE = 'Abgebrochen. Die Bestellungen laufen über das Lager.';
+
+export const batchCountsOf = (lineCount: number, stockQuantity: number): string => {
+  if (stockQuantity === 0) {
+    return `${lineCount} bestellt`;
+  }
+  if (lineCount === 0) {
+    return `${stockQuantity} fürs Lager`;
+  }
+
+  return `${lineCount} bestellt · ${stockQuantity} fürs Lager`;
+};
+export const receivedOfLine = (received: number, total: number): string =>
+  `${received} von ${total} geliefert`;
+export const NO_BATCH_VARIANTS = 'Noch nichts bestellt.';
+
+export const ARRIVAL_TITLE = 'Eingetroffen';
+export const ARRIVAL_SUBMIT = 'Wareneingang buchen';
+export const ARRIVAL_CONFIRM = {
+  eyebrow: 'Sammelbestellung',
+  question: 'Wareneingang buchen?',
+  explanation:
+    'Die Bestellungen werden abholbereit und die Mitglieder benachrichtigt. Das lässt sich nicht zurücknehmen.',
+  confirmLabel: 'Buchen',
+  cancelLabel: 'Noch nicht',
+  closeLabel: CLOSE_LABEL,
+};
+export const ARRIVAL_FACT_LABELS = {
+  served: 'Abholbereit',
+  unserved: 'Warten weiter',
+  toShelf: 'Ins Lager',
+} as const;
+export const NO_ARRIVAL_VARIANTS = 'In dieser Sammelbestellung ist nichts bestellt.';
+export const orderedOfLine = (total: number): string => `${total} bestellt`;
+export const arrivalNoteOf = (outcome: ArrivalOutcome): string | null => {
+  if (outcome.unserved > 0) {
+    return outcome.unserved === 1
+      ? '1 Bestellung wartet weiter'
+      : `${outcome.unserved} Bestellungen warten weiter`;
+  }
+  if (outcome.toShelf > 0) {
+    return `${outcome.toShelf} ins Lager`;
+  }
+
+  return null;
+};
+
+export const SUPPLIER_PANE_TITLE = 'Lieferliste';
+export const SHARE_LABEL = 'Teilen';
+export const COPY_LABEL = 'Kopieren';
+export const PRINT_LABEL = 'Drucken';
+export const COPIED_NOTICE = 'Lieferliste kopiert';
+export const COPY_FAILED_NOTICE = 'Konnte nicht kopiert werden';
+export const SUPPLIER_TOTAL_LABEL = 'Gesamt';
+export const NO_SUPPLIER_ROWS = 'Noch nichts zu bestellen.';
+export const supplierCountOf = (count: number): string => `${count}×`;
+
+export const BATCH_OPENED_NOTICE = 'Sammelbestellung geöffnet';
+export const BATCH_STEP_NOTICES: Record<ClothingBatchStep, string> = {
+  ordered: 'Als bestellt markiert',
+  cancel: 'Sammelbestellung abgebrochen',
+};
+export const BATCH_ARRIVED_NOTICE = 'Wareneingang gebucht';

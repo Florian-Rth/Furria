@@ -7,6 +7,10 @@ export const CLOTHING_HUB_SPOTS = {
   variants: 'clothing-hub-variants',
   stock: 'clothing-hub-stock',
   loanFilters: 'clothing-hub-loan-filters',
+  batchActions: 'clothing-hub-batch-actions',
+  batchBasics: 'clothing-hub-batch-basics',
+  batchArticles: 'clothing-hub-batch-articles',
+  batchStock: 'clothing-hub-batch-stock',
 } as const;
 
 interface HelpHint {
@@ -49,6 +53,32 @@ export const CLOTHING_HUB_HELP: Record<ClothingHubTab, readonly HelpHint[]> = {
     {
       title: 'Archiv',
       text: 'Archivierte Artikel verschwinden aus dem Shop und stehen unten. „Wiederherstellen“ holt sie zurück.',
+    },
+  ],
+  batches: [
+    {
+      title: 'Sammelbestellung',
+      text: 'Ohne Sammelbestellung läuft alles über das Lager. Solange eine offen ist, sammeln sich Bestellungen der gewählten Artikel hier, auch die, die schon auf Ware warten.',
+    },
+    {
+      title: 'Öffnen',
+      text: 'Titel, Bestellschluss und Artikel wählen. Die Lieferangabe sehen Mitglieder beim Artikel. Unter „Zusätzlich fürs Lager“ kommen Stücke dazu, die niemand bestellt hat.',
+    },
+    {
+      title: 'Bestellschluss',
+      text: 'Ab dem Bestellschluss nimmt die Sammelbestellung nichts mehr auf. Lagermengen lassen sich bis „Bestellt“ ändern.',
+    },
+    {
+      title: 'Lieferliste',
+      text: 'Die Lieferliste zählt je Farbe und Größe, was zu bestellen ist. Teilen, kopieren oder drucken.',
+    },
+    {
+      title: 'Bestellt und eingetroffen',
+      text: '„Bestellt“ schreibt die Mengen fest – vor dem Bestellschluss schließt es die Sammelbestellung sofort. „Eingetroffen“ bucht die gelieferten Mengen: erst die Bestellungen, der Rest ins Lager. Was fehlt, wartet weiter auf Ware.',
+    },
+    {
+      title: 'Abbrechen',
+      text: 'Bis „Bestellt“ lässt sich eine Sammelbestellung abbrechen. Ihre Bestellungen laufen dann wieder über das Lager.',
     },
   ],
   loans: [

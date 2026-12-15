@@ -21,6 +21,7 @@ export const ClothingStockRow: FC<ClothingStockRowProps> = ({ variant, selectedI
     `${STOCK_COLUMNS.onHand} ${variant.onHand}`,
     `${STOCK_COLUMNS.reserved} ${variant.reserved}`,
     `${STOCK_COLUMNS.waiting} ${variant.waiting}`,
+    ...(variant.inBatch > 0 ? [`${STOCK_COLUMNS.inBatch} ${variant.inBatch}`] : []),
   ].join(SEPARATOR);
   const free = `${variant.free} ${STOCK_COLUMNS.free}`;
   const trailing = (

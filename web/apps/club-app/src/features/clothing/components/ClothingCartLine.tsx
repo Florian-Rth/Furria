@@ -61,6 +61,10 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
   );
   const stepper = row.unavailable ? unavailableTag : quantityControl;
   const shownPrice = row.unavailable ? null : <KkLineItem.Price>{price}</KkLineItem.Price>;
+  const batchFact =
+    row.batchFact === null || row.unavailable ? null : (
+      <KkLineItem.Meta>{row.batchFact}</KkLineItem.Meta>
+    );
 
   return (
     <KkLineItem>
@@ -79,6 +83,7 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
           {shownPrice}
         </KkLineItem.Head>
         <KkLineItem.Meta>{variantLabel(line.colourName, line.size)}</KkLineItem.Meta>
+        {batchFact}
         <KkLineItem.Foot>
           {stepper}
           <KkButton variant="text" size="small" disabled={disabled} onClick={remove} sx={TRAILING}>

@@ -32,6 +32,7 @@ const hoodie = (
   backPhoto: null,
   forGroups: [],
   holdsOpenLoan: false,
+  batch: null,
   variants: variantPrices.map(([clothingVariantId, priceCents]) => ({
     clothingVariantId,
     colourName: 'Schwarz',

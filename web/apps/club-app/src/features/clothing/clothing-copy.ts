@@ -3,6 +3,7 @@ import type { CartPayment, CartSaveOutcome } from './cart';
 import { MAX_LINE_QUANTITY, MAX_ORDER_UNITS } from './cart';
 import type { ClothingCategory, ClothingOrderStatus } from './clothing-enums';
 import type { ClothingLineWord } from './order-view';
+import type { ClothingShopBatch } from './schemas';
 
 export const ALL_FILTER_LABEL = 'Alle';
 export const SHOP_FILTER_LABEL = 'Auswahl';
@@ -43,6 +44,24 @@ export const SIDE_LABEL = 'Ansicht';
 export const IN_STOCK_FACT = 'Vorrätig';
 export const NOT_IN_STOCK_FACT = 'Nicht vorrätig – kann etwas dauern';
 export const HOLDS_LOAN_FACT = 'Du hast schon eine';
+
+const DEADLINE_DAY_FORMAT = new Intl.DateTimeFormat('de-DE', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'Europe/Berlin',
+});
+
+export const batchFactOf = (batch: ClothingShopBatch | null): string | null => {
+  if (batch === null) {
+    return null;
+  }
+
+  const deadline = `Bestellschluss ${DEADLINE_DAY_FORMAT.format(new Date(batch.orderDeadline))}`;
+
+  return batch.expectedDeliveryText === null
+    ? deadline
+    : `${deadline} · Lieferung ca. ${batch.expectedDeliveryText}`;
+};
 export const ADD_TO_CART_LABEL = 'In den Warenkorb';
 export const PICK_SIZE_CONTEXT = 'Größe wählen';
 

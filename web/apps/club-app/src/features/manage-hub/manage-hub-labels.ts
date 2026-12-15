@@ -150,6 +150,7 @@ const hasBothClothingCalls = (clothing: ManageClothingPanel): boolean =>
 const toClothingParts = (clothing: ManageClothingPanel): string[] => [
   toCount(clothing.openOrderCount, 'Bestellung offen', 'Bestellungen offen'),
   ...(clothing.waitingCount > 0 ? [`${clothing.waitingCount} wartend`] : []),
+  ...(clothing.inBatchCount > 0 ? [`${clothing.inBatchCount} in Sammelbestellung`] : []),
   ...(clothing.owedCents > 0 ? [`${formatEuroCents(clothing.owedCents)} offen`] : []),
   ...(hasBothClothingCalls(clothing) ? [toLoansToTakeBack(clothing.loansToTakeBackCount)] : []),
 ];

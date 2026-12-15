@@ -9,7 +9,11 @@ export type ClothingPane =
   | { kind: 'newArticle' }
   | { kind: 'article'; clothingArticleId: number }
   | { kind: 'stock'; clothingArticleId: number }
-  | { kind: 'newLoan' };
+  | { kind: 'newLoan' }
+  | { kind: 'newBatch' }
+  | { kind: BatchPaneKind; clothingBatchId: number };
+
+export type BatchPaneKind = 'batch' | 'editBatch' | 'supplierList' | 'arrival';
 
 export interface ClothingRouteMatch {
   routeId: string;
@@ -35,6 +39,17 @@ const articlePlaceOf = (text: string | undefined, kind: 'article' | 'stock'): Cl
   return {
     tab: 'articles',
     pane: clothingArticleId === null ? null : { kind, clothingArticleId },
+  };
+};
+
+const BATCHES_HOME: ClothingHubPlace = { tab: 'batches', pane: null };
+
+const batchPlaceOf = (text: string | undefined, kind: BatchPaneKind): ClothingHubPlace => {
+  const clothingBatchId = idOf(text);
+
+  return {
+    tab: 'batches',
+    pane: clothingBatchId === null ? null : { kind, clothingBatchId },
   };
 };
 
@@ -65,6 +80,18 @@ export const clothingPlaceOf = (match: ClothingRouteMatch | undefined): Clothing
       return { tab: 'loans', pane: null };
     case 'loans_/new':
       return { tab: 'loans', pane: { kind: 'newLoan' } };
+    case 'batches':
+      return BATCHES_HOME;
+    case 'batches_/new':
+      return { tab: 'batches', pane: { kind: 'newBatch' } };
+    case 'batches_/$batchId':
+      return batchPlaceOf(match.params.batchId, 'batch');
+    case 'batches_/$batchId_/edit':
+      return batchPlaceOf(match.params.batchId, 'editBatch');
+    case 'batches_/$batchId_/supplier-list':
+      return batchPlaceOf(match.params.batchId, 'supplierList');
+    case 'batches_/$batchId_/arrival':
+      return batchPlaceOf(match.params.batchId, 'arrival');
     default:
       return ORDERS_HOME;
   }
@@ -81,6 +108,11 @@ export const clothingPaneKeyOf = (pane: ClothingPane | null): string => {
     case 'article':
     case 'stock':
       return `${pane.kind}:${pane.clothingArticleId}`;
+    case 'batch':
+    case 'editBatch':
+    case 'supplierList':
+    case 'arrival':
+      return `${pane.kind}:${pane.clothingBatchId}`;
     default:
       return pane.kind;
   }

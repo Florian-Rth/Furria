@@ -114,6 +114,37 @@ public sealed class GetClothingBatchByIdTests : IClassFixture<ApiTestFixture>
         );
     }
 
+    [Fact]
+    public async Task Should_CountOnlyTheStillOpenLinesBesideTheOrderedCount_When_ALineIsCancelledAfterOrdering()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await _fixture.BuildAsync(
+            builder => HoodieBatchWithTwoLines(builder, now, now.AddHours(-1)),
+            ct
+        );
+        var batchId = ctx.Clothing.Batches.IdOf(Batch);
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+        await client.POSTAsync<MarkClothingBatchOrdered, MarkClothingBatchOrderedRequest>(
+            new() { ClothingBatchId = batchId }
+        );
+        await client.POSTAsync<CancelClothingOrderLine, CancelClothingOrderLineRequest>(
+            new() { ClothingOrderLineId = ctx.Clothing.Lines.IdOf(NewerLine) }
+        );
+
+        var (response, result) = await ReadAsync(ctx, batchId, ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            [("M", "Schwarz", 2, 1)],
+            result
+                .Variants.Where(variant => variant.LineCount > 0)
+                .Select(variant =>
+                    (variant.Size, variant.ColourName, variant.LineCount, variant.OpenLineCount)
+                )
+        );
+    }
+
     private static async Task<(HttpResponseMessage, GetClothingBatchByIdResponse)> ReadAsync(
         SeededContext ctx,
         int batchId,

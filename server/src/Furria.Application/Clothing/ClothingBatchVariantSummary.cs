@@ -18,6 +18,8 @@ public sealed record ClothingBatchVariantSummary
 
     public required int LineCount { get; init; }
 
+    public required int OpenLineCount { get; init; }
+
     public required int StockQuantity { get; init; }
 
     public required int Total { get; init; }

@@ -78,6 +78,7 @@ export type ManageIntakesPanel = z.infer<typeof ManageIntakesPanelSchema>;
 export const ManageClothingPanelSchema = z.object({
   toHandOutCount: z.number().int(),
   waitingCount: z.number().int(),
+  inBatchCount: z.number().int(),
   openOrderCount: z.number().int(),
   owedCents: z.number().int(),
   loansToTakeBackCount: z.number().int(),

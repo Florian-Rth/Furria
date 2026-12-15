@@ -468,15 +468,25 @@ Decided in phase 7 (2026-12-15):
 
 ### Phase 8 — Club app: Sammelbestellung
 Goal: the Kleiderwart runs a batch on a phone.
-- [ ] 8.1 Sammelbestellung tab:
+- [x] 8.1 Sammelbestellung tab:
   - open (article picker, Bestellschluss)
   - stock quantities per variant
   - supplier list (share/print)
   - ordered, then arrived with counts
   - cancel
   - history
-- [ ] 8.2 Member-facing batch fact on the article page and the cart.
-- [ ] 8.3 Help sheet, dev seed, browser check.
+- [x] 8.2 Member-facing batch fact on the article page and the cart.
+- [x] 8.3 Help sheet, dev seed, browser check.
+
+Decided in phase 8 (2026-12-15):
+- The hub tab reads *Sammeln* so all four tabs fit at 390 px. Panes keep the full word.
+- The supplier list can be shared, copied or printed (new `KkPrintSheet`).
+- The arrival preview uses live open lines per variant (`openLineCount`).
+- Dev seed: batch 1 (arrived), 2 (ordered), 3 (open until 12.01., articles 1, 2, 5). Klara (person 164) is restored as an active member.
+- Polish for phase 13:
+  - Black colour dots look hollow in dark mode.
+  - A cancelled order card reads "0,00 €".
+  - The order card's chevron sits on its own row.
 
 ### Phase 9 — Personalisation setup (server)
 Goal: the Kleiderwart can describe what may be printed where.

@@ -4,7 +4,7 @@ import { usePermissions } from '@/features/session/hooks/use-permissions';
 import { PERMISSION_KEYS } from '@/lib/api/schemas';
 import { useCloseOnEscape } from '@/lib/use-close-on-escape';
 import type { ClothingHubTab } from '../clothing-hub-copy';
-import type { ClothingPane } from '../clothing-pane';
+import type { BatchPaneKind, ClothingPane } from '../clothing-pane';
 import { clothingPlaceOf } from '../clothing-pane';
 import type { ClothingHubSearch, ClothingOrderFilter } from '../schemas';
 
@@ -26,8 +26,17 @@ export interface ClothingHub {
   openNewArticle: () => void;
   openStock: (clothingArticleId: number) => void;
   openNewLoan: () => void;
+  openNewBatch: () => void;
+  openBatchPane: (kind: BatchPaneKind, clothingBatchId: number) => void;
   closePane: () => void;
 }
+
+const BATCH_PANE_PATHS = {
+  batch: '/manage/clothing/batches/$batchId',
+  editBatch: '/manage/clothing/batches/$batchId/edit',
+  supplierList: '/manage/clothing/batches/$batchId/supplier-list',
+  arrival: '/manage/clothing/batches/$batchId/arrival',
+} as const satisfies Record<BatchPaneKind, string>;
 
 const HUB_ROUTE_ID = '/_app/manage/clothing';
 const DEFAULT_ORDER_FILTER: ClothingOrderFilter = 'open';
@@ -63,6 +72,9 @@ export const useClothingHub = (): ClothingHub => {
         return;
       case 'articles':
         void navigate({ to: '/manage/clothing/articles', resetScroll: false });
+        return;
+      case 'batches':
+        void navigate({ to: '/manage/clothing/batches', resetScroll: false });
         return;
       case 'loans':
         void navigate({
@@ -130,6 +142,16 @@ export const useClothingHub = (): ClothingHub => {
     },
     openNewLoan: () => {
       void navigate({ to: '/manage/clothing/loans/new', search, resetScroll: false });
+    },
+    openNewBatch: () => {
+      void navigate({ to: '/manage/clothing/batches/new', resetScroll: false });
+    },
+    openBatchPane: (kind, clothingBatchId) => {
+      void navigate({
+        to: BATCH_PANE_PATHS[kind],
+        params: { batchId: String(clothingBatchId) },
+        resetScroll: false,
+      });
     },
     closePane,
   };

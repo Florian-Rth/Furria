@@ -52,6 +52,12 @@ export const ClothingShopVariantSchema = z.object({
 });
 export type ClothingShopVariant = z.infer<typeof ClothingShopVariantSchema>;
 
+export const ClothingShopBatchSchema = z.object({
+  orderDeadline: z.iso.datetime({ offset: true }),
+  expectedDeliveryText: z.string().nullable(),
+});
+export type ClothingShopBatch = z.infer<typeof ClothingShopBatchSchema>;
+
 export const ClothingShopArticleSchema = z.object({
   clothingArticleId: z.int().positive(),
   name: z.string(),
@@ -65,6 +71,7 @@ export const ClothingShopArticleSchema = z.object({
   forGroups: z.array(ClothingGroupSchema),
   holdsOpenLoan: z.boolean(),
   variants: z.array(ClothingShopVariantSchema),
+  batch: ClothingShopBatchSchema.nullable(),
 });
 export type ClothingShopArticle = z.infer<typeof ClothingShopArticleSchema>;
 

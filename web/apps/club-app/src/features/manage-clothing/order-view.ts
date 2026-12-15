@@ -1,8 +1,14 @@
 import type { KkChipTone } from '@furria/ui/KkChip';
-import type { ClothingOrderStatus } from '@/features/clothing/clothing-enums';
+import type { ClothingOrderStatus, ClothingSupply } from '@/features/clothing/clothing-enums';
 import type { LineWord } from './clothing-hub-copy';
 import { euroOf, LOAN_PRICE } from './clothing-hub-copy';
 import type { ManagedClothingOrderLine } from './schemas';
+
+const SUPPLY_WORDS: Record<ClothingSupply, LineWord> = {
+  stock: 'reserved',
+  waiting: 'waiting',
+  batch: 'inBatch',
+};
 
 export const lineWordOf = (line: ManagedClothingOrderLine): LineWord => {
   if (line.state === 'cancelled') {
@@ -15,13 +21,14 @@ export const lineWordOf = (line: ManagedClothingOrderLine): LineWord => {
     return 'ready';
   }
 
-  return line.supply === 'waiting' ? 'waiting' : 'reserved';
+  return SUPPLY_WORDS[line.supply];
 };
 
 export const LINE_WORD_TONES: Record<LineWord, KkChipTone> = {
   ready: 'green',
   reserved: 'neutral',
   waiting: 'gold',
+  inBatch: 'neutral',
   handedOut: 'ink',
   cancelled: 'neutral',
 };

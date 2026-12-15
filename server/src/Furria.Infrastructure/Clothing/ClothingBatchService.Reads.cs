@@ -118,6 +118,12 @@ public sealed partial class ClothingBatchService
                     && line.ClothingBatchId == clothingBatchId
                     && line.State != ClothingOrderLineState.Cancelled
                 ),
+                _dbContext.ClothingOrderLines.Count(line =>
+                    line.ClothingVariantId == variant.Id
+                    && line.ClothingBatchId == clothingBatchId
+                    && line.State == ClothingOrderLineState.Open
+                    && line.Supply == ClothingSupply.Batch
+                ),
                 _dbContext
                     .ClothingBatchStockQuantities.Where(quantity =>
                         quantity.ClothingBatchId == clothingBatchId
@@ -205,6 +211,7 @@ public sealed partial class ClothingBatchService
             Size = row.Size,
             IsActive = row.IsActive,
             LineCount = row.LineCount,
+            OpenLineCount = row.OpenLineCount,
             StockQuantity = row.StockQuantity,
             Total = row.LineCount + row.StockQuantity,
             ReceivedQuantity = row.ReceivedQuantity,
@@ -233,6 +240,7 @@ public sealed partial class ClothingBatchService
         string Size,
         bool IsActive,
         int LineCount,
+        int OpenLineCount,
         int StockQuantity,
         int ReceivedQuantity,
         OrderedCounts? Ordered

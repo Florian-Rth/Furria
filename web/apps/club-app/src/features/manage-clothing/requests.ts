@@ -10,27 +10,35 @@ import { NoContentSchema } from '@/lib/api/schemas';
 import type {
   ClothingArticleStock,
   ClothingAudience,
+  ClothingBatch,
+  ClothingBatches,
   ClothingHandOutResult,
   ClothingOrderFilter,
   ClothingPaymentResult,
+  ClothingSupplierList,
   CreatedClothingArticle,
   ManagedClothingArticle,
   ManagedClothingArticles,
   ManagedClothingLoansPage,
   ManagedClothingOrderResponse,
   ManagedClothingOrdersPage,
+  OpenedClothingBatch,
   RecordedClothingLoan,
 } from './schemas';
 import {
   ClothingArticleStockSchema,
+  ClothingBatchesSchema,
+  ClothingBatchSchema,
   ClothingHandOutResultSchema,
   ClothingPaymentResultSchema,
+  ClothingSupplierListSchema,
   CreatedClothingArticleSchema,
   ManagedClothingArticleSchema,
   ManagedClothingArticlesSchema,
   ManagedClothingLoansPageSchema,
   ManagedClothingOrderResponseSchema,
   ManagedClothingOrdersPageSchema,
+  OpenedClothingBatchSchema,
   RecordedClothingLoanSchema,
 } from './schemas';
 
@@ -385,6 +393,111 @@ export const requestClothingLoanEnd = (
 ): Promise<void> =>
   apiFetch(`${BASE}/loans/${clothingLoanId}/${ending}`, {
     method: 'POST',
+    schema: NoContentSchema,
+    accessToken,
+  });
+
+export const requestClothingBatches = (accessToken: string): Promise<ClothingBatches> =>
+  apiFetch(`${BASE}/batches`, { schema: ClothingBatchesSchema, accessToken });
+
+export const requestClothingBatch = (
+  clothingBatchId: number,
+  accessToken: string,
+): Promise<ClothingBatch> =>
+  apiFetch(`${BASE}/batches/${clothingBatchId}`, { schema: ClothingBatchSchema, accessToken });
+
+export const requestClothingSupplierList = (
+  clothingBatchId: number,
+  accessToken: string,
+): Promise<ClothingSupplierList> =>
+  apiFetch(`${BASE}/batches/${clothingBatchId}/supplier-list`, {
+    schema: ClothingSupplierListSchema,
+    accessToken,
+  });
+
+export interface ClothingBatchQuantity {
+  clothingVariantId: number;
+  quantity: number;
+}
+
+export interface ClothingBatchFields {
+  title: string;
+  orderDeadline: string;
+  expectedDeliveryText: string | null;
+  clothingArticleIds: readonly number[];
+  stockQuantities: readonly ClothingBatchQuantity[];
+}
+
+const quantitiesBodyOf = (quantities: readonly ClothingBatchQuantity[]): JsonBody[] =>
+  quantities.map((entry) => ({
+    clothingVariantId: entry.clothingVariantId,
+    quantity: entry.quantity,
+  }));
+
+const batchBodyOf = (fields: ClothingBatchFields): JsonBody => ({
+  title: fields.title,
+  orderDeadline: fields.orderDeadline,
+  expectedDeliveryText: fields.expectedDeliveryText,
+  clothingArticleIds: [...fields.clothingArticleIds],
+  stockQuantities: quantitiesBodyOf(fields.stockQuantities),
+});
+
+export const requestClothingBatchOpening = (
+  fields: ClothingBatchFields,
+  accessToken: string,
+): Promise<OpenedClothingBatch> =>
+  apiFetch(`${BASE}/batches`, {
+    method: 'POST',
+    body: batchBodyOf(fields),
+    schema: OpenedClothingBatchSchema,
+    accessToken,
+  });
+
+export interface ClothingBatchChange {
+  clothingBatchId: number;
+  fields: ClothingBatchFields;
+}
+
+export const requestClothingBatchChange = (
+  change: ClothingBatchChange,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`${BASE}/batches/${change.clothingBatchId}`, {
+    method: 'PUT',
+    body: batchBodyOf(change.fields),
+    schema: NoContentSchema,
+    accessToken,
+  });
+
+export type ClothingBatchStep = 'ordered' | 'cancel';
+
+export interface ClothingBatchStepRequest {
+  clothingBatchId: number;
+  step: ClothingBatchStep;
+}
+
+export const requestClothingBatchStep = (
+  { clothingBatchId, step }: ClothingBatchStepRequest,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`${BASE}/batches/${clothingBatchId}/${step}`, {
+    method: 'POST',
+    schema: NoContentSchema,
+    accessToken,
+  });
+
+export interface ClothingBatchArrival {
+  clothingBatchId: number;
+  received: readonly ClothingBatchQuantity[];
+}
+
+export const requestClothingBatchArrival = (
+  { clothingBatchId, received }: ClothingBatchArrival,
+  accessToken: string,
+): Promise<void> =>
+  apiFetch(`${BASE}/batches/${clothingBatchId}/arrived`, {
+    method: 'POST',
+    body: { received: quantitiesBodyOf(received) },
     schema: NoContentSchema,
     accessToken,
   });

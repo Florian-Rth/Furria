@@ -73,6 +73,7 @@ public sealed class GetClothingBatchById
                     Size = variant.Size,
                     IsActive = variant.IsActive,
                     LineCount = variant.LineCount,
+                    OpenLineCount = variant.OpenLineCount,
                     StockQuantity = variant.StockQuantity,
                     Total = variant.Total,
                     ReceivedQuantity = variant.ReceivedQuantity,
@@ -151,6 +152,8 @@ public sealed record ClothingBatchVariantDto
     public required bool IsActive { get; init; }
 
     public required int LineCount { get; init; }
+
+    public required int OpenLineCount { get; init; }
 
     public required int StockQuantity { get; init; }
 

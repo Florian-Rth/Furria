@@ -52,6 +52,7 @@ public sealed class GetClothingBatchSupplierList
         new()
         {
             ClothingVariantId = row.ClothingVariantId,
+            ClothingArticleId = row.ClothingArticleId,
             ArticleName = row.ArticleName,
             ColourName = row.ColourName,
             ColourHex = row.ColourHex,
@@ -93,6 +94,8 @@ public sealed record GetClothingBatchSupplierListResponse
 public sealed record ClothingSupplierRowDto
 {
     public required int ClothingVariantId { get; init; }
+
+    public required int ClothingArticleId { get; init; }
 
     public required string ArticleName { get; init; }
 

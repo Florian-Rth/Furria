@@ -238,6 +238,7 @@
     "./KkPressRow": "./src/KkPressRow/KkPressRow.tsx",
     "./KkPressRuler": "./src/KkPressRuler/KkPressRuler.tsx",
     "./KkPriceField": "./src/KkPriceField.tsx",
+    "./KkPrintSheet": "./src/KkPrintSheet.tsx",
     "./KkProgressRing": "./src/KkProgressRing/KkProgressRing.tsx",
     "./KkProofSheet": "./src/KkProofSheet/KkProofSheet.tsx",
     "./KkProseField": "./src/KkProseField.tsx",

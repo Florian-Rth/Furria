@@ -41,10 +41,15 @@ public sealed class GetClothingBatchSupplierListTests : IClassFixture<ApiTestFix
         >(new() { ClothingBatchId = ctx.Clothing.Batches.IdOf(Batch) });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var hoodieId = ctx.Clothing.Articles.IdOf(Hoodie);
         Assert.Equal(
-            [("Vereinshoodie", "Schwarz", "M", 2, 0, 2), ("Vereinshoodie", "Rot", "M", 0, 3, 3)],
+            [
+                (hoodieId, "Vereinshoodie", "Schwarz", "M", 2, 0, 2),
+                (hoodieId, "Vereinshoodie", "Rot", "M", 0, 3, 3),
+            ],
             result.Rows.Select(row =>
                 (
+                    row.ClothingArticleId,
                     row.ArticleName,
                     row.ColourName,
                     row.Size,

@@ -10,10 +10,16 @@ import {
 } from '../api';
 import type { Cart, CartPayment } from '../cart';
 import { cartTotals, maxQuantityOf, orderLinesOf, paymentOf } from '../cart';
-import type { ReconciledLine } from '../cart-reconcile';
+import type { FreshArticle, ReconciledLine } from '../cart-reconcile';
 import { reconcileCart } from '../cart-reconcile';
 import type { CartLine } from '../cart-schemas';
-import { ORDER_LABEL, PAYMENT_LABELS, piecesLabel, placedOrderLine } from '../clothing-copy';
+import {
+  batchFactOf,
+  ORDER_LABEL,
+  PAYMENT_LABELS,
+  piecesLabel,
+  placedOrderLine,
+} from '../clothing-copy';
 import type { MyClothingOrder } from '../schemas';
 import { useClothingCart } from './use-clothing-cart';
 
@@ -23,6 +29,7 @@ export interface ClothingCartRow {
   price: string;
   maxQuantity: number;
   unavailable: boolean;
+  batchFact: string | null;
 }
 
 export interface ClothingPlacedOrder {
@@ -55,6 +62,18 @@ const placedSummaryOf = (clothingOrderId: number, order: MyClothingOrder | null)
 
 const NO_PHOTOS = new Map<number, Picture | null>();
 
+const lineBatchFactOf = (line: CartLine, fresh: FreshArticle | undefined): string | null => {
+  if (fresh?.state !== 'found') {
+    return null;
+  }
+
+  const variant = fresh.article.variants.find(
+    (entry) => entry.clothingVariantId === line.clothingVariantId,
+  );
+
+  return variant?.availability === 'inBatch' ? batchFactOf(fresh.article.batch) : null;
+};
+
 const articleIdsOf = (cart: Cart): number[] => [
   ...new Set(cart.map((line) => line.clothingArticleId)),
 ];
@@ -82,6 +101,7 @@ export const useClothingCartPage = (): ClothingCartPage => {
     price: formatEuroCents(line.unitPriceCents * line.quantity),
     maxQuantity: maxQuantityOf(reconciled.orderable, line),
     unavailable: standing === 'unavailable',
+    batchFact: lineBatchFactOf(line, fresh.articles.get(line.clothingArticleId)),
   });
 
   const order = (): void => {

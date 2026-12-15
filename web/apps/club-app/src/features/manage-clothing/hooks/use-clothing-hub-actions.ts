@@ -1,8 +1,11 @@
 import type { KkScreenActions } from '@furria/ui/screen-declaration';
-import { ARTICLES_NEW, HAND_OUT_ACTION, RECORD_LOAN } from '../clothing-hub-copy';
+import { useClothingBatchesQuery } from '../api';
+import { ARTICLES_NEW, BATCH_TAB_ACTION, HAND_OUT_ACTION, RECORD_LOAN } from '../clothing-hub-copy';
 import type { ClothingHub } from './use-clothing-hub';
 
 export const useClothingHubActions = (hub: ClothingHub): KkScreenActions | undefined => {
+  const batches = useClothingBatchesQuery(hub.allowed && hub.tab === 'batches');
+
   if (!hub.allowed) {
     return undefined;
   }
@@ -30,6 +33,19 @@ export const useClothingHubActions = (hub: ClothingHub): KkScreenActions | undef
           emphasis: true,
         },
       ];
+    case 'batches':
+      return batches.data?.open === null
+        ? [
+            {
+              id: 'clothing-new-batch',
+              label: BATCH_TAB_ACTION,
+              icon: 'add',
+              link: { to: '/manage/clothing/batches/new' },
+              onSelect: hub.openNewBatch,
+              emphasis: true,
+            },
+          ]
+        : undefined;
     case 'loans':
       return [
         {

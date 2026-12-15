@@ -6,3 +6,6 @@ export const SIZE_MAX = 16;
 export const STOCK_QUANTITY_MAX = 500;
 export const STOCK_COUNTED_MAX = 10_000;
 export const HAND_OUT_PIECES_MAX = 50;
+export const BATCH_TITLE_MAX = 80;
+export const BATCH_DELIVERY_MAX = 60;
+export const BATCH_ARTICLES_MAX = 50;

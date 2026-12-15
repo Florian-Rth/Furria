@@ -6,11 +6,13 @@ import type { ClothingAvailability } from '../clothing-enums';
 
 interface ClothingArticleFactsProps {
   availability: ClothingAvailability | null;
+  batchFact: string | null;
   holdsOpenLoan: boolean;
 }
 
 export const ClothingArticleFacts: FC<ClothingArticleFactsProps> = ({
   availability,
+  batchFact,
   holdsOpenLoan,
 }) => {
   const inStock =
@@ -25,6 +27,12 @@ export const ClothingArticleFacts: FC<ClothingArticleFactsProps> = ({
         {NOT_IN_STOCK_FACT}
       </KkNote>
     ) : null;
+  const inBatch =
+    batchFact === null ? null : (
+      <KkNote tone="info" icon="clock">
+        {batchFact}
+      </KkNote>
+    );
   const loan = holdsOpenLoan ? (
     <KkNote tone="info" icon="info">
       {HOLDS_LOAN_FACT}
@@ -35,6 +43,7 @@ export const ClothingArticleFacts: FC<ClothingArticleFactsProps> = ({
     <Stack sx={{ gap: 1 }}>
       {inStock}
       {notInStock}
+      {inBatch}
       {loan}
     </Stack>
   );

@@ -6,7 +6,7 @@ import type {
   UseMutationResult,
   UseQueryResult,
 } from '@tanstack/react-query';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { useApiMutation } from '@/lib/api/api-mutation';
 import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import type { DomainChange } from '@/lib/query/reads';
@@ -14,6 +14,9 @@ import { queryKeys } from '@/lib/query/reads';
 import { toWriteErrorMessage } from '@/lib/write-error';
 import {
   ARCHIVED_NOTICE,
+  BATCH_ARRIVED_NOTICE,
+  BATCH_OPENED_NOTICE,
+  BATCH_STEP_NOTICES,
   CANCELLED_NOTICE,
   HANDED_OUT_NOTICE,
   LOAN_ENDED_NOTICES,
@@ -28,6 +31,10 @@ import {
 import type {
   ClothingArticleChange,
   ClothingArticleFields,
+  ClothingBatchArrival,
+  ClothingBatchChange,
+  ClothingBatchFields,
+  ClothingBatchStepRequest,
   ClothingHandOutBody,
   ClothingLinesHandOutBody,
   ClothingLoanBody,
@@ -42,6 +49,12 @@ import {
   requestClothingArticleCreation,
   requestClothingArticleRestore,
   requestClothingArticleStock,
+  requestClothingBatch,
+  requestClothingBatchArrival,
+  requestClothingBatchChange,
+  requestClothingBatches,
+  requestClothingBatchOpening,
+  requestClothingBatchStep,
   requestClothingHandOut,
   requestClothingLinesHandOut,
   requestClothingLoanEnd,
@@ -49,6 +62,7 @@ import {
   requestClothingPayment,
   requestClothingPaymentUndo,
   requestClothingStockBooking,
+  requestClothingSupplierList,
   requestClothingVariants,
   requestManagedClothingArticle,
   requestManagedClothingArticles,
@@ -59,15 +73,19 @@ import {
 } from './requests';
 import type {
   ClothingArticleStock,
+  ClothingBatch,
+  ClothingBatches,
   ClothingHandOutResult,
   ClothingOrderFilter,
   ClothingPaymentResult,
+  ClothingSupplierList,
   CreatedClothingArticle,
   ManagedClothingArticle,
   ManagedClothingArticles,
   ManagedClothingLoansPage,
   ManagedClothingOrderResponse,
   ManagedClothingOrdersPage,
+  OpenedClothingBatch,
   RecordedClothingLoan,
 } from './schemas';
 
@@ -79,6 +97,7 @@ const ORDER_CHANGES: readonly DomainChange[] = ['clothingOrder', 'clothingStock'
 const STOCK_CHANGES: readonly DomainChange[] = ['clothingStock', 'clothingOrder'];
 const CATALOGUE_CHANGES: readonly DomainChange[] = ['clothingCatalogue'];
 const LOAN_CHANGES: readonly DomainChange[] = ['clothingLoan', 'clothingStock', 'clothingOrder'];
+const BATCH_CHANGES: readonly DomainChange[] = ['clothingBatch', 'clothingOrder', 'clothingStock'];
 
 export const failureNoticeOf = (error: Error): string | null =>
   refusalMessageOf(error) ?? toWriteErrorMessage(error);
@@ -306,4 +325,112 @@ export const useClothingLoanEnd = (): UseMutationResult<void, Error, ClothingLoa
     request: requestClothingLoanEnd,
     changes: LOAN_CHANGES,
     notice: { ...FAILURE, success: (end) => LOAN_ENDED_NOTICES[end.ending] },
+  });
+
+export const useClothingBatchesQuery = (enabled: boolean): UseQueryResult<ClothingBatches, Error> =>
+  useQuery({
+    queryKey: queryKeys.managedClothingBatches,
+    queryFn: () => withFreshAccessToken(requestClothingBatches),
+    enabled,
+  });
+
+export const useClothingBatchQuery = (
+  clothingBatchId: number | null,
+): UseQueryResult<ClothingBatch, Error> =>
+  useQuery({
+    queryKey: queryKeys.managedClothingBatch(clothingBatchId),
+    queryFn: () =>
+      withFreshAccessToken((accessToken) =>
+        requestClothingBatch(clothingBatchId ?? 0, accessToken),
+      ),
+    enabled: clothingBatchId !== null,
+  });
+
+export const useClothingSupplierListQuery = (
+  clothingBatchId: number | null,
+): UseQueryResult<ClothingSupplierList, Error> =>
+  useQuery({
+    queryKey: queryKeys.clothingBatchSupplierList(clothingBatchId),
+    queryFn: () =>
+      withFreshAccessToken((accessToken) =>
+        requestClothingSupplierList(clothingBatchId ?? 0, accessToken),
+      ),
+    enabled: clothingBatchId !== null,
+  });
+
+export interface ManagedArticleDetails {
+  articles: ReadonlyMap<number, ManagedClothingArticle>;
+  loading: boolean;
+  failed: boolean;
+  retry: () => void;
+}
+
+const articleDetailsOf = (
+  results: readonly UseQueryResult<ManagedClothingArticle, Error>[],
+): ManagedArticleDetails => {
+  const articles = new Map<number, ManagedClothingArticle>();
+  for (const result of results) {
+    if (result.data !== undefined) {
+      articles.set(result.data.clothingArticleId, result.data);
+    }
+  }
+
+  return {
+    articles,
+    loading: results.some((result) => result.isPending),
+    failed: results.some((result) => result.isError),
+    retry: () => {
+      for (const result of results) {
+        if (result.isError) {
+          void result.refetch();
+        }
+      }
+    },
+  };
+};
+
+export const useManagedClothingArticleDetails = (
+  clothingArticleIds: readonly number[],
+): ManagedArticleDetails =>
+  useQueries({
+    queries: clothingArticleIds.map((clothingArticleId) => ({
+      queryKey: queryKeys.managedClothingArticle(clothingArticleId),
+      queryFn: () =>
+        withFreshAccessToken((accessToken) =>
+          requestManagedClothingArticle(clothingArticleId, accessToken),
+        ),
+    })),
+    combine: articleDetailsOf,
+  });
+
+export const useClothingBatchOpening = (): UseMutationResult<
+  OpenedClothingBatch,
+  Error,
+  ClothingBatchFields
+> =>
+  useApiMutation({
+    request: requestClothingBatchOpening,
+    changes: BATCH_CHANGES,
+    notice: { success: () => BATCH_OPENED_NOTICE },
+  });
+
+export const useClothingBatchChange = (): UseMutationResult<void, Error, ClothingBatchChange> =>
+  useApiMutation({
+    request: requestClothingBatchChange,
+    changes: BATCH_CHANGES,
+    notice: { success: () => SAVED_NOTICE },
+  });
+
+export const useClothingBatchStep = (): UseMutationResult<void, Error, ClothingBatchStepRequest> =>
+  useApiMutation({
+    request: requestClothingBatchStep,
+    changes: BATCH_CHANGES,
+    notice: { ...FAILURE, success: (request) => BATCH_STEP_NOTICES[request.step] },
+  });
+
+export const useClothingBatchArrival = (): UseMutationResult<void, Error, ClothingBatchArrival> =>
+  useApiMutation({
+    request: requestClothingBatchArrival,
+    changes: BATCH_CHANGES,
+    notice: { success: () => BATCH_ARRIVED_NOTICE },
   });

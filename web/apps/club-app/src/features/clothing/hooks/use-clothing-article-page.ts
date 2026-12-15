@@ -16,6 +16,7 @@ import {
   ADD_TO_CART_LABEL,
   addNoticeOf,
   BACK_LABEL,
+  batchFactOf,
   FRONT_LABEL,
   LOAN_PRICE,
   PICK_SIZE_CONTEXT,
@@ -50,6 +51,7 @@ export interface ClothingArticlePage {
   photo: Picture | null;
   price: string;
   availability: ClothingAvailability | null;
+  batchFact: string | null;
   action: KkScreenActionBar;
 }
 
@@ -147,6 +149,7 @@ export const useClothingArticlePage = (rawArticleId: string): ClothingArticlePag
     photo,
     price,
     availability: variant?.availability ?? null,
+    batchFact: batchFactOf(article?.batch ?? null),
     action,
   };
 };

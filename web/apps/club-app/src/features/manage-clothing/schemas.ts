@@ -166,6 +166,7 @@ export const ClothingVariantStockSchema = z.object({
   reserved: z.int().nonnegative(),
   free: z.int(),
   waiting: z.int().nonnegative(),
+  inBatch: z.int().nonnegative(),
 });
 export type ClothingVariantStock = z.infer<typeof ClothingVariantStockSchema>;
 
@@ -202,3 +203,85 @@ export type ManagedClothingLoansPage = z.infer<typeof ManagedClothingLoansPageSc
 
 export const RecordedClothingLoanSchema = z.object({ clothingLoanId: z.int().positive() });
 export type RecordedClothingLoan = z.infer<typeof RecordedClothingLoanSchema>;
+
+export const ClothingBatchStateSchema = z.enum(['open', 'ordered', 'arrived', 'cancelled']);
+export type ClothingBatchState = z.infer<typeof ClothingBatchStateSchema>;
+
+const ClothingBatchFactsSchema = z.object({
+  clothingBatchId: z.int().positive(),
+  title: z.string(),
+  orderDeadline: MomentSchema,
+  expectedDeliveryText: z.string().nullable(),
+  state: ClothingBatchStateSchema,
+  isClosed: z.boolean(),
+  openedAt: MomentSchema,
+  orderedAt: MomentSchema.nullable(),
+  arrivedAt: MomentSchema.nullable(),
+  cancelledAt: MomentSchema.nullable(),
+  lineCount: z.int().nonnegative(),
+});
+
+export const ClothingBatchSummarySchema = ClothingBatchFactsSchema.extend({
+  articleCount: z.int().nonnegative(),
+});
+export type ClothingBatchSummary = z.infer<typeof ClothingBatchSummarySchema>;
+
+export const ClothingBatchesSchema = z.object({
+  open: ClothingBatchSummarySchema.nullable(),
+  history: z.array(ClothingBatchSummarySchema),
+});
+export type ClothingBatches = z.infer<typeof ClothingBatchesSchema>;
+
+export const ClothingBatchArticleSchema = z.object({
+  clothingArticleId: z.int().positive(),
+  name: z.string(),
+  isArchived: z.boolean(),
+});
+export type ClothingBatchArticle = z.infer<typeof ClothingBatchArticleSchema>;
+
+export const ClothingBatchVariantSchema = z.object({
+  clothingVariantId: z.int().positive(),
+  clothingArticleId: z.int().positive(),
+  articleName: z.string(),
+  colourName: z.string(),
+  colourHex: z.string(),
+  size: z.string(),
+  isActive: z.boolean(),
+  lineCount: z.int().nonnegative(),
+  openLineCount: z.int().nonnegative(),
+  stockQuantity: z.int().nonnegative(),
+  total: z.int().nonnegative(),
+  receivedQuantity: z.int().nonnegative(),
+});
+export type ClothingBatchVariant = z.infer<typeof ClothingBatchVariantSchema>;
+
+export const ClothingBatchSchema = ClothingBatchFactsSchema.extend({
+  articles: z.array(ClothingBatchArticleSchema),
+  variants: z.array(ClothingBatchVariantSchema),
+});
+export type ClothingBatch = z.infer<typeof ClothingBatchSchema>;
+
+export const ClothingSupplierRowSchema = z.object({
+  clothingVariantId: z.int().positive(),
+  clothingArticleId: z.int().positive(),
+  articleName: z.string(),
+  colourName: z.string(),
+  colourHex: z.string(),
+  size: z.string(),
+  lineCount: z.int().nonnegative(),
+  stockQuantity: z.int().nonnegative(),
+  total: z.int().nonnegative(),
+});
+export type ClothingSupplierRow = z.infer<typeof ClothingSupplierRowSchema>;
+
+export const ClothingSupplierListSchema = z.object({
+  clothingBatchId: z.int().positive(),
+  title: z.string(),
+  orderDeadline: MomentSchema,
+  rows: z.array(ClothingSupplierRowSchema),
+  total: z.int().nonnegative(),
+});
+export type ClothingSupplierList = z.infer<typeof ClothingSupplierListSchema>;
+
+export const OpenedClothingBatchSchema = z.object({ clothingBatchId: z.int().positive() });
+export type OpenedClothingBatch = z.infer<typeof OpenedClothingBatchSchema>;

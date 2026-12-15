@@ -56,6 +56,7 @@ export const DOMAIN_CHANGES = [
   'clothingStock',
   'clothingOrder',
   'clothingLoan',
+  'clothingBatch',
 ] as const;
 export type DomainChange = (typeof DOMAIN_CHANGES)[number];
 
@@ -168,6 +169,9 @@ export const READ_NAMES = [
   'managedClothingArticle',
   'clothingArticleStock',
   'managedClothingLoans',
+  'managedClothingBatches',
+  'managedClothingBatch',
+  'clothingBatchSupplierList',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -280,6 +284,9 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   managedClothingArticle: ['manage', 'clothing', 'articles', 'detail'],
   clothingArticleStock: ['manage', 'clothing', 'stock'],
   managedClothingLoans: ['manage', 'clothing', 'loans'],
+  managedClothingBatches: ['manage', 'clothing', 'batches', 'list'],
+  managedClothingBatch: ['manage', 'clothing', 'batches', 'detail'],
+  clothingBatchSupplierList: ['manage', 'clothing', 'batches', 'supplier-list'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -306,6 +313,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
     'beerPot',
     'beerCrate',
     'beerPayment',
+    'clothingBatch',
     'clothingOrder',
     'clothingLoan',
     'clothingCatalogue',
@@ -488,6 +496,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
     'clothingOrder',
     'clothingLoan',
     'clothingCatalogue',
+    'clothingBatch',
     'groupMembership',
   ],
   invitationRoundPreview: ['account', 'person', 'membership'],
@@ -694,17 +703,54 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
     'clothingStock',
     'clothingOrder',
     'clothingLoan',
+    'clothingBatch',
     'media',
     'group',
     'groupMembership',
   ],
-  myClothingOrders: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media'],
-  myClothingOrder: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media'],
-  managedClothingOrders: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media', 'person'],
-  managedClothingOrder: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'media', 'person'],
+  myClothingOrders: [
+    'clothingOrder',
+    'clothingLoan',
+    'clothingCatalogue',
+    'clothingBatch',
+    'media',
+  ],
+  myClothingOrder: ['clothingOrder', 'clothingLoan', 'clothingCatalogue', 'clothingBatch', 'media'],
+  managedClothingOrders: [
+    'clothingOrder',
+    'clothingLoan',
+    'clothingCatalogue',
+    'clothingBatch',
+    'media',
+    'person',
+  ],
+  managedClothingOrder: [
+    'clothingOrder',
+    'clothingLoan',
+    'clothingCatalogue',
+    'clothingBatch',
+    'media',
+    'person',
+  ],
   managedClothingArticles: ['clothingCatalogue', 'media', 'group'],
-  managedClothingArticle: ['clothingCatalogue', 'clothingOrder', 'clothingLoan', 'media', 'group'],
-  clothingArticleStock: ['clothingCatalogue', 'clothingStock', 'clothingOrder', 'clothingLoan'],
+  managedClothingArticle: [
+    'clothingCatalogue',
+    'clothingOrder',
+    'clothingLoan',
+    'clothingBatch',
+    'media',
+    'group',
+  ],
+  clothingArticleStock: [
+    'clothingCatalogue',
+    'clothingStock',
+    'clothingOrder',
+    'clothingLoan',
+    'clothingBatch',
+  ],
+  managedClothingBatches: ['clothingBatch', 'clothingOrder', 'clothingCatalogue'],
+  managedClothingBatch: ['clothingBatch', 'clothingOrder', 'clothingStock', 'clothingCatalogue'],
+  clothingBatchSupplierList: ['clothingBatch', 'clothingOrder', 'clothingCatalogue'],
   managedClothingLoans: [
     'clothingLoan',
     'clothingCatalogue',
@@ -861,4 +907,9 @@ export const queryKeys = {
     keyOf('clothingArticleStock', clothingArticleId),
   managedClothingLoans: (groupId: number | null, toTakeBack: boolean): QueryKey =>
     keyOf('managedClothingLoans', groupId, toTakeBack),
+  managedClothingBatches: READ_ROOTS.managedClothingBatches,
+  managedClothingBatch: (clothingBatchId: number | null): QueryKey =>
+    keyOf('managedClothingBatch', clothingBatchId),
+  clothingBatchSupplierList: (clothingBatchId: number | null): QueryKey =>
+    keyOf('clothingBatchSupplierList', clothingBatchId),
 } as const;

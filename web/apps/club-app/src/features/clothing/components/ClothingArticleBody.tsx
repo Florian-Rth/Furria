@@ -45,6 +45,7 @@ export const ClothingArticleBody: FC<ClothingArticleBodyProps> = ({ page, articl
         <ClothingArticlePickers page={page} />
         <ClothingArticleFacts
           availability={page.availability}
+          batchFact={page.batchFact}
           holdsOpenLoan={article.holdsOpenLoan}
         />
       </Stack>

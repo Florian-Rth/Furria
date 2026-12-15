@@ -27,7 +27,7 @@ export const ClothingSilhouetteSchema = z.enum([
 ]);
 export type ClothingSilhouette = z.infer<typeof ClothingSilhouetteSchema>;
 
-export const ClothingAvailabilitySchema = z.enum(['inStock', 'notInStock']);
+export const ClothingAvailabilitySchema = z.enum(['inStock', 'notInStock', 'inBatch']);
 export type ClothingAvailability = z.infer<typeof ClothingAvailabilitySchema>;
 
 export const ClothingOrderStatusSchema = z.enum([
@@ -40,7 +40,7 @@ export const ClothingOrderStatusSchema = z.enum([
 ]);
 export type ClothingOrderStatus = z.infer<typeof ClothingOrderStatusSchema>;
 
-export const ClothingSupplySchema = z.enum(['stock', 'waiting']);
+export const ClothingSupplySchema = z.enum(['stock', 'waiting', 'batch']);
 export type ClothingSupply = z.infer<typeof ClothingSupplySchema>;
 
 export const ClothingOrderLineStateSchema = z.enum(['open', 'handedOut', 'cancelled']);
