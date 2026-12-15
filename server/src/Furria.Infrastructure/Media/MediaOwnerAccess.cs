@@ -15,6 +15,9 @@ public sealed class MediaOwnerAccess
     private const string UnknownNewsPost = "There is no such news post.";
     private const string UnknownEvent = "There is no such event.";
     private const string UnknownSession = "There is no such session record.";
+    private const string UnknownClothingArticle = "There is no such clothing article.";
+    private const string ArchivedClothingArticle =
+        "The clothing article is archived and takes no more photos.";
     private const string ArchivedGroup = "The group is archived and takes no more pictures.";
     private const string DressRehearsalPicture = "A dress rehearsal takes no picture.";
     private const string NotPermitted = "The caller may not add media to this owner.";
@@ -63,6 +66,11 @@ public sealed class MediaOwnerAccess
                 ct
             ),
             MediaOwnerKind.Session => await MayUploadSessionLogoAsync(
+                accountId,
+                owner.Id!.Value,
+                ct
+            ),
+            MediaOwnerKind.ClothingArticle => await MayUploadClothingPhotoAsync(
                 accountId,
                 owner.Id!.Value,
                 ct
@@ -152,6 +160,24 @@ public sealed class MediaOwnerAccess
         return PermittedIf(
             await _authorizer.IsGrantedAsync(accountId, FurriaPermissions.ClubManage, ct)
         );
+    }
+
+    private async Task<Result> MayUploadClothingPhotoAsync(
+        int accountId,
+        int clothingArticleId,
+        CancellationToken ct
+    )
+    {
+        var isArchived = await _dbContext
+            .ClothingArticles.Where(article => article.Id == clothingArticleId)
+            .Select(article => (bool?)(article.ArchivedAt != null))
+            .SingleOrDefaultAsync(ct);
+        if (isArchived is null)
+            return Result.NotFound(UnknownClothingArticle);
+        if (!await _authorizer.IsGrantedAsync(accountId, FurriaPermissions.ClothingManage, ct))
+            return Result.Forbidden(NotPermitted);
+
+        return isArchived.Value ? Result.Conflict(ArchivedClothingArticle) : Result.Success();
     }
 
     private static Result PermittedIf(bool isPermitted) =>

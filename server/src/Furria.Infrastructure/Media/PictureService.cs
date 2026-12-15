@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using Furria.Application.Media;
 using Furria.Application.Results;
+using Furria.Core.Clothing;
 using Furria.Core.Media;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -93,6 +95,21 @@ public sealed class PictureService
             MediaOwnerKind.Session => _dbContext
                 .Sessions.Where(session => session.Id == owner.Id && session.Logo != null)
                 .Select(session => session.Logo!),
+            MediaOwnerKind.ClothingArticle when owner.PhotoSide == ClothingPhotoSide.Front =>
+                _dbContext
+                    .ClothingArticles.Where(article =>
+                        article.Id == owner.Id && article.FrontPhoto != null
+                    )
+                    .Select(article => article.FrontPhoto!),
+            MediaOwnerKind.ClothingArticle when owner.PhotoSide == ClothingPhotoSide.Back =>
+                _dbContext
+                    .ClothingArticles.Where(article =>
+                        article.Id == owner.Id && article.BackPhoto != null
+                    )
+                    .Select(article => article.BackPhoto!),
+            MediaOwnerKind.ClothingArticle => throw new UnreachableException(
+                $"A clothing article photo owner has no side: {owner}."
+            ),
             _ => _dbContext.MediaItems.Where(_ => false),
         };
 }

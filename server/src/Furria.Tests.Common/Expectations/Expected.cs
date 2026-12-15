@@ -151,6 +151,9 @@ public sealed class Expected
     public WebsitePictureExpectations WebsitePicture(string slotKey, int position) =>
         new(this, slotKey, position);
 
+    public ClothingArticleExpectations ClothingArticle(int clothingArticleId) =>
+        new(this, clothingArticleId);
+
     public BeerPotExpectations BeerPot(int beerPotId) => new(this, beerPotId);
 
     public BeerPotSetExpectations BeerPots() => new(this);

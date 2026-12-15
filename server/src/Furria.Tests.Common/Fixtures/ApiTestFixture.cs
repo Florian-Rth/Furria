@@ -713,6 +713,7 @@ public sealed class ApiTestFixture : IAsyncLifetime
             new TestBeerList(seeded.BeerList),
             new TestGroupMatcher(seeded.GroupMatcher),
             new TestIntakes(seeded.Intakes),
+            new TestClothing(seeded.Clothing),
             new Expected(scopeFactory)
         );
     }

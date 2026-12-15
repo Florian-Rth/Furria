@@ -11,6 +11,7 @@ using Furria.Application.Registry;
 using Furria.Application.Start;
 using Furria.Application.WhatsApp;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
@@ -72,7 +73,8 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(NewsPublicationRequirement)] = "category title teaser text",
         [typeof(MediaKind)] = "photo video audio",
         [typeof(MediaOwnerKind)] =
-            "person group gallery newsPost website event act session uploadLink intake",
+            "person group gallery newsPost website event act session uploadLink intake "
+            + "clothingArticle",
         [typeof(UploadLinkState)] = "open expired revoked",
         [typeof(IntakeState)] = "open expired needsReview completed discarded",
         [typeof(IntakeLinkState)] = "open expired used discarded",
@@ -110,6 +112,12 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(KeyframeEasing)] = "linear easeIn easeOut easeInOut jump",
         [typeof(ChoreographyVersionKind)] = "saved restored spotRemoved musicReplaced",
         [typeof(BeerStockMovementKind)] = "delivery correction handoverCarry handedOver",
+        [typeof(ClothingArticleKind)] = "sale loan",
+        [typeof(ClothingCategory)] = "tops jackets headwear accessories uniform",
+        [typeof(ClothingSilhouette)] =
+            "hoodie tShirt polo softshell jacket uniformJacket trousers beanie cap hat scarf",
+        [typeof(ClothingAudience)] = "allMembers groups",
+        [typeof(ClothingPhotoSide)] = "front back",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
         [typeof(AccountEventKind)] =
             "invited reminded redeemed recovered disabled enabled deleted loginEmailChanged "

@@ -276,7 +276,7 @@ to-dos, push topics and hub fields are additive only.
 
 ### Phase 1 — Glossary, ADRs, catalogue (server)
 Goal: the domain words exist, and the catalogue can be kept and read.
-- [ ] 1.1 CONTEXT.md:
+- [x] 1.1 CONTEXT.md:
   - Replace **Wardrobe** with **Clothing** (*Klamotten*) and retire its *Avoid* lines (the store
     now sells).
   - Add **Clothing article**, **Variant**, **Clothing stock** (on hand / reserved / free, stock
@@ -287,23 +287,32 @@ Goal: the domain words exist, and the catalogue can be kept and read.
     the add-on "loan" in announcements.
   - Amend **Ledger**, **Archived person** (loans stay open) and **Active in the club** (loans to
     take back).
-- [ ] 1.2 ADRs:
+- [x] 1.2 ADRs:
   - ADR-0052 *Clothing is served from stock unless the Kleiderwart opens a batch order*
     (movement-derived stock, allocation, one open batch, time-decided close).
   - ADR-0053 *A loan ends when the piece comes back, not when its holder is archived*.
   - ADR-0054 *A personalised line carries an outlined design priced by height per print area*
     (fonts named, client outlining, server bounds).
-- [ ] 1.3 Core and EF:
+- [x] 1.3 Core and EF:
   - `ClothingArticle`, `ClothingArticleGroup`, `ClothingVariant`.
   - Permission `clothing.manage` (server, web key map, roles hub group).
   - Media owner `clothingArticle` with front/back slots.
-- [ ] 1.4 Endpoints:
+- [x] 1.4 Endpoints:
   - Manager: article list, get, post, put, archive, put variants, photo crop/remove.
   - Member: `GET clothing/catalogue` and `GET clothing/articles/{id}`, filtered by audience.
-- [ ] 1.5 Tests:
+- [x] 1.5 Tests:
   - One class per endpoint.
   - `ClothingSeedBuilder` and expectations.
   - `EnumWireNamesTests`.
+
+Decided in phase 1 (2026-12-15):
+- Archived articles are read-only (409).
+- A group-only article needs at least one group.
+- Loans carry no surcharge.
+- Photos have no fixed aspect. The photo side is stored on the media item, so signed URLs can be rebuilt.
+- Variants are saved as one ordered grid with a deferrable uniqueness constraint, so sizes can be swapped in a single save.
+- **Leihgaben are not personalisable.** A pressed piece could never go back to stock (ruling 13 against ruling 15).
+- Live article names do not need to be unique.
 
 ### Phase 2 — Stock and orders (server)
 Goal: members order, lines reserve or wait, stock moves, receipts serve waiting lines.
@@ -319,6 +328,14 @@ Goal: members order, lines reserve or wait, stock moves, receipts serve waiting 
 - [ ] 2.3 Readiness function (`LineReadiness`) used by every path.
 - [ ] 2.4 Tests per endpoint, including the last unit with two orders, cancel freeing a waiting
   line, and a count correction.
+- [ ] 2.5 Catalogue guards, now that lines exist:
+  - A variant that anything references is switched off, never deleted.
+  - Its colour and size are locked once it is referenced.
+  - The article kind is locked once it has lines or loans.
+  - Archiving or switching off is refused while open lines exist (ruling 4).
+  - New foreign keys use `ON DELETE RESTRICT`.
+  - An `xmin` concurrency token on the article guards the grid PUT against stale clients.
+  - A loan article cannot be personalisable: validator plus CHECK constraint.
 
 ### Phase 3 — Hand-out, payments, loans, push (server)
 Goal: pieces leave the shelf, cash is booked, loans live.
@@ -357,8 +374,11 @@ Goal: the Kleiderwart runs daily business on a phone.
   - filters
   - order detail
   - *Ausgeben*
-- [ ] 5.3 Artikel: list, then editor (basics, kind, category, price, visibility, photos, variants);
-  stock per variant with *Wareneingang*, *Bestand zählen*, *Ausmustern*.
+- [ ] 5.3 Artikel:
+  - List, then editor (basics, kind, category, price, visibility, photos, variants).
+  - Stock per variant with *Wareneingang*, *Bestand zählen* and *Ausmustern*.
+  - *Wiederherstellen* for archived articles (unarchive endpoint lands here).
+  - The manager read flags an article whose groups are all archived.
 - [ ] 5.4 Leihgaben: holders by group, *Leihgabe eintragen*, *Zurückgenommen*, *Ausgemustert*.
 - [ ] 5.5 Help sheets, dev seed, browser check on phone and desktop.
 

@@ -9,5 +9,6 @@ internal sealed record SeededRegistry(
     SeededNews News,
     SeededBeerList BeerList,
     SeededGroupMatcher GroupMatcher,
-    SeededIntakes Intakes
+    SeededIntakes Intakes,
+    SeededClothing Clothing
 );

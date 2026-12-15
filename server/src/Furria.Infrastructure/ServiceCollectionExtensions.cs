@@ -6,6 +6,7 @@ using Furria.Infrastructure.Assistant;
 using Furria.Infrastructure.Authorization;
 using Furria.Infrastructure.BeerList;
 using Furria.Infrastructure.Changes;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.Events;
 using Furria.Infrastructure.Gallery;
@@ -121,6 +122,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<KeyHoldingService>();
         services.AddScoped<BeerListService>();
         services.AddScoped<BeerDrinkService>();
+        services.AddScoped<ClothingArticleService>();
+        services.AddScoped<ClothingCatalogueService>();
         services.AddScoped<BeerStockService>();
         services.AddScoped<BeerTabService>();
         services.AddScoped<BeerPaymentService>();

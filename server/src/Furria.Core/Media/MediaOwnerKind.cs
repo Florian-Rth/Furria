@@ -12,4 +12,5 @@ public enum MediaOwnerKind
     Session = 8,
     UploadLink = 9,
     Intake = 10,
+    ClothingArticle = 11,
 }

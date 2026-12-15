@@ -1,5 +1,6 @@
 using Furria.Core.Assistant;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
@@ -266,6 +267,12 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
     public DbSet<BeerDrink> BeerDrinks => Set<BeerDrink>();
 
     public DbSet<BeerPotDrink> BeerPotDrinks => Set<BeerPotDrink>();
+
+    public DbSet<ClothingArticle> ClothingArticles => Set<ClothingArticle>();
+
+    public DbSet<ClothingArticleGroup> ClothingArticleGroups => Set<ClothingArticleGroup>();
+
+    public DbSet<ClothingVariant> ClothingVariants => Set<ClothingVariant>();
 
     public DbSet<TableType> TableTypes => Set<TableType>();
 

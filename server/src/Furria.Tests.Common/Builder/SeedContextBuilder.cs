@@ -11,6 +11,7 @@ public sealed class SeedContextBuilder
     private readonly BeerListSeedBuilder _beerList = new();
     private readonly GroupMatcherSeedBuilder _groupMatcher = new();
     private readonly IntakeSeedBuilder _intakes = new();
+    private readonly ClothingSeedBuilder _clothing = new();
 
     internal IdentitySeedBuilder RecordedIdentity => _identity;
 
@@ -29,6 +30,8 @@ public sealed class SeedContextBuilder
     internal GroupMatcherSeedBuilder RecordedGroupMatcher => _groupMatcher;
 
     internal IntakeSeedBuilder RecordedIntakes => _intakes;
+
+    internal ClothingSeedBuilder RecordedClothing => _clothing;
 
     public SeedContextBuilder Identity(Action<IdentitySeedBuilder> configure)
     {
@@ -81,6 +84,12 @@ public sealed class SeedContextBuilder
     public SeedContextBuilder Intakes(Action<IntakeSeedBuilder> configure)
     {
         configure(_intakes);
+        return this;
+    }
+
+    public SeedContextBuilder Clothing(Action<ClothingSeedBuilder> configure)
+    {
+        configure(_clothing);
         return this;
     }
 }

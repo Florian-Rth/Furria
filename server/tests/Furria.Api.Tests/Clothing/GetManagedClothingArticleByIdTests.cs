@@ -1,0 +1,104 @@
+using System.Net;
+using FastEndpoints;
+using Furria.Api.Endpoints.Clothing;
+using Furria.Core.Clothing;
+using Furria.Tests.Common.Fixtures;
+using Xunit;
+using static Furria.Api.Tests.Clothing.ClothingCast;
+
+namespace Furria.Api.Tests.Clothing;
+
+public sealed class GetManagedClothingArticleByIdTests : IClassFixture<ApiTestFixture>
+{
+    private readonly ApiTestFixture _fixture;
+
+    public GetManagedClothingArticleByIdTests(ApiTestFixture fixture)
+    {
+        _fixture = fixture;
+    }
+
+    [Fact]
+    public async Task Should_ShowEveryVariantInGridOrder_When_TheWardenOpensAnArticle()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingVariant(
+                                "hoodie-red-xxl",
+                                Hoodie,
+                                "Rot",
+                                "XXL",
+                                colourHex: "#C8102E",
+                                surchargeCents: 3_00,
+                                isActive: false
+                            )
+                    ),
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var (response, result) = await client.GETAsync<
+            GetManagedClothingArticleById,
+            GetManagedClothingArticleByIdRequest,
+            GetManagedClothingArticleByIdResponse
+        >(new() { ClothingArticleId = ctx.Clothing.Articles.IdOf(Hoodie) });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            (
+                "Vereinshoodie",
+                ClothingArticleKind.Sale,
+                ClothingAudience.AllMembers,
+                35_00,
+                ClothingSilhouette.Hoodie
+            ),
+            (result.Name, result.Kind, result.Audience, result.BasePriceCents, result.Silhouette)
+        );
+        Assert.Equal(
+            [
+                ("Schwarz", "M", 0, true),
+                ("Schwarz", "XXL", 3_00, true),
+                ("Rot", "M", 0, true),
+                ("Rot", "XXL", 3_00, false),
+            ],
+            result.Variants.Select(variant =>
+                (variant.ColourName, variant.Size, variant.SurchargeCents, variant.IsActive)
+            )
+        );
+        Assert.Equal(
+            ctx.Clothing.Variants.IdOf(HoodieBlackM),
+            result.Variants[0].ClothingVariantId
+        );
+        Assert.Empty(result.Groups);
+        Assert.Null(result.FrontPhoto);
+        Assert.Null(result.BackPhoto);
+    }
+
+    [Fact]
+    public async Task Should_StillShowTheArticle_When_ItIsArchived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var archivedAt = _fixture.TimeProvider.GetUtcNow().AddDays(-2);
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        clothing.AddClothingArticle(Hoodie, "Vereinshoodie", archivedAt: archivedAt)
+                    ),
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var (response, result) = await client.GETAsync<
+            GetManagedClothingArticleById,
+            GetManagedClothingArticleByIdRequest,
+            GetManagedClothingArticleByIdResponse
+        >(new() { ClothingArticleId = ctx.Clothing.Articles.IdOf(Hoodie) });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(archivedAt, result.ArchivedAt);
+    }
+}

@@ -203,6 +203,7 @@ export const RIGHT_GROUP_DEFINITIONS: readonly RightGroupDefinition[] = [
     keys: ['gallery.upload', 'gallery.manage', 'gallery.publish', 'news.manage'],
   },
   { id: 'beerList', keys: ['beer_list.manage', 'beer_list.take'] },
+  { id: 'clothing', keys: ['clothing.manage'] },
   { id: 'system', keys: ['system.view', 'claim_window.manage'] },
 ];
 
@@ -212,6 +213,7 @@ const RIGHT_GROUP_TITLES: Record<string, string> = {
   events: 'Veranstaltungen',
   media: 'Galerie und Aktuelles',
   beerList: 'Bierliste',
+  clothing: 'Klamotten',
   system: 'System',
   [OTHER_RIGHTS_GROUP]: 'Weitere',
 };

@@ -1,5 +1,6 @@
 using System.Diagnostics.Contracts;
 using System.Globalization;
+using Furria.Core.Clothing;
 using Furria.Core.Website;
 
 namespace Furria.Core.Media;
@@ -16,6 +17,8 @@ public readonly record struct MediaOwner
     private const string SessionPrefix = "session:";
     private const string UploadLinkPrefix = "upload-link:";
     private const string IntakePrefix = "intake:";
+    private const string ClothingArticlePrefix = "clothing-article:";
+    private const char ClothingSideSeparator = ':';
 
     public const double PortraitAspect = 4.0 / 5;
     public const double GroupPictureAspect = 3.0 / 2;
@@ -32,6 +35,8 @@ public readonly record struct MediaOwner
 
     public PictureSlotPosition? Slot { get; }
 
+    public ClothingPhotoSide? PhotoSide { get; }
+
     public string Token =>
         Kind switch
         {
@@ -44,6 +49,8 @@ public readonly record struct MediaOwner
             MediaOwnerKind.Session => $"{SessionPrefix}{Id}",
             MediaOwnerKind.UploadLink => $"{UploadLinkPrefix}{Id}",
             MediaOwnerKind.Intake => $"{IntakePrefix}{Id}",
+            MediaOwnerKind.ClothingArticle =>
+                $"{ClothingArticlePrefix}{Id}{ClothingSideSeparator}{SideTokenOf(PhotoSide!.Value)}",
             _ => GalleryToken,
         };
 
@@ -71,11 +78,17 @@ public readonly record struct MediaOwner
             _ => null,
         };
 
-    private MediaOwner(MediaOwnerKind kind, int? id, PictureSlotPosition? slot = null)
+    private MediaOwner(
+        MediaOwnerKind kind,
+        int? id,
+        PictureSlotPosition? slot = null,
+        ClothingPhotoSide? photoSide = null
+    )
     {
         Kind = kind;
         Id = id;
         Slot = slot;
+        PhotoSide = photoSide;
     }
 
     public static MediaOwner Gallery { get; } = new(MediaOwnerKind.Gallery, null);
@@ -100,6 +113,9 @@ public readonly record struct MediaOwner
 
     public static MediaOwner Intake(int intakeId) => new(MediaOwnerKind.Intake, intakeId);
 
+    public static MediaOwner ClothingArticlePhoto(int clothingArticleId, ClothingPhotoSide side) =>
+        new(MediaOwnerKind.ClothingArticle, clothingArticleId, photoSide: side);
+
     public static MediaOwner Of(MediaItem item) =>
         Of(
             item.OwnerKind,
@@ -111,6 +127,8 @@ public readonly record struct MediaOwner
             item.OwnerSessionId,
             item.OwnerUploadLinkId,
             item.OwnerIntakeId,
+            item.OwnerClothingArticleId,
+            item.OwnerClothingPhotoSide,
             item.WebsitePicture is { } picture
                 ? new PictureSlotPosition(picture.SlotKey, picture.Position)
                 : null
@@ -126,6 +144,8 @@ public readonly record struct MediaOwner
         int? sessionId,
         int? uploadLinkId,
         int? intakeId,
+        int? clothingArticleId,
+        ClothingPhotoSide? clothingPhotoSide,
         PictureSlotPosition? slot
     ) =>
         kind switch
@@ -139,6 +159,10 @@ public readonly record struct MediaOwner
             MediaOwnerKind.Session => Session(sessionId!.Value),
             MediaOwnerKind.UploadLink => UploadLink(uploadLinkId!.Value),
             MediaOwnerKind.Intake => Intake(intakeId!.Value),
+            MediaOwnerKind.ClothingArticle => ClothingArticlePhoto(
+                clothingArticleId!.Value,
+                clothingPhotoSide!.Value
+            ),
             _ => Gallery,
         };
 
@@ -157,8 +181,35 @@ public readonly record struct MediaOwner
             _ when IdAfter(token, ActPrefix) is { } actId => Act(actId),
             _ when IdAfter(token, SessionPrefix) is { } sessionId => Session(sessionId),
             _ when SlotAfter(token) is { } slot => Website(slot),
+            _ when ClothingArticlePhotoAfter(token) is { } photo => photo,
             _ => null,
         };
+
+    [Pure]
+    private static MediaOwner? ClothingArticlePhotoAfter(string? token)
+    {
+        if (token is null || !token.StartsWith(ClothingArticlePrefix, StringComparison.Ordinal))
+            return null;
+
+        var separator = token.LastIndexOf(ClothingSideSeparator);
+        if (separator < ClothingArticlePrefix.Length)
+            return null;
+
+        return
+            (IdAfter(token[..separator], ClothingArticlePrefix), SideOf(token[(separator + 1)..]))
+                is ({ } articleId, { } side)
+            ? ClothingArticlePhoto(articleId, side)
+            : null;
+    }
+
+    [Pure]
+    private static ClothingPhotoSide? SideOf(string token) =>
+        Enum.GetValues<ClothingPhotoSide>()
+            .Select(side => (ClothingPhotoSide?)side)
+            .SingleOrDefault(side => SideTokenOf(side!.Value) == token);
+
+    [Pure]
+    private static string SideTokenOf(ClothingPhotoSide side) => side.ToString().ToLowerInvariant();
 
     [Pure]
     private static PictureSlotPosition? SlotAfter(string? token) =>

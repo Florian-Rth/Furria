@@ -204,7 +204,10 @@ public sealed class MediaUploadEvents
         || (
             (
                 owner.PictureAspect is not null
-                || owner.Kind is MediaOwnerKind.Website or MediaOwnerKind.Session
+                || owner.Kind
+                    is MediaOwnerKind.Website
+                        or MediaOwnerKind.Session
+                        or MediaOwnerKind.ClothingArticle
             ) && PictureCrop.Parse(crop) is not null
         );
 

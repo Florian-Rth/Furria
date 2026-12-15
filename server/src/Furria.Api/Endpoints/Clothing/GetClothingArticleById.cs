@@ -1,0 +1,123 @@
+using FastEndpoints;
+using FluentValidation;
+using Furria.Api.Authorization;
+using Furria.Api.Media;
+using Furria.Application.Clothing;
+using Furria.Core.Clothing;
+using Furria.Infrastructure.Clothing;
+
+namespace Furria.Api.Endpoints.Clothing;
+
+public sealed class GetClothingArticleById
+    : Endpoint<GetClothingArticleByIdRequest, GetClothingArticleByIdResponse>
+{
+    private readonly ClothingCatalogueService _clothingCatalogueService;
+
+    public GetClothingArticleById(ClothingCatalogueService clothingCatalogueService)
+    {
+        _clothingCatalogueService = clothingCatalogueService;
+    }
+
+    public override void Configure()
+    {
+        Get("clothing/articles/{clothingArticleId}");
+        Definition.RequireAffiliation();
+    }
+
+    public override async Task HandleAsync(GetClothingArticleByIdRequest req, CancellationToken ct)
+    {
+        var article = await _clothingCatalogueService.ShopArticleAsync(
+            req.ClothingArticleId,
+            User.PersonId(),
+            ct
+        );
+        if (article is null)
+        {
+            await Send.NotFoundAsync(ct);
+            return;
+        }
+
+        await Send.OkAsync(ToResponse(article), cancellation: ct);
+    }
+
+    private static GetClothingArticleByIdResponse ToResponse(ClothingShopArticleDetails article) =>
+        new()
+        {
+            ClothingArticleId = article.ClothingArticleId,
+            Name = article.Name,
+            Kind = article.Kind,
+            Category = article.Category,
+            Silhouette = article.Silhouette,
+            BasePriceCents = article.BasePriceCents,
+            IsPersonalisable = article.IsPersonalisable,
+            FrontPhoto = PictureDto.From(article.FrontPhoto),
+            BackPhoto = PictureDto.From(article.BackPhoto),
+            ForGroups = [.. article.ForGroups.Select(ClothingGroupDto.From)],
+            Variants =
+            [
+                .. article.Variants.Select(variant => new ClothingShopVariantDto
+                {
+                    ClothingVariantId = variant.ClothingVariantId,
+                    ColourName = variant.ColourName,
+                    ColourHex = variant.ColourHex,
+                    Size = variant.Size,
+                    SurchargeCents = variant.SurchargeCents,
+                    PriceCents = variant.PriceCents,
+                }),
+            ],
+        };
+}
+
+public sealed record GetClothingArticleByIdRequest
+{
+    [RouteParam]
+    public required int ClothingArticleId { get; init; }
+}
+
+public sealed class GetClothingArticleByIdValidator : Validator<GetClothingArticleByIdRequest>
+{
+    public GetClothingArticleByIdValidator()
+    {
+        RuleFor(request => request.ClothingArticleId).GreaterThan(0);
+    }
+}
+
+public sealed record GetClothingArticleByIdResponse
+{
+    public required int ClothingArticleId { get; init; }
+
+    public required string Name { get; init; }
+
+    public required ClothingArticleKind Kind { get; init; }
+
+    public required ClothingCategory Category { get; init; }
+
+    public required ClothingSilhouette Silhouette { get; init; }
+
+    public required int BasePriceCents { get; init; }
+
+    public required bool IsPersonalisable { get; init; }
+
+    public required PictureDto? FrontPhoto { get; init; }
+
+    public required PictureDto? BackPhoto { get; init; }
+
+    public required IReadOnlyList<ClothingGroupDto> ForGroups { get; init; }
+
+    public required IReadOnlyList<ClothingShopVariantDto> Variants { get; init; }
+}
+
+public sealed record ClothingShopVariantDto
+{
+    public required int ClothingVariantId { get; init; }
+
+    public required string ColourName { get; init; }
+
+    public required string ColourHex { get; init; }
+
+    public required string Size { get; init; }
+
+    public required int SurchargeCents { get; init; }
+
+    public required int PriceCents { get; init; }
+}
