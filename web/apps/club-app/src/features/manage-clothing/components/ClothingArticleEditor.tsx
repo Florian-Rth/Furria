@@ -6,6 +6,7 @@ import { useClothingArticleChange } from '../api';
 import { useClothingHubContext } from '../clothing-hub-context';
 import { AUDIENCE_GONE, SAVE_LABEL, STOCK_LABEL } from '../clothing-hub-copy';
 import { useArticleForm } from '../hooks/use-article-form';
+import { PRINT_AREAS_ACTION } from '../print-copy';
 import type { ClothingArticleFields } from '../requests';
 import type { ManagedClothingArticle } from '../schemas';
 import { ClothingArchivedArticle } from './ClothingArchivedArticle';
@@ -44,6 +45,14 @@ export const ClothingArticleEditor: FC<ClothingArticleEditorProps> = ({ article,
       {STOCK_LABEL}
     </KkButton>
   );
+  const openPrintAreas = (): void => {
+    hub.openPrintAreas(article.clothingArticleId);
+  };
+  const printAreasButton = article.isPersonalisable ? (
+    <KkButton variant="outlined" onClick={openPrintAreas}>
+      {PRINT_AREAS_ACTION}
+    </KkButton>
+  ) : null;
 
   if (article.archivedAt !== null) {
     return (
@@ -59,6 +68,7 @@ export const ClothingArticleEditor: FC<ClothingArticleEditorProps> = ({ article,
       {audienceGone}
       <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
         {stockButton}
+        {printAreasButton}
         <ClothingArticleArchive clothingArticleId={article.clothingArticleId} />
       </Stack>
       <ClothingArticleForm form={form} submitLabel={SAVE_LABEL} />

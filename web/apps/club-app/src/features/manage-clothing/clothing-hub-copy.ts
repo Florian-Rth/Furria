@@ -25,13 +25,14 @@ export const HUB_ORIGIN: KkScreenOrigin = { label: 'Klamotten', to: '/clothing' 
 export const CLOSE_LABEL = 'Schließen';
 export const TABS_LABEL = 'Bereich';
 
-export type ClothingHubTab = 'orders' | 'articles' | 'batches' | 'loans';
+export type ClothingHubTab = 'orders' | 'articles' | 'batches' | 'loans' | 'print';
 
 export const TAB_LABELS: Record<ClothingHubTab, string> = {
   orders: 'Bestellungen',
   articles: 'Artikel',
   batches: 'Sammeln',
   loans: 'Leihgaben',
+  print: 'Vorlagen',
 };
 
 export const LOAD_FAILED = 'Konnte nicht geladen werden.';

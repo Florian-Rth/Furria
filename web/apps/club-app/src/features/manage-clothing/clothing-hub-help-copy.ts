@@ -11,6 +11,15 @@ export const CLOTHING_HUB_SPOTS = {
   batchBasics: 'clothing-hub-batch-basics',
   batchArticles: 'clothing-hub-batch-articles',
   batchStock: 'clothing-hub-batch-stock',
+  printRate: 'clothing-hub-print-rate',
+  templates: 'clothing-hub-templates',
+  foils: 'clothing-hub-foils',
+  groupLogos: 'clothing-hub-group-logos',
+  foilForm: 'clothing-hub-foil-form',
+  templateForm: 'clothing-hub-template-form',
+  templateSlots: 'clothing-hub-template-slots',
+  logoUpload: 'clothing-hub-logo-upload',
+  printAreas: 'clothing-hub-print-areas',
 } as const;
 
 interface HelpHint {
@@ -97,6 +106,28 @@ export const CLOTHING_HUB_HELP: Record<ClothingHubTab, readonly HelpHint[]> = {
     {
       title: 'Leihgabe eintragen',
       text: 'Für Stücke, die schon vor der App verliehen waren. Es wird kein Bestand gebucht.',
+    },
+  ],
+  print: [
+    {
+      title: 'Druckpreis',
+      text: 'Ein Preis je cm Motivhöhe. Je Druckstelle zählt die Höhe des Motivs, auf ganze cm aufgerundet.',
+    },
+    {
+      title: 'Vorlagen',
+      text: 'Eine Vorlage legt Stellen fest: was wohin kommt (Logo, Text oder Nummer), in welcher Schrift und Folie. Ein Artikel bietet die Vorlage an, wenn er für jede Stelle eine Druckstelle hat.',
+    },
+    {
+      title: 'Folien',
+      text: 'Folien sind die Plotfarben. Nur vorrätige Folien stehen Mitgliedern zur Wahl. Folien in Vorlagen werden ausgemustert statt gelöscht und lassen sich wieder verwenden.',
+    },
+    {
+      title: 'Gruppenlogos',
+      text: 'Je Gruppe die Logos für den Druck. SVG wird geplottet, Bilder kommen als Druck. Ausgeblendete Logos bleiben in bestehenden Bestellungen.',
+    },
+    {
+      title: 'Druckstellen',
+      text: 'Im Artikel unter „Druckstellen“: Rechteck auf dem Bild ziehen, an den Ecken die Größe ändern und die Höchstmaße in mm eintragen. Nur bei personalisierbaren Artikeln.',
     },
   ],
 };

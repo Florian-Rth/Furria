@@ -4,13 +4,14 @@ import type { FC } from 'react';
 import type { ClothingHubTab } from '../clothing-hub-copy';
 import { TAB_LABELS, TABS_LABEL } from '../clothing-hub-copy';
 
-const TABS: readonly ClothingHubTab[] = ['orders', 'articles', 'batches', 'loans'];
+const TABS: readonly ClothingHubTab[] = ['orders', 'articles', 'batches', 'loans', 'print'];
 
 const TAB_ICONS = {
   orders: 'shoppingBag',
   articles: 'wardrobe',
   batches: 'inbox',
   loans: 'handshake',
+  print: 'shapes',
 } as const;
 
 const ITEMS: readonly KkSegmentSwitchItem[] = TABS.map((tab) => ({
@@ -37,5 +38,7 @@ export const ClothingHubTabs: FC<ClothingHubTabsProps> = ({ tab, onChoose }) => 
     }
   };
 
-  return <KkSegmentSwitch label={TABS_LABEL} items={ITEMS} value={tab} onChange={choose} />;
+  return (
+    <KkSegmentSwitch label={TABS_LABEL} items={ITEMS} value={tab} onChange={choose} scrollable />
+  );
 };

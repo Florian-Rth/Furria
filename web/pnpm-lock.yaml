@@ -212,6 +212,15 @@ catalogs:
     '@fontsource/archivo':
       specifier: 5.2.8
       version: 5.2.8
+    '@fontsource/archivo-black':
+      specifier: 5.3.1
+      version: 5.3.1
+    '@fontsource/bitter':
+      specifier: 5.3.1
+      version: 5.3.1
+    '@fontsource/pacifico':
+      specifier: 5.3.1
+      version: 5.3.1
     '@hookform/resolvers':
       specifier: 5.4.0
       version: 5.4.0
@@ -379,6 +388,18 @@ importers:
       '@emotion/styled':
         specifier: 'catalog:'
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.2.17)(react@19.2.7))(@types/react@19.2.17)(react@19.2.7)
+      '@fontsource/anton':
+        specifier: 'catalog:'
+        version: 5.2.7
+      '@fontsource/archivo-black':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/bitter':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/pacifico':
+        specifier: 'catalog:'
+        version: 5.3.1
       '@furria/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
@@ -1493,8 +1514,17 @@ packages:
   '@fontsource/anton@5.2.7':
     resolution: {integrity: sha512-fiPl7Kx0HC50Ws2uRkNC+QLVK8xPFUB9E+IxFdSA6tbNTZWe7HOq8IxYqkERIzsIBvYj6nrU+7uNMUM9vNLxig==}
 
+  '@fontsource/archivo-black@5.3.1':
+    resolution: {integrity: sha512-SdfQ0o8JjtIANNWe9IO360wqAGlCBvNuEiQaUhL+N/34YqmEeh1jOdCkdS/Q5JGOVo7uyeRzj2Qc3j2jh6X5aA==}
+
   '@fontsource/archivo@5.2.8':
     resolution: {integrity: sha512-Fc4yuMt85MmcYooUVpYHAJRJTymPv2+J9HsMP2f5mxR/0pIWgE2V5XfgNTavPpklX2rJFprdT36iE6Rr8ds9MA==}
+
+  '@fontsource/bitter@5.3.1':
+    resolution: {integrity: sha512-1W3jWjjZ/fELGhwpdgWOfjqe58svSqs+H8uLsXplknoYbJgEsixlgLgQ0d7kcBnBJtZhEYKoiuzboTs4tcMn8w==}
+
+  '@fontsource/pacifico@5.3.1':
+    resolution: {integrity: sha512-t6Eh849ji8bdklgZONk3s2ycykL5cBwzFInPBtAgoEOBZDwzRxj44xw93nP8FfORqc5k3GNIJe/8N1rMNVKPuQ==}
 
   '@hookform/resolvers@5.4.0':
     resolution: {integrity: sha512-EIsqr/t/qbinPIhGjMdtvutIN1Kk4uwbROE9/UQ93CAVGR7GkA7Y92+fX80OzXi/OB67jVFYwKGO1WzkxmkFZw==}
@@ -5661,7 +5691,13 @@ snapshots:
 
   '@fontsource/anton@5.2.7': {}
 
+  '@fontsource/archivo-black@5.3.1': {}
+
   '@fontsource/archivo@5.2.8': {}
+
+  '@fontsource/bitter@5.3.1': {}
+
+  '@fontsource/pacifico@5.3.1': {}
 
   '@hookform/resolvers@5.4.0(react-hook-form@7.81.0(react@19.2.7))':
     dependencies:

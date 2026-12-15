@@ -44,6 +44,16 @@ public sealed class PlotFoilExpectations
             }
         );
 
+    public Expected ToBeLiveAndOutOfStock() =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var foil = await SingleAsync(dbContext, ct);
+                Assert.Null(foil.RetiredAt);
+                Assert.False(foil.IsInStock);
+            }
+        );
+
     public Expected ToNotExist() =>
         _expected.Enqueue(
             async (dbContext, ct) =>

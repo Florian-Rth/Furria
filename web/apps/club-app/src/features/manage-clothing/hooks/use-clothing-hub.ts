@@ -28,6 +28,13 @@ export interface ClothingHub {
   openNewLoan: () => void;
   openNewBatch: () => void;
   openBatchPane: (kind: BatchPaneKind, clothingBatchId: number) => void;
+  openPrintAreas: (clothingArticleId: number) => void;
+  openPrintRate: () => void;
+  openNewFoil: () => void;
+  openFoil: (plotFoilId: number) => void;
+  openNewTemplate: () => void;
+  openTemplate: (printTemplateId: number) => void;
+  openGroupLogos: (groupId: number) => void;
   closePane: () => void;
 }
 
@@ -82,6 +89,9 @@ export const useClothingHub = (): ClothingHub => {
           search: loansSearchOf(search),
           resetScroll: false,
         });
+        return;
+      case 'print':
+        void navigate({ to: '/manage/clothing/print', resetScroll: false });
         return;
     }
   };
@@ -150,6 +160,44 @@ export const useClothingHub = (): ClothingHub => {
       void navigate({
         to: BATCH_PANE_PATHS[kind],
         params: { batchId: String(clothingBatchId) },
+        resetScroll: false,
+      });
+    },
+    openPrintAreas: (clothingArticleId) => {
+      void navigate({
+        to: '/manage/clothing/articles/$articleId/print-areas',
+        params: { articleId: String(clothingArticleId) },
+        search,
+        resetScroll: false,
+      });
+    },
+    openPrintRate: () => {
+      void navigate({ to: '/manage/clothing/print/rate', resetScroll: false });
+    },
+    openNewFoil: () => {
+      void navigate({ to: '/manage/clothing/print/foils/new', resetScroll: false });
+    },
+    openFoil: (plotFoilId) => {
+      void navigate({
+        to: '/manage/clothing/print/foils/$foilId',
+        params: { foilId: String(plotFoilId) },
+        resetScroll: false,
+      });
+    },
+    openNewTemplate: () => {
+      void navigate({ to: '/manage/clothing/print/templates/new', resetScroll: false });
+    },
+    openTemplate: (printTemplateId) => {
+      void navigate({
+        to: '/manage/clothing/print/templates/$templateId',
+        params: { templateId: String(printTemplateId) },
+        resetScroll: false,
+      });
+    },
+    openGroupLogos: (groupId) => {
+      void navigate({
+        to: '/manage/clothing/print/logos/$groupId',
+        params: { groupId: String(groupId) },
         resetScroll: false,
       });
     },

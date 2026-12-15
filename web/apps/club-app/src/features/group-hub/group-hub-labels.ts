@@ -204,6 +204,7 @@ export const toPersonStandingLines = (person: HubPerson): string[] => {
 
 export const GROUP_SETTINGS_TITLE = 'Einstellungen';
 export const GROUP_SETTINGS_ACTION_LABEL = 'Einstellungen der Gruppe';
+export const GROUP_LOGOS_ENTRY = 'Drucklogos';
 
 export const EDITOR_DENIED_MESSAGE =
   'Nur Gruppen-Admins und die Gruppenverwaltung können die Gruppe bearbeiten.';

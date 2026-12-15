@@ -57,6 +57,7 @@ export const DOMAIN_CHANGES = [
   'clothingOrder',
   'clothingLoan',
   'clothingBatch',
+  'clothingPersonalisation',
 ] as const;
 export type DomainChange = (typeof DOMAIN_CHANGES)[number];
 
@@ -172,6 +173,10 @@ export const READ_NAMES = [
   'managedClothingBatches',
   'managedClothingBatch',
   'clothingBatchSupplierList',
+  'clothingSettings',
+  'plotFoils',
+  'printTemplates',
+  'groupPrintLogos',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -287,6 +292,10 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   managedClothingBatches: ['manage', 'clothing', 'batches', 'list'],
   managedClothingBatch: ['manage', 'clothing', 'batches', 'detail'],
   clothingBatchSupplierList: ['manage', 'clothing', 'batches', 'supplier-list'],
+  clothingSettings: ['manage', 'clothing', 'settings'],
+  plotFoils: ['manage', 'clothing', 'foils'],
+  printTemplates: ['manage', 'clothing', 'templates'],
+  groupPrintLogos: ['manage', 'clothing', 'group-logos'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -751,6 +760,10 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   managedClothingBatches: ['clothingBatch', 'clothingOrder', 'clothingCatalogue'],
   managedClothingBatch: ['clothingBatch', 'clothingOrder', 'clothingStock', 'clothingCatalogue'],
   clothingBatchSupplierList: ['clothingBatch', 'clothingOrder', 'clothingCatalogue'],
+  clothingSettings: ['clothingPersonalisation'],
+  plotFoils: ['clothingPersonalisation'],
+  printTemplates: ['clothingPersonalisation'],
+  groupPrintLogos: ['clothingPersonalisation', 'media', 'group'],
   managedClothingLoans: [
     'clothingLoan',
     'clothingCatalogue',
@@ -912,4 +925,8 @@ export const queryKeys = {
     keyOf('managedClothingBatch', clothingBatchId),
   clothingBatchSupplierList: (clothingBatchId: number | null): QueryKey =>
     keyOf('clothingBatchSupplierList', clothingBatchId),
+  clothingSettings: READ_ROOTS.clothingSettings,
+  plotFoils: READ_ROOTS.plotFoils,
+  printTemplates: READ_ROOTS.printTemplates,
+  groupPrintLogos: (groupId: number | null): QueryKey => keyOf('groupPrintLogos', groupId),
 } as const;

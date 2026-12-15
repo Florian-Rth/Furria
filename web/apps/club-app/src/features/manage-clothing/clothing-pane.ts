@@ -11,7 +11,14 @@ export type ClothingPane =
   | { kind: 'stock'; clothingArticleId: number }
   | { kind: 'newLoan' }
   | { kind: 'newBatch' }
-  | { kind: BatchPaneKind; clothingBatchId: number };
+  | { kind: BatchPaneKind; clothingBatchId: number }
+  | { kind: 'printAreas'; clothingArticleId: number }
+  | { kind: 'printRate' }
+  | { kind: 'newFoil' }
+  | { kind: 'foil'; plotFoilId: number }
+  | { kind: 'newTemplate' }
+  | { kind: 'template'; printTemplateId: number }
+  | { kind: 'groupLogos'; groupId: number };
 
 export type BatchPaneKind = 'batch' | 'editBatch' | 'supplierList' | 'arrival';
 
@@ -33,7 +40,10 @@ const idOf = (text: string | undefined): number | null => {
 
 const ORDERS_HOME: ClothingHubPlace = { tab: 'orders', pane: null };
 
-const articlePlaceOf = (text: string | undefined, kind: 'article' | 'stock'): ClothingHubPlace => {
+const articlePlaceOf = (
+  text: string | undefined,
+  kind: 'article' | 'stock' | 'printAreas',
+): ClothingHubPlace => {
   const clothingArticleId = idOf(text);
 
   return {
@@ -43,6 +53,27 @@ const articlePlaceOf = (text: string | undefined, kind: 'article' | 'stock'): Cl
 };
 
 const BATCHES_HOME: ClothingHubPlace = { tab: 'batches', pane: null };
+const PRINT_HOME: ClothingHubPlace = { tab: 'print', pane: null };
+
+const printPlaceOf = (pane: ClothingPane | null): ClothingHubPlace => ({ tab: 'print', pane });
+
+const foilPlaceOf = (text: string | undefined): ClothingHubPlace => {
+  const plotFoilId = idOf(text);
+
+  return printPlaceOf(plotFoilId === null ? null : { kind: 'foil', plotFoilId });
+};
+
+const templatePlaceOf = (text: string | undefined): ClothingHubPlace => {
+  const printTemplateId = idOf(text);
+
+  return printPlaceOf(printTemplateId === null ? null : { kind: 'template', printTemplateId });
+};
+
+const logosPlaceOf = (text: string | undefined): ClothingHubPlace => {
+  const groupId = idOf(text);
+
+  return printPlaceOf(groupId === null ? null : { kind: 'groupLogos', groupId });
+};
 
 const batchPlaceOf = (text: string | undefined, kind: BatchPaneKind): ClothingHubPlace => {
   const clothingBatchId = idOf(text);
@@ -76,6 +107,8 @@ export const clothingPlaceOf = (match: ClothingRouteMatch | undefined): Clothing
       return articlePlaceOf(match.params.articleId, 'article');
     case 'articles_/$articleId_/stock':
       return articlePlaceOf(match.params.articleId, 'stock');
+    case 'articles_/$articleId_/print-areas':
+      return articlePlaceOf(match.params.articleId, 'printAreas');
     case 'loans':
       return { tab: 'loans', pane: null };
     case 'loans_/new':
@@ -92,6 +125,20 @@ export const clothingPlaceOf = (match: ClothingRouteMatch | undefined): Clothing
       return batchPlaceOf(match.params.batchId, 'supplierList');
     case 'batches_/$batchId_/arrival':
       return batchPlaceOf(match.params.batchId, 'arrival');
+    case 'print':
+      return PRINT_HOME;
+    case 'print_/rate':
+      return printPlaceOf({ kind: 'printRate' });
+    case 'print_/foils/new':
+      return printPlaceOf({ kind: 'newFoil' });
+    case 'print_/foils/$foilId':
+      return foilPlaceOf(match.params.foilId);
+    case 'print_/templates/new':
+      return printPlaceOf({ kind: 'newTemplate' });
+    case 'print_/templates/$templateId':
+      return templatePlaceOf(match.params.templateId);
+    case 'print_/logos/$groupId':
+      return logosPlaceOf(match.params.groupId);
     default:
       return ORDERS_HOME;
   }
@@ -107,12 +154,19 @@ export const clothingPaneKeyOf = (pane: ClothingPane | null): string => {
       return `order:${pane.clothingOrderId}`;
     case 'article':
     case 'stock':
+    case 'printAreas':
       return `${pane.kind}:${pane.clothingArticleId}`;
     case 'batch':
     case 'editBatch':
     case 'supplierList':
     case 'arrival':
       return `${pane.kind}:${pane.clothingBatchId}`;
+    case 'foil':
+      return `foil:${pane.plotFoilId}`;
+    case 'template':
+      return `template:${pane.printTemplateId}`;
+    case 'groupLogos':
+      return `groupLogos:${pane.groupId}`;
     default:
       return pane.kind;
   }

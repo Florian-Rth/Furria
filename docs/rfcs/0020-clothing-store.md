@@ -510,16 +510,27 @@ Decided in phase 9 (2026-12-15):
 
 ### Phase 10 — Club app: Vorlagen and the garment stage
 Goal: setup works in the hub, and the shared garment stage exists.
-- [ ] 10.1 Shared garment stage: mockup photo or silhouette, front/back, print areas mapped in mm.
-- [ ] 10.2 Vorlagen tab:
+- [x] 10.1 Shared garment stage: mockup photo or silhouette, front/back, print areas mapped in mm.
+- [x] 10.2 Vorlagen tab:
   - print rate
   - foils
   - templates with slots
   - group logos, also from the group hub for group admins
-- [ ] 10.3 Print-area editor on the article editor: drag the rectangle on the stage and set the
+- [x] 10.3 Print-area editor on the article editor: drag the rectangle on the stage and set the
   maximum size.
-- [ ] 10.4 Help sheets, dev seed, browser check.
-- [ ] 10.5 Server: a retired foil can be put back in use (endpoint for the Vorlagen tab).
+- [x] 10.4 Help sheets, dev seed, browser check.
+- [x] 10.5 Server: a retired foil can be put back in use (endpoint for the Vorlagen tab).
+
+Decided in phase 10 (2026-12-15):
+- Print rectangles are fractions of the square view plate the shop shows the photo in (object-fit
+  contain), not of the photo itself. Replacing a photo with one of another shape means the
+  Kleiderwart re-checks *Druckstellen*; a forced square crop was rejected as needless friction.
+- A restored foil stays *nicht vorrätig*; the foil pane opens so *Vorrätig* is switched on there.
+- The print-area and template panes have no unsaved-changes guard, like every other hub pane.
+- The editable stage keeps `touch-action: none`; whether the page still scrolls well on phones is
+  checked on a device in 13.1.
+- The garment stage is `KkPrintStage` in `@furria/ui`; `printAreaFrameOf` / `pxPerMmOf` give
+  phases 11–12 the mm scale per area.
 
 ### Phase 11 — Designs and template personalisation (server + club app)
 Goal: a member personalises from a template, the Kleiderwart plots it.
@@ -533,6 +544,10 @@ Goal: a member personalises from a template, the Kleiderwart plots it.
   - Templates and foils are deleted only while nothing references them; otherwise they are retired. A design's `TemplateId` is set to null on delete. Designs keep their own copy of fonts, foils and layers.
   - Raster logos still waiting for their image are shown to their owner as *pending*, so the upload can be retried or the logo hidden.
   - A sweep removes image-less logos older than one day.
+  - The manager foil list always shows retired foils (a retired foil whose last template is gone
+    is deleted outright instead of vanishing from the list).
+  - Group logo counts come from a summary read without SVG markup (the Vorlagen tab must not
+    download every group's logos).
 - [ ] 11.2 Server: plot builder (mm SVG per line and area, one group per foil, raster marked
   *Druck*), *Plot begonnen* / *bedruckt* endpoints, downloads per line, per order and per batch
   as a ZIP.
@@ -565,6 +580,8 @@ Goal: a member designs freely inside the print areas.
 ### Phase 13 — Finish
 - [ ] 13.1 Screenshot pass of every screen (phone and desktop, light and dark); fix what it finds.
 - [ ] 13.2 Old-build check (ADR-0031): the previous app build against the new API.
+- [ ] 13.4 `PrintLogoKeeper` and its hook move into their own print-logos feature (group hub and
+  manage-clothing both use it).
 - [ ] 13.3 RFC status done, docs synced, dev seed leftovers removed.
 
 ## Risks & alternatives

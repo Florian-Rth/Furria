@@ -4,6 +4,7 @@ import { ClothingArticlesTab } from './ClothingArticlesTab';
 import { ClothingBatchesTab } from './ClothingBatchesTab';
 import { ClothingLoansTab } from './ClothingLoansTab';
 import { ClothingOrdersTab } from './ClothingOrdersTab';
+import { ClothingPrintTab } from './ClothingPrintTab';
 
 export const ClothingHubMaster: FC = () => {
   const { tab } = useClothingHubContext();
@@ -17,5 +18,7 @@ export const ClothingHubMaster: FC = () => {
       return <ClothingBatchesTab />;
     case 'loans':
       return <ClothingLoansTab />;
+    case 'print':
+      return <ClothingPrintTab />;
   }
 };

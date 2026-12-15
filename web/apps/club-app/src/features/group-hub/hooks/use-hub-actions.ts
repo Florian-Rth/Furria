@@ -1,10 +1,11 @@
 import type { KkScreenActions } from '@furria/ui/screen-declaration';
 import { useKkSheetCommands } from '@furria/ui/sheet-store';
 import { useNavigate } from '@tanstack/react-router';
-import { GROUP_SETTINGS_ACTION_LABEL } from '../group-hub-labels';
+import { GROUP_LOGOS_ENTRY, GROUP_SETTINGS_ACTION_LABEL } from '../group-hub-labels';
 import { MORE_LABEL, MORE_SHEET_ID } from '../hub-dances-copy';
-import { GROUP_SETTINGS_PATH } from '../hub-paths';
+import { GROUP_PRINT_LOGOS_PATH, GROUP_SETTINGS_PATH } from '../hub-paths';
 import type { GroupHub } from '../schemas';
+import { useKeepsGroupLogos } from './use-keeps-group-logos';
 
 export const useHubActions = (
   hub: GroupHub | undefined,
@@ -12,6 +13,7 @@ export const useHubActions = (
 ): KkScreenActions | undefined => {
   const navigate = useNavigate();
   const sheets = useKkSheetCommands();
+  const keepsLogos = useKeepsGroupLogos(hub) === true;
 
   if (hub === undefined) {
     return undefined;
@@ -30,21 +32,29 @@ export const useHubActions = (
     ];
   }
 
+  const params = { groupId: String(hub.groupId) };
+  const logos = {
+    id: 'group-print-logos',
+    label: GROUP_LOGOS_ENTRY,
+    icon: 'shapes',
+    link: { to: GROUP_PRINT_LOGOS_PATH, params },
+    onSelect: () => {
+      void navigate({ to: GROUP_PRINT_LOGOS_PATH, params });
+    },
+  } as const;
+  const settings = {
+    id: 'group-settings',
+    label: GROUP_SETTINGS_ACTION_LABEL,
+    icon: 'settings',
+    link: { to: GROUP_SETTINGS_PATH, params },
+    onSelect: () => {
+      void navigate({ to: GROUP_SETTINGS_PATH, params });
+    },
+  } as const;
+
   if (!hub.viewerMayManage) {
-    return undefined;
+    return keepsLogos ? [logos] : undefined;
   }
 
-  const params = { groupId: String(hub.groupId) };
-
-  return [
-    {
-      id: 'group-settings',
-      label: GROUP_SETTINGS_ACTION_LABEL,
-      icon: 'settings',
-      link: { to: GROUP_SETTINGS_PATH, params },
-      onSelect: () => {
-        void navigate({ to: GROUP_SETTINGS_PATH, params });
-      },
-    },
-  ];
+  return keepsLogos ? [logos, settings] : [settings];
 };

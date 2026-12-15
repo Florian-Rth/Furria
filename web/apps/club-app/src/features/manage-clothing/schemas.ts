@@ -7,6 +7,7 @@ import {
   ClothingSilhouetteSchema,
   ClothingSupplySchema,
 } from '@/features/clothing/clothing-enums';
+import { PrintAreaSchema } from '@/features/clothing/print-schemas';
 import { ClothingGroupSchema } from '@/features/clothing/schemas';
 import { PictureEditingSchema, PictureSchema } from '@/lib/api/schemas';
 
@@ -150,6 +151,7 @@ export const ManagedClothingArticleSchema = z.object({
   archivedAt: MomentSchema.nullable(),
   audienceGone: z.boolean(),
   variantsVersion: z.int(),
+  printAreas: z.array(PrintAreaSchema),
 });
 export type ManagedClothingArticle = z.infer<typeof ManagedClothingArticleSchema>;
 

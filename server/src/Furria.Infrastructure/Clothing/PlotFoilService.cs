@@ -82,6 +82,20 @@ public sealed class PlotFoilService
         return Result.Success();
     }
 
+    public async Task<Result> RestoreAsync(int plotFoilId, CancellationToken ct)
+    {
+        var foil = await _dbContext.PlotFoils.SingleOrDefaultAsync(
+            foil => foil.Id == plotFoilId && foil.RetiredAt != null,
+            ct
+        );
+        if (foil is null)
+            return Result.NotFound(PrintMessages.UnknownFoil);
+
+        foil.RetiredAt = null;
+        await _dbContext.SaveChangesAsync(ct);
+        return Result.Success();
+    }
+
     private void Retire(PlotFoil foil)
     {
         foil.RetiredAt = _timeProvider.GetUtcNow();
