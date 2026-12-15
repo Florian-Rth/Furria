@@ -1187,6 +1187,39 @@ namespace Furria.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("PrintRateCentsPerCm")
+                        .HasColumnType("integer")
+                        .HasColumnName("print_rate_cents_per_cm");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clothing_settings");
+
+                    b.ToTable("clothing_settings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clothing_settings_print_rate", "print_rate_cents_per_cm >= 0 AND print_rate_cents_per_cm <= 10000");
+
+                            t.HasCheckConstraint("ck_clothing_settings_single", "id = 1");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Clothing.ClothingStockMovement", b =>
                 {
                     b.Property<int>("Id")
@@ -1334,6 +1367,375 @@ namespace Furria.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_clothing_variant_size", "btrim(size) <> ''");
 
                             t.HasCheckConstraint("ck_clothing_variant_surcharge", "surcharge_cents >= 0 AND surcharge_cents <= 10000");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PlotFoil", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColourHex")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("colour_hex");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("IsInStock")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_in_stock");
+
+                    b.Property<string>("Material")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("material");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("name")
+                        .UseCollation("de-DE-x-icu");
+
+                    b.Property<DateTimeOffset?>("RetiredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("retired_at");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_plot_foil");
+
+                    b.HasIndex("SortOrder")
+                        .HasDatabaseName("ix_plot_foil_sort_order");
+
+                    b.ToTable("plot_foil", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_plot_foil_colour_hex", "colour_hex ~ '^#[0-9A-F]{6}$'");
+
+                            t.HasCheckConstraint("ck_plot_foil_material", "material IN ('Flex', 'Flock', 'Glitter')");
+
+                            t.HasCheckConstraint("ck_plot_foil_name", "btrim(name) <> ''");
+
+                            t.HasCheckConstraint("ck_plot_foil_retired_not_in_stock", "retired_at IS NULL OR NOT is_in_stock");
+
+                            t.HasCheckConstraint("ck_plot_foil_sort_order", "sort_order >= 0 AND sort_order <= 10000");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PrintArea", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClothingArticleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_article_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("MaxHeightMm")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_height_mm");
+
+                    b.Property<int>("MaxWidthMm")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_width_mm");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("name")
+                        .UseCollation("de-DE-x-icu");
+
+                    b.Property<string>("Placement")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("placement");
+
+                    b.Property<double>("RectHeight")
+                        .HasColumnType("double precision")
+                        .HasColumnName("rect_height");
+
+                    b.Property<double>("RectLeft")
+                        .HasColumnType("double precision")
+                        .HasColumnName("rect_left");
+
+                    b.Property<double>("RectTop")
+                        .HasColumnType("double precision")
+                        .HasColumnName("rect_top");
+
+                    b.Property<double>("RectWidth")
+                        .HasColumnType("double precision")
+                        .HasColumnName("rect_width");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("side");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_print_area");
+
+                    b.HasIndex("ClothingArticleId", "Placement")
+                        .IsUnique()
+                        .HasDatabaseName("uq_print_area_placement");
+
+                    b.ToTable("print_area", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_print_area_max_size", "max_width_mm BETWEEN 10 AND 600 AND max_height_mm BETWEEN 10 AND 600");
+
+                            t.HasCheckConstraint("ck_print_area_name", "btrim(name) <> ''");
+
+                            t.HasCheckConstraint("ck_print_area_placement", "placement IN ('BreastLeft', 'BreastRight', 'FrontCenter', 'BackTop', 'BackCenter', 'BackBottom', 'SleeveLeft', 'SleeveRight')");
+
+                            t.HasCheckConstraint("ck_print_area_rectangle", "rect_left >= 0 AND rect_top >= 0 AND rect_width > 0 AND rect_height > 0 AND rect_left + rect_width <= 1.000001 AND rect_top + rect_height <= 1.000001");
+
+                            t.HasCheckConstraint("ck_print_area_side", "side IN ('Front', 'Back')");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PrintLogo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int?>("CreatedByPersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_by_person_id");
+
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hidden_at");
+
+                    b.Property<int?>("ImageId")
+                        .HasColumnType("integer")
+                        .HasColumnName("image_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name")
+                        .UseCollation("de-DE-x-icu");
+
+                    b.Property<int?>("OwnerGroupId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_group_id");
+
+                    b.Property<int?>("OwnerPersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_person_id");
+
+                    b.Property<string>("SvgMarkup")
+                        .HasColumnType("text")
+                        .HasColumnName("svg_markup");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_print_logo");
+
+                    b.HasIndex("CreatedByPersonId")
+                        .HasDatabaseName("ix_print_logo_created_by_person_id");
+
+                    b.HasIndex("ImageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_print_logo_image_id");
+
+                    b.HasIndex("OwnerGroupId")
+                        .HasDatabaseName("ix_print_logo_owner_group_id")
+                        .HasFilter("owner_group_id IS NOT NULL");
+
+                    b.HasIndex("OwnerPersonId")
+                        .HasDatabaseName("ix_print_logo_owner_person_id")
+                        .HasFilter("owner_person_id IS NOT NULL");
+
+                    b.ToTable("print_logo", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_print_logo_artwork", "(kind = 'Vector' AND svg_markup IS NOT NULL AND image_id IS NULL)\nOR (kind = 'Raster' AND svg_markup IS NULL)");
+
+                            t.HasCheckConstraint("ck_print_logo_kind", "kind IN ('Vector', 'Raster')");
+
+                            t.HasCheckConstraint("ck_print_logo_name", "btrim(name) <> ''");
+
+                            t.HasCheckConstraint("ck_print_logo_one_owner", "num_nonnulls(owner_group_id, owner_person_id) = 1");
+
+                            t.HasCheckConstraint("ck_print_logo_svg_size", "svg_markup IS NULL OR octet_length(svg_markup) <= 262144");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PrintTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name")
+                        .UseCollation("de-DE-x-icu");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_print_template");
+
+                    b.HasIndex("SortOrder")
+                        .HasDatabaseName("ix_print_template_sort_order");
+
+                    b.ToTable("print_template", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_print_template_name", "btrim(name) <> ''");
+
+                            t.HasCheckConstraint("ck_print_template_sort_order", "sort_order >= 0 AND sort_order <= 10000");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PrintTemplateSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Element")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("element");
+
+                    b.Property<string>("FontKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("font_key");
+
+                    b.Property<int?>("MaxChars")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_chars");
+
+                    b.Property<string>("Placement")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("placement");
+
+                    b.Property<int>("PlotFoilId")
+                        .HasColumnType("integer")
+                        .HasColumnName("plot_foil_id");
+
+                    b.Property<int>("PrintTemplateId")
+                        .HasColumnType("integer")
+                        .HasColumnName("print_template_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id")
+                        .HasName("pk_print_template_slot");
+
+                    b.HasIndex("PlotFoilId")
+                        .HasDatabaseName("ix_print_template_slot_plot_foil_id");
+
+                    b.HasIndex("PrintTemplateId", "Placement")
+                        .IsUnique()
+                        .HasDatabaseName("uq_print_template_slot_placement");
+
+                    b.ToTable("print_template_slot", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_print_template_slot_element", "element IN ('Logo', 'Text', 'Number')");
+
+                            t.HasCheckConstraint("ck_print_template_slot_font", "font_key IS NULL OR font_key IN ('Block', 'Clear', 'Classic', 'Script')");
+
+                            t.HasCheckConstraint("ck_print_template_slot_lettering", "(element = 'Logo' AND max_chars IS NULL AND font_key IS NULL)\nOR (element = 'Text' AND max_chars BETWEEN 1 AND 30 AND font_key IS NOT NULL)\nOR (element = 'Number' AND max_chars BETWEEN 1 AND 3 AND font_key IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_print_template_slot_placement", "placement IN ('BreastLeft', 'BreastRight', 'FrontCenter', 'BackTop', 'BackCenter', 'BackBottom', 'SleeveLeft', 'SleeveRight')");
                         });
                 });
 
@@ -4582,6 +4984,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("owner_person_id");
 
+                    b.Property<int?>("OwnerPrintLogoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_print_logo_id");
+
                     b.Property<int?>("OwnerSessionId")
                         .HasColumnType("integer")
                         .HasColumnName("owner_session_id");
@@ -4664,6 +5070,10 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("OwnerPersonId")
                         .HasDatabaseName("ix_media_item_owner_person_id");
 
+                    b.HasIndex("OwnerPrintLogoId")
+                        .HasDatabaseName("ix_media_item_owner_print_logo_id")
+                        .HasFilter("owner_print_logo_id IS NOT NULL");
+
                     b.HasIndex("OwnerSessionId")
                         .HasDatabaseName("ix_media_item_owner_session_id");
 
@@ -4704,11 +5114,11 @@ namespace Furria.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_media_item_kind", "kind IN ('Photo', 'Video', 'Audio')");
 
-                            t.HasCheckConstraint("ck_media_item_owner", "(owner_kind = 'Person' AND owner_person_id IS NOT NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'Group' AND owner_group_id IS NOT NULL AND owner_person_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'NewsPost' AND owner_news_post_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'Event' AND owner_event_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'Act' AND owner_act_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'Session' AND owner_session_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind IN ('Gallery', 'Website') AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'UploadLink' AND owner_upload_link_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'Intake' AND owner_intake_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_clothing_article_id IS NULL)\nOR (owner_kind = 'ClothingArticle' AND owner_clothing_article_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL)");
+                            t.HasCheckConstraint("ck_media_item_owner", "(owner_kind = 'Person' AND owner_person_id IS NOT NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'Group' AND owner_group_id IS NOT NULL AND owner_person_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'NewsPost' AND owner_news_post_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'Event' AND owner_event_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'Act' AND owner_act_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'Session' AND owner_session_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind IN ('Gallery', 'Website') AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'UploadLink' AND owner_upload_link_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'Intake' AND owner_intake_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_clothing_article_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'ClothingArticle' AND owner_clothing_article_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_print_logo_id IS NULL)\nOR (owner_kind = 'PrintLogo' AND owner_print_logo_id IS NOT NULL AND owner_person_id IS NULL AND owner_group_id IS NULL AND owner_news_post_id IS NULL AND owner_event_id IS NULL AND owner_act_id IS NULL AND owner_session_id IS NULL AND owner_upload_link_id IS NULL AND owner_intake_id IS NULL AND owner_clothing_article_id IS NULL)");
 
-                            t.HasCheckConstraint("ck_media_item_owner_kind", "owner_kind IN ('Person', 'Group', 'Gallery', 'NewsPost', 'Website', 'Event', 'Act', 'Session', 'UploadLink', 'Intake', 'ClothingArticle')");
+                            t.HasCheckConstraint("ck_media_item_owner_kind", "owner_kind IN ('Person', 'Group', 'Gallery', 'NewsPost', 'Website', 'Event', 'Act', 'Session', 'UploadLink', 'Intake', 'ClothingArticle', 'PrintLogo')");
 
-                            t.HasCheckConstraint("ck_media_item_photo_only", "owner_kind NOT IN ('Website', 'Event', 'Session', 'Intake', 'ClothingArticle') OR kind = 'Photo'");
+                            t.HasCheckConstraint("ck_media_item_photo_only", "owner_kind NOT IN ('Website', 'Event', 'Session', 'Intake', 'ClothingArticle', 'PrintLogo') OR kind = 'Photo'");
 
                             t.HasCheckConstraint("ck_media_item_placed", "(album_id IS NULL) = (placed_at IS NULL)");
 
@@ -8391,6 +8801,74 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Article");
                 });
 
+            modelBuilder.Entity("Furria.Core.Clothing.PrintArea", b =>
+                {
+                    b.HasOne("Furria.Core.Clothing.ClothingArticle", "Article")
+                        .WithMany()
+                        .HasForeignKey("ClothingArticleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_print_area_clothing_article_clothing_article_id");
+
+                    b.Navigation("Article");
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PrintLogo", b =>
+                {
+                    b.HasOne("Furria.Core.Identity.Person", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_print_logo_person_created_by_person_id");
+
+                    b.HasOne("Furria.Core.Media.MediaItem", "Image")
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_print_logo_media_item_image_id");
+
+                    b.HasOne("Furria.Core.Groups.Group", "OwnerGroup")
+                        .WithMany()
+                        .HasForeignKey("OwnerGroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_print_logo_group_owner_group_id");
+
+                    b.HasOne("Furria.Core.Identity.Person", "OwnerPerson")
+                        .WithMany()
+                        .HasForeignKey("OwnerPersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_print_logo_person_owner_person_id");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Image");
+
+                    b.Navigation("OwnerGroup");
+
+                    b.Navigation("OwnerPerson");
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PrintTemplateSlot", b =>
+                {
+                    b.HasOne("Furria.Core.Clothing.PlotFoil", "Foil")
+                        .WithMany()
+                        .HasForeignKey("PlotFoilId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_print_template_slot_plot_foil_plot_foil_id");
+
+                    b.HasOne("Furria.Core.Clothing.PrintTemplate", "Template")
+                        .WithMany("Slots")
+                        .HasForeignKey("PrintTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_print_template_slot_print_template_print_template_id");
+
+                    b.Navigation("Foil");
+
+                    b.Navigation("Template");
+                });
+
             modelBuilder.Entity("Furria.Core.Club.Announcement", b =>
                 {
                     b.HasOne("Furria.Core.Identity.Person", "AttendanceClosedBy")
@@ -9313,6 +9791,12 @@ namespace Furria.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_media_item_person_owner_person_id");
 
+                    b.HasOne("Furria.Core.Clothing.PrintLogo", "OwnerPrintLogo")
+                        .WithMany()
+                        .HasForeignKey("OwnerPrintLogoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_media_item_print_logo_owner_print_logo_id");
+
                     b.HasOne("Furria.Core.Club.Session", "OwnerSession")
                         .WithMany()
                         .HasForeignKey("OwnerSessionId")
@@ -9424,6 +9908,8 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("OwnerNewsPost");
 
                     b.Navigation("OwnerPerson");
+
+                    b.Navigation("OwnerPrintLogo");
 
                     b.Navigation("OwnerSession");
 
@@ -10310,6 +10796,11 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Lines");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.PrintTemplate", b =>
+                {
+                    b.Navigation("Slots");
                 });
 
             modelBuilder.Entity("Furria.Core.Club.Announcement", b =>

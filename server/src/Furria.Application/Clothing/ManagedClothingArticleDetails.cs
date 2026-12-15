@@ -34,4 +34,6 @@ public sealed record ManagedClothingArticleDetails
     public required bool AudienceGone { get; init; }
 
     public required int VariantsVersion { get; init; }
+
+    public required IReadOnlyList<PrintAreaSummary> PrintAreas { get; init; }
 }

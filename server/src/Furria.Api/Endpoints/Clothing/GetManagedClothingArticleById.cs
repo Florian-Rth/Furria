@@ -60,6 +60,7 @@ public sealed class GetManagedClothingArticleById
             ArchivedAt = article.ArchivedAt,
             AudienceGone = article.AudienceGone,
             VariantsVersion = article.VariantsVersion,
+            PrintAreas = [.. article.PrintAreas.Select(PrintAreaDto.From)],
         };
 
     private static ManagedClothingVariantDto ToDto(ManagedClothingVariantDetails variant) =>
@@ -121,6 +122,8 @@ public sealed record GetManagedClothingArticleByIdResponse
     public required bool AudienceGone { get; init; }
 
     public required int VariantsVersion { get; init; }
+
+    public required IReadOnlyList<PrintAreaDto> PrintAreas { get; init; }
 }
 
 public sealed record ManagedClothingVariantDto

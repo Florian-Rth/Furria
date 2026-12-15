@@ -490,14 +490,23 @@ Decided in phase 8 (2026-12-15):
 
 ### Phase 9 — Personalisation setup (server)
 Goal: the Kleiderwart can describe what may be printed where.
-- [ ] 9.1 `ClothingSettings` (print rate), `PlotFoil`, `PrintTemplate` and its slots, and
+- [x] 9.1 `ClothingSettings` (print rate), `PlotFoil`, `PrintTemplate` and its slots, and
   `PrintArea` per article, each with manager endpoints.
-- [ ] 9.2 `PrintLogo`:
+- [x] 9.2 `PrintLogo`:
   - Group logos, managed by the manager or the group admin (handler gate).
   - Member logos: SVG through `SvgSanitizer` with a size cap; raster through the media owner
     `printLogo`.
   - Hide instead of delete.
-- [ ] 9.3 Tests per endpoint.
+- [x] 9.3 Tests per endpoint.
+
+Decided in phase 9 (2026-12-15):
+- A retired foil is hidden, not deleted, while templates use it.
+- Text slots take 1–30 characters, number slots 1–3. Logo slots carry no font.
+- Print areas are allowed on personalisable articles only.
+- SVG logos are capped at 256 KB and need a `viewBox`. Raster logos are PNG, JPEG or WebP.
+- Hiding a logo keeps it for existing designs.
+- Logos for a group can be managed by the Kleiderwart or that group's admin.
+- Members see their own logos plus the logos of their current groups.
 
 ### Phase 10 — Club app: Vorlagen and the garment stage
 Goal: setup works in the hub, and the shared garment stage exists.
@@ -510,6 +519,7 @@ Goal: setup works in the hub, and the shared garment stage exists.
 - [ ] 10.3 Print-area editor on the article editor: drag the rectangle on the stage and set the
   maximum size.
 - [ ] 10.4 Help sheets, dev seed, browser check.
+- [ ] 10.5 Server: a retired foil can be put back in use (endpoint for the Vorlagen tab).
 
 ### Phase 11 — Designs and template personalisation (server + club app)
 Goal: a member personalises from a template, the Kleiderwart plots it.
@@ -519,6 +529,10 @@ Goal: a member personalises from a template, the Kleiderwart plots it.
   - SVG path-bounds parser (tested) and the height/price quote endpoint.
   - Designs on order lines, with the price frozen.
   - Readiness requires *bedruckt*; tests cover all three ready paths.
+- [ ] 11.0 Server follow-ups from phase 9:
+  - Templates and foils are deleted only while nothing references them; otherwise they are retired. A design's `TemplateId` is set to null on delete. Designs keep their own copy of fonts, foils and layers.
+  - Raster logos still waiting for their image are shown to their owner as *pending*, so the upload can be retried or the logo hidden.
+  - A sweep removes image-less logos older than one day.
 - [ ] 11.2 Server: plot builder (mm SVG per line and area, one group per foil, raster marked
   *Druck*), *Plot begonnen* / *bedruckt* endpoints, downloads per line, per order and per batch
   as a ZIP.

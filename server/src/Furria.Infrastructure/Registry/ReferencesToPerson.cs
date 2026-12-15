@@ -113,6 +113,11 @@ public static class ReferencesToPerson
             OnAbsorption.MovesToKeeperUnlessSheHoldsOne,
             OnErasure.ErasedWithHer
         ),
+        Reference<PrintLogo>(
+            nameof(PrintLogo.OwnerPersonId),
+            OnAbsorption.MovesToKeeper,
+            OnErasure.ErasedWithHer
+        ),
         Reference<ClubAssistantQuestion>(
             nameof(ClubAssistantQuestion.PersonId),
             OnAbsorption.MovesToKeeper,
@@ -151,6 +156,7 @@ public static class ReferencesToPerson
         HerAct<ClothingPayment>(nameof(ClothingPayment.UndoneByPersonId)),
         HerAct<ClothingLoan>(nameof(ClothingLoan.RecordedByPersonId)),
         HerAct<ClothingLoan>(nameof(ClothingLoan.EndedByPersonId)),
+        HerAct<PrintLogo>(nameof(PrintLogo.CreatedByPersonId)),
     ];
 
     [Pure]

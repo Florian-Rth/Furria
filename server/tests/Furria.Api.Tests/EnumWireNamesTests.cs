@@ -76,7 +76,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(MediaKind)] = "photo video audio",
         [typeof(MediaOwnerKind)] =
             "person group gallery newsPost website event act session uploadLink intake "
-            + "clothingArticle",
+            + "clothingArticle printLogo",
         [typeof(UploadLinkState)] = "open expired revoked",
         [typeof(IntakeState)] = "open expired needsReview completed discarded",
         [typeof(IntakeLinkState)] = "open expired used discarded",
@@ -127,6 +127,13 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(ClothingAvailability)] = "inStock notInStock inBatch",
         [typeof(ClothingBatchState)] = "open ordered arrived cancelled",
         [typeof(ClothingOrderFilter)] = "open waiting ready handedOut cancelled",
+        [typeof(PrintSide)] = "front back",
+        [typeof(PrintPlacement)] =
+            "breastLeft breastRight frontCenter backTop backCenter backBottom sleeveLeft sleeveRight",
+        [typeof(PrintElement)] = "logo text number",
+        [typeof(PlotFont)] = "block clear classic script",
+        [typeof(PlotFoilMaterial)] = "flex flock glitter",
+        [typeof(PrintLogoKind)] = "vector raster",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
         [typeof(AccountEventKind)] =
             "invited reminded redeemed recovered disabled enabled deleted loginEmailChanged "
@@ -141,7 +148,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
             + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
             + "actKind liveEvening liveMonitor clothingCatalogue clothingStock clothingOrder clothingLoan "
-            + "clothingBatch",
+            + "clothingBatch clothingPersonalisation",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =

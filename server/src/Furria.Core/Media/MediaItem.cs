@@ -46,6 +46,8 @@ public sealed class MediaItem : ITimestamped
 
     public ClothingPhotoSide? OwnerClothingPhotoSide { get; set; }
 
+    public int? OwnerPrintLogoId { get; set; }
+
     public MediaKind Kind { get; set; }
 
     public MediaItemState State { get; set; }
@@ -111,6 +113,8 @@ public sealed class MediaItem : ITimestamped
     public Intake? OwnerIntake { get; set; }
 
     public ClothingArticle? OwnerClothingArticle { get; set; }
+
+    public PrintLogo? OwnerPrintLogo { get; set; }
 
     public Person? UploadedBy { get; set; }
 

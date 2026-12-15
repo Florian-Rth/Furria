@@ -104,6 +104,7 @@ public sealed class MediaStore
                     row.OwnerIntakeId,
                     row.OwnerClothingArticleId,
                     row.OwnerClothingPhotoSide,
+                    row.OwnerPrintLogoId,
                     row.WebsitePicture == null
                         ? null
                         : new PictureSlotPosition(
@@ -265,6 +266,11 @@ public sealed class MediaStore
                     && item.OwnerClothingPhotoSide == owner.PhotoSide
                 )
                 .ToListAsync(ct),
+            MediaOwnerKind.PrintLogo => await _dbContext
+                .MediaItems.Where(item =>
+                    item.OwnerKind == MediaOwnerKind.PrintLogo && item.OwnerPrintLogoId == owner.Id
+                )
+                .ToListAsync(ct),
             _ => [],
         };
 
@@ -304,6 +310,12 @@ public sealed class MediaStore
                 mediaItemId,
                 ct
             ),
+            MediaOwnerKind.PrintLogo => _dbContext
+                .PrintLogos.Where(logo => logo.Id == command.Owner.Id)
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(logo => logo.ImageId, mediaItemId),
+                    ct
+                ),
             MediaOwnerKind.UploadLink => _dbContext
                 .UploadLinks.Where(link => link.Id == command.Owner.Id)
                 .ExecuteUpdateAsync(
@@ -381,6 +393,8 @@ public sealed class MediaStore
             OwnerClothingArticleId =
                 command.Owner.Kind == MediaOwnerKind.ClothingArticle ? command.Owner.Id : null,
             OwnerClothingPhotoSide = command.Owner.PhotoSide,
+            OwnerPrintLogoId =
+                command.Owner.Kind == MediaOwnerKind.PrintLogo ? command.Owner.Id : null,
             Kind = command.Format.Kind,
             State = MediaItemState.Processing,
             OriginalFileName = command.OriginalFileName,

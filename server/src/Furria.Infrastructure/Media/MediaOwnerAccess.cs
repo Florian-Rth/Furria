@@ -2,6 +2,7 @@ using Furria.Application.Authorization;
 using Furria.Application.Results;
 using Furria.Core.Media;
 using Furria.Infrastructure.Authorization;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Persistence;
 using Furria.Infrastructure.Studio;
 using Microsoft.EntityFrameworkCore;
@@ -25,16 +26,19 @@ public sealed class MediaOwnerAccess
     private readonly AppDbContext _dbContext;
     private readonly PermissionAuthorizer _authorizer;
     private readonly ActStudioGate _studioGate;
+    private readonly PrintLogoService _printLogos;
 
     public MediaOwnerAccess(
         AppDbContext dbContext,
         PermissionAuthorizer authorizer,
-        ActStudioGate studioGate
+        ActStudioGate studioGate,
+        PrintLogoService printLogos
     )
     {
         _dbContext = dbContext;
         _authorizer = authorizer;
         _studioGate = studioGate;
+        _printLogos = printLogos;
     }
 
     public async Task<Result> MayUploadAsync(
@@ -72,6 +76,12 @@ public sealed class MediaOwnerAccess
             ),
             MediaOwnerKind.ClothingArticle => await MayUploadClothingPhotoAsync(
                 accountId,
+                owner.Id!.Value,
+                ct
+            ),
+            MediaOwnerKind.PrintLogo => await _printLogos.MayUploadImageAsync(
+                accountId,
+                await _authorizer.ActivePersonIdAsync(accountId, ct),
                 owner.Id!.Value,
                 ct
             ),

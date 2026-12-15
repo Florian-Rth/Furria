@@ -294,6 +294,18 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
     public DbSet<ClothingBatchVariantOrder> ClothingBatchVariantOrders =>
         Set<ClothingBatchVariantOrder>();
 
+    public DbSet<ClothingSettings> ClothingSettings => Set<ClothingSettings>();
+
+    public DbSet<PrintArea> PrintAreas => Set<PrintArea>();
+
+    public DbSet<PrintTemplate> PrintTemplates => Set<PrintTemplate>();
+
+    public DbSet<PrintTemplateSlot> PrintTemplateSlots => Set<PrintTemplateSlot>();
+
+    public DbSet<PlotFoil> PlotFoils => Set<PlotFoil>();
+
+    public DbSet<PrintLogo> PrintLogos => Set<PrintLogo>();
+
     public DbSet<TableType> TableTypes => Set<TableType>();
 
     public DbSet<SeatingStandard> SeatingStandards => Set<SeatingStandard>();

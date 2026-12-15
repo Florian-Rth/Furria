@@ -8,7 +8,8 @@ export type UploadOwner =
   | { kind: 'website'; slot: string; position: number; aspect: number }
   | { kind: 'link'; uploaderName: string | null }
   | { kind: 'intake' }
-  | { kind: 'clothingArticle'; id: number; side: 'front' | 'back' };
+  | { kind: 'clothingArticle'; id: number; side: 'front' | 'back' }
+  | { kind: 'printLogo'; id: number };
 
 export interface MediaUpload {
   file: File;
@@ -64,6 +65,8 @@ const ownerTokenOf = (owner: UploadOwner): string => {
       return 'intake';
     case 'clothingArticle':
       return `clothing-article:${owner.id}:${owner.side}`;
+    case 'printLogo':
+      return `print-logo:${owner.id}`;
     default:
       return `${owner.kind}:${owner.id}`;
   }

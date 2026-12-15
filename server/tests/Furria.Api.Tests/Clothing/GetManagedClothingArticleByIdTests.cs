@@ -5,6 +5,7 @@ using Furria.Core.Clothing;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Clothing.PrintSteps;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -75,6 +76,36 @@ public sealed class GetManagedClothingArticleByIdTests : IClassFixture<ApiTestFi
         Assert.Empty(result.Groups);
         Assert.Null(result.FrontPhoto);
         Assert.Null(result.BackPhoto);
+    }
+
+    [Fact]
+    public async Task Should_ShowThePrintAreasInOrder_When_TheArticleIsPersonalisable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+        var shirtId = ctx.Clothing.Articles.IdOf(Shirt);
+        await PrintAreasAsync(
+            client,
+            shirtId,
+            Area("Rücken oben", PrintSide.Back, PrintPlacement.BackTop),
+            Area("Brust links", PrintSide.Front, PrintPlacement.BreastLeft)
+        );
+
+        var (response, result) = await client.GETAsync<
+            GetManagedClothingArticleById,
+            GetManagedClothingArticleByIdRequest,
+            GetManagedClothingArticleByIdResponse
+        >(new() { ClothingArticleId = shirtId });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            [
+                ("Rücken oben", PrintSide.Back, PrintPlacement.BackTop),
+                ("Brust links", PrintSide.Front, PrintPlacement.BreastLeft),
+            ],
+            result.PrintAreas.Select(area => (area.Name, area.Side, area.Placement))
+        );
     }
 
     [Fact]

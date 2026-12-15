@@ -19,6 +19,7 @@ public readonly record struct MediaOwner
     private const string IntakePrefix = "intake:";
     private const string ClothingArticlePrefix = "clothing-article:";
     private const char ClothingSideSeparator = ':';
+    private const string PrintLogoPrefix = "print-logo:";
 
     public const double PortraitAspect = 4.0 / 5;
     public const double GroupPictureAspect = 3.0 / 2;
@@ -28,6 +29,12 @@ public readonly record struct MediaOwner
     private static readonly MediaKind[] PhotosOnly = [MediaKind.Photo];
     private static readonly MediaKind[] PhotosAndVideos = [MediaKind.Photo, MediaKind.Video];
     private static readonly MediaKind[] AudioAndVideos = [MediaKind.Audio, MediaKind.Video];
+    private static readonly string[] PrintLogoContentTypes =
+    [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    ];
 
     public MediaOwnerKind Kind { get; }
 
@@ -51,6 +58,7 @@ public readonly record struct MediaOwner
             MediaOwnerKind.Intake => $"{IntakePrefix}{Id}",
             MediaOwnerKind.ClothingArticle =>
                 $"{ClothingArticlePrefix}{Id}{ClothingSideSeparator}{SideTokenOf(PhotoSide!.Value)}",
+            MediaOwnerKind.PrintLogo => $"{PrintLogoPrefix}{Id}",
             _ => GalleryToken,
         };
 
@@ -116,6 +124,9 @@ public readonly record struct MediaOwner
     public static MediaOwner ClothingArticlePhoto(int clothingArticleId, ClothingPhotoSide side) =>
         new(MediaOwnerKind.ClothingArticle, clothingArticleId, photoSide: side);
 
+    public static MediaOwner PrintLogo(int printLogoId) =>
+        new(MediaOwnerKind.PrintLogo, printLogoId);
+
     public static MediaOwner Of(MediaItem item) =>
         Of(
             item.OwnerKind,
@@ -129,6 +140,7 @@ public readonly record struct MediaOwner
             item.OwnerIntakeId,
             item.OwnerClothingArticleId,
             item.OwnerClothingPhotoSide,
+            item.OwnerPrintLogoId,
             item.WebsitePicture is { } picture
                 ? new PictureSlotPosition(picture.SlotKey, picture.Position)
                 : null
@@ -146,6 +158,7 @@ public readonly record struct MediaOwner
         int? intakeId,
         int? clothingArticleId,
         ClothingPhotoSide? clothingPhotoSide,
+        int? printLogoId,
         PictureSlotPosition? slot
     ) =>
         kind switch
@@ -163,11 +176,17 @@ public readonly record struct MediaOwner
                 clothingArticleId!.Value,
                 clothingPhotoSide!.Value
             ),
+            MediaOwnerKind.PrintLogo => PrintLogo(printLogoId!.Value),
             _ => Gallery,
         };
 
     [Pure]
     public bool Accepts(MediaKind kind) => AcceptedKinds.Contains(kind);
+
+    [Pure]
+    public bool Accepts(MediaFormat format) =>
+        Accepts(format.Kind)
+        && (Kind != MediaOwnerKind.PrintLogo || PrintLogoContentTypes.Contains(format.ContentType));
 
     [Pure]
     public static MediaOwner? Parse(string? token) =>
@@ -180,6 +199,7 @@ public readonly record struct MediaOwner
             _ when IdAfter(token, EventPrefix) is { } eventId => Event(eventId),
             _ when IdAfter(token, ActPrefix) is { } actId => Act(actId),
             _ when IdAfter(token, SessionPrefix) is { } sessionId => Session(sessionId),
+            _ when IdAfter(token, PrintLogoPrefix) is { } printLogoId => PrintLogo(printLogoId),
             _ when SlotAfter(token) is { } slot => Website(slot),
             _ when ClothingArticlePhotoAfter(token) is { } photo => photo,
             _ => null,

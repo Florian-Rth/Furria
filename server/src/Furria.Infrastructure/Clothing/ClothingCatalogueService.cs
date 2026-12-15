@@ -10,6 +10,8 @@ namespace Furria.Infrastructure.Clothing;
 
 public sealed class ClothingCatalogueService
 {
+    private static readonly IReadOnlyList<PlotFont> PlotFonts = Enum.GetValues<PlotFont>();
+
     private readonly AppDbContext _dbContext;
     private readonly MediaPictures _pictures;
     private readonly ClothingStockLedger _stockLedger;
@@ -157,7 +159,48 @@ public sealed class ClothingCatalogueService
         var collecting = await _batches.CollectingAsync(_timeProvider.GetUtcNow(), ct);
         var batch =
             collecting?.ClothingArticleIds.Contains(clothingArticleId) == true ? collecting : null;
-        return ShopDetailsOf(row, levels, holdsOpenLoan, batch);
+        var personalisation = row.IsPersonalisable
+            ? await PersonalisationOfAsync(clothingArticleId, ct)
+            : ShopPersonalisation.None;
+        return ShopDetailsOf(row, levels, holdsOpenLoan, batch, personalisation);
+    }
+
+    private async Task<ShopPersonalisation> PersonalisationOfAsync(
+        int clothingArticleId,
+        CancellationToken ct
+    )
+    {
+        var areas = await PrintAreaService.AreasOfAsync(_dbContext, clothingArticleId, ct);
+        var placements = areas.Select(area => area.Placement).ToList();
+        var templates = await _dbContext
+            .PrintTemplates.AsNoTracking()
+            .Where(template =>
+                template.IsActive
+                && template.Slots.Any()
+                && template.Slots.All(slot =>
+                    placements.Contains(slot.Placement)
+                    && slot.Foil!.IsInStock
+                    && slot.Foil.RetiredAt == null
+                )
+            )
+            .OrderBy(template => template.SortOrder)
+            .ThenBy(template => template.Id)
+            .Select(PrintTemplateService.SummaryOf)
+            .ToListAsync(ct);
+        var foils = await _dbContext
+            .PlotFoils.AsNoTracking()
+            .Where(foil => foil.IsInStock && foil.RetiredAt == null)
+            .OrderBy(foil => foil.SortOrder)
+            .ThenBy(foil => foil.Id)
+            .Select(foil => new ClothingShopFoilSummary
+            {
+                PlotFoilId = foil.Id,
+                Name = foil.Name,
+                ColourHex = foil.ColourHex,
+                Material = foil.Material,
+            })
+            .ToListAsync(ct);
+        return new ShopPersonalisation(areas, templates, foils, PlotFonts);
     }
 
     private ClothingCatalogueArticleSummary CatalogueSummaryOf(CatalogueRow row) =>
@@ -189,7 +232,8 @@ public sealed class ClothingCatalogueService
         ShopArticleRow row,
         IReadOnlyDictionary<int, ClothingStockLevel> levels,
         bool holdsOpenLoan,
-        CollectingBatch? batch
+        CollectingBatch? batch,
+        ShopPersonalisation personalisation
     ) =>
         new()
         {
@@ -225,6 +269,10 @@ public sealed class ClothingCatalogueService
                     ShopVariantOf(variant, levels, batch is not null)
                 ),
             ],
+            PrintAreas = personalisation.PrintAreas,
+            Templates = personalisation.Templates,
+            Foils = personalisation.Foils,
+            PlotFonts = personalisation.PlotFonts,
         };
 
     [Pure]
@@ -291,4 +339,14 @@ public sealed class ClothingCatalogueService
         int SurchargeCents,
         int PriceCents
     );
+
+    private sealed record ShopPersonalisation(
+        IReadOnlyList<PrintAreaSummary> PrintAreas,
+        IReadOnlyList<PrintTemplateSummary> Templates,
+        IReadOnlyList<ClothingShopFoilSummary> Foils,
+        IReadOnlyList<PlotFont> PlotFonts
+    )
+    {
+        internal static readonly ShopPersonalisation None = new([], [], [], []);
+    }
 }

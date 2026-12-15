@@ -93,6 +93,24 @@ public static class ChangedTables
         [typeof(ClothingBatchArticle)] = [DomainChange.ClothingBatch],
         [typeof(ClothingBatchStockQuantity)] = [DomainChange.ClothingBatch],
         [typeof(ClothingBatchVariantOrder)] = [DomainChange.ClothingBatch],
+        [typeof(ClothingSettings)] = [DomainChange.ClothingPersonalisation],
+        [typeof(PrintArea)] =
+        [
+            DomainChange.ClothingPersonalisation,
+            DomainChange.ClothingCatalogue,
+        ],
+        [typeof(PrintTemplate)] =
+        [
+            DomainChange.ClothingPersonalisation,
+            DomainChange.ClothingCatalogue,
+        ],
+        [typeof(PrintTemplateSlot)] =
+        [
+            DomainChange.ClothingPersonalisation,
+            DomainChange.ClothingCatalogue,
+        ],
+        [typeof(PlotFoil)] = [DomainChange.ClothingPersonalisation, DomainChange.ClothingCatalogue],
+        [typeof(PrintLogo)] = [DomainChange.ClothingPersonalisation],
         [typeof(ClubRecord)] = [DomainChange.ClubRecord],
         [typeof(Announcement)] = [DomainChange.Announcement],
         [typeof(AnnouncementMention)] = [DomainChange.Announcement],

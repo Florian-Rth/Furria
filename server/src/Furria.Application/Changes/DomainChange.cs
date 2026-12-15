@@ -58,4 +58,5 @@ public enum DomainChange
     ClothingOrder = 55,
     ClothingLoan = 56,
     ClothingBatch = 57,
+    ClothingPersonalisation = 58,
 }

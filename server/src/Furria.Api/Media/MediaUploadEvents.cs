@@ -130,7 +130,7 @@ public sealed class MediaUploadEvents
 
         if (format is null)
             context.FailRequest(HttpStatusCode.UnsupportedMediaType, NotAcceptedMedia);
-        else if (!owner.Accepts(format.Kind))
+        else if (!owner.Accepts(format))
             context.FailRequest(HttpStatusCode.UnsupportedMediaType, NotAcceptedByOwner);
         else if (length > MediaLimits.MaxBytesOf(format.Kind))
             context.FailRequest(HttpStatusCode.RequestEntityTooLarge, TooLarge);

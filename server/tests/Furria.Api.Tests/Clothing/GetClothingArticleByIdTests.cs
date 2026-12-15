@@ -6,6 +6,7 @@ using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Clothing.PrintSteps;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -211,6 +212,112 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
 
         Assert.Null(result.Batch);
         Assert.Equal(ClothingAvailability.InStock, result.Variants[0].Availability);
+    }
+
+    [Fact]
+    public async Task Should_OfferOnlyTheActiveTemplatesWhosePlacementsAllExist_When_TheArticleIsPersonalisable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var shirtId = ctx.Clothing.Articles.IdOf(Shirt);
+        var gold = await FoilAsync(warden, "Gold");
+        await PrintAreasAsync(
+            warden,
+            shirtId,
+            Area("Brust links", PrintSide.Front, PrintPlacement.BreastLeft),
+            Area("Rücken oben", PrintSide.Back, PrintPlacement.BackTop)
+        );
+        var crest = await TemplateAsync(
+            warden,
+            "Wappen und Name",
+            [LogoSlot(PrintPlacement.BreastLeft, gold), TextSlot(PrintPlacement.BackTop, gold)]
+        );
+        await TemplateAsync(
+            warden,
+            "Trikot",
+            [TextSlot(PrintPlacement.BackTop, gold), NumberSlot(PrintPlacement.BackCenter, gold)]
+        );
+        await TemplateAsync(
+            warden,
+            "Altes Wappen",
+            [LogoSlot(PrintPlacement.BreastLeft, gold)],
+            isActive: false
+        );
+
+        var (response, result) = await ReadAsync(ctx, shirtId, ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            [PrintPlacement.BreastLeft, PrintPlacement.BackTop],
+            result.PrintAreas.Select(area => area.Placement)
+        );
+        Assert.Equal([crest], result.Templates.Select(template => template.PrintTemplateId));
+    }
+
+    [Fact]
+    public async Task Should_LeaveATemplateOut_When_OneOfItsFoilsIsNotInStock()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var shirtId = ctx.Clothing.Articles.IdOf(Shirt);
+        var gold = await FoilAsync(warden, "Gold");
+        var white = await FoilAsync(warden, "Weiß", White, isInStock: false);
+        await PrintAreasAsync(
+            warden,
+            shirtId,
+            Area("Brust links", PrintSide.Front, PrintPlacement.BreastLeft),
+            Area("Rücken oben", PrintSide.Back, PrintPlacement.BackTop)
+        );
+        var crest = await TemplateAsync(
+            warden,
+            "Wappen",
+            [LogoSlot(PrintPlacement.BreastLeft, gold)]
+        );
+        await TemplateAsync(
+            warden,
+            "Wappen und Name",
+            [LogoSlot(PrintPlacement.BreastLeft, gold), TextSlot(PrintPlacement.BackTop, white)]
+        );
+
+        var (_, result) = await ReadAsync(ctx, shirtId, ct);
+
+        Assert.Equal([crest], result.Templates.Select(template => template.PrintTemplateId));
+    }
+
+    [Fact]
+    public async Task Should_OfferOnlyFoilsInStockAndEveryPlotFont_When_TheArticleIsPersonalisable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var gold = await FoilAsync(warden, "Gold");
+        await FoilAsync(warden, "Weiß", White, isInStock: false);
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Shirt), ct);
+
+        Assert.Equal([gold], result.Foils.Select(foil => foil.PlotFoilId));
+        Assert.Equal(
+            [PlotFont.Block, PlotFont.Clear, PlotFont.Classic, PlotFont.Script],
+            result.PlotFonts
+        );
+    }
+
+    [Fact]
+    public async Task Should_OfferNoPersonalisation_When_TheArticleIsNotPersonalisable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(clothing => HoodieInBlackAndRed(clothing), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        await FoilAsync(warden, "Gold");
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Hoodie), ct);
+
+        Assert.Empty(result.PrintAreas);
+        Assert.Empty(result.Templates);
+        Assert.Empty(result.Foils);
+        Assert.Empty(result.PlotFonts);
     }
 
     private static async Task<(HttpResponseMessage, GetClothingArticleByIdResponse)> ReadAsync(

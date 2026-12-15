@@ -25,6 +25,8 @@ public static class TusUploadSteps
 
     public static string ActOwner(int actId) => $"act:{actId}";
 
+    public static string PrintLogoOwner(int printLogoId) => $"print-logo:{printLogoId}";
+
     public static string WebsiteOwner(string slotKey, int position) =>
         $"website:{slotKey}:{position.ToString(CultureInfo.InvariantCulture)}";
 

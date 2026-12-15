@@ -74,6 +74,27 @@ public sealed class GetClothingArticleById
                     Availability = variant.Availability,
                 }),
             ],
+            PrintAreas = [.. article.PrintAreas.Select(PrintAreaDto.From)],
+            Templates = [.. article.Templates.Select(ToDto)],
+            Foils =
+            [
+                .. article.Foils.Select(foil => new ClothingShopFoilDto
+                {
+                    PlotFoilId = foil.PlotFoilId,
+                    Name = foil.Name,
+                    ColourHex = foil.ColourHex,
+                    Material = foil.Material,
+                }),
+            ],
+            PlotFonts = article.PlotFonts,
+        };
+
+    private static ClothingShopTemplateDto ToDto(PrintTemplateSummary template) =>
+        new()
+        {
+            PrintTemplateId = template.PrintTemplateId,
+            Name = template.Name,
+            Slots = [.. template.Slots.Select(PrintTemplateSlotDto.From)],
         };
 }
 
@@ -118,6 +139,34 @@ public sealed record GetClothingArticleByIdResponse
     public required ClothingShopBatchDto? Batch { get; init; }
 
     public required IReadOnlyList<ClothingShopVariantDto> Variants { get; init; }
+
+    public required IReadOnlyList<PrintAreaDto> PrintAreas { get; init; }
+
+    public required IReadOnlyList<ClothingShopTemplateDto> Templates { get; init; }
+
+    public required IReadOnlyList<ClothingShopFoilDto> Foils { get; init; }
+
+    public required IReadOnlyList<PlotFont> PlotFonts { get; init; }
+}
+
+public sealed record ClothingShopTemplateDto
+{
+    public required int PrintTemplateId { get; init; }
+
+    public required string Name { get; init; }
+
+    public required IReadOnlyList<PrintTemplateSlotDto> Slots { get; init; }
+}
+
+public sealed record ClothingShopFoilDto
+{
+    public required int PlotFoilId { get; init; }
+
+    public required string Name { get; init; }
+
+    public required string ColourHex { get; init; }
+
+    public required PlotFoilMaterial Material { get; init; }
 }
 
 public sealed record ClothingShopBatchDto

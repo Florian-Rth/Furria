@@ -155,7 +155,8 @@ public sealed class ClothingArticleService
             _timeProvider.GetUtcNow(),
             ct
         );
-        return DetailsOf(row, stalledIds);
+        var printAreas = await PrintAreaService.AreasOfAsync(_dbContext, row.ClothingArticleId, ct);
+        return DetailsOf(row, stalledIds, printAreas);
     }
 
     public async Task<Result<int>> CreateAsync(
@@ -469,7 +470,8 @@ public sealed class ClothingArticleService
 
     private ManagedClothingArticleDetails DetailsOf(
         ManagedDetailsRow row,
-        IReadOnlySet<int> stalledIds
+        IReadOnlySet<int> stalledIds,
+        IReadOnlyList<PrintAreaSummary> printAreas
     ) =>
         new()
         {
@@ -488,6 +490,7 @@ public sealed class ClothingArticleService
             ArchivedAt = row.ArchivedAt,
             VariantsVersion = row.VariantsVersion,
             AudienceGone = row.AudienceGone,
+            PrintAreas = printAreas,
         };
 
     private PictureEditingDetails? EditingOf(

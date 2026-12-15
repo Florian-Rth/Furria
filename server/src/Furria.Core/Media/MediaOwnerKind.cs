@@ -13,4 +13,5 @@ public enum MediaOwnerKind
     UploadLink = 9,
     Intake = 10,
     ClothingArticle = 11,
+    PrintLogo = 12,
 }
