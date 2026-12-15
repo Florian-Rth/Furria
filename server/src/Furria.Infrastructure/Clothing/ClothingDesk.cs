@@ -27,9 +27,13 @@ public sealed class ClothingDesk
         {
             ToHandOutCount = await ToHandOutCountAsync(ct),
             WaitingCount = await _dbContext.ClothingOrderLines.CountAsync(
+                ClothingOrderFilters.IsWaitingLine,
+                ct
+            ),
+            InBatchCount = await _dbContext.ClothingOrderLines.CountAsync(
                 line =>
                     line.State == ClothingOrderLineState.Open
-                    && line.Supply == ClothingSupply.Waiting,
+                    && line.Supply == ClothingSupply.Batch,
                 ct
             ),
             OpenOrderCount = await _dbContext.ClothingOrders.CountAsync(

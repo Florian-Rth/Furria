@@ -8,6 +8,7 @@ internal static class ClothingPushMessages
 {
     private const string ReadyTitle = "Abholbereit";
     private const string NewOrderTitle = "Neue Bestellung";
+    private const string BatchDeadlineTitle = "Bestellschluss erreicht";
     private const string Separator = ", ";
     private const string Ellipsis = "…";
 
@@ -56,6 +57,32 @@ internal static class ClothingPushMessages
                 $"/manage/clothing/orders/{clothingOrderId}"
             ),
             Tag = string.Create(CultureInfo.InvariantCulture, $"clothing-order-{clothingOrderId}"),
+            ExpiresAt = now + TimeToLive,
+        };
+
+    [Pure]
+    internal static OutboxPush BatchDeadline(
+        int clothingBatchId,
+        string title,
+        int pieces,
+        int accountId,
+        DateTimeOffset now
+    ) =>
+        new()
+        {
+            AccountId = accountId,
+            Title = BatchDeadlineTitle,
+            Body = Fitted(
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{title} · {pieces} {(pieces == 1 ? "Teil" : "Teile")}"
+                )
+            ),
+            Url = string.Create(
+                CultureInfo.InvariantCulture,
+                $"/manage/clothing/batches/{clothingBatchId}"
+            ),
+            Tag = string.Create(CultureInfo.InvariantCulture, $"clothing-batch-{clothingBatchId}"),
             ExpiresAt = now + TimeToLive,
         };
 

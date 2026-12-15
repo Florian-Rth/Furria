@@ -5,6 +5,10 @@ namespace Furria.Infrastructure.Clothing;
 
 public static class ClothingOrderFilters
 {
+    public static readonly Expression<Func<ClothingOrderLine, bool>> IsWaitingLine = line =>
+        line.State == ClothingOrderLineState.Open
+        && (line.Supply == ClothingSupply.Waiting || line.Supply == ClothingSupply.Batch);
+
     public static readonly Expression<Func<ClothingOrder, bool>> IsOpen = order =>
         order.Lines.Any(line => line.State == ClothingOrderLineState.Open)
         || order

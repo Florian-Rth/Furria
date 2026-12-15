@@ -34,6 +34,10 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
                     $"supply <> '{ClothingSupply.Waiting}' OR NOT holds_unit"
                 );
                 table.HasCheckConstraint(
+                    "ck_clothing_order_line_batch",
+                    $"supply <> '{ClothingSupply.Batch}' OR (clothing_batch_id IS NOT NULL AND NOT holds_unit)"
+                );
+                table.HasCheckConstraint(
                     "ck_clothing_order_line_cancelled",
                     $"(state = '{ClothingOrderLineState.Cancelled}') = (cancelled_at IS NOT NULL)"
                         + $" AND (state <> '{ClothingOrderLineState.Cancelled}' OR NOT holds_unit)"
@@ -65,6 +69,13 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
+            .HasOne(line => line.Batch)
+            .WithMany()
+            .HasForeignKey(line => line.ClothingBatchId)
+            .HasConstraintName("fk_clothing_order_line_clothing_batch_clothing_batch_id")
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
             .HasOne(line => line.CancelledBy)
             .WithMany()
             .HasForeignKey(line => line.CancelledByPersonId)
@@ -85,6 +96,7 @@ public sealed class ClothingOrderLineConfiguration : IEntityTypeConfiguration<Cl
             .IncludeProperties(line => line.HoldsUnit)
             .HasFilter($"state = '{ClothingOrderLineState.Open}'");
         builder.HasIndex(line => line.ClothingVariantId);
+        builder.HasIndex(line => line.ClothingBatchId);
         builder.HasIndex(line => line.CancelledByPersonId);
         builder.HasIndex(line => line.HandedOutByPersonId);
     }

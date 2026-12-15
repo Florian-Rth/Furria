@@ -26,6 +26,10 @@ public sealed class ClothingStockMovementConfiguration
                     $"(kind = '{ClothingStockMovementKind.HandOut}') = (clothing_order_line_id IS NOT NULL)"
                         + $" AND (clothing_loan_id IS NULL OR kind = '{ClothingStockMovementKind.Return}')"
                 );
+                table.HasCheckConstraint(
+                    "ck_clothing_stock_movement_batch",
+                    $"clothing_batch_id IS NULL OR kind = '{ClothingStockMovementKind.Receipt}'"
+                );
             }
         );
         builder.HasKey(movement => movement.Id);
@@ -59,6 +63,13 @@ public sealed class ClothingStockMovementConfiguration
             .OnDelete(DeleteBehavior.Restrict);
 
         builder
+            .HasOne(movement => movement.Batch)
+            .WithMany()
+            .HasForeignKey(movement => movement.ClothingBatchId)
+            .HasConstraintName("fk_clothing_stock_movement_clothing_batch_clothing_batch_id")
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder
             .HasOne(movement => movement.By)
             .WithMany()
             .HasForeignKey(movement => movement.ByPersonId)
@@ -70,6 +81,7 @@ public sealed class ClothingStockMovementConfiguration
             .IncludeProperties(movement => movement.Quantity);
         builder.HasIndex(movement => movement.ClothingOrderLineId).IsUnique();
         builder.HasIndex(movement => movement.ClothingLoanId).IsUnique();
+        builder.HasIndex(movement => movement.ClothingBatchId);
         builder.HasIndex(movement => movement.ByPersonId);
     }
 }

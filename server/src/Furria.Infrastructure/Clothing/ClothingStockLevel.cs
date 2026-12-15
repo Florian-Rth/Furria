@@ -2,7 +2,7 @@ using System.Diagnostics.Contracts;
 
 namespace Furria.Infrastructure.Clothing;
 
-public sealed record ClothingStockLevel(int OnHand, int Reserved, int Waiting)
+public sealed record ClothingStockLevel(int OnHand, int Reserved, int Waiting, int InBatch)
 {
     public int Free => FreeOf(OnHand, Reserved);
 

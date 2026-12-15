@@ -87,21 +87,7 @@ public sealed class ClothingPushes
             return;
 
         var now = _timeProvider.GetUtcNow();
-        var wardenIds = PermissionHolderQuery.PersonIdsHolding(
-            _dbContext,
-            FurriaPermissions.ClothingManage,
-            ClubClock.DayOf(now)
-        );
-        var accountIds = await ListeningAccounts(
-                _dbContext.Users.Where(account =>
-                    account.PersonId != null
-                    && account.PersonId != order.PersonId
-                    && wardenIds.Contains(account.PersonId.Value)
-                ),
-                PushTopic.ClothingDesk
-            )
-            .Select(account => account.Id)
-            .ToListAsync(ct);
+        var accountIds = await DeskAccountIdsAsync(order.PersonId, now, ct);
         _dbContext.OutboxPushes.AddRange(
             accountIds.Select(accountId =>
                 ClothingPushMessages.NewOrder(
@@ -114,6 +100,59 @@ public sealed class ClothingPushes
             )
         );
         await _dbContext.SaveChangesAsync(ct);
+    }
+
+    public async Task StageBatchDeadlineAsync(int clothingBatchId, CancellationToken ct)
+    {
+        var batch = await _dbContext
+            .ClothingBatches.AsNoTracking()
+            .Where(row => row.Id == clothingBatchId)
+            .Select(row => new
+            {
+                row.Title,
+                Pieces = _dbContext.ClothingOrderLines.Count(line =>
+                    line.ClothingBatchId == row.Id && line.State != ClothingOrderLineState.Cancelled
+                ),
+                Stock = row.StockQuantities.Sum(quantity => quantity.Quantity),
+            })
+            .SingleAsync(ct);
+        var now = _timeProvider.GetUtcNow();
+        var accountIds = await DeskAccountIdsAsync(null, now, ct);
+        _dbContext.OutboxPushes.AddRange(
+            accountIds.Select(accountId =>
+                ClothingPushMessages.BatchDeadline(
+                    clothingBatchId,
+                    batch.Title,
+                    batch.Pieces + batch.Stock,
+                    accountId,
+                    now
+                )
+            )
+        );
+        await _dbContext.SaveChangesAsync(ct);
+    }
+
+    private Task<List<int>> DeskAccountIdsAsync(
+        int? exceptPersonId,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        var wardenIds = PermissionHolderQuery.PersonIdsHolding(
+            _dbContext,
+            FurriaPermissions.ClothingManage,
+            ClubClock.DayOf(now)
+        );
+        return ListeningAccounts(
+                _dbContext.Users.Where(account =>
+                    account.PersonId != null
+                    && account.PersonId != exceptPersonId
+                    && wardenIds.Contains(account.PersonId.Value)
+                ),
+                PushTopic.ClothingDesk
+            )
+            .Select(account => account.Id)
+            .ToListAsync(ct);
     }
 
     private IQueryable<Identity.Account> ListeningAccounts(

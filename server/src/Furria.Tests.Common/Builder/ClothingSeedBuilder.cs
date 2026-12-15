@@ -14,6 +14,8 @@ public sealed class ClothingSeedBuilder
     private readonly List<ClothingOrderLineIntent> _lines = [];
     private readonly List<ClothingPaymentIntent> _payments = [];
     private readonly List<ClothingLoanIntent> _loans = [];
+    private readonly List<ClothingBatchIntent> _batches = [];
+    private readonly List<ClothingBatchQuantityIntent> _batchQuantities = [];
 
     internal IReadOnlyList<ClothingArticleIntent> Articles => _articles;
 
@@ -28,6 +30,10 @@ public sealed class ClothingSeedBuilder
     internal IReadOnlyList<ClothingPaymentIntent> Payments => _payments;
 
     internal IReadOnlyList<ClothingLoanIntent> Loans => _loans;
+
+    internal IReadOnlyList<ClothingBatchIntent> Batches => _batches;
+
+    internal IReadOnlyList<ClothingBatchQuantityIntent> BatchQuantities => _batchQuantities;
 
     public ClothingSeedBuilder AddClothingArticle(
         string alias,
@@ -102,12 +108,62 @@ public sealed class ClothingSeedBuilder
         string orderAlias,
         string variantAlias,
         ClothingSupply supply = ClothingSupply.Stock,
-        ClothingOrderLineState state = ClothingOrderLineState.Open
+        ClothingOrderLineState state = ClothingOrderLineState.Open,
+        string? batchAlias = null
     )
     {
-        _lines.Add(new ClothingOrderLineIntent(alias, orderAlias, variantAlias, supply, state));
+        _lines.Add(
+            new ClothingOrderLineIntent(alias, orderAlias, variantAlias, supply, state, batchAlias)
+        );
         return this;
     }
+
+    public ClothingSeedBuilder AddClothingBatch(
+        string alias,
+        string title,
+        DateTimeOffset orderDeadline,
+        IReadOnlyList<string> articleAliases,
+        ClothingBatchState state = ClothingBatchState.Open,
+        string? expectedDeliveryText = null
+    )
+    {
+        _batches.Add(
+            new ClothingBatchIntent(
+                alias,
+                title,
+                orderDeadline,
+                articleAliases,
+                state,
+                expectedDeliveryText
+            )
+        );
+        return this;
+    }
+
+    public ClothingSeedBuilder AddClothingBatchStockQuantity(
+        string batchAlias,
+        string variantAlias,
+        int quantity
+    )
+    {
+        _batchQuantities.Add(new ClothingBatchQuantityIntent(batchAlias, variantAlias, quantity));
+        return this;
+    }
+
+    internal sealed record ClothingBatchIntent(
+        string Alias,
+        string Title,
+        DateTimeOffset OrderDeadline,
+        IReadOnlyList<string> ArticleAliases,
+        ClothingBatchState State,
+        string? ExpectedDeliveryText
+    );
+
+    internal sealed record ClothingBatchQuantityIntent(
+        string BatchAlias,
+        string VariantAlias,
+        int Quantity
+    );
 
     public ClothingSeedBuilder AddClothingPayment(
         string alias,
@@ -160,7 +216,8 @@ public sealed class ClothingSeedBuilder
         string OrderAlias,
         string VariantAlias,
         ClothingSupply Supply,
-        ClothingOrderLineState State
+        ClothingOrderLineState State,
+        string? BatchAlias
     );
 
     internal sealed record ClothingArticleIntent(

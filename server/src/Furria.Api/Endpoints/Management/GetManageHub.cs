@@ -124,6 +124,7 @@ public sealed class GetManageHub : EndpointWithoutRequest<GetManageHubResponse>
         {
             ToHandOutCount = clothing.ToHandOutCount,
             WaitingCount = clothing.WaitingCount,
+            InBatchCount = clothing.InBatchCount,
             OpenOrderCount = clothing.OpenOrderCount,
             OwedCents = clothing.OwedCents,
             LoansToTakeBackCount = clothing.LoansToTakeBackCount,
@@ -263,6 +264,8 @@ public sealed record ManageHubClothingDto
     public required int ToHandOutCount { get; init; }
 
     public required int WaitingCount { get; init; }
+
+    public required int InBatchCount { get; init; }
 
     public required int OpenOrderCount { get; init; }
 

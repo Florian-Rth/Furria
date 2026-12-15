@@ -132,6 +132,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ClothingPersonFacts>();
         services.AddScoped<ClothingStockService>();
         services.AddScoped<ClothingOrderService>();
+        services.AddScoped<ClothingBatches>();
+        services.AddScoped<ClothingBatchService>();
         services.AddScoped<BeerStockService>();
         services.AddScoped<BeerTabService>();
         services.AddScoped<BeerPaymentService>();
@@ -238,6 +240,7 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<ActCastFreeze>();
         services.AddHostedService<BeerTabReminders>();
         services.AddHostedService<BeerStockWarnings>();
+        services.AddHostedService<ClothingBatchDeadlines>();
         services.AddScoped<LivePushRelease>();
         services.AddScoped<CalendarPushExpansion>();
         services.AddScoped<PushOutboxDelivery>();

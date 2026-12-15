@@ -173,6 +173,7 @@ CONTEXT.md under **Clothing**.
 - **`ClothingBatch`:** Title, OrderDeadline, State (`Open`|`Ordered`|`Arrived`|`Cancelled`; *closed*
   means now ≥ deadline while Open), `ClothingBatchArticle` and `ClothingBatchStockQuantity` rows,
   OrderedAt?, ArrivedAt?, DeadlinePushedAt?. A partial unique index allows one row in state Open.
+  `ClothingBatchVariantOrder` rows (LineCount, OrderedQuantity) freeze the batch at *Bestellt*.
 - **`ClothingLoan`:** PersonId, VariantId, OrderLineId?, SinceOn, EndedOn?, Ending
   (`Returned`|`Retired`)?, RecordedByPersonId.
 - **`ClothingSettings`** (single row): PrintRateCentsPerCm.
@@ -442,7 +443,7 @@ Decided in phase 6 (2026-12-15):
 
 ### Phase 7 — Sammelbestellung (server)
 Goal: batches of selected articles, from opening to arrival.
-- [ ] 7.1 `ClothingBatch` with articles and stock quantities:
+- [x] 7.1 `ClothingBatch` with articles and stock quantities:
   - Open: absorbs the waiting lines of its articles.
   - Edit: removing an article releases its lines.
   - Cancel (until ordered).
@@ -450,11 +451,20 @@ Goal: batches of selected articles, from opening to arrival.
   - Arrived with received counts: lines oldest first, surplus to the shelf, shortfall goes back to
     waiting.
   - Partial unique index and locks.
-- [ ] 7.2 Order placement routes lines of batch articles into the batch until the deadline. Member
+- [x] 7.2 Order placement routes lines of batch articles into the batch until the deadline. Member
   cancel is allowed until the deadline. The article read carries the batch fact.
-- [ ] 7.3 Supplier list read.
-- [ ] 7.4 Bestellschluss push job (records `DeadlinePushedAt`).
-- [ ] 7.5 Tests per endpoint, including deadline edges and arrival shortfall.
+- [x] 7.3 Supplier list read.
+- [x] 7.4 Bestellschluss push job (records `DeadlinePushedAt`).
+- [x] 7.5 Tests per endpoint, including deadline edges and arrival shortfall.
+
+Decided in phase 7 (2026-12-15):
+- *Bestellt* may be set while the batch is collecting. It closes the batch at that moment and freezes the count per variant. History and the supplier list read the frozen counts.
+- After the deadline, the deadline and the articles are frozen. Stock quantities can change until *Bestellt*. A closed batch can still be cancelled until *Bestellt*.
+- Lines a short delivery does not serve turn *wartet* and leave the batch.
+- For the Kleiderwart, *wartet* includes batch lines (`inBatchCount` is shown separately). Member status words are unchanged.
+- An article in an Open or Ordered batch cannot be archived.
+- The member batch fact is `{orderDeadline, expectedDeliveryText}`.
+- The deadline push links to `/manage/clothing/batches/{id}`.
 
 ### Phase 8 — Club app: Sammelbestellung
 Goal: the Kleiderwart runs a batch on a phone.

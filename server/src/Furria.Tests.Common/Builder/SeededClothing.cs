@@ -6,5 +6,6 @@ public sealed record SeededClothing(
     IReadOnlyDictionary<string, int> OrderIds,
     IReadOnlyDictionary<string, int> LineIds,
     IReadOnlyDictionary<string, int> PaymentIds,
-    IReadOnlyDictionary<string, int> LoanIds
+    IReadOnlyDictionary<string, int> LoanIds,
+    IReadOnlyDictionary<string, int> BatchIds
 );

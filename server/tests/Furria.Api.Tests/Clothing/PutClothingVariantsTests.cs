@@ -215,6 +215,39 @@ public sealed class PutClothingVariantsTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_SwitchAVariantOff_When_ItIsDroppedButABatchStillOrdersItForTheShelf()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing =>
+                HoodieInBlackAndRed(clothing)
+                    .AddClothingBatch(
+                        "batch",
+                        "Winterbestellung",
+                        _fixture.TimeProvider.GetUtcNow().AddDays(3),
+                        [Hoodie]
+                    )
+                    .AddClothingBatchStockQuantity("batch", HoodieBlackXxl, 2),
+            ct
+        );
+        var articleId = ctx.Clothing.Articles.IdOf(Hoodie);
+
+        var response = await PutAsync(
+            ctx,
+            articleId,
+            ct,
+            Variant(ctx.Clothing.Variants.IdOf(HoodieBlackM), "Schwarz", Black, "M"),
+            Variant(ctx.Clothing.Variants.IdOf(HoodieRedM), "Rot", Red, "M")
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingArticle(articleId)
+            .ToKeepVariant(ctx.Clothing.Variants.IdOf(HoodieBlackXxl), "Schwarz", "XXL")
+            .AssertAsync(ct);
+    }
+
+    [Fact]
     public async Task Should_ReturnConflict_When_AReferencedVariantChangesItsSize()
     {
         var ct = TestContext.Current.CancellationToken;

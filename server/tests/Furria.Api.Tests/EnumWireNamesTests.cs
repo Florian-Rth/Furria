@@ -93,7 +93,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "unconfirmedApplicationPurge signedOutMailRequestWorker "
             + "logEntryPurge mediaStorageSurvey actCastFreeze beerTabReminders beerStockWarnings "
             + "pushDispatcher intakeExpirySweep whatsAppInbox whatsAppDispatcher whatsAppReplies "
-            + "clubAssistantAnswers",
+            + "clubAssistantAnswers clothingBatchDeadlines",
         [typeof(LogSource)] = "api mediaWorker",
         [typeof(LogEntryLevel)] = "information warning error fatal",
         [typeof(GroupTool)] = "rehearsalRoom",
@@ -120,11 +120,12 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             "hoodie tShirt polo softshell jacket uniformJacket trousers beanie cap hat scarf",
         [typeof(ClothingAudience)] = "allMembers groups",
         [typeof(ClothingPhotoSide)] = "front back",
-        [typeof(ClothingSupply)] = "stock waiting",
+        [typeof(ClothingSupply)] = "stock waiting batch",
         [typeof(ClothingOrderLineState)] = "open handedOut cancelled",
         [typeof(ClothingOrderStatus)] =
             "ordered ready partlyPickedUp pickedUp cancelled partlyReady",
-        [typeof(ClothingAvailability)] = "inStock notInStock",
+        [typeof(ClothingAvailability)] = "inStock notInStock inBatch",
+        [typeof(ClothingBatchState)] = "open ordered arrived cancelled",
         [typeof(ClothingOrderFilter)] = "open waiting ready handedOut cancelled",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
         [typeof(AccountEventKind)] =
@@ -139,7 +140,8 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
             + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
-            + "actKind liveEvening liveMonitor clothingCatalogue clothingStock clothingOrder clothingLoan",
+            + "actKind liveEvening liveMonitor clothingCatalogue clothingStock clothingOrder clothingLoan "
+            + "clothingBatch",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =

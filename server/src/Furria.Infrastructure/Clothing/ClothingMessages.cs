@@ -23,6 +23,8 @@ internal static class ClothingMessages
     public const string LineNotOpen = "Diese Position ist schon abgeholt oder storniert.";
     public const string LineReady =
         "Diese Position liegt schon zur Abholung bereit und lässt sich nicht mehr stornieren.";
+    public const string RunningBatchBlocksArchive =
+        "Dieser Artikel ist in einer laufenden Sammelbestellung und lässt sich erst archivieren, wenn sie eingetroffen oder abgebrochen ist.";
     public const string OpenLinesBlockArchive =
         "Dieser Artikel hat offene Bestellungen. Erst wenn sie abgeholt oder storniert sind, lässt er sich archivieren.";
     public const string OpenLinesBlockSwitchOff =
@@ -55,6 +57,23 @@ internal static class ClothingMessages
     public const string NothingOwed = "Für diese Bestellung ist nichts mehr offen.";
     public const string PaidAboveRest =
         "Für diese Bestellung ist mehr bar bezahlt, als ohne diese Position übrig bliebe. Erst die Zahlung zurücknehmen, dann stornieren.";
+
+    public const string UnknownBatch = "Diese Sammelbestellung gibt es nicht.";
+    public const string BatchAlreadyOpen = "Es ist schon eine Sammelbestellung offen.";
+    public const string DeadlineInPast = "Der Bestellschluss muss in der Zukunft liegen.";
+    public const string UnknownBatchArticle = "Einen der gewählten Artikel gibt es nicht.";
+    public const string ArchivedBatchArticle = "Einer der gewählten Artikel ist archiviert.";
+    public const string StockQuantityOutsideBatch =
+        "Eine Lagermenge gehört zu keinem Artikel dieser Sammelbestellung.";
+    public const string BatchNotOpen = "Diese Sammelbestellung ist nicht mehr offen.";
+    public const string BatchClosed =
+        "Der Bestellschluss ist erreicht. Bestellschluss und Artikel lassen sich nicht mehr ändern.";
+    public const string BatchNotOrdered =
+        "Erst wenn die Sammelbestellung bestellt ist, kann sie eintreffen.";
+    public const string ReceivedOutsideBatch =
+        "Eine gelieferte Variante gehört zu keinem Artikel dieser Sammelbestellung.";
+    public const string BatchLineClosed =
+        "Der Bestellschluss der Sammelbestellung ist erreicht. Diese Position lässt sich nicht mehr stornieren.";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 

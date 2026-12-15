@@ -134,5 +134,6 @@ public sealed class ClothingStockService
             Reserved = level.Reserved,
             Free = level.Free,
             Waiting = level.Waiting,
+            InBatch = level.InBatch,
         };
 }

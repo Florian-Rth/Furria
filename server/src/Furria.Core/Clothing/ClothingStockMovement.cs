@@ -19,6 +19,8 @@ public sealed class ClothingStockMovement
 
     public int? ClothingLoanId { get; set; }
 
+    public int? ClothingBatchId { get; set; }
+
     public int? ByPersonId { get; set; }
 
     public DateTimeOffset At { get; set; }
@@ -28,6 +30,8 @@ public sealed class ClothingStockMovement
     public ClothingOrderLine? OrderLine { get; set; }
 
     public ClothingLoan? Loan { get; set; }
+
+    public ClothingBatch? Batch { get; set; }
 
     public Person? By { get; set; }
 }

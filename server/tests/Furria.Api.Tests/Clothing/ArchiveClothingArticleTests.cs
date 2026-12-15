@@ -85,6 +85,40 @@ public sealed class ArchiveClothingArticleTests : IClassFixture<ApiTestFixture>
         await ctx.Expected.ClothingArticle(articleId).ToBeLive().AssertAsync(ct);
     }
 
+    [Theory]
+    [InlineData(ClothingBatchState.Open)]
+    [InlineData(ClothingBatchState.Ordered)]
+    public async Task Should_ReturnConflict_When_TheArticleIsInARunningBatch(
+        ClothingBatchState state
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var deadline = _fixture
+            .TimeProvider.GetUtcNow()
+            .AddDays(state == ClothingBatchState.Open ? 3 : -1);
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingBatch(
+                                "batch",
+                                "Winterbestellung",
+                                deadline,
+                                [Hoodie],
+                                state
+                            )
+                    ),
+            ct
+        );
+        var articleId = ctx.Clothing.Articles.IdOf(Hoodie);
+
+        var response = await ArchiveAsync(ctx, articleId, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx.Expected.ClothingArticle(articleId).ToBeLive().AssertAsync(ct);
+    }
+
     private static async Task<HttpResponseMessage> ArchiveAsync(
         SeededContext ctx,
         int articleId,

@@ -284,6 +284,16 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
 
     public DbSet<ClothingLoan> ClothingLoans => Set<ClothingLoan>();
 
+    public DbSet<ClothingBatch> ClothingBatches => Set<ClothingBatch>();
+
+    public DbSet<ClothingBatchArticle> ClothingBatchArticles => Set<ClothingBatchArticle>();
+
+    public DbSet<ClothingBatchStockQuantity> ClothingBatchStockQuantities =>
+        Set<ClothingBatchStockQuantity>();
+
+    public DbSet<ClothingBatchVariantOrder> ClothingBatchVariantOrders =>
+        Set<ClothingBatchVariantOrder>();
+
     public DbSet<TableType> TableTypes => Set<TableType>();
 
     public DbSet<SeatingStandard> SeatingStandards => Set<SeatingStandard>();

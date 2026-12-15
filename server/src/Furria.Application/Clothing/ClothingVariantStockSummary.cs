@@ -19,4 +19,6 @@ public sealed record ClothingVariantStockSummary
     public required int Free { get; init; }
 
     public required int Waiting { get; init; }
+
+    public required int InBatch { get; init; }
 }

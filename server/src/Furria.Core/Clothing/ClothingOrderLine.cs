@@ -16,6 +16,8 @@ public sealed class ClothingOrderLine
 
     public bool HoldsUnit { get; set; }
 
+    public int? ClothingBatchId { get; set; }
+
     public ClothingOrderLineState State { get; set; }
 
     public DateTimeOffset? ReadyAt { get; set; }
@@ -31,6 +33,8 @@ public sealed class ClothingOrderLine
     public ClothingOrder? Order { get; set; }
 
     public ClothingVariant? Variant { get; set; }
+
+    public ClothingBatch? Batch { get; set; }
 
     public Person? CancelledBy { get; set; }
 

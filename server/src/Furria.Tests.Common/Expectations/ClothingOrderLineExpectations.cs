@@ -34,6 +34,20 @@ public sealed class ClothingOrderLineExpectations
             }
         );
 
+    public Expected ToBeInBatch(ClothingSupply supply, int? clothingBatchId) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var line = await dbContext
+                    .ClothingOrderLines.AsNoTracking()
+                    .SingleAsync(row => row.Id == _clothingOrderLineId, ct);
+                Assert.Equal(
+                    (supply, false, clothingBatchId),
+                    (line.Supply, line.HoldsUnit, line.ClothingBatchId)
+                );
+            }
+        );
+
     public Expected ToBeCancelledBy(int? personId, DateTimeOffset cancelledAt) =>
         _expected.Enqueue(
             async (dbContext, ct) =>

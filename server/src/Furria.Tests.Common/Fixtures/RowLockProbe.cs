@@ -78,6 +78,28 @@ public static class RowLockProbe
             ct
         );
 
+    public static async Task<(T1 First, T2 Second)> QueuedInTurnBehindClothingVariantAsync<T1, T2>(
+        this ApiTestFixture fixture,
+        int clothingVariantId,
+        Func<Task<T1>> first,
+        Func<Task<T2>> second,
+        CancellationToken ct
+    )
+    {
+        var (firstActing, secondActing) = await fixture.WhileClothingVariantIsLockedAsync(
+            clothingVariantId,
+            waitingSessions: 2,
+            async () =>
+            {
+                var firstActing = first();
+                await UntilQueuedAsync(fixture, 1, ct);
+                return (firstActing, second());
+            },
+            ct
+        );
+        return (await firstActing, await secondActing);
+    }
+
     public static Task<T> WhileClothingOrderIsLockedAsync<T>(
         this ApiTestFixture fixture,
         int clothingOrderId,
@@ -107,20 +129,25 @@ public static class RowLockProbe
         {
             await dbContext.Database.SqlQuery<int>(lockQuery).ToListAsync(ct);
             acting = act();
-            await Polling.UntilAsync(
-                async probeCt =>
-                    await BlockedSessionsAsync(fixture, probeCt) >= waitingSessions
-                        ? "queued"
-                        : null,
-                QueueTimeout,
-                "The requests never queued behind the row lock",
-                ct
-            );
+            await UntilQueuedAsync(fixture, waitingSessions, ct);
             await transaction.CommitAsync(ct);
         }
 
         return await acting;
     }
+
+    private static Task UntilQueuedAsync(
+        ApiTestFixture fixture,
+        int waitingSessions,
+        CancellationToken ct
+    ) =>
+        Polling.UntilAsync(
+            async probeCt =>
+                await BlockedSessionsAsync(fixture, probeCt) >= waitingSessions ? "queued" : null,
+            QueueTimeout,
+            "The requests never queued behind the row lock",
+            ct
+        );
 
     private static async Task<int> BlockedSessionsAsync(
         ApiTestFixture fixture,

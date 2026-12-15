@@ -16,8 +16,15 @@ public static class LineReadiness
     public static bool IsReady(ClothingOrderLine line) => CompiledReadyLine.Of(line);
 
     [Pure]
-    public static bool IsCancellableByMember(ClothingOrderLineState state, bool holdsUnit) =>
-        state == ClothingOrderLineState.Open && !IsReady(state, holdsUnit);
+    public static bool IsCancellableByMember(
+        ClothingOrderLineState state,
+        bool holdsUnit,
+        DateTimeOffset? batchDeadline,
+        DateTimeOffset now
+    ) =>
+        state == ClothingOrderLineState.Open
+        && !IsReady(state, holdsUnit)
+        && (batchDeadline is null || now < batchDeadline);
 
     public static void Settle(ClothingOrderLine line, DateTimeOffset now)
     {

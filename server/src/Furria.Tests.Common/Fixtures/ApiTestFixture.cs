@@ -22,6 +22,7 @@ using Furria.Core.Sound;
 using Furria.Infrastructure.Assistant;
 using Furria.Infrastructure.BeerList;
 using Furria.Infrastructure.Changes;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.Gallery;
 using Furria.Infrastructure.Identity;
@@ -1095,6 +1096,13 @@ public sealed class ApiTestFixture : IAsyncLifetime
 
     public Task RemindOfBeerTabsAsync(CancellationToken ct = default) =>
         Services.GetServices<IHostedService>().OfType<BeerTabReminders>().Single().RemindAsync(ct);
+
+    public Task PushClothingBatchDeadlinesAsync(CancellationToken ct = default) =>
+        Services
+            .GetServices<IHostedService>()
+            .OfType<ClothingBatchDeadlines>()
+            .Single()
+            .PushAsync(ct);
 
     public Task WarnOfBeerStockAsync(CancellationToken ct = default) =>
         Services.GetServices<IHostedService>().OfType<BeerStockWarnings>().Single().WarnAsync(ct);

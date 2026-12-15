@@ -54,6 +54,13 @@ public sealed class GetClothingArticleById
             BackPhoto = PictureDto.From(article.BackPhoto),
             ForGroups = [.. article.ForGroups.Select(ClothingGroupDto.From)],
             HoldsOpenLoan = article.HoldsOpenLoan,
+            Batch = article.Batch is { } batch
+                ? new ClothingShopBatchDto
+                {
+                    OrderDeadline = batch.OrderDeadline,
+                    ExpectedDeliveryText = batch.ExpectedDeliveryText,
+                }
+                : null,
             Variants =
             [
                 .. article.Variants.Select(variant => new ClothingShopVariantDto
@@ -108,7 +115,16 @@ public sealed record GetClothingArticleByIdResponse
 
     public required bool HoldsOpenLoan { get; init; }
 
+    public required ClothingShopBatchDto? Batch { get; init; }
+
     public required IReadOnlyList<ClothingShopVariantDto> Variants { get; init; }
+}
+
+public sealed record ClothingShopBatchDto
+{
+    public required DateTimeOffset OrderDeadline { get; init; }
+
+    public required string? ExpectedDeliveryText { get; init; }
 }
 
 public sealed record ClothingShopVariantDto

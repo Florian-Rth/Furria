@@ -141,6 +141,7 @@ public sealed partial class ClothingOrderService
                     line.Variant.Size,
                     line.UnitPriceCents,
                     line.Supply,
+                    line.Batch == null ? null : line.Batch.OrderDeadline,
                     line.HoldsUnit,
                     line.State,
                     line.ReadyAt,
@@ -237,7 +238,12 @@ public sealed partial class ClothingOrderService
             Supply = row.Supply,
             State = row.State,
             IsReady = LineReadiness.IsReady(row.State, row.HoldsUnit),
-            IsCancellableByMember = LineReadiness.IsCancellableByMember(row.State, row.HoldsUnit),
+            IsCancellableByMember = LineReadiness.IsCancellableByMember(
+                row.State,
+                row.HoldsUnit,
+                BatchDeadlineOf(row.Supply, row.BatchDeadline),
+                _timeProvider.GetUtcNow()
+            ),
             ReadyAt = row.ReadyAt,
             CancelledAt = row.CancelledAt,
             CancelledBy = row.CancelledBy,
@@ -256,10 +262,7 @@ public sealed partial class ClothingOrderService
         filter switch
         {
             ClothingOrderFilter.Waiting => order =>
-                order.Lines.Any(line =>
-                    line.State == ClothingOrderLineState.Open
-                    && line.Supply == ClothingSupply.Waiting
-                ),
+                order.Lines.AsQueryable().Any(ClothingOrderFilters.IsWaitingLine),
             ClothingOrderFilter.Ready => order =>
                 order.Lines.AsQueryable().Any(LineReadiness.ReadyLine),
             ClothingOrderFilter.HandedOut => order =>
@@ -292,6 +295,7 @@ public sealed partial class ClothingOrderService
         string Size,
         int UnitPriceCents,
         ClothingSupply Supply,
+        DateTimeOffset? BatchDeadline,
         bool HoldsUnit,
         ClothingOrderLineState State,
         DateTimeOffset? ReadyAt,

@@ -16,6 +16,7 @@ public sealed partial class ClothingOrderService
 
     private readonly AppDbContext _dbContext;
     private readonly ClothingStockLedger _stockLedger;
+    private readonly ClothingBatches _batches;
     private readonly ClothingPushes _pushes;
     private readonly MediaPictures _pictures;
     private readonly TimeProvider _timeProvider;
@@ -23,6 +24,7 @@ public sealed partial class ClothingOrderService
     public ClothingOrderService(
         AppDbContext dbContext,
         ClothingStockLedger stockLedger,
+        ClothingBatches batches,
         ClothingPushes pushes,
         MediaPictures pictures,
         TimeProvider timeProvider
@@ -30,6 +32,7 @@ public sealed partial class ClothingOrderService
     {
         _dbContext = dbContext;
         _stockLedger = stockLedger;
+        _batches = batches;
         _pushes = pushes;
         _pictures = pictures;
         _timeProvider = timeProvider;
@@ -70,6 +73,7 @@ public sealed partial class ClothingOrderService
             return Result<int>.Carrying(unlocked);
 
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await _batches.ShareOpenAsync(ct);
         await _stockLedger.LockVariantsAsync(variantIds, ct);
         if (await OrderOfRequestAsync(command, ct) is { } placedMeanwhile)
             return Result<int>.Success(placedMeanwhile);
@@ -82,6 +86,7 @@ public sealed partial class ClothingOrderService
         var levels = await _stockLedger.LevelsAsync(variantIds, ct);
         var free = levels.ToDictionary(entry => entry.Key, entry => entry.Value.Free);
         var now = _timeProvider.GetUtcNow();
+        var collecting = await _batches.CollectingAsync(now, ct);
         var order = new ClothingOrder
         {
             PersonId = command.PersonId,
@@ -91,7 +96,7 @@ public sealed partial class ClothingOrderService
         };
         foreach (var item in command.Items)
         foreach (var _ in Enumerable.Range(0, item.Quantity))
-            order.Lines.Add(NewLine(variants[item.ClothingVariantId], free, now));
+            order.Lines.Add(NewLine(variants[item.ClothingVariantId], free, collecting, now));
 
         _dbContext.ClothingOrders.Add(order);
         await _dbContext.SaveChangesAsync(ct);
@@ -142,7 +147,7 @@ public sealed partial class ClothingOrderService
                 command.ClothingOrderLineId,
                 command.CancelledByPersonId,
                 _ => true,
-                ManagerCancellableCheck
+                (line, _) => ManagerCancellableCheck(line)
             ),
             ct
         );
@@ -161,8 +166,8 @@ public sealed partial class ClothingOrderService
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         await _stockLedger.LockVariantsAsync([target.ClothingVariantId], ct);
         await _stockLedger.LockOrderAsync(target.ClothingOrderId, ct);
-        var line = await lines.SingleAsync(ct);
-        var cancellable = cancellation.Check(line);
+        var line = await lines.Include(row => row.Batch).SingleAsync(ct);
+        var cancellable = cancellation.Check(line, _timeProvider.GetUtcNow());
         if (!cancellable.IsSuccess)
             return cancellable;
         if (await IsPaidAboveRestAsync(line, ct))
@@ -250,6 +255,7 @@ public sealed partial class ClothingOrderService
     private static ClothingOrderLine NewLine(
         ClothingVariant variant,
         Dictionary<int, int> free,
+        CollectingBatch? collecting,
         DateTimeOffset now
     )
     {
@@ -260,7 +266,12 @@ public sealed partial class ClothingOrderService
             State = ClothingOrderLineState.Open,
             Supply = ClothingSupply.Waiting,
         };
-        if (free[variant.Id] > 0)
+        if (collecting?.ClothingArticleIds.Contains(variant.ClothingArticleId) == true)
+        {
+            line.Supply = ClothingSupply.Batch;
+            line.ClothingBatchId = collecting.ClothingBatchId;
+        }
+        else if (free[variant.Id] > 0)
         {
             free[variant.Id]--;
             ClothingStockLedger.Reserve(line, now);
@@ -288,16 +299,29 @@ public sealed partial class ClothingOrderService
             : Result.Conflict(ClothingMessages.LineNotOpen);
 
     [Pure]
-    private static Result MemberCancellableCheck(ClothingOrderLine line)
+    private static Result MemberCancellableCheck(ClothingOrderLine line, DateTimeOffset now)
     {
         var open = ManagerCancellableCheck(line);
         if (!open.IsSuccess)
             return open;
+        if (LineReadiness.IsReady(line))
+            return Result.Conflict(ClothingMessages.LineReady);
 
-        return LineReadiness.IsCancellableByMember(line.State, line.HoldsUnit)
+        return LineReadiness.IsCancellableByMember(
+            line.State,
+            line.HoldsUnit,
+            BatchDeadlineOf(line.Supply, line.Batch?.OrderDeadline),
+            now
+        )
             ? Result.Success()
-            : Result.Conflict(ClothingMessages.LineReady);
+            : Result.Conflict(ClothingMessages.BatchLineClosed);
     }
+
+    [Pure]
+    private static DateTimeOffset? BatchDeadlineOf(
+        ClothingSupply supply,
+        DateTimeOffset? orderDeadline
+    ) => supply == ClothingSupply.Batch ? orderDeadline : null;
 
     [Pure]
     private static bool IsOrderable(ClothingVariant variant) =>
@@ -318,6 +342,6 @@ public sealed partial class ClothingOrderService
         int ClothingOrderLineId,
         int? CancelledByPersonId,
         Expression<Func<ClothingOrderLine, bool>> InScope,
-        Func<ClothingOrderLine, Result> Check
+        Func<ClothingOrderLine, DateTimeOffset, Result> Check
     );
 }

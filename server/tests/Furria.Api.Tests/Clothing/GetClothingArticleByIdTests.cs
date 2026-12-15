@@ -155,6 +155,64 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
         Assert.Equal(holdsOpenLoan, result.HoldsOpenLoan);
     }
 
+    [Fact]
+    public async Task Should_OfferEveryVariantThroughTheBatch_When_TheArticleIsInTheOpenBatch()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var deadline = _fixture.TimeProvider.GetUtcNow().AddDays(5);
+        var ctx = await BuildAsync(
+            clothing =>
+                HoodieInBlackAndRed(clothing)
+                    .AddClothingReceipt(HoodieBlackM, 1)
+                    .AddClothingBatch(
+                        "batch",
+                        "Winterbestellung",
+                        deadline,
+                        [Hoodie],
+                        expectedDeliveryText: "ca. Mitte Februar"
+                    ),
+            ct
+        );
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Hoodie), ct);
+
+        Assert.All(
+            result.Variants,
+            variant => Assert.Equal(ClothingAvailability.InBatch, variant.Availability)
+        );
+        Assert.Equal(
+            new ClothingShopBatchDto
+            {
+                OrderDeadline = deadline,
+                ExpectedDeliveryText = "ca. Mitte Februar",
+            },
+            result.Batch
+        );
+    }
+
+    [Fact]
+    public async Task Should_ShowTheShelfAgain_When_TheBatchDeadlineIsReached()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing =>
+                HoodieInBlackAndRed(clothing)
+                    .AddClothingReceipt(HoodieBlackM, 1)
+                    .AddClothingBatch(
+                        "batch",
+                        "Winterbestellung",
+                        _fixture.TimeProvider.GetUtcNow(),
+                        [Hoodie]
+                    ),
+            ct
+        );
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Hoodie), ct);
+
+        Assert.Null(result.Batch);
+        Assert.Equal(ClothingAvailability.InStock, result.Variants[0].Availability);
+    }
+
     private static async Task<(HttpResponseMessage, GetClothingArticleByIdResponse)> ReadAsync(
         SeededContext ctx,
         int articleId,

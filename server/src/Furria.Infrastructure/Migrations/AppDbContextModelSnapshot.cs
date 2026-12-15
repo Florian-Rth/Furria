@@ -767,6 +767,147 @@ namespace Furria.Infrastructure.Migrations
                     b.ToTable("clothing_article_group", (string)null);
                 });
 
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("ArrivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrived_at");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<DateTimeOffset?>("DeadlinePushedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deadline_pushed_at");
+
+                    b.Property<string>("ExpectedDeliveryText")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("expected_delivery_text");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<DateTimeOffset>("OrderDeadline")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("order_deadline");
+
+                    b.Property<DateTimeOffset?>("OrderedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ordered_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clothing_batch");
+
+                    b.HasIndex("State")
+                        .IsUnique()
+                        .HasDatabaseName("ix_clothing_batch_open")
+                        .HasFilter("state = 'Open'");
+
+                    b.ToTable("clothing_batch", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clothing_batch_stages", "(ordered_at IS NOT NULL) = (state IN ('Ordered', 'Arrived')) AND (arrived_at IS NOT NULL) = (state = 'Arrived') AND (cancelled_at IS NOT NULL) = (state = 'Cancelled')");
+
+                            t.HasCheckConstraint("ck_clothing_batch_state", "state IN ('Open', 'Ordered', 'Arrived', 'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatchArticle", b =>
+                {
+                    b.Property<int>("ClothingBatchId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_batch_id");
+
+                    b.Property<int>("ClothingArticleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_article_id");
+
+                    b.HasKey("ClothingBatchId", "ClothingArticleId")
+                        .HasName("pk_clothing_batch_article");
+
+                    b.HasIndex("ClothingArticleId")
+                        .HasDatabaseName("ix_clothing_batch_article_clothing_article_id");
+
+                    b.ToTable("clothing_batch_article", (string)null);
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatchStockQuantity", b =>
+                {
+                    b.Property<int>("ClothingBatchId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_batch_id");
+
+                    b.Property<int>("ClothingVariantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_variant_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.HasKey("ClothingBatchId", "ClothingVariantId")
+                        .HasName("pk_clothing_batch_stock_quantity");
+
+                    b.HasIndex("ClothingVariantId")
+                        .HasDatabaseName("ix_clothing_batch_stock_quantity_clothing_variant_id");
+
+                    b.ToTable("clothing_batch_stock_quantity", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clothing_batch_stock_quantity_quantity", "quantity BETWEEN 1 AND 500");
+                        });
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatchVariantOrder", b =>
+                {
+                    b.Property<int>("ClothingBatchId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_batch_id");
+
+                    b.Property<int>("ClothingVariantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_variant_id");
+
+                    b.Property<int>("LineCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_count");
+
+                    b.Property<int>("OrderedQuantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordered_quantity");
+
+                    b.HasKey("ClothingBatchId", "ClothingVariantId")
+                        .HasName("pk_clothing_batch_variant_order");
+
+                    b.HasIndex("ClothingVariantId")
+                        .HasDatabaseName("ix_clothing_batch_variant_order_clothing_variant_id");
+
+                    b.ToTable("clothing_batch_variant_order", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clothing_batch_variant_order_quantities", "line_count >= 0 AND ordered_quantity > 0 AND ordered_quantity >= line_count");
+                        });
+                });
+
             modelBuilder.Entity("Furria.Core.Clothing.ClothingLoan", b =>
                 {
                     b.Property<int>("Id")
@@ -902,6 +1043,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("cancelled_by_person_id");
 
+                    b.Property<int?>("ClothingBatchId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_batch_id");
+
                     b.Property<int>("ClothingOrderId")
                         .HasColumnType("integer")
                         .HasColumnName("clothing_order_id");
@@ -948,6 +1093,9 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("CancelledByPersonId")
                         .HasDatabaseName("ix_clothing_order_line_cancelled_by_person_id");
 
+                    b.HasIndex("ClothingBatchId")
+                        .HasDatabaseName("ix_clothing_order_line_clothing_batch_id");
+
                     b.HasIndex("ClothingOrderId")
                         .HasDatabaseName("ix_clothing_order_line_clothing_order_id");
 
@@ -965,13 +1113,15 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("clothing_order_line", null, t =>
                         {
+                            t.HasCheckConstraint("ck_clothing_order_line_batch", "supply <> 'Batch' OR (clothing_batch_id IS NOT NULL AND NOT holds_unit)");
+
                             t.HasCheckConstraint("ck_clothing_order_line_cancelled", "(state = 'Cancelled') = (cancelled_at IS NOT NULL) AND (state <> 'Cancelled' OR NOT holds_unit)");
 
                             t.HasCheckConstraint("ck_clothing_order_line_handed_out", "(state = 'HandedOut') = (handed_out_at IS NOT NULL) AND (state <> 'HandedOut' OR NOT holds_unit)");
 
                             t.HasCheckConstraint("ck_clothing_order_line_state", "state IN ('Open', 'HandedOut', 'Cancelled')");
 
-                            t.HasCheckConstraint("ck_clothing_order_line_supply", "supply IN ('Stock', 'Waiting')");
+                            t.HasCheckConstraint("ck_clothing_order_line_supply", "supply IN ('Stock', 'Waiting', 'Batch')");
 
                             t.HasCheckConstraint("ck_clothing_order_line_unit_price", "unit_price_cents >= 0");
 
@@ -1054,6 +1204,10 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("by_person_id");
 
+                    b.Property<int?>("ClothingBatchId")
+                        .HasColumnType("integer")
+                        .HasColumnName("clothing_batch_id");
+
                     b.Property<int?>("ClothingLoanId")
                         .HasColumnType("integer")
                         .HasColumnName("clothing_loan_id");
@@ -1082,6 +1236,9 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("ByPersonId")
                         .HasDatabaseName("ix_clothing_stock_movement_by_person_id");
 
+                    b.HasIndex("ClothingBatchId")
+                        .HasDatabaseName("ix_clothing_stock_movement_clothing_batch_id");
+
                     b.HasIndex("ClothingLoanId")
                         .IsUnique()
                         .HasDatabaseName("ix_clothing_stock_movement_clothing_loan_id");
@@ -1097,6 +1254,8 @@ namespace Furria.Infrastructure.Migrations
 
                     b.ToTable("clothing_stock_movement", null, t =>
                         {
+                            t.HasCheckConstraint("ck_clothing_stock_movement_batch", "clothing_batch_id IS NULL OR kind = 'Receipt'");
+
                             t.HasCheckConstraint("ck_clothing_stock_movement_links", "(kind = 'HandOut') = (clothing_order_line_id IS NOT NULL) AND (clothing_loan_id IS NULL OR kind = 'Return')");
 
                             t.HasCheckConstraint("ck_clothing_stock_movement_quantity", "(kind IN ('Receipt', 'Return') AND quantity > 0) OR (kind IN ('HandOut', 'WriteOff') AND quantity < 0) OR (kind = 'Correction' AND quantity <> 0)");
@@ -7977,6 +8136,69 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Group");
                 });
 
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatchArticle", b =>
+                {
+                    b.HasOne("Furria.Core.Clothing.ClothingArticle", "Article")
+                        .WithMany()
+                        .HasForeignKey("ClothingArticleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_batch_article_clothing_article_clothing_article_id");
+
+                    b.HasOne("Furria.Core.Clothing.ClothingBatch", "Batch")
+                        .WithMany("Articles")
+                        .HasForeignKey("ClothingBatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_batch_article_clothing_batch_clothing_batch_id");
+
+                    b.Navigation("Article");
+
+                    b.Navigation("Batch");
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatchStockQuantity", b =>
+                {
+                    b.HasOne("Furria.Core.Clothing.ClothingBatch", "Batch")
+                        .WithMany("StockQuantities")
+                        .HasForeignKey("ClothingBatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_batch_stock_quantity_clothing_batch_clothing_batch_id");
+
+                    b.HasOne("Furria.Core.Clothing.ClothingVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("ClothingVariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_batch_stock_quantity_clothing_variant_clothing_variant_id");
+
+                    b.Navigation("Batch");
+
+                    b.Navigation("Variant");
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatchVariantOrder", b =>
+                {
+                    b.HasOne("Furria.Core.Clothing.ClothingBatch", "Batch")
+                        .WithMany("VariantOrders")
+                        .HasForeignKey("ClothingBatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_batch_variant_order_clothing_batch_clothing_batch_id");
+
+                    b.HasOne("Furria.Core.Clothing.ClothingVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("ClothingVariantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_clothing_batch_variant_order_clothing_variant_clothing_variant_id");
+
+                    b.Navigation("Batch");
+
+                    b.Navigation("Variant");
+                });
+
             modelBuilder.Entity("Furria.Core.Clothing.ClothingLoan", b =>
                 {
                     b.HasOne("Furria.Core.Clothing.ClothingOrderLine", "OrderLine")
@@ -8048,6 +8270,12 @@ namespace Furria.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_clothing_order_line_person_cancelled_by_person_id");
 
+                    b.HasOne("Furria.Core.Clothing.ClothingBatch", "Batch")
+                        .WithMany()
+                        .HasForeignKey("ClothingBatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_clothing_order_line_clothing_batch_clothing_batch_id");
+
                     b.HasOne("Furria.Core.Clothing.ClothingOrder", "Order")
                         .WithMany("Lines")
                         .HasForeignKey("ClothingOrderId")
@@ -8067,6 +8295,8 @@ namespace Furria.Infrastructure.Migrations
                         .HasForeignKey("HandedOutByPersonId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_clothing_order_line_person_handed_out_by_person_id");
+
+                    b.Navigation("Batch");
 
                     b.Navigation("CancelledBy");
 
@@ -8113,6 +8343,12 @@ namespace Furria.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_clothing_stock_movement_person_by_person_id");
 
+                    b.HasOne("Furria.Core.Clothing.ClothingBatch", "Batch")
+                        .WithMany()
+                        .HasForeignKey("ClothingBatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_clothing_stock_movement_clothing_batch_clothing_batch_id");
+
                     b.HasOne("Furria.Core.Clothing.ClothingLoan", "Loan")
                         .WithMany()
                         .HasForeignKey("ClothingLoanId")
@@ -8131,6 +8367,8 @@ namespace Furria.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_clothing_stock_movement_clothing_variant_clothing_variant_id");
+
+                    b.Navigation("Batch");
 
                     b.Navigation("By");
 
@@ -10056,6 +10294,15 @@ namespace Furria.Infrastructure.Migrations
                     b.Navigation("Groups");
 
                     b.Navigation("Variants");
+                });
+
+            modelBuilder.Entity("Furria.Core.Clothing.ClothingBatch", b =>
+                {
+                    b.Navigation("Articles");
+
+                    b.Navigation("StockQuantities");
+
+                    b.Navigation("VariantOrders");
                 });
 
             modelBuilder.Entity("Furria.Core.Clothing.ClothingOrder", b =>

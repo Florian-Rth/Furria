@@ -14,6 +14,8 @@ public sealed class TestClothing
 
     public AliasRegistry<int> Loans { get; }
 
+    public AliasRegistry<int> Batches { get; }
+
     internal TestClothing(SeededClothing seeded)
     {
         Articles = new AliasRegistry<int>("ClothingArticle", seeded.ArticleIds);
@@ -22,5 +24,6 @@ public sealed class TestClothing
         Lines = new AliasRegistry<int>("ClothingOrderLine", seeded.LineIds);
         Payments = new AliasRegistry<int>("ClothingPayment", seeded.PaymentIds);
         Loans = new AliasRegistry<int>("ClothingLoan", seeded.LoanIds);
+        Batches = new AliasRegistry<int>("ClothingBatch", seeded.BatchIds);
     }
 }

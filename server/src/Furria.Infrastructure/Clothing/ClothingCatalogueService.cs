@@ -13,18 +13,21 @@ public sealed class ClothingCatalogueService
     private readonly AppDbContext _dbContext;
     private readonly MediaPictures _pictures;
     private readonly ClothingStockLedger _stockLedger;
+    private readonly ClothingBatches _batches;
     private readonly TimeProvider _timeProvider;
 
     public ClothingCatalogueService(
         AppDbContext dbContext,
         MediaPictures pictures,
         ClothingStockLedger stockLedger,
+        ClothingBatches batches,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _pictures = pictures;
         _stockLedger = stockLedger;
+        _batches = batches;
         _timeProvider = timeProvider;
     }
 
@@ -151,7 +154,10 @@ public sealed class ClothingCatalogueService
                     && loan.Variant!.ClothingArticleId == clothingArticleId,
                 ct
             );
-        return ShopDetailsOf(row, levels, holdsOpenLoan);
+        var collecting = await _batches.CollectingAsync(_timeProvider.GetUtcNow(), ct);
+        var batch =
+            collecting?.ClothingArticleIds.Contains(clothingArticleId) == true ? collecting : null;
+        return ShopDetailsOf(row, levels, holdsOpenLoan, batch);
     }
 
     private ClothingCatalogueArticleSummary CatalogueSummaryOf(CatalogueRow row) =>
@@ -182,7 +188,8 @@ public sealed class ClothingCatalogueService
     private ClothingShopArticleDetails ShopDetailsOf(
         ShopArticleRow row,
         IReadOnlyDictionary<int, ClothingStockLevel> levels,
-        bool holdsOpenLoan
+        bool holdsOpenLoan,
+        CollectingBatch? batch
     ) =>
         new()
         {
@@ -205,13 +212,26 @@ public sealed class ClothingCatalogueService
             ),
             ForGroups = row.ForGroups,
             HoldsOpenLoan = holdsOpenLoan,
-            Variants = [.. row.Variants.Select(variant => ShopVariantOf(variant, levels))],
+            Batch = batch is null
+                ? null
+                : new ClothingShopBatchFact
+                {
+                    OrderDeadline = batch.OrderDeadline,
+                    ExpectedDeliveryText = batch.ExpectedDeliveryText,
+                },
+            Variants =
+            [
+                .. row.Variants.Select(variant =>
+                    ShopVariantOf(variant, levels, batch is not null)
+                ),
+            ],
         };
 
     [Pure]
     private static ClothingShopVariantSummary ShopVariantOf(
         ShopVariantRow variant,
-        IReadOnlyDictionary<int, ClothingStockLevel> levels
+        IReadOnlyDictionary<int, ClothingStockLevel> levels,
+        bool isInBatch
     ) =>
         new()
         {
@@ -221,11 +241,17 @@ public sealed class ClothingCatalogueService
             Size = variant.Size,
             SurchargeCents = variant.SurchargeCents,
             PriceCents = variant.PriceCents,
-            Availability =
-                levels[variant.ClothingVariantId].Free > 0
-                    ? ClothingAvailability.InStock
-                    : ClothingAvailability.NotInStock,
+            Availability = AvailabilityOf(levels[variant.ClothingVariantId].Free, isInBatch),
         };
+
+    [Pure]
+    private static ClothingAvailability AvailabilityOf(int free, bool isInBatch)
+    {
+        if (isInBatch)
+            return ClothingAvailability.InBatch;
+
+        return free > 0 ? ClothingAvailability.InStock : ClothingAvailability.NotInStock;
+    }
 
     private sealed record CatalogueRow(
         int ClothingArticleId,

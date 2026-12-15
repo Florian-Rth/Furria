@@ -55,6 +55,7 @@ public sealed class GetClothingArticleStock
             Reserved = variant.Reserved,
             Free = variant.Free,
             Waiting = variant.Waiting,
+            InBatch = variant.InBatch,
         };
 }
 
@@ -100,4 +101,6 @@ public sealed record ClothingVariantStockDto
     public required int Free { get; init; }
 
     public required int Waiting { get; init; }
+
+    public required int InBatch { get; init; }
 }

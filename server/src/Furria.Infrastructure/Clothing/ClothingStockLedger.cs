@@ -71,7 +71,10 @@ public sealed class ClothingStockLedger
             {
                 VariantId = group.Key,
                 Reserved = group.Count(line => line.HoldsUnit),
-                Waiting = group.Count(line => line.Supply == ClothingSupply.Waiting),
+                Waiting = group.Count(line =>
+                    line.Supply == ClothingSupply.Waiting || line.Supply == ClothingSupply.Batch
+                ),
+                InBatch = group.Count(line => line.Supply == ClothingSupply.Batch),
             })
             .ToDictionaryAsync(row => row.VariantId, ct);
 
@@ -82,7 +85,8 @@ public sealed class ClothingStockLedger
                 id => new ClothingStockLevel(
                     onHand.GetValueOrDefault(id),
                     lines.TryGetValue(id, out var open) ? open.Reserved : 0,
-                    lines.TryGetValue(id, out var waiting) ? waiting.Waiting : 0
+                    lines.TryGetValue(id, out var waiting) ? waiting.Waiting : 0,
+                    lines.TryGetValue(id, out var inBatch) ? inBatch.InBatch : 0
                 )
             );
     }

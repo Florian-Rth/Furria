@@ -132,6 +132,12 @@ public sealed class ClothingArticleService
                             )
                             || _dbContext.ClothingLoans.Any(loan =>
                                 loan.ClothingVariantId == variant.Id
+                            )
+                            || _dbContext.ClothingBatchStockQuantities.Any(quantity =>
+                                quantity.ClothingVariantId == variant.Id
+                            )
+                            || _dbContext.ClothingBatchVariantOrders.Any(order =>
+                                order.ClothingVariantId == variant.Id
                             ),
                     })
                     .ToList(),
@@ -216,6 +222,8 @@ public sealed class ClothingArticleService
         await _stockLedger.LockVariantsOfArticleAsync(article.Id, ct);
         if (await OpenLineVariantIdsAsync(article.Id, ct) is { Count: > 0 })
             return Result.Conflict(ClothingMessages.OpenLinesBlockArchive);
+        if (await IsInRunningBatchAsync(article.Id, ct))
+            return Result.Conflict(ClothingMessages.RunningBatchBlocksArchive);
 
         article.ArchivedAt = _timeProvider.GetUtcNow();
         await _dbContext.SaveChangesAsync(ct);
@@ -374,11 +382,28 @@ public sealed class ClothingArticleService
                         || _dbContext.ClothingLoans.Any(loan =>
                             loan.ClothingVariantId == variant.Id
                         )
+                        || _dbContext.ClothingBatchStockQuantities.Any(quantity =>
+                            quantity.ClothingVariantId == variant.Id
+                        )
+                        || _dbContext.ClothingBatchVariantOrders.Any(order =>
+                            order.ClothingVariantId == variant.Id
+                        )
                     )
                 )
                 .Select(variant => variant.Id)
                 .ToListAsync(ct),
         ];
+
+    private Task<bool> IsInRunningBatchAsync(int clothingArticleId, CancellationToken ct) =>
+        _dbContext.ClothingBatchArticles.AnyAsync(
+            link =>
+                link.ClothingArticleId == clothingArticleId
+                && (
+                    link.Batch!.State == ClothingBatchState.Open
+                    || link.Batch.State == ClothingBatchState.Ordered
+                ),
+            ct
+        );
 
     private Task<ClothingArticle?> LockedArticleAsync(
         int clothingArticleId,

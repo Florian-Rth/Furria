@@ -56,6 +56,51 @@ public sealed class GetMyClothingOrderByIdTests : IClassFixture<ApiTestFixture>
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Should_OfferCancelOnlyForTheCollectingBatch_When_HerLinesWaitInBatches()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingBatch("closed", "Herbst", now, [Hoodie])
+                            .AddClothingBatch(
+                                "earlier",
+                                "Sommer",
+                                now.AddDays(1),
+                                [Hoodie],
+                                ClothingBatchState.Cancelled
+                            )
+                            .AddClothingOrder("order", Member, now.AddDays(-1))
+                            .AddClothingOrderLine(
+                                "closed-line",
+                                "order",
+                                HoodieBlackM,
+                                supply: ClothingSupply.Batch,
+                                batchAlias: "closed"
+                            )
+                            .AddClothingOrderLine(
+                                "kept-line",
+                                "order",
+                                HoodieRedM,
+                                supply: ClothingSupply.Waiting,
+                                batchAlias: "earlier"
+                            )
+                    ),
+            ct
+        );
+
+        var (_, result) = await ReadAsync(ctx, Member, ct);
+
+        Assert.Equal(
+            [(ClothingSupply.Batch, false), (ClothingSupply.Waiting, true)],
+            result.Order.Lines.Select(line => (line.Supply, line.IsCancellableByMember))
+        );
+    }
+
     private static async Task<(HttpResponseMessage, GetMyClothingOrderByIdResponse)> ReadAsync(
         SeededContext ctx,
         string personAlias,

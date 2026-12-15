@@ -6,7 +6,9 @@ using Furria.Core.Clothing;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
+using static Furria.Api.Tests.Clothing.ClothingBatchSteps;
 using static Furria.Api.Tests.Clothing.ClothingCast;
+using static Furria.Api.Tests.Clothing.ClothingStockSteps;
 
 namespace Furria.Api.Tests.Clothing;
 
@@ -43,6 +45,29 @@ public sealed class GetManagedClothingOrdersTests : IClassFixture<ApiTestFixture
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(
             expectedOrders.Select(ctx.Clothing.Orders.IdOf),
+            result.Orders.Select(order => order.ClothingOrderId)
+        );
+    }
+
+    [Fact]
+    public async Task Should_ListBatchOrdersAsWaiting_When_TheirLinesHaveNoUnitYet()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await _fixture.BuildAsync(
+            builder => HoodieBatchWithTwoLines(builder, now, now.AddDays(2)),
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var (_, result) = await client.GETAsync<
+            GetManagedClothingOrders,
+            GetManagedClothingOrdersRequest,
+            GetManagedClothingOrdersResponse
+        >(new() { Filter = ClothingOrderFilter.Waiting });
+
+        Assert.Equal(
+            [ctx.Clothing.Orders.IdOf(OlderOrder), ctx.Clothing.Orders.IdOf(NewerOrder)],
             result.Orders.Select(order => order.ClothingOrderId)
         );
     }

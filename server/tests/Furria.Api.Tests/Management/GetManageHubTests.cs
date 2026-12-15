@@ -94,6 +94,19 @@ public sealed class GetManageHubTests : IClassFixture<ApiTestFixture>
                                 "hoodie-m",
                                 supply: ClothingSupply.Waiting
                             )
+                            .AddClothingBatch(
+                                "batch",
+                                "Winterbestellung",
+                                now.AddDays(2),
+                                ["hoodie"]
+                            )
+                            .AddClothingOrderLine(
+                                "in-batch",
+                                "open",
+                                "hoodie-m",
+                                supply: ClothingSupply.Batch,
+                                batchAlias: "batch"
+                            )
                             .AddClothingPayment("deposit", "open", 10_00)
                             .AddClothingOrder("unpaid", "mira", now.AddDays(-9))
                             .AddClothingOrderLine(
@@ -117,10 +130,11 @@ public sealed class GetManageHubTests : IClassFixture<ApiTestFixture>
 
         Assert.NotNull(result.Clothing);
         Assert.Equal(
-            (1, 1, 2, 95_00, 1),
+            (1, 2, 1, 2, 130_00, 1),
             (
                 result.Clothing.ToHandOutCount,
                 result.Clothing.WaitingCount,
+                result.Clothing.InBatchCount,
                 result.Clothing.OpenOrderCount,
                 result.Clothing.OwedCents,
                 result.Clothing.LoansToTakeBackCount

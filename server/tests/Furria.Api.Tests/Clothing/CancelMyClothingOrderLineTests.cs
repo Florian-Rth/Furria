@@ -96,6 +96,66 @@ public sealed class CancelMyClothingOrderLineTests : IClassFixture<ApiTestFixtur
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Should_CancelTheBatchLine_When_TheDeadlineIsStillAhead()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await BuildInBatchAsync(now.AddSeconds(1), ct);
+        var lineId = ctx.Clothing.Lines.IdOf("line");
+
+        var response = await CancelAsync(ctx, Member, lineId, ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await ctx
+            .Expected.ClothingOrderLine(lineId)
+            .ToBeCancelledBy(ctx.Identity.People.IdOf(Member), now)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_TheBatchDeadlineIsReached()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await BuildInBatchAsync(now, ct);
+        var lineId = ctx.Clothing.Lines.IdOf("line");
+
+        var response = await CancelAsync(ctx, Member, lineId, ct);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        await ctx
+            .Expected.ClothingOrderLine(lineId)
+            .ToBeInBatch(ClothingSupply.Batch, ctx.Clothing.Batches.IdOf("batch"))
+            .AssertAsync(ct);
+    }
+
+    private Task<SeededContext> BuildInBatchAsync(
+        DateTimeOffset orderDeadline,
+        CancellationToken ct
+    ) =>
+        _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Clothing(clothing =>
+                        HoodieInBlackAndRed(clothing)
+                            .AddClothingBatch("batch", "Winterbestellung", orderDeadline, [Hoodie])
+                            .AddClothingOrder(
+                                "order",
+                                Member,
+                                _fixture.TimeProvider.GetUtcNow().AddDays(-1)
+                            )
+                            .AddClothingOrderLine(
+                                "line",
+                                "order",
+                                HoodieBlackM,
+                                supply: ClothingSupply.Batch,
+                                batchAlias: "batch"
+                            )
+                    ),
+            ct
+        );
+
     private static async Task<HttpResponseMessage> CancelAsync(
         SeededContext ctx,
         string personAlias,

@@ -40,6 +40,21 @@ internal static class ClothingSeedMaterializer
             })
         );
 
+        var batches = recorded.Batches.ToDictionary(
+            intent => intent.Alias,
+            intent => NewBatch(intent, articles, now),
+            StringComparer.Ordinal
+        );
+        dbContext.ClothingBatches.AddRange(batches.Values);
+        dbContext.ClothingBatchStockQuantities.AddRange(
+            recorded.BatchQuantities.Select(intent => new ClothingBatchStockQuantity
+            {
+                Batch = Required(batches, intent.BatchAlias, "ClothingBatch"),
+                Variant = Required(variants, intent.VariantAlias, "ClothingVariant"),
+                Quantity = intent.Quantity,
+            })
+        );
+
         var orders = recorded.Orders.ToDictionary(
             intent => intent.Alias,
             intent => new ClothingOrder
@@ -54,10 +69,11 @@ internal static class ClothingSeedMaterializer
 
         var lines = recorded.Lines.ToDictionary(
             intent => intent.Alias,
-            intent => NewLine(intent, orders, variants, now),
+            intent => NewLine(intent, orders, variants, batches, now),
             StringComparer.Ordinal
         );
         dbContext.ClothingOrderLines.AddRange(lines.Values);
+        FreezeOrderedBatches(recorded, batches, variants);
 
         var payments = recorded.Payments.ToDictionary(
             intent => intent.Alias,
@@ -95,14 +111,56 @@ internal static class ClothingSeedMaterializer
             orders.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
             lines.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
             payments.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
-            loans.ToDictionary(entry => entry.Key, entry => entry.Value.Id)
+            loans.ToDictionary(entry => entry.Key, entry => entry.Value.Id),
+            batches.ToDictionary(entry => entry.Key, entry => entry.Value.Id)
         );
+    }
+
+    private static void FreezeOrderedBatches(
+        ClothingSeedBuilder recorded,
+        IReadOnlyDictionary<string, ClothingBatch> batches,
+        IReadOnlyDictionary<string, ClothingVariant> variants
+    )
+    {
+        foreach (var (alias, batch) in batches)
+        {
+            if (!ClothingBatch.HasBeenOrdered(batch.State))
+                continue;
+
+            var lineCounts = recorded
+                .Lines.Where(line =>
+                    line.BatchAlias == alias && line.State != ClothingOrderLineState.Cancelled
+                )
+                .CountBy(line => line.VariantAlias)
+                .ToDictionary(StringComparer.Ordinal);
+            var stockQuantities = recorded
+                .BatchQuantities.Where(quantity => quantity.BatchAlias == alias)
+                .ToDictionary(
+                    quantity => quantity.VariantAlias,
+                    quantity => quantity.Quantity,
+                    StringComparer.Ordinal
+                );
+            foreach (var variantAlias in lineCounts.Keys.Union(stockQuantities.Keys))
+            {
+                var lineCount = lineCounts.GetValueOrDefault(variantAlias);
+                batch.VariantOrders.Add(
+                    new ClothingBatchVariantOrder
+                    {
+                        Variant = Required(variants, variantAlias, "ClothingVariant"),
+                        LineCount = lineCount,
+                        OrderedQuantity =
+                            lineCount + stockQuantities.GetValueOrDefault(variantAlias),
+                    }
+                );
+            }
+        }
     }
 
     private static ClothingOrderLine NewLine(
         ClothingSeedBuilder.ClothingOrderLineIntent intent,
         IReadOnlyDictionary<string, ClothingOrder> orders,
         IReadOnlyDictionary<string, ClothingVariant> variants,
+        IReadOnlyDictionary<string, ClothingBatch> batches,
         DateTimeOffset now
     )
     {
@@ -115,6 +173,9 @@ internal static class ClothingSeedMaterializer
             Variant = variant,
             UnitPriceCents = variant.Article!.BasePriceCents + variant.SurchargeCents,
             Supply = intent.Supply,
+            Batch = intent.BatchAlias is null
+                ? null
+                : Required(batches, intent.BatchAlias, "ClothingBatch"),
             HoldsUnit = holdsUnit,
             State = intent.State,
             ReadyAt = holdsUnit ? now : null,
@@ -122,6 +183,32 @@ internal static class ClothingSeedMaterializer
             HandedOutAt = intent.State == ClothingOrderLineState.HandedOut ? now : null,
         };
     }
+
+    private static ClothingBatch NewBatch(
+        ClothingSeedBuilder.ClothingBatchIntent intent,
+        IReadOnlyDictionary<string, ClothingArticle> articles,
+        DateTimeOffset now
+    ) =>
+        new()
+        {
+            Title = intent.Title,
+            OrderDeadline = intent.OrderDeadline,
+            ExpectedDeliveryText = intent.ExpectedDeliveryText,
+            State = intent.State,
+            OpenedAt = now.AddDays(-7),
+            OrderedAt = intent.State is ClothingBatchState.Ordered or ClothingBatchState.Arrived
+                ? now
+                : null,
+            ArrivedAt = intent.State == ClothingBatchState.Arrived ? now : null,
+            CancelledAt = intent.State == ClothingBatchState.Cancelled ? now : null,
+            Articles =
+            [
+                .. intent.ArticleAliases.Select(alias => new ClothingBatchArticle
+                {
+                    Article = Required(articles, alias, "ClothingArticle"),
+                }),
+            ],
+        };
 
     private static TValue Required<TValue>(
         IReadOnlyDictionary<string, TValue> entities,

@@ -293,6 +293,130 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
         Assert.Single(placed.Select(result => result.Result.ClothingOrderId).Distinct());
     }
 
+    [Fact]
+    public async Task Should_JoinTheOpenBatchInsteadOfTheShelf_When_TheArticleIsInTheBatch()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await BuildAsync(
+            clothing =>
+                GuardUniform(HoodieInBlackAndRed(clothing))
+                    .AddClothingReceipt(HoodieBlackM, 2)
+                    .AddClothingReceipt(Uniform38, 1)
+                    .AddClothingBatch("batch", "Winterbestellung", now.AddDays(1), [Hoodie]),
+            ct
+        );
+        var blackM = ctx.Clothing.Variants.IdOf(HoodieBlackM);
+        var uniform = ctx.Clothing.Variants.IdOf(Uniform38);
+
+        var (response, _) = await OrderAsync(ctx, Member, ct, Line(blackM, 1), Line(uniform, 1));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.ClothingVariant(blackM)
+            .ToHaveLines((ClothingSupply.Batch, false, Open))
+            .ClothingVariant(blackM)
+            .ToStandAt(onHand: 2, reserved: 0)
+            .ClothingVariant(uniform)
+            .ToHaveLines((ClothingSupply.Stock, true, Open))
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_TakeTheStockFlow_When_TheOrderComesExactlyAtTheDeadline()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await BuildAsync(
+            clothing =>
+                HoodieInBlackAndRed(clothing)
+                    .AddClothingReceipt(HoodieBlackM, 1)
+                    .AddClothingBatch("batch", "Winterbestellung", now, [Hoodie]),
+            ct
+        );
+        var blackM = ctx.Clothing.Variants.IdOf(HoodieBlackM);
+
+        var (response, _) = await OrderAsync(ctx, Member, ct, Line(blackM, 2));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await ctx
+            .Expected.ClothingVariant(blackM)
+            .ToHaveLines((ClothingSupply.Stock, true, Open), (ClothingSupply.Waiting, false, Open))
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_KeepTheWholeOrderOnTheShelf_When_ItTakesTheStockBeforeABatchOpens()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing => HoodieInBlackAndRed(clothing).AddClothingReceipt(HoodieBlackM, 2),
+            ct
+        );
+        var blackM = ctx.Clothing.Variants.IdOf(HoodieBlackM);
+
+        var (ordered, opened) = await _fixture.QueuedInTurnBehindClothingVariantAsync(
+            blackM,
+            () => OrderAsync(ctx, Member, ct, Line(blackM, 2)),
+            () => OpenHoodieBatchAsync(ctx, ct),
+            ct
+        );
+
+        Assert.Equal(
+            (HttpStatusCode.OK, HttpStatusCode.OK),
+            (ordered.Item1.StatusCode, opened.StatusCode)
+        );
+        await ctx
+            .Expected.ClothingVariant(blackM)
+            .ToHaveLines((ClothingSupply.Stock, true, Open), (ClothingSupply.Stock, true, Open))
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_PutTheWholeOrderIntoTheBatch_When_TheBatchOpensBeforeTheOrderIsPlaced()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(
+            clothing => HoodieInBlackAndRed(clothing).AddClothingReceipt(HoodieBlackM, 2),
+            ct
+        );
+        var blackM = ctx.Clothing.Variants.IdOf(HoodieBlackM);
+
+        var (opened, ordered) = await _fixture.QueuedInTurnBehindClothingVariantAsync(
+            blackM,
+            () => OpenHoodieBatchAsync(ctx, ct),
+            () => OrderAsync(ctx, Member, ct, Line(blackM, 2)),
+            ct
+        );
+
+        Assert.Equal(
+            (HttpStatusCode.OK, HttpStatusCode.OK),
+            (opened.StatusCode, ordered.Item1.StatusCode)
+        );
+        await ctx
+            .Expected.ClothingVariant(blackM)
+            .ToHaveLines((ClothingSupply.Batch, false, Open), (ClothingSupply.Batch, false, Open))
+            .AssertAsync(ct);
+    }
+
+    private async Task<HttpResponseMessage> OpenHoodieBatchAsync(
+        SeededContext ctx,
+        CancellationToken ct
+    )
+    {
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+        return await client.POSTAsync<PostClothingBatch, PostClothingBatchRequest>(
+            new()
+            {
+                Title = "Winterbestellung",
+                OrderDeadline = _fixture.TimeProvider.GetUtcNow().AddDays(3),
+                ExpectedDeliveryText = null,
+                ClothingArticleIds = [ctx.Clothing.Articles.IdOf(Hoodie)],
+                StockQuantities = [],
+            }
+        );
+    }
+
     private static ClothingOrderLineDataDto Line(int variantId, int quantity) =>
         new() { ClothingVariantId = variantId, Quantity = quantity };
 
