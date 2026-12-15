@@ -137,6 +137,8 @@ public sealed class GetPersonById : Endpoint<GetPersonByIdRequest, GetPersonById
             ],
             Access = ToDto(access, viewer),
             Honours = PersonHonoursDto.From(honours),
+            OpenClothingLoans = [.. person.OpenClothingLoans.Select(ToDto)],
+            OpenClothingLines = [.. person.OpenClothingLines.Select(ToDto)],
         };
 
     private static PersonContactChangeDto ToDto(ContactChangeDetails change) =>
@@ -314,6 +316,26 @@ public sealed class GetPersonById : Endpoint<GetPersonByIdRequest, GetPersonById
             UntilOn = holding.UntilOn,
         };
 
+    private static PersonClothingLoanDto ToDto(PersonClothingLoan loan) =>
+        new()
+        {
+            ClothingLoanId = loan.ClothingLoanId,
+            ArticleName = loan.ArticleName,
+            ColourName = loan.ColourName,
+            Size = loan.Size,
+            SinceOn = loan.SinceOn,
+        };
+
+    private static PersonClothingLineDto ToDto(PersonClothingLine line) =>
+        new()
+        {
+            ClothingOrderLineId = line.ClothingOrderLineId,
+            ArticleName = line.ArticleName,
+            ColourName = line.ColourName,
+            Size = line.Size,
+            IsCancelledOnArchive = line.IsCancelledOnArchive,
+        };
+
     private sealed record AccessViewer(bool CanInvite, bool CanManageAccount, int AgeOfConsent);
 }
 
@@ -384,6 +406,10 @@ public sealed record GetPersonByIdResponse
     public required PersonAccessDto Access { get; init; }
 
     public required PersonHonoursDto Honours { get; init; }
+
+    public required IReadOnlyList<PersonClothingLoanDto> OpenClothingLoans { get; init; }
+
+    public required IReadOnlyList<PersonClothingLineDto> OpenClothingLines { get; init; }
 }
 
 public sealed record PersonContactChangeDto
@@ -579,6 +605,32 @@ public sealed record PersonArchivedParentTieDto
     public required string Name { get; init; }
 
     public required DateOnly SinceOn { get; init; }
+}
+
+public sealed record PersonClothingLoanDto
+{
+    public required int ClothingLoanId { get; init; }
+
+    public required string ArticleName { get; init; }
+
+    public required string ColourName { get; init; }
+
+    public required string Size { get; init; }
+
+    public required DateOnly SinceOn { get; init; }
+}
+
+public sealed record PersonClothingLineDto
+{
+    public required int ClothingOrderLineId { get; init; }
+
+    public required string ArticleName { get; init; }
+
+    public required string ColourName { get; init; }
+
+    public required string Size { get; init; }
+
+    public required bool IsCancelledOnArchive { get; init; }
 }
 
 public sealed record PersonKeyHoldingDto

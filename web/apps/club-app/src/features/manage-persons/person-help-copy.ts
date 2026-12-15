@@ -26,9 +26,9 @@ export const PERSON_HELP_COPY = {
   },
   ties: {
     title: 'Gruppen, Rollen und Schlüssel',
-    text: 'Hier steht, in welchen Gruppen sie ist, welche Rollen, Vorstandsämter und Schlüssel sie hat, und darunter, was früher war.',
+    text: 'Hier steht, in welchen Gruppen sie ist, welche Rollen, Vorstandsämter, Schlüssel und Leihgaben sie hat, und darunter, was früher war.',
     where:
-      'Eingetragen wird das jeweils dort: in der Gruppe, bei den Rollen, im Vorstand oder bei den Schlüsseln.',
+      'Eingetragen wird das jeweils dort: in der Gruppe, bei den Rollen, im Vorstand, bei den Schlüsseln oder beim Kleiderwart.',
   },
   app: {
     title: 'App',
@@ -52,6 +52,8 @@ export const PERSON_HELP_COPY = {
     text: '„Person archivieren“ ganz unten beendet zum „Letzten Tag“, den du wählst, alles, was noch läuft: Mitgliedschaft, Gruppen, Rollen, Vorstandsämter und Schlüssel. Was noch nicht begonnen hat, wird gelöscht.',
     keeps:
       'Beitragsermäßigungen und ihr Zugang zur App bleiben. Sie verschwindet aus dem Register und aus jeder Auswahl.',
+    clothing:
+      'Bestellte Klamotten, die sie noch nicht abgeholt hat, werden storniert – außer was schon bezahlt ist. Leihgaben bleiben offen, bis sie zurückkommen – der Kleiderwart sieht sie unter „Leihgaben zurückholen“.',
   },
   restore: {
     title: 'Wiederherstellen',

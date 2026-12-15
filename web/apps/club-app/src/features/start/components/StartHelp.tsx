@@ -121,6 +121,12 @@ export const StartHelp: FC<StartHelpProps> = ({ viewer }) => {
       <KkHelp.Text>{START_HELP_COPY.beerTab.text}</KkHelp.Text>
     </KkHelp.Hint>
   ) : null;
+  const clothing = panels.has('clothing') ? (
+    <KkHelp.Hint>
+      <KkHelp.Title>{START_HELP_COPY.clothing.title}</KkHelp.Title>
+      <KkHelp.Text>{START_HELP_COPY.clothing.text}</KkHelp.Text>
+    </KkHelp.Hint>
+  ) : null;
   const beerDesk = panels.has('beerDesk') ? (
     <KkHelp.Hint>
       <KkHelp.Title>{START_HELP_COPY.beerDesk.title}</KkHelp.Title>
@@ -152,6 +158,7 @@ export const StartHelp: FC<StartHelpProps> = ({ viewer }) => {
       {gallery}
       {groups}
       {beerTab}
+      {clothing}
       {beerDesk}
     </ScreenHelp>
   );

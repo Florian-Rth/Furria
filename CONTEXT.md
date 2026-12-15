@@ -651,7 +651,9 @@ is lost. Person management alone suffices for all of it, whatever key a tie othe
 **fee reductions** are untouched, they expire on their own. The one person-linked fact archiving
 does **not** end is a clothing **loan**: the piece is still in her cupboard, so the loan stays
 open until it comes back or is retired; her clothing **order lines** not yet handed out are
-cancelled and their units freed (ruled 2026-12-15,
+cancelled and their units freed — unless the cash already paid on an order would then exceed its
+remaining lines: those paid lines stay open and the Kleiderwart settles them. **Deletion** cancels
+every open line, paid or not; the cash stays recorded on the order (ruled 2026-12-15,
 [ADR-0053](docs/adr/0053-a-loan-ends-when-the-piece-comes-back-not-when-its-holder-is-archived.md)).
 The confirmation names everything it ends and everything it deletes, and lists her open loans,
 so nothing vanishes unseen. Restoring reopens none of it — a
@@ -2033,7 +2035,10 @@ A piece of club clothing a person holds without owning it — person, variant, s
 Leihgabe line opens one; *Leihgabe eintragen* records a piece already out before the app, with no
 stock movement. A loan ends **only when the piece comes back** (*Zurückgenommen*, a *Return*
 movement) or is *ausgemustert* (no movement). It is the one person-linked fact **archiving does not
-end**: the archive confirmation lists open loans, and archiving cancels her lines not yet handed out.
+end**: the archive confirmation lists open loans, and archiving cancels her lines not yet handed out
+unless the cash already paid would then exceed the remaining lines (those stay open, the
+Kleiderwart settles them); **deletion** cancels all of them and leaves her loans open without a
+person — its confirmation lists them (ruled 2026-12-15).
 A **loan to take back** (*Leihgabe zurückholen*) is an open loan whose holder is not **active in
 the club** (archived or not), or of a group-only article whose holder is no longer in one of its
 groups (ruled 2026-12-15,

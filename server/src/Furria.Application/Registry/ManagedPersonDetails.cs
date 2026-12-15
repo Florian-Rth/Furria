@@ -52,4 +52,8 @@ public sealed record ManagedPersonDetails
     public required IReadOnlyList<PersonKeyHolding> UnendedKeyHoldings { get; init; }
 
     public required IReadOnlyList<PersonArchivedParentTie> UnendedTiesUnderArchivedParents { get; init; }
+
+    public required IReadOnlyList<PersonClothingLoan> OpenClothingLoans { get; init; }
+
+    public required IReadOnlyList<PersonClothingLine> OpenClothingLines { get; init; }
 }

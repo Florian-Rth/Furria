@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Persons;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Identity;
+using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
 
@@ -456,6 +458,84 @@ public sealed class PutPersonArchivedTests : IClassFixture<ApiTestFixture>
             .Expected.KeyHolding(ctx.Club.KeyHoldings.IdOf("paula-lager"))
             .ToHavePeriod(Joined2012, returnedYesterday)
             .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_CancelHerOpenClothingLinesAndKeepHerLoans_When_SheIsArchived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await ArrangeClothingOfPaulaAsync(ct);
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+
+        var response = await SetArchivedAsync(client, ctx.Identity.People.IdOf("paula"), true);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var now = _fixture.TimeProvider.GetUtcNow();
+        await ctx
+            .Expected.ClothingOrderLine(ctx.Clothing.Lines.IdOf("paula-held"))
+            .ToBeCancelledBy(null, now)
+            .ClothingOrderLine(ctx.Clothing.Lines.IdOf("paula-waiting"))
+            .ToBeCancelledBy(null, now)
+            .ClothingOrderLine(ctx.Clothing.Lines.IdOf("paula-paid"))
+            .ToBe(ClothingSupply.Stock, true, ClothingOrderLineState.Open, now)
+            .ClothingOrderLine(ctx.Clothing.Lines.IdOf("mira-waiting"))
+            .ToBe(ClothingSupply.Stock, true, ClothingOrderLineState.Open, now)
+            .ClothingLoan(ctx.Clothing.Loans.IdOf("paula-loan"))
+            .ToStayOpen()
+            .AssertAsync(ct);
+    }
+
+    private Task<SeededContext> ArrangeClothingOfPaulaAsync(CancellationToken ct)
+    {
+        var now = _fixture.TimeProvider.GetUtcNow();
+
+        return _fixture.BuildAsync(
+            builder =>
+                builder
+                    .Identity(identity =>
+                        identity
+                            .AddPerson("paula", "Paula", "Brendel")
+                            .AddPerson("mira", "Mira", "Maier")
+                    )
+                    .Clothing(clothing =>
+                        clothing
+                            .AddClothingArticle("hoodie", "Vereinshoodie")
+                            .AddClothingVariant("hoodie-m", "hoodie", "Schwarz", "M")
+                            .AddClothingVariant("hoodie-l", "hoodie", "Schwarz", "L")
+                            .AddClothingArticle(
+                                "uniform",
+                                "Gardeuniform",
+                                kind: ClothingArticleKind.Loan
+                            )
+                            .AddClothingVariant("uniform-38", "uniform", "Rot", "38")
+                            .AddClothingReceipt("hoodie-m", 1)
+                            .AddClothingReceipt("hoodie-l", 1)
+                            .AddClothingOrder("paula-order", "paula", now.AddDays(-5))
+                            .AddClothingOrderLine("paula-held", "paula-order", "hoodie-m")
+                            .AddClothingOrderLine(
+                                "paula-waiting",
+                                "paula-order",
+                                "hoodie-m",
+                                supply: ClothingSupply.Waiting
+                            )
+                            .AddClothingOrder("paula-prepaid", "paula", now.AddDays(-4))
+                            .AddClothingOrderLine("paula-paid", "paula-prepaid", "hoodie-l")
+                            .AddClothingPayment(
+                                "paula-cash",
+                                "paula-prepaid",
+                                ClothingSeedBuilder.DefaultBasePriceCents
+                            )
+                            .AddClothingOrder("mira-order", "mira", now.AddDays(-3))
+                            .AddClothingOrderLine(
+                                "mira-waiting",
+                                "mira-order",
+                                "hoodie-m",
+                                supply: ClothingSupply.Waiting
+                            )
+                            .AddClothingLoan("paula-loan", "paula", "uniform-38", Joined2012)
+                    ),
+            ct
+        );
     }
 
     [Fact]

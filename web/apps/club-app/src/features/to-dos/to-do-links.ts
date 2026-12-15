@@ -33,6 +33,12 @@ const CLUB_TO_DO_LINKS: Record<ClubToDoKind, ToDoLink> = {
   keyToTakeBack: { to: '/manage/keys', params: NO_PARAMS, search: {} },
   clubRecordGap: { to: '/manage/club-record', params: NO_PARAMS, search: {} },
   applicationWaiting: { to: '/manage/applications', params: NO_PARAMS, search: {} },
+  loanToTakeBack: {
+    to: '/manage/clothing/loans',
+    params: NO_PARAMS,
+    search: { toTakeBack: true },
+  },
+  clothingToHandOut: { to: '/manage/clothing', params: NO_PARAMS, search: { filter: 'ready' } },
 };
 
 const GROUPS_LINK: ToDoLink = { to: '/groups', params: NO_PARAMS, search: {} };

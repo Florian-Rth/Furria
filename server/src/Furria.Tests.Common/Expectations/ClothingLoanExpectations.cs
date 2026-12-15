@@ -28,4 +28,18 @@ public sealed class ClothingLoanExpectations
                 );
             }
         );
+
+    public Expected ToStayOpen() =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var loan = await dbContext
+                    .ClothingLoans.AsNoTracking()
+                    .SingleAsync(row => row.Id == _clothingLoanId, ct);
+                Assert.Equal(
+                    ((ClothingLoanEnding?)null, (DateOnly?)null),
+                    (loan.Ending, loan.EndedOn)
+                );
+            }
+        );
 }

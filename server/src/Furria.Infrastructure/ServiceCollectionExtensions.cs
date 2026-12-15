@@ -128,6 +128,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ClothingStockLedger>();
         services.AddScoped<ClothingPaymentService>();
         services.AddScoped<ClothingLoanService>();
+        services.AddScoped<ClothingDesk>();
+        services.AddScoped<ClothingPersonFacts>();
         services.AddScoped<ClothingStockService>();
         services.AddScoped<ClothingOrderService>();
         services.AddScoped<BeerStockService>();

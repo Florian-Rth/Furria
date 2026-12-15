@@ -45,6 +45,8 @@ public static class ClubAssistantManagementLinks
             ToDoKind.KeyToTakeBack => "/manage/keys",
             ToDoKind.ClubRecordGap => "/manage/club-record",
             ToDoKind.ApplicationWaiting => "/manage/applications",
+            ToDoKind.LoanToTakeBack => "/manage/clothing/loans?toTakeBack=true",
+            ToDoKind.ClothingToHandOut => "/manage/clothing?filter=ready",
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 

@@ -168,17 +168,31 @@ public sealed partial class ClothingOrderService
         if (await IsPaidAboveRestAsync(line, ct))
             return Result.Conflict(ClothingMessages.PaidAboveRest);
 
-        var heldUnit = line.HoldsUnit;
-        line.State = ClothingOrderLineState.Cancelled;
-        line.HoldsUnit = false;
-        line.CancelledAt = _timeProvider.GetUtcNow();
-        line.CancelledByPersonId = cancellation.CancelledByPersonId;
+        var heldUnit = CancelLine(
+            line,
+            cancellation.CancelledByPersonId,
+            _timeProvider.GetUtcNow()
+        );
         await _dbContext.SaveChangesAsync(ct);
         if (heldUnit)
             await _stockLedger.AllocateAsync(target.ClothingVariantId, ct);
 
         await transaction.CommitAsync(ct);
         return Result.Success();
+    }
+
+    private static bool CancelLine(
+        ClothingOrderLine line,
+        int? cancelledByPersonId,
+        DateTimeOffset now
+    )
+    {
+        var heldUnit = line.HoldsUnit;
+        line.State = ClothingOrderLineState.Cancelled;
+        line.HoldsUnit = false;
+        line.CancelledAt = now;
+        line.CancelledByPersonId = cancelledByPersonId;
+        return heldUnit;
     }
 
     private async Task<bool> IsPaidAboveRestAsync(ClothingOrderLine line, CancellationToken ct)

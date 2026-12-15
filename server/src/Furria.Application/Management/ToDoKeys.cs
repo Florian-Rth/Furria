@@ -23,6 +23,8 @@ public static class ToDoKeys
         [ToDoKind.ClubRecordGap] = [FurriaPermissions.ClubManage],
         [ToDoKind.ApplicationWaiting] = [FurriaPermissions.MembershipApplicationsDecide],
         [ToDoKind.GroupMatcherStatementsOpen] = [],
+        [ToDoKind.LoanToTakeBack] = [FurriaPermissions.ClothingManage],
+        [ToDoKind.ClothingToHandOut] = [FurriaPermissions.ClothingManage],
     }.ToFrozenDictionary();
 
     [Pure]

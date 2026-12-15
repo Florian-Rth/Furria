@@ -25,4 +25,6 @@ public sealed record StartPanel
     public required IReadOnlyList<StartNewsSummary>? News { get; init; }
 
     public required IReadOnlyList<StartBeerTabSummary>? BeerTabs { get; init; }
+
+    public required StartClothingSummary? Clothing { get; init; }
 }

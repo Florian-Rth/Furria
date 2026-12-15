@@ -5,6 +5,7 @@ import { AnnouncementsTile } from './AnnouncementsTile';
 import { BeerDeskTile } from './BeerDeskTile';
 import { BeerTabTile } from './BeerTabTile';
 import { CalendarTile } from './CalendarTile';
+import { ClothingTile } from './ClothingTile';
 import { GalleryTile } from './GalleryTile';
 import { GroupsTile } from './GroupsTile';
 import { MineTile } from './MineTile';
@@ -39,6 +40,9 @@ export const PanelTile: FC<TileOfProps> = ({ panel, board, order }) => {
   }
   if (panel.kind === 'beerTab') {
     return <BeerTabTile panel={panel} board={board} order={order} />;
+  }
+  if (panel.kind === 'clothing') {
+    return <ClothingTile panel={panel} order={order} />;
   }
   if (panel.kind === 'beerDesk') {
     return <BeerDeskTile panel={panel} order={order} />;

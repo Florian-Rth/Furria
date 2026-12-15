@@ -38,14 +38,16 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
     >
     {
         [typeof(ArchivedParentTieKind)] = "group role groupAdmin boardSeat",
-        [typeof(StartPanelKind)] = "calendar announcements mine groups toDos gallery news beerTab",
+        [typeof(StartPanelKind)] =
+            "calendar announcements mine groups toDos gallery news beerTab clothing",
         [typeof(StartMineKind)] =
             "newBoardSeat newGroupAdmin newGroupMembership newKey "
             + "contactChangedByOther membershipEnding membershipPaused milestone",
         [typeof(StartGroupMomentKind)] = "jubilee",
         [typeof(ToDoKind)] =
             "neverInvited reminderDue inPersonOnly birthDateUnknown keyToTakeBack "
-            + "clubRecordGap applicationWaiting groupMatcherStatementsOpen",
+            + "clubRecordGap applicationWaiting groupMatcherStatementsOpen loanToTakeBack "
+            + "clothingToHandOut",
         [typeof(ClubIcon)] =
             "crown euro bolt shield camera sparkle mic musicNote drum mask megaphone star "
             + "trophy flag key shirt pen wrench palette heart mug calendar whistle broom scepter "

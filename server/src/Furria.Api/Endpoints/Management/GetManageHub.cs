@@ -28,7 +28,8 @@ public sealed class GetManageHub : EndpointWithoutRequest<GetManageHubResponse>
             FurriaPermissions.AccountsManage,
             FurriaPermissions.PersonsDelete,
             FurriaPermissions.MembershipApplicationsDecide,
-            FurriaPermissions.GroupMatcherManage
+            FurriaPermissions.GroupMatcherManage,
+            FurriaPermissions.ClothingManage
         );
     }
 
@@ -61,6 +62,7 @@ public sealed class GetManageHub : EndpointWithoutRequest<GetManageHubResponse>
             Intakes = hub.Intakes is null ? null : ToDto(hub.Intakes),
             Applications = hub.Applications is null ? null : ToDto(hub.Applications),
             GroupMatcher = hub.GroupMatcher is null ? null : ToDto(hub.GroupMatcher),
+            Clothing = hub.Clothing is null ? null : ToDto(hub.Clothing),
         };
 
     private static ManageHubPersonsDto ToDto(ManageHubPersons persons) =>
@@ -117,6 +119,16 @@ public sealed class GetManageHub : EndpointWithoutRequest<GetManageHubResponse>
     private static ManageHubIntakesDto ToDto(ManageHubIntakes intakes) =>
         new() { OpenCount = intakes.OpenCount, NeedsReviewCount = intakes.NeedsReviewCount };
 
+    private static ManageHubClothingDto ToDto(ManageHubClothing clothing) =>
+        new()
+        {
+            ToHandOutCount = clothing.ToHandOutCount,
+            WaitingCount = clothing.WaitingCount,
+            OpenOrderCount = clothing.OpenOrderCount,
+            OwedCents = clothing.OwedCents,
+            LoansToTakeBackCount = clothing.LoansToTakeBackCount,
+        };
+
     private static ManageHubApplicationsDto ToDto(ManageHubApplications applications) =>
         new()
         {
@@ -150,6 +162,8 @@ public sealed record GetManageHubResponse
     public required ManageHubApplicationsDto? Applications { get; init; }
 
     public required ManageHubGroupMatcherDto? GroupMatcher { get; init; }
+
+    public required ManageHubClothingDto? Clothing { get; init; }
 }
 
 public sealed record ManageHubPersonsDto
@@ -242,4 +256,17 @@ public sealed record ManageHubIntakesDto
     public required int OpenCount { get; init; }
 
     public required int NeedsReviewCount { get; init; }
+}
+
+public sealed record ManageHubClothingDto
+{
+    public required int ToHandOutCount { get; init; }
+
+    public required int WaitingCount { get; init; }
+
+    public required int OpenOrderCount { get; init; }
+
+    public required int OwedCents { get; init; }
+
+    public required int LoansToTakeBackCount { get; init; }
 }

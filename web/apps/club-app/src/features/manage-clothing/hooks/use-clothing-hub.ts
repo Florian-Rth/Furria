@@ -1,13 +1,12 @@
 import { useIsWideScreen } from '@furria/ui/use-is-wide-screen';
-import { useChildMatches, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useChildMatches, useNavigate, useSearch } from '@tanstack/react-router';
 import { usePermissions } from '@/features/session/hooks/use-permissions';
 import { PERMISSION_KEYS } from '@/lib/api/schemas';
 import { useCloseOnEscape } from '@/lib/use-close-on-escape';
 import type { ClothingHubTab } from '../clothing-hub-copy';
 import type { ClothingPane } from '../clothing-pane';
 import { clothingPlaceOf } from '../clothing-pane';
-import type { ClothingOrderFilter } from '../schemas';
+import type { ClothingHubSearch, ClothingOrderFilter } from '../schemas';
 
 export interface ClothingHub {
   allowed: boolean;
@@ -19,7 +18,7 @@ export interface ClothingHub {
   loanGroupId: number | null;
   chooseLoanGroup: (groupId: number | null) => void;
   toTakeBack: boolean;
-  toggleToTakeBack: () => void;
+  chooseToTakeBack: (toTakeBack: boolean) => void;
   chooseTab: (tab: ClothingHubTab) => void;
   openOrder: (clothingOrderId: number) => void;
   openHandOut: () => void;
@@ -30,25 +29,47 @@ export interface ClothingHub {
   closePane: () => void;
 }
 
+const HUB_ROUTE_ID = '/_app/manage/clothing';
+const DEFAULT_ORDER_FILTER: ClothingOrderFilter = 'open';
+
+const ordersSearchOf = (search: ClothingHubSearch): ClothingHubSearch => ({
+  filter: search.filter,
+});
+
+const loansSearchOf = (search: ClothingHubSearch): ClothingHubSearch => ({
+  toTakeBack: search.toTakeBack,
+  groupId: search.groupId,
+});
+
 export const useClothingHub = (): ClothingHub => {
   const isWide = useIsWideScreen();
   const navigate = useNavigate();
   const { tab, pane } = clothingPlaceOf(useChildMatches()[0]);
   const allowed = usePermissions().has(PERMISSION_KEYS.clothingManage);
-  const [orderFilter, setOrderFilter] = useState<ClothingOrderFilter>('open');
-  const [loanGroupId, setLoanGroupId] = useState<number | null>(null);
-  const [toTakeBack, setToTakeBack] = useState(false);
+  const search = useSearch({ from: HUB_ROUTE_ID });
+
+  const replaceSearch = (next: ClothingHubSearch): void => {
+    void navigate({ to: '.', search: next, replace: true, resetScroll: false });
+  };
 
   const chooseTab = (next: ClothingHubTab): void => {
     switch (next) {
       case 'orders':
-        void navigate({ to: '/manage/clothing', resetScroll: false });
+        void navigate({
+          to: '/manage/clothing',
+          search: ordersSearchOf(search),
+          resetScroll: false,
+        });
         return;
       case 'articles':
         void navigate({ to: '/manage/clothing/articles', resetScroll: false });
         return;
       case 'loans':
-        void navigate({ to: '/manage/clothing/loans', resetScroll: false });
+        void navigate({
+          to: '/manage/clothing/loans',
+          search: loansSearchOf(search),
+          resetScroll: false,
+        });
         return;
     }
   };
@@ -64,44 +85,51 @@ export const useClothingHub = (): ClothingHub => {
     isWide,
     tab,
     pane,
-    orderFilter,
-    chooseOrderFilter: setOrderFilter,
-    loanGroupId,
-    chooseLoanGroup: setLoanGroupId,
-    toTakeBack,
-    toggleToTakeBack: () => {
-      setToTakeBack((current) => !current);
+    orderFilter: search.filter ?? DEFAULT_ORDER_FILTER,
+    chooseOrderFilter: (filter) => {
+      replaceSearch({ filter: filter === DEFAULT_ORDER_FILTER ? undefined : filter });
+    },
+    loanGroupId: search.groupId ?? null,
+    chooseLoanGroup: (groupId) => {
+      replaceSearch({ ...loansSearchOf(search), groupId: groupId ?? undefined });
+    },
+    toTakeBack: search.toTakeBack ?? false,
+    chooseToTakeBack: (toTakeBack) => {
+      replaceSearch({ ...loansSearchOf(search), toTakeBack: toTakeBack || undefined });
     },
     chooseTab,
     openOrder: (clothingOrderId) => {
       void navigate({
         to: '/manage/clothing/orders/$orderId',
         params: { orderId: String(clothingOrderId) },
+        search,
         resetScroll: false,
       });
     },
     openHandOut: () => {
-      void navigate({ to: '/manage/clothing/hand-out', resetScroll: false });
+      void navigate({ to: '/manage/clothing/hand-out', search, resetScroll: false });
     },
     openArticle: (clothingArticleId) => {
       void navigate({
         to: '/manage/clothing/articles/$articleId',
         params: { articleId: String(clothingArticleId) },
+        search,
         resetScroll: false,
       });
     },
     openNewArticle: () => {
-      void navigate({ to: '/manage/clothing/articles/new', resetScroll: false });
+      void navigate({ to: '/manage/clothing/articles/new', search, resetScroll: false });
     },
     openStock: (clothingArticleId) => {
       void navigate({
         to: '/manage/clothing/articles/$articleId/stock',
         params: { articleId: String(clothingArticleId) },
+        search,
         resetScroll: false,
       });
     },
     openNewLoan: () => {
-      void navigate({ to: '/manage/clothing/loans/new', resetScroll: false });
+      void navigate({ to: '/manage/clothing/loans/new', search, resetScroll: false });
     },
     closePane,
   };

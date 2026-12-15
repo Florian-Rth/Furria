@@ -75,6 +75,15 @@ export const ManageIntakesPanelSchema = z.object({
 });
 export type ManageIntakesPanel = z.infer<typeof ManageIntakesPanelSchema>;
 
+export const ManageClothingPanelSchema = z.object({
+  toHandOutCount: z.number().int(),
+  waitingCount: z.number().int(),
+  openOrderCount: z.number().int(),
+  owedCents: z.number().int(),
+  loansToTakeBackCount: z.number().int(),
+});
+export type ManageClothingPanel = z.infer<typeof ManageClothingPanelSchema>;
+
 export const ManageHubSchema = z.object({
   persons: ManagePersonsPanelSchema.nullable(),
   groups: ManageGroupsPanelSchema.nullable(),
@@ -88,5 +97,6 @@ export const ManageHubSchema = z.object({
   applications: ManageApplicationsPanelSchema.nullable(),
   groupMatcher: ManageGroupMatcherPanelSchema.nullable(),
   intakes: ManageIntakesPanelSchema.nullable(),
+  clothing: ManageClothingPanelSchema.nullable(),
 });
 export type ManageHub = z.infer<typeof ManageHubSchema>;

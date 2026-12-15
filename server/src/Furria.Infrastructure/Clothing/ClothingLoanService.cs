@@ -18,6 +18,9 @@ public sealed class ClothingLoanService
 {
     private const string RequestKeyIndex = "ix_clothing_loan_recorded_by_person_id_request_key";
 
+    private static readonly Expression<Func<LoanFacts, bool>> IsToTakeBack = fact =>
+        !fact.HolderIsActiveInClub || fact.IsOutOfItsGroups;
+
     private readonly AppDbContext _dbContext;
     private readonly ClothingStockLedger _stockLedger;
     private readonly MediaPictures _pictures;
@@ -55,7 +58,7 @@ public sealed class ClothingLoanService
 
         var facts = FactsOf(loans, today);
         if (query.ToTakeBackOnly)
-            facts = facts.Where(fact => !fact.HolderIsActiveInClub || fact.IsOutOfItsGroups);
+            facts = facts.Where(IsToTakeBack);
         if (query.After is { } after)
             facts = facts.Where(Beyond(after));
 
@@ -92,6 +95,9 @@ public sealed class ClothingLoanService
             .ToListAsync(ct);
         return [.. rows.Select(SummaryOf)];
     }
+
+    public Task<int> ToTakeBackCountAsync(CancellationToken ct) =>
+        FactsOf(OpenLoans(), ClubClock.Today(_timeProvider)).CountAsync(IsToTakeBack, ct);
 
     public async Task<Result<int>> RecordAsync(
         ClothingLoanRecordCommand command,

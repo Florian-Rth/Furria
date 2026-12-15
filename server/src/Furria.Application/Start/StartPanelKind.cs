@@ -10,4 +10,5 @@ public enum StartPanelKind
     Gallery = 6,
     News = 7,
     BeerTab = 8,
+    Clothing = 9,
 }

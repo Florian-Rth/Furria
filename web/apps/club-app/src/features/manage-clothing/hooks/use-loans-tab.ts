@@ -48,9 +48,7 @@ export const useLoansTab = (): LoansTab => {
     flagOptions: FLAG_OPTIONS,
     flagValue: hub.toTakeBack ? TAKE_BACK_ID : ALL_ID,
     chooseFlag: (id) => {
-      if ((id === TAKE_BACK_ID) !== hub.toTakeBack) {
-        hub.toggleToTakeBack();
-      }
+      hub.chooseToTakeBack(id === TAKE_BACK_ID);
     },
     loans: query.data === undefined ? null : query.data.pages.flatMap((page) => page.loans),
     error: query.data === undefined ? query.error : null,

@@ -10,9 +10,10 @@ export type ManagePanelId =
   | 'sessions'
   | 'venues'
   | 'keys'
-  | 'groupMatcher';
+  | 'groupMatcher'
+  | 'clothing';
 
-export type ManageBankId = 'belonging' | 'rights' | 'record';
+export type ManageBankId = 'belonging' | 'rights' | 'record' | 'goods';
 
 export interface ManagePanelDefinition {
   id: ManagePanelId;
@@ -31,6 +32,7 @@ export const MANAGE_BANKS: readonly ManageBankDefinition[] = [
   { id: 'belonging', title: 'Wer dazugehört' },
   { id: 'rights', title: 'Wer darf was' },
   { id: 'record', title: 'Vereinsdaten' },
+  { id: 'goods', title: 'Ausgabe' },
 ];
 
 export const MANAGE_PANELS: readonly ManagePanelDefinition[] = [
@@ -79,5 +81,12 @@ export const MANAGE_PANELS: readonly ManagePanelDefinition[] = [
     title: 'Jeck-Check',
     icon: 'checkCircle',
     to: '/manage/group-matcher',
+  },
+  {
+    id: 'clothing',
+    bank: 'goods',
+    title: 'Kleiderwart',
+    icon: 'wardrobe',
+    to: '/manage/clothing',
   },
 ];

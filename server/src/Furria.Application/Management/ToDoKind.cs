@@ -10,4 +10,6 @@ public enum ToDoKind
     ClubRecordGap = 6,
     ApplicationWaiting = 7,
     GroupMatcherStatementsOpen = 8,
+    LoanToTakeBack = 9,
+    ClothingToHandOut = 10,
 }

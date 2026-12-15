@@ -1,4 +1,4 @@
-export type KkLinkSearchValues = Record<string, string | number>;
+export type KkLinkSearchValues = Record<string, string | number | boolean>;
 
 export type KkLinkSearch =
   | KkLinkSearchValues

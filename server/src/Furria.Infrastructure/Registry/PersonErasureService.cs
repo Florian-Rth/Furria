@@ -3,6 +3,7 @@ using System.Globalization;
 using Furria.Application.Registry;
 using Furria.Application.Results;
 using Furria.Core.Club;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Identity;
 using Furria.Infrastructure.Mail;
 using Furria.Infrastructure.Persistence;
@@ -22,6 +23,7 @@ public sealed class PersonErasureService
     private readonly UserManager<Account> _userManager;
     private readonly ReauthenticationService _reauthenticationService;
     private readonly MailOutbox _mailOutbox;
+    private readonly ClothingOrderService _clothingOrderService;
     private readonly ILogger<PersonErasureService> _logger;
 
     public PersonErasureService(
@@ -29,6 +31,7 @@ public sealed class PersonErasureService
         UserManager<Account> userManager,
         ReauthenticationService reauthenticationService,
         MailOutbox mailOutbox,
+        ClothingOrderService clothingOrderService,
         ILogger<PersonErasureService> logger
     )
     {
@@ -36,6 +39,7 @@ public sealed class PersonErasureService
         _userManager = userManager;
         _reauthenticationService = reauthenticationService;
         _mailOutbox = mailOutbox;
+        _clothingOrderService = clothingOrderService;
         _logger = logger;
     }
 
@@ -51,7 +55,7 @@ public sealed class PersonErasureService
         if (!proven.IsSuccess)
             return proven;
 
-        if (!await EraseWithEveryChainAsync(command.PersonId, ct))
+        if (!await EraseWithEveryChainAsync(command.PersonId, actor.PersonId, ct))
             return Result.NotFound(UnknownPersonMessage);
 
         _logger.LogInformation(
@@ -63,9 +67,15 @@ public sealed class PersonErasureService
         return Result.Success();
     }
 
-    private async Task<bool> EraseWithEveryChainAsync(int personId, CancellationToken ct)
+    private async Task<bool> EraseWithEveryChainAsync(
+        int personId,
+        int? actorPersonId,
+        CancellationToken ct
+    )
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        await LockPersonAsync(personId, ct);
+        await _clothingOrderService.CancelEveryOpenLineOfAsync(personId, actorPersonId, ct);
         await DropMailQueuedForAsync(personId, ct);
         await DropWhatsAppAddsQueuedForAsync(personId, ct);
         await StageNoticeAsync(personId, ct);
@@ -81,6 +91,12 @@ public sealed class PersonErasureService
         await transaction.CommitAsync(ct);
         return true;
     }
+
+    private Task LockPersonAsync(int personId, CancellationToken ct) =>
+        _dbContext.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM person WHERE id = {personId} FOR UPDATE",
+            ct
+        );
 
     private Task DropWhatsAppAddsQueuedForAsync(int personId, CancellationToken ct) =>
         _dbContext

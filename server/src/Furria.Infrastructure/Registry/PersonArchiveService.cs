@@ -6,6 +6,7 @@ using Furria.Core.Groups;
 using Furria.Core.Identity;
 using Furria.Core.Roles;
 using Furria.Core.Ties;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,11 +26,17 @@ public sealed class PersonArchiveService
     public const string LastDayTooLateMessage = "Der letzte Tag ist spätestens gestern.";
 
     private readonly AppDbContext _dbContext;
+    private readonly ClothingOrderService _clothingOrderService;
     private readonly TimeProvider _timeProvider;
 
-    public PersonArchiveService(AppDbContext dbContext, TimeProvider timeProvider)
+    public PersonArchiveService(
+        AppDbContext dbContext,
+        ClothingOrderService clothingOrderService,
+        TimeProvider timeProvider
+    )
     {
         _dbContext = dbContext;
+        _clothingOrderService = clothingOrderService;
         _timeProvider = timeProvider;
     }
 
@@ -86,7 +93,15 @@ public sealed class PersonArchiveService
         person.ArchivedOn = today;
         person.ArchivedByPersonId = command.ActorPersonId;
 
-        return await _dbContext.SaveOrConflictAsync(ct);
+        var saved = await _dbContext.SaveOrConflictAsync(ct);
+        if (saved.IsSuccess)
+            await _clothingOrderService.ReleaseOpenLinesOfAsync(
+                person.Id,
+                command.ActorPersonId,
+                ct
+            );
+
+        return saved;
     }
 
     private async Task<Result> RestoreAsync(Person person, CancellationToken ct)

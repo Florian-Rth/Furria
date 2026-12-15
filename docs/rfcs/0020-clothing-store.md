@@ -422,15 +422,23 @@ Decided in phase 5 (2026-12-15):
 
 ### Phase 6 — Integration (server + club app)
 Goal: the store shows up where the club works.
-- [ ] 6.1 `ManageHubDetails.Clothing` with its /manage panel summary.
-- [ ] 6.2 To-dos `LoanToTakeBack` (not active, archived included, or out of the article's groups)
+- [x] 6.1 `ManageHubDetails.Clothing` with its /manage panel summary.
+- [x] 6.2 To-dos `LoanToTakeBack` (not active, archived included, or out of the article's groups)
   and `ClothingToHandOut`, with their to-do rows in the app.
-- [ ] 6.3 Start panel `Clothing` (ready / open orders, loans) and its tile.
-- [ ] 6.4 Archive:
+- [x] 6.3 Start panel `Clothing` (ready / open orders, loans) and its tile.
+- [x] 6.4 Archive:
   - Preview and confirmation list open loans (not ended) and open lines (cancelled, units freed).
   - The person screen lists loans.
   - Person erasure cancels open lines through the cancel path, freeing their units.
-- [ ] 6.5 Tests and browser check.
+- [x] 6.5 Tests and browser check.
+
+Decided in phase 6 (2026-12-15):
+- **Archiving** cancels open lines newest first, unless the cash already paid would then exceed the remaining lines. Those lines stay open and the Kleiderwart settles them. Archiving is never refused.
+- **Erasure** cancels every open line. The cash stays recorded on the order. Open loans stay without a person, and the confirmation lists them.
+- **The Start tile** shows only while the member has open orders.
+- **To-do links** open the hub pre-filtered: `?filter=ready` for hand-outs, `/loans?toTakeBack=true` for loans.
+- **Person detail** fields: `openClothingLoans` and `openClothingLines`.
+- **Dev seed:** test person 164 (Klara, archived), orders 8–9, loan 6.
 
 ### Phase 7 — Sammelbestellung (server)
 Goal: batches of selected articles, from opening to arrival.

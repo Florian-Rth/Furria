@@ -5,6 +5,7 @@ using Furria.Api.Endpoints.Persons;
 using Furria.Api.Tests.Auth;
 using Furria.Application.Authorization;
 using Furria.Application.Registry;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Identity;
 using Furria.Tests.Common.Fixtures;
@@ -33,6 +34,69 @@ public sealed class GetPersonByIdTests : IClassFixture<ApiTestFixture>
         client.GETAsync<GetPersonById, GetPersonByIdRequest, GetPersonByIdResponse>(
             new GetPersonByIdRequest { PersonId = personId }
         );
+
+    [Fact]
+    public async Task Should_ListHerOpenLoansAndWhichOpenLinesArchivingCancels_When_SheHasClothing()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                builder
+                    .Identity(identity => identity.AddPerson("nora", "Nora", "Neumitglied"))
+                    .Clothing(clothing =>
+                        clothing
+                            .AddClothingArticle("hoodie", "Vereinshoodie")
+                            .AddClothingVariant("hoodie-m", "hoodie", "Schwarz", "M")
+                            .AddClothingArticle(
+                                "uniform",
+                                "Gardeuniform",
+                                kind: ClothingArticleKind.Loan
+                            )
+                            .AddClothingVariant("uniform-38", "uniform", "Rot", "38")
+                            .AddClothingReceipt("hoodie-m", 2)
+                            .AddClothingOrder("open", "nora", now.AddDays(-5))
+                            .AddClothingOrderLine("open-line", "open", "hoodie-m")
+                            .AddClothingOrderLine(
+                                "taken",
+                                "open",
+                                "hoodie-m",
+                                state: ClothingOrderLineState.HandedOut
+                            )
+                            .AddClothingOrder("prepaid", "nora", now.AddDays(-4))
+                            .AddClothingOrderLine("paid-line", "prepaid", "hoodie-m")
+                            .AddClothingPayment("cash", "prepaid", 35_00)
+                            .AddClothingLoan("loan", "nora", "uniform-38", JoinedIn2017)
+                            .AddClothingLoan(
+                                "returned",
+                                "nora",
+                                "uniform-38",
+                                JoinedIn2017,
+                                endedOn: LeftIn2020
+                            )
+                    ),
+            ct
+        );
+
+        var client = await ctx.Identity.ManagingLoginClientAsync(ct);
+        var (response, result) = await ReadPersonAsync(client, ctx.Identity.People.IdOf("nora"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var loan = Assert.Single(result.OpenClothingLoans);
+        Assert.Equal(
+            (ctx.Clothing.Loans.IdOf("loan"), "Gardeuniform", "Rot", "38", JoinedIn2017),
+            (loan.ClothingLoanId, loan.ArticleName, loan.ColourName, loan.Size, loan.SinceOn)
+        );
+        Assert.Equal(
+            [
+                (ctx.Clothing.Lines.IdOf("open-line"), "Vereinshoodie", true),
+                (ctx.Clothing.Lines.IdOf("paid-line"), "Vereinshoodie", false),
+            ],
+            result.OpenClothingLines.Select(line =>
+                (line.ClothingOrderLineId, line.ArticleName, line.IsCancelledOnArchive)
+            )
+        );
+    }
 
     [Fact]
     public async Task Should_MarkThePeriodAsFuture_When_TheMembershipHasNotBegunYet()

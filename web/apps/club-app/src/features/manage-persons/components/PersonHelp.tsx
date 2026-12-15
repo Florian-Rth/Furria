@@ -71,6 +71,7 @@ export const PersonHelp: FC<PersonHelpProps> = ({ viewer }) => {
       <KkHelp.Title>{PERSON_HELP_COPY.archive.title}</KkHelp.Title>
       <KkHelp.Text>{PERSON_HELP_COPY.archive.text}</KkHelp.Text>
       <KkHelp.Text>{PERSON_HELP_COPY.archive.keeps}</KkHelp.Text>
+      <KkHelp.Text>{PERSON_HELP_COPY.archive.clothing}</KkHelp.Text>
     </KkHelp.Hint>
   );
   const archiveOrRestore = viewer.isArchived ? restoreHint : archiveHint;

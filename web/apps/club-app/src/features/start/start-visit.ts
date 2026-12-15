@@ -64,7 +64,12 @@ export const panelItemKeysOf = (panel: StartPanel): string[] => {
   if (panel.kind === 'groups') {
     return panel.groupMoments.map((moment) => itemKeyOf({ panel: 'groups', ...moment }));
   }
-  if (panel.kind === 'gallery' || panel.kind === 'news' || panel.kind === 'beerTab') {
+  if (
+    panel.kind === 'gallery' ||
+    panel.kind === 'news' ||
+    panel.kind === 'beerTab' ||
+    panel.kind === 'clothing'
+  ) {
     return [];
   }
 
@@ -143,6 +148,9 @@ const reconcilePanel = (panel: StartPanel, fresh: Start): StartPanel => {
   }
   if (panel.kind === 'beerTab') {
     return freshPanelOf(fresh, 'beerTab') ?? panel;
+  }
+  if (panel.kind === 'clothing') {
+    return freshPanelOf(fresh, 'clothing') ?? panel;
   }
 
   return {

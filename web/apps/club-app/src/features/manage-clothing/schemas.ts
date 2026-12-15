@@ -24,6 +24,13 @@ export const ClothingOrderFilterSchema = z.enum([
 ]);
 export type ClothingOrderFilter = z.infer<typeof ClothingOrderFilterSchema>;
 
+export const ClothingHubSearchSchema = z.object({
+  filter: ClothingOrderFilterSchema.optional().catch(undefined),
+  toTakeBack: z.boolean().optional().catch(undefined),
+  groupId: z.coerce.number().int().positive().optional().catch(undefined),
+});
+export type ClothingHubSearch = z.infer<typeof ClothingHubSearchSchema>;
+
 export const ClothingPersonSchema = z.object({
   personId: z.int().positive(),
   firstName: z.string(),

@@ -2,6 +2,7 @@ using System.Diagnostics.Contracts;
 using Furria.Application.Management;
 using Furria.Core.Club;
 using Furria.Infrastructure.Authorization;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.GroupMatcher;
 using Furria.Infrastructure.Identity;
@@ -19,6 +20,7 @@ public sealed class ToDoService
     private readonly InvitationRoundService _invitationRoundService;
     private readonly ClubRecordService _clubRecordService;
     private readonly GroupMatcherService _groupMatcherService;
+    private readonly ClothingDesk _clothingDesk;
     private readonly TimeProvider _timeProvider;
 
     public ToDoService(
@@ -27,6 +29,7 @@ public sealed class ToDoService
         InvitationRoundService invitationRoundService,
         ClubRecordService clubRecordService,
         GroupMatcherService groupMatcherService,
+        ClothingDesk clothingDesk,
         TimeProvider timeProvider
     )
     {
@@ -35,6 +38,7 @@ public sealed class ToDoService
         _invitationRoundService = invitationRoundService;
         _clubRecordService = clubRecordService;
         _groupMatcherService = groupMatcherService;
+        _clothingDesk = clothingDesk;
         _timeProvider = timeProvider;
     }
 
@@ -72,6 +76,16 @@ public sealed class ToDoService
 
         if (ToDoKeys.Shows(ToDoKind.ApplicationWaiting, granted))
             toDos.Add(await WaitingApplicationsAsync(ct));
+
+        if (ToDoKeys.Shows(ToDoKind.LoanToTakeBack, granted))
+            toDos.Add(
+                ToDoOf(ToDoKind.LoanToTakeBack, await _clothingDesk.LoansToTakeBackCountAsync(ct))
+            );
+
+        if (ToDoKeys.Shows(ToDoKind.ClothingToHandOut, granted))
+            toDos.Add(
+                ToDoOf(ToDoKind.ClothingToHandOut, await _clothingDesk.ToHandOutCountAsync(ct))
+            );
 
         if (ToDoKeys.Shows(ToDoKind.GroupMatcherStatementsOpen, granted))
             toDos.AddRange(await GroupMatcherStatementToDosAsync(viewer.AdministeredGroupIds, ct));

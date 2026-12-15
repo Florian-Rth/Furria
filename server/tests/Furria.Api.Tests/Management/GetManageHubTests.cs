@@ -4,6 +4,7 @@ using Furria.Api.Endpoints.Management;
 using Furria.Api.Endpoints.Persons;
 using Furria.Api.Tests.Auth;
 using Furria.Application.Authorization;
+using Furria.Core.Clothing;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
 using Xunit;
@@ -44,6 +45,87 @@ public sealed class GetManageHubTests : IClassFixture<ApiTestFixture>
         Assert.Null(result.Board);
         Assert.Null(result.ClubRecord);
         Assert.Null(result.Applications);
+        Assert.Null(result.Clothing);
+    }
+
+    [Fact]
+    public async Task Should_ShowTheClothingPanelOnly_When_TheCallerOnlyHoldsClothingManage()
+    {
+        var (response, result) = await AskAsHolderOfAsync(FurriaPermissions.ClothingManage);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(result.Clothing);
+        Assert.Null(result.Persons);
+        Assert.Null(result.Keys);
+    }
+
+    [Fact]
+    public async Task Should_CountTheClothingDeskWork_When_TheHubIsRead()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var now = _fixture.TimeProvider.GetUtcNow();
+        var since = _fixture.Today.AddYears(-1);
+
+        var result = await ReadTheHubAsAdminAsync(
+            builder =>
+                builder
+                    .Identity(identity =>
+                        identity
+                            .AddPerson("mira", "Mira", "Maier")
+                            .AddMembership("mira-first", "mira", since)
+                            .AddPerson("frieda", "Frieda", "Früher")
+                    )
+                    .Clothing(clothing =>
+                        clothing
+                            .AddClothingArticle("hoodie", "Vereinshoodie")
+                            .AddClothingVariant("hoodie-m", "hoodie", "Schwarz", "M")
+                            .AddClothingArticle(
+                                "uniform",
+                                "Gardeuniform",
+                                kind: ClothingArticleKind.Loan
+                            )
+                            .AddClothingVariant("uniform-38", "uniform", "Rot", "38")
+                            .AddClothingReceipt("hoodie-m", 1)
+                            .AddClothingOrder("open", "mira", now.AddDays(-3))
+                            .AddClothingOrderLine("ready", "open", "hoodie-m")
+                            .AddClothingOrderLine(
+                                "waiting",
+                                "open",
+                                "hoodie-m",
+                                supply: ClothingSupply.Waiting
+                            )
+                            .AddClothingPayment("deposit", "open", 10_00)
+                            .AddClothingOrder("unpaid", "mira", now.AddDays(-9))
+                            .AddClothingOrderLine(
+                                "taken",
+                                "unpaid",
+                                "hoodie-m",
+                                state: ClothingOrderLineState.HandedOut
+                            )
+                            .AddClothingOrder("dropped", "mira", now.AddDays(-5))
+                            .AddClothingOrderLine(
+                                "cancelled",
+                                "dropped",
+                                "hoodie-m",
+                                state: ClothingOrderLineState.Cancelled
+                            )
+                            .AddClothingLoan("mira-loan", "mira", "uniform-38", since)
+                            .AddClothingLoan("frieda-loan", "frieda", "uniform-38", since)
+                    ),
+            ct
+        );
+
+        Assert.NotNull(result.Clothing);
+        Assert.Equal(
+            (1, 1, 2, 95_00, 1),
+            (
+                result.Clothing.ToHandOutCount,
+                result.Clothing.WaitingCount,
+                result.Clothing.OpenOrderCount,
+                result.Clothing.OwedCents,
+                result.Clothing.LoansToTakeBackCount
+            )
+        );
     }
 
     [Fact]
