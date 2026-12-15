@@ -873,6 +873,10 @@ namespace Furria.Infrastructure.Migrations
                     b.HasIndex("PersonId", "PlacedAt")
                         .HasDatabaseName("ix_clothing_order_person_id_placed_at");
 
+                    b.HasIndex("PlacedAt", "Id")
+                        .IsDescending()
+                        .HasDatabaseName("ix_clothing_order_placed_at_id");
+
                     b.HasIndex("PlacedByPersonId", "RequestKey")
                         .IsUnique()
                         .HasDatabaseName("ix_clothing_order_placed_by_person_id_request_key")

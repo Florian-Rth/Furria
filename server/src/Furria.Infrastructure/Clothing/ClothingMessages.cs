@@ -8,6 +8,7 @@ internal static class ClothingMessages
     public const string ArchivedArticle =
         "Dieser Artikel ist archiviert und lässt sich nicht mehr ändern.";
     public const string AlreadyArchived = "Dieser Artikel ist schon archiviert.";
+    public const string NotArchived = "Dieser Artikel ist nicht archiviert.";
     public const string UnknownGroup = "Eine der gewählten Gruppen gibt es nicht.";
     public const string ArchivedGroup = "Eine der gewählten Gruppen ist archiviert.";
     public const string UnknownVariant = "Eine der Varianten gehört nicht zu diesem Artikel.";

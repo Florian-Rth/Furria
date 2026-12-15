@@ -31,5 +31,7 @@ public sealed record ManagedClothingArticleDetails
 
     public required DateTimeOffset? ArchivedAt { get; init; }
 
+    public required bool AudienceGone { get; init; }
+
     public required int VariantsVersion { get; init; }
 }

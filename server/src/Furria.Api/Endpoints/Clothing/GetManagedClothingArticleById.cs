@@ -58,6 +58,7 @@ public sealed class GetManagedClothingArticleById
             BackPhoto = PictureEditingDto.From(article.BackPhoto),
             Variants = [.. article.Variants.Select(ToDto)],
             ArchivedAt = article.ArchivedAt,
+            AudienceGone = article.AudienceGone,
             VariantsVersion = article.VariantsVersion,
         };
 
@@ -116,6 +117,8 @@ public sealed record GetManagedClothingArticleByIdResponse
     public required IReadOnlyList<ManagedClothingVariantDto> Variants { get; init; }
 
     public required DateTimeOffset? ArchivedAt { get; init; }
+
+    public required bool AudienceGone { get; init; }
 
     public required int VariantsVersion { get; init; }
 }

@@ -48,6 +48,7 @@ public sealed class GetManagedClothingArticles
             VariantCount = article.VariantCount,
             ActiveVariantCount = article.ActiveVariantCount,
             ArchivedAt = article.ArchivedAt,
+            AudienceGone = article.AudienceGone,
         };
 }
 
@@ -81,4 +82,6 @@ public sealed record ManagedClothingArticleSummaryDto
     public required int ActiveVariantCount { get; init; }
 
     public required DateTimeOffset? ArchivedAt { get; init; }
+
+    public required bool AudienceGone { get; init; }
 }

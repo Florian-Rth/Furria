@@ -75,4 +75,46 @@ public sealed class GetManagedClothingArticlesTests : IClassFixture<ApiTestFixtu
         Assert.Null(uniform.FrontPhoto);
         Assert.Equal(archivedAt, result.Articles[2].ArchivedAt);
     }
+
+    [Fact]
+    public async Task Should_FlagOnlyTheArticlesWhoseGroupsAreAllArchived_When_TheWardenOpensTheList()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var archivedOn = DateOnly.FromDateTime(_fixture.TimeProvider.GetUtcNow().UtcDateTime);
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Groups(groups =>
+                        groups
+                            .AddGroup("old-guard", "Alte Garde", archivedOn: archivedOn)
+                            .AddGroup("old-council", "Alter Elferrat", archivedOn: archivedOn)
+                    )
+                    .Clothing(clothing =>
+                        clothing
+                            .AddClothingArticle(
+                                "orphan",
+                                "Alte Uniform",
+                                groupAliases: ["old-guard", "old-council"]
+                            )
+                            .AddClothingArticle(
+                                "shared",
+                                "Gardejacke",
+                                groupAliases: ["old-guard", Guard]
+                            )
+                            .AddClothingArticle("everyone", "Vereinsschal")
+                    ),
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var (_, result) = await client.GETAsync<
+            GetManagedClothingArticles,
+            GetManagedClothingArticlesResponse
+        >();
+
+        Assert.Equal(
+            [("Alte Uniform", true), ("Gardejacke", false), ("Vereinsschal", false)],
+            result.Articles.Select(article => (article.Name, article.AudienceGone))
+        );
+    }
 }

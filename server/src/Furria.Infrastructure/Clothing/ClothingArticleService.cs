@@ -62,7 +62,9 @@ public sealed class ClothingArticleService
                 article.FrontPhoto == null ? null : article.FrontPhoto.RenderedAt,
                 article.Variants.Count,
                 article.Variants.Count(variant => variant.IsActive),
-                article.ArchivedAt
+                article.ArchivedAt,
+                article.Audience == ClothingAudience.Groups
+                    && article.Groups.All(link => link.Group!.ArchivedOn != null)
             ))
             .ToListAsync(ct);
 
@@ -134,7 +136,9 @@ public sealed class ClothingArticleService
                     })
                     .ToList(),
                 article.ArchivedAt,
-                article.VariantsVersion
+                article.VariantsVersion,
+                article.Audience == ClothingAudience.Groups
+                    && article.Groups.All(link => link.Group!.ArchivedOn != null)
             ))
             .SingleOrDefaultAsync(ct);
         if (row is null)
@@ -214,6 +218,21 @@ public sealed class ClothingArticleService
             return Result.Conflict(ClothingMessages.OpenLinesBlockArchive);
 
         article.ArchivedAt = _timeProvider.GetUtcNow();
+        await _dbContext.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return Result.Success();
+    }
+
+    public async Task<Result> RestoreAsync(int clothingArticleId, CancellationToken ct)
+    {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        var article = await LockedArticleAsync(clothingArticleId, ct);
+        if (article is null)
+            return Result.NotFound(ClothingMessages.UnknownArticle);
+        if (article.ArchivedAt is null)
+            return Result.Conflict(ClothingMessages.NotArchived);
+
+        article.ArchivedAt = null;
         await _dbContext.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success();
@@ -420,6 +439,7 @@ public sealed class ClothingArticleService
             VariantCount = row.VariantCount,
             ActiveVariantCount = row.ActiveVariantCount,
             ArchivedAt = row.ArchivedAt,
+            AudienceGone = row.AudienceGone,
         };
 
     private ManagedClothingArticleDetails DetailsOf(
@@ -442,6 +462,7 @@ public sealed class ClothingArticleService
             Variants = row.Variants,
             ArchivedAt = row.ArchivedAt,
             VariantsVersion = row.VariantsVersion,
+            AudienceGone = row.AudienceGone,
         };
 
     private PictureEditingDetails? EditingOf(
@@ -568,7 +589,8 @@ public sealed class ClothingArticleService
         DateTimeOffset? FrontPhotoRenderedAt,
         int VariantCount,
         int ActiveVariantCount,
-        DateTimeOffset? ArchivedAt
+        DateTimeOffset? ArchivedAt,
+        bool AudienceGone
     );
 
     private sealed record ManagedDetailsRow(
@@ -585,6 +607,7 @@ public sealed class ClothingArticleService
         MediaPictureRow? BackPhoto,
         List<ManagedClothingVariantDetails> Variants,
         DateTimeOffset? ArchivedAt,
-        int VariantsVersion
+        int VariantsVersion,
+        bool AudienceGone
     );
 }

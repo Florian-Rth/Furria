@@ -27,12 +27,22 @@ public sealed class GetClothingLoans : Endpoint<GetClothingLoansRequest, GetClot
 
     public override async Task HandleAsync(GetClothingLoansRequest req, CancellationToken ct)
     {
-        var loans = await _clothingLoanService.OpenLoansAsync(
-            new ClothingLoanQuery { GroupId = req.GroupId, ToTakeBackOnly = req.ToTakeBack },
+        var page = await _clothingLoanService.OpenLoansAsync(
+            new ClothingLoanQuery
+            {
+                GroupId = req.GroupId,
+                ToTakeBackOnly = req.ToTakeBack,
+                After = req.Cursor is null ? null : ClothingLoanCursor.FromToken(req.Cursor),
+                Limit = req.Limit,
+            },
             ct
         );
         await Send.OkAsync(
-            new GetClothingLoansResponse { Loans = [.. loans.Select(ManagedClothingLoanDto.From)] },
+            new GetClothingLoansResponse
+            {
+                Loans = [.. page.Loans.Select(ManagedClothingLoanDto.From)],
+                NextCursor = page.Next?.ToToken(),
+            },
             cancellation: ct
         );
     }
@@ -45,6 +55,12 @@ public sealed record GetClothingLoansRequest
 
     [QueryParam]
     public bool ToTakeBack { get; init; }
+
+    [QueryParam]
+    public string? Cursor { get; init; }
+
+    [QueryParam]
+    public int Limit { get; init; } = ClothingListPaging.DefaultLimit;
 }
 
 public sealed class GetClothingLoansValidator : Validator<GetClothingLoansRequest>
@@ -54,12 +70,19 @@ public sealed class GetClothingLoansValidator : Validator<GetClothingLoansReques
         RuleFor(request => request.GroupId)
             .GreaterThan(0)
             .When(request => request.GroupId is not null);
+        RuleFor(request => request.Limit).InclusiveBetween(1, ClothingListPaging.MaxLimit);
+        RuleFor(request => request.Cursor)
+            .Must(cursor => ClothingLoanCursor.FromToken(cursor!) is not null)
+            .When(request => request.Cursor is not null)
+            .WithMessage(ClothingListPaging.UnknownCursor);
     }
 }
 
 public sealed record GetClothingLoansResponse
 {
     public required IReadOnlyList<ManagedClothingLoanDto> Loans { get; init; }
+
+    public required string? NextCursor { get; init; }
 }
 
 public sealed record ManagedClothingLoanDto

@@ -101,4 +101,35 @@ public sealed class GetManagedClothingArticleByIdTests : IClassFixture<ApiTestFi
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(archivedAt, result.ArchivedAt);
     }
+
+    [Fact]
+    public async Task Should_FlagTheAudienceAsGone_When_EveryGroupOfTheArticleIsArchived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var archivedOn = DateOnly.FromDateTime(_fixture.TimeProvider.GetUtcNow().UtcDateTime);
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                WardenAndMember(builder)
+                    .Groups(groups =>
+                        groups.AddGroup("old-guard", "Alte Garde", archivedOn: archivedOn)
+                    )
+                    .Clothing(clothing =>
+                        clothing.AddClothingArticle(
+                            Hoodie,
+                            "Alte Uniform",
+                            groupAliases: ["old-guard"]
+                        )
+                    ),
+            ct
+        );
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var (_, result) = await client.GETAsync<
+            GetManagedClothingArticleById,
+            GetManagedClothingArticleByIdRequest,
+            GetManagedClothingArticleByIdResponse
+        >(new() { ClothingArticleId = ctx.Clothing.Articles.IdOf(Hoodie) });
+
+        Assert.True(result.AudienceGone);
+    }
 }

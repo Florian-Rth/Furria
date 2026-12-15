@@ -1,5 +1,5 @@
 using System.Diagnostics.Contracts;
-using System.Globalization;
+using System.Linq.Expressions;
 using Furria.Application.Clothing;
 using Furria.Application.Results;
 using Furria.Core.Clothing;
@@ -17,11 +17,6 @@ namespace Furria.Infrastructure.Clothing;
 public sealed class ClothingLoanService
 {
     private const string RequestKeyIndex = "ix_clothing_loan_recorded_by_person_id_request_key";
-
-    private static readonly StringComparer HolderOrder = StringComparer.Create(
-        CultureInfo.GetCultureInfo("de-DE"),
-        ignoreCase: true
-    );
 
     private readonly AppDbContext _dbContext;
     private readonly ClothingStockLedger _stockLedger;
@@ -41,31 +36,44 @@ public sealed class ClothingLoanService
         _timeProvider = timeProvider;
     }
 
-    public async Task<IReadOnlyList<ClothingLoanSummary>> OpenLoansAsync(
+    public async Task<ClothingLoanPage> OpenLoansAsync(
         ClothingLoanQuery query,
         CancellationToken ct
     )
     {
         var today = ClubClock.Today(_timeProvider);
-        var memberships = _dbContext.GroupMemberships.Where(Conferring.GroupMemberships(today));
         var loans = OpenLoans();
         if (query.GroupId is { } groupId)
+        {
+            var memberships = _dbContext.GroupMemberships.Where(Conferring.GroupMemberships(today));
             loans = loans.Where(loan =>
                 memberships.Any(membership =>
                     membership.GroupId == groupId && membership.PersonId == loan.PersonId
                 )
             );
+        }
 
-        var rows = await RowsOf(loans, today).ToListAsync(ct);
-        return
-        [
-            .. rows.Where(row => !query.ToTakeBackOnly || row.IsToTakeBack)
-                .OrderBy(row => row.Holder?.LastName, HolderOrder)
-                .ThenBy(row => row.Holder?.FirstName, HolderOrder)
-                .ThenBy(row => row.SinceOn)
-                .ThenBy(row => row.ClothingLoanId)
-                .Select(SummaryOf),
-        ];
+        var facts = FactsOf(loans, today);
+        if (query.ToTakeBackOnly)
+            facts = facts.Where(fact => !fact.HolderIsActiveInClub || fact.IsOutOfItsGroups);
+        if (query.After is { } after)
+            facts = facts.Where(Beyond(after));
+
+        var rows = await RowsOf(
+                facts
+                    .OrderBy(fact => fact.HolderLastName)
+                    .ThenBy(fact => fact.HolderFirstName)
+                    .ThenBy(fact => fact.Loan.SinceOn)
+                    .ThenBy(fact => fact.Loan.Id)
+                    .Take(query.Limit + 1)
+            )
+            .ToListAsync(ct);
+        var page = rows.Take(query.Limit).ToList();
+        return new()
+        {
+            Loans = [.. page.Select(SummaryOf)],
+            Next = rows.Count > query.Limit ? CursorOf(page[^1]) : null,
+        };
     }
 
     public async Task<IReadOnlyList<ClothingLoanSummary>> OpenLoansOfAsync(
@@ -74,14 +82,15 @@ public sealed class ClothingLoanService
     )
     {
         var rows = await RowsOf(
-                OpenLoans().Where(loan => loan.PersonId == personId),
-                ClubClock.Today(_timeProvider)
+                FactsOf(
+                        OpenLoans().Where(loan => loan.PersonId == personId),
+                        ClubClock.Today(_timeProvider)
+                    )
+                    .OrderBy(fact => fact.Loan.SinceOn)
+                    .ThenBy(fact => fact.Loan.Id)
             )
             .ToListAsync(ct);
-        return
-        [
-            .. rows.OrderBy(row => row.SinceOn).ThenBy(row => row.ClothingLoanId).Select(SummaryOf),
-        ];
+        return [.. rows.Select(SummaryOf)];
     }
 
     public async Task<Result<int>> RecordAsync(
@@ -217,40 +226,91 @@ public sealed class ClothingLoanService
     private IQueryable<ClothingLoan> OpenLoans() =>
         _dbContext.ClothingLoans.AsNoTracking().Where(loan => loan.EndedOn == null);
 
-    private IQueryable<LoanRow> RowsOf(IQueryable<ClothingLoan> loans, DateOnly today)
+    private IQueryable<LoanFacts> FactsOf(IQueryable<ClothingLoan> loans, DateOnly today)
     {
         var activeIds = _dbContext
             .People.Where(_dbContext.IsActiveInClubOn(today))
             .Select(person => person.Id);
         var memberships = _dbContext.GroupMemberships.Where(Conferring.GroupMemberships(today));
 
-        return loans.Select(loan => new LoanRow(
-            loan.Id,
-            loan.Person == null
-                ? null
-                : new ClothingPerson(loan.Person.Id, loan.Person.FirstName, loan.Person.LastName),
-            loan.Variant!.ClothingArticleId,
-            loan.Variant.Article!.Name,
-            loan.Variant.Article.Silhouette,
-            loan.Variant.Article.FrontPhotoId,
-            loan.Variant.Article.FrontPhoto == null
-                ? null
-                : loan.Variant.Article.FrontPhoto.RenderedAt,
-            loan.ClothingVariantId,
-            loan.Variant.ColourName,
-            loan.Variant.ColourHex,
-            loan.Variant.Size,
-            loan.SinceOn,
-            loan.ClothingOrderLineId,
-            loan.PersonId != null && activeIds.Contains(loan.PersonId.Value),
-            loan.Variant.Article.Audience == ClothingAudience.Groups
+        return loans.Select(loan => new LoanFacts
+        {
+            Loan = loan,
+            HolderLastName = EF.Functions.Collate(
+                loan.Person == null ? "" : loan.Person.LastName,
+                GermanCollation.Name
+            ),
+            HolderFirstName = EF.Functions.Collate(
+                loan.Person == null ? "" : loan.Person.FirstName,
+                GermanCollation.Name
+            ),
+            HolderIsActiveInClub = loan.PersonId != null && activeIds.Contains(loan.PersonId.Value),
+            IsOutOfItsGroups =
+                loan.Variant!.Article!.Audience == ClothingAudience.Groups
                 && !loan.Variant.Article.Groups.Any(link =>
                     memberships.Any(membership =>
                         membership.GroupId == link.GroupId && membership.PersonId == loan.PersonId
                     )
-                )
-        ));
+                ),
+        });
     }
+
+    private static IQueryable<LoanRow> RowsOf(IQueryable<LoanFacts> facts) =>
+        facts.Select(fact => new LoanRow(
+            fact.Loan.Id,
+            fact.Loan.Person == null
+                ? null
+                : new ClothingPerson(
+                    fact.Loan.Person.Id,
+                    fact.Loan.Person.FirstName,
+                    fact.Loan.Person.LastName
+                ),
+            fact.Loan.Variant!.ClothingArticleId,
+            fact.Loan.Variant.Article!.Name,
+            fact.Loan.Variant.Article.Silhouette,
+            fact.Loan.Variant.Article.FrontPhotoId,
+            fact.Loan.Variant.Article.FrontPhoto == null
+                ? null
+                : fact.Loan.Variant.Article.FrontPhoto.RenderedAt,
+            fact.Loan.ClothingVariantId,
+            fact.Loan.Variant.ColourName,
+            fact.Loan.Variant.ColourHex,
+            fact.Loan.Variant.Size,
+            fact.Loan.SinceOn,
+            fact.Loan.ClothingOrderLineId,
+            fact.HolderIsActiveInClub,
+            fact.IsOutOfItsGroups
+        ));
+
+    [Pure]
+    private static Expression<Func<LoanFacts, bool>> Beyond(ClothingLoanCursor after) =>
+        fact =>
+            string.Compare(fact.HolderLastName, after.HolderLastName) > 0
+            || (
+                fact.HolderLastName == after.HolderLastName
+                && (
+                    string.Compare(fact.HolderFirstName, after.HolderFirstName) > 0
+                    || (
+                        fact.HolderFirstName == after.HolderFirstName
+                        && (
+                            fact.Loan.SinceOn > after.SinceOn
+                            || (
+                                fact.Loan.SinceOn == after.SinceOn
+                                && fact.Loan.Id > after.ClothingLoanId
+                            )
+                        )
+                    )
+                )
+            );
+
+    [Pure]
+    private static ClothingLoanCursor CursorOf(LoanRow row) =>
+        new(
+            row.Holder?.LastName ?? "",
+            row.Holder?.FirstName ?? "",
+            row.SinceOn,
+            row.ClothingLoanId
+        );
 
     private ClothingLoanSummary SummaryOf(LoanRow row) =>
         new()
@@ -274,6 +334,19 @@ public sealed class ClothingLoanService
             HolderIsActiveInClub = row.HolderIsActiveInClub,
             IsToTakeBack = row.IsToTakeBack,
         };
+
+    private sealed class LoanFacts
+    {
+        public required ClothingLoan Loan { get; init; }
+
+        public required string HolderLastName { get; init; }
+
+        public required string HolderFirstName { get; init; }
+
+        public required bool HolderIsActiveInClub { get; init; }
+
+        public required bool IsOutOfItsGroups { get; init; }
+    }
 
     private sealed record LoanEnd(int ClothingLoanId, ClothingLoanEnding Ending, int? ByPersonId);
 

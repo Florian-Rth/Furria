@@ -46,20 +46,32 @@ public sealed partial class ClothingOrderService
             ct
         );
 
-    public async Task<IReadOnlyList<ClothingOrderDetails>> ManagedOrdersAsync(
-        ClothingOrderFilter filter,
+    public async Task<ClothingOrderPage> ManagedOrdersAsync(
+        ClothingOrderPageQuery query,
         CancellationToken ct
     )
     {
-        var matching = _dbContext.ClothingOrders.AsNoTracking().Where(Matching(filter));
-        var ordered = IsHistory(filter)
+        var isHistory = IsHistory(query.Filter);
+        var matching = _dbContext.ClothingOrders.AsNoTracking().Where(Matching(query.Filter));
+        if (query.After is { } after)
+            matching = matching.Where(isHistory ? Before(after) : Beyond(after));
+
+        var ordered = isHistory
             ? matching
                 .OrderByDescending(order => order.PlacedAt)
                 .ThenByDescending(order => order.Id)
             : matching.OrderBy(order => order.PlacedAt).ThenBy(order => order.Id);
 
-        var rows = await RowsOf(ordered).ToListAsync(ct);
-        return [.. rows.Select(DetailsOf)];
+        var rows = await RowsOf(ordered.Take(query.Limit + 1)).ToListAsync(ct);
+        var page = rows.Take(query.Limit).ToList();
+        return new()
+        {
+            Orders = [.. page.Select(DetailsOf)],
+            Next =
+                rows.Count > query.Limit
+                    ? new ClothingOrderCursor(page[^1].PlacedAt, page[^1].ClothingOrderId)
+                    : null,
+        };
     }
 
     private async Task<ClothingOrderDetails?> SingleOrderAsync(
@@ -212,6 +224,18 @@ public sealed partial class ClothingOrderService
             HandedOutAt = row.HandedOutAt,
             HandedOutBy = row.HandedOutBy,
         };
+
+    [Pure]
+    private static Expression<Func<ClothingOrder, bool>> Beyond(ClothingOrderCursor after) =>
+        order =>
+            order.PlacedAt > after.PlacedAt
+            || (order.PlacedAt == after.PlacedAt && order.Id > after.ClothingOrderId);
+
+    [Pure]
+    private static Expression<Func<ClothingOrder, bool>> Before(ClothingOrderCursor after) =>
+        order =>
+            order.PlacedAt < after.PlacedAt
+            || (order.PlacedAt == after.PlacedAt && order.Id < after.ClothingOrderId);
 
     [Pure]
     private static bool IsHistory(ClothingOrderFilter filter) =>

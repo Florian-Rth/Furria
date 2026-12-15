@@ -59,6 +59,91 @@ public sealed class GetClothingLoansTests : IClassFixture<ApiTestFixture>
         Assert.Equal(["Mira"], loans.Select(loan => loan.Holder!.FirstName));
     }
 
+    [Fact]
+    public async Task Should_PageTheLoansByHolder_When_TheWardenFollowsTheCursor()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(ct);
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var first = await PageAsync(client, new() { Limit = 2 }, ct);
+        var second = await PageAsync(client, new() { Limit = 2, Cursor = first.NextCursor }, ct);
+
+        Assert.Equal(["Frieda", "Jonas"], first.Loans.Select(loan => loan.Holder!.FirstName));
+        Assert.Equal(["Mira"], second.Loans.Select(loan => loan.Holder!.FirstName));
+        Assert.Null(second.NextCursor);
+    }
+
+    [Fact]
+    public async Task Should_ContinueAfterTheLastSeenLoan_When_ALoanOfTheFirstPageEnds()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(ct);
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var first = await PageAsync(client, new() { Limit = 2 }, ct);
+        var returned = await client.POSTAsync<ReturnClothingLoan, ReturnClothingLoanRequest>(
+            new() { ClothingLoanId = ctx.Clothing.Loans.IdOf("frieda-loan") }
+        );
+        var second = await PageAsync(client, new() { Limit = 2, Cursor = first.NextCursor }, ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, returned.StatusCode);
+        Assert.Equal(["Mira"], second.Loans.Select(loan => loan.Holder!.FirstName));
+    }
+
+    [Fact]
+    public async Task Should_PageOnlyTheLoansToTakeBack_When_TheWardenAsksForThemPageByPage()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(ct);
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var first = await PageAsync(client, new() { Limit = 1, ToTakeBack = true }, ct);
+        var second = await PageAsync(
+            client,
+            new()
+            {
+                Limit = 1,
+                ToTakeBack = true,
+                Cursor = first.NextCursor,
+            },
+            ct
+        );
+
+        Assert.Equal(
+            ["Frieda", "Jonas"],
+            first.Loans.Concat(second.Loans).Select(loan => loan.Holder!.FirstName)
+        );
+        Assert.Null(second.NextCursor);
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_TheCursorIsNotOneTheServerHandedOut()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(ct);
+        var client = await ctx.Identity.ClientForAsync(Warden, ct);
+
+        var response = await client.GetAsync("/api/manage/clothing/loans?cursor=bogus", ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private static async Task<GetClothingLoansResponse> PageAsync(
+        HttpClient client,
+        GetClothingLoansRequest request,
+        CancellationToken ct
+    )
+    {
+        var (response, result) = await client.GETAsync<
+            GetClothingLoans,
+            GetClothingLoansRequest,
+            GetClothingLoansResponse
+        >(request);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return result;
+    }
+
     private static async Task<IReadOnlyList<ManagedClothingLoanDto>> LoansAsync(
         SeededContext ctx,
         GetClothingLoansRequest request,
