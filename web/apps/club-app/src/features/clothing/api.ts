@@ -1,6 +1,7 @@
 import { refusalMessageOf } from '@furria/api-client';
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import type { CreatedPrintLogo, PrintLogos } from '@/features/manage-clothing/print-schemas';
 import { useApiMutation } from '@/lib/api/api-mutation';
 import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import { queryKeys } from '@/lib/query/reads';
@@ -8,14 +9,20 @@ import { isNotFoundError } from '@/lib/query-error';
 import { toWriteErrorMessage } from '@/lib/write-error';
 import type { FreshArticle } from './cart-reconcile';
 import { clearCart } from './cart-store';
-import type { ClothingOrderBody } from './requests';
+import type { ClothingDesignData, ClothingDesignQuote } from './design-schemas';
+import { ClothingDesignDataSchema } from './design-schemas';
+import type { ClothingOrderBody, MyPrintLogoBody } from './requests';
 import {
   requestClothingArticle,
   requestClothingCatalogue,
+  requestClothingDesignQuote,
   requestClothingOrder,
   requestClothingOrderLineCancel,
   requestMyClothingOrder,
   requestMyClothingOrders,
+  requestMyPrintLogoCreation,
+  requestMyPrintLogoHiding,
+  requestMyPrintLogos,
 } from './requests';
 import type {
   ClothingCatalogue,
@@ -26,6 +33,26 @@ import type {
 } from './schemas';
 
 const ORDER_CHANGES = ['clothingOrder', 'clothingStock'] as const;
+const LOGO_CHANGES = ['clothingPersonalisation', 'media'] as const;
+const FNV_OFFSET = 0x811c9dc5;
+const FNV_PRIME = 0x01000193;
+const HEX = 16;
+const NO_DESIGN: ClothingDesignData = { printTemplateId: null, areas: [] };
+
+const designFingerprintOf = (designKey: string | null): string => {
+  if (designKey === null) {
+    return '';
+  }
+  let hash = FNV_OFFSET;
+  for (let index = 0; index < designKey.length; index += 1) {
+    hash = Math.imul(hash ^ designKey.charCodeAt(index), FNV_PRIME) >>> 0;
+  }
+
+  return `${designKey.length}:${hash.toString(HEX)}`;
+};
+
+const designOfKey = (designKey: string | null): ClothingDesignData =>
+  designKey === null ? NO_DESIGN : ClothingDesignDataSchema.parse(JSON.parse(designKey));
 
 export const useClothingCatalogueQuery = (): UseQueryResult<ClothingCatalogue, Error> =>
   useQuery({
@@ -117,5 +144,47 @@ export const useClothingOrderLineCancel = (): UseMutationResult<void, Error, num
   useApiMutation({
     request: requestClothingOrderLineCancel,
     changes: ORDER_CHANGES,
+    notice: { failure: (error) => toWriteErrorMessage(error) },
+  });
+
+export const useClothingDesignQuoteQuery = (
+  clothingArticleId: number,
+  designKey: string | null,
+): UseQueryResult<ClothingDesignQuote, Error> =>
+  useQuery({
+    queryKey: queryKeys.clothingDesignQuote(clothingArticleId, designFingerprintOf(designKey)),
+    queryFn: () =>
+      withFreshAccessToken((accessToken) =>
+        requestClothingDesignQuote(
+          { clothingArticleId, design: designOfKey(designKey) },
+          accessToken,
+        ),
+      ),
+    enabled: designKey !== null,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+
+export const useMyPrintLogosQuery = (): UseQueryResult<PrintLogos, Error> =>
+  useQuery({
+    queryKey: queryKeys.myPrintLogos,
+    queryFn: () => withFreshAccessToken(requestMyPrintLogos),
+  });
+
+export const useMyPrintLogoCreation = (): UseMutationResult<
+  CreatedPrintLogo,
+  Error,
+  MyPrintLogoBody
+> =>
+  useApiMutation({
+    request: requestMyPrintLogoCreation,
+    changes: LOGO_CHANGES,
+    notice: { failure: (error) => toWriteErrorMessage(error) },
+  });
+
+export const useMyPrintLogoHiding = (): UseMutationResult<void, Error, number> =>
+  useApiMutation({
+    request: requestMyPrintLogoHiding,
+    changes: LOGO_CHANGES,
     notice: { failure: (error) => toWriteErrorMessage(error) },
   });

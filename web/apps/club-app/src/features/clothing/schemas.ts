@@ -9,6 +9,8 @@ import {
   ClothingSilhouetteSchema,
   ClothingSupplySchema,
 } from './clothing-enums';
+import { ClothingShopFoilSchema, ClothingShopTemplateSchema } from './design-schemas';
+import { PlotFontSchema, PrintAreaSchema } from './print-schemas';
 
 export const ClothingGroupSchema = z.object({
   groupId: z.int().positive(),
@@ -66,12 +68,17 @@ export const ClothingShopArticleSchema = z.object({
   silhouette: ClothingSilhouetteSchema,
   basePriceCents: z.int().nonnegative(),
   isPersonalisable: z.boolean(),
+  isPersonalisationOffered: z.boolean(),
   frontPhoto: PictureSchema.nullable(),
   backPhoto: PictureSchema.nullable(),
   forGroups: z.array(ClothingGroupSchema),
   holdsOpenLoan: z.boolean(),
   variants: z.array(ClothingShopVariantSchema),
   batch: ClothingShopBatchSchema.nullable(),
+  printAreas: z.array(PrintAreaSchema),
+  templates: z.array(ClothingShopTemplateSchema),
+  foils: z.array(ClothingShopFoilSchema),
+  plotFonts: z.array(PlotFontSchema),
 });
 export type ClothingShopArticle = z.infer<typeof ClothingShopArticleSchema>;
 
@@ -134,3 +141,8 @@ export type MyClothingOrderResponse = z.infer<typeof MyClothingOrderResponseSche
 
 export const PlacedClothingOrderSchema = z.object({ clothingOrderId: z.int().positive() });
 export type PlacedClothingOrder = z.infer<typeof PlacedClothingOrderSchema>;
+
+export const ClothingDesignerSearchSchema = z.object({
+  variant: z.coerce.number().int().positive().optional().catch(undefined),
+});
+export type ClothingDesignerSearch = z.infer<typeof ClothingDesignerSearchSchema>;

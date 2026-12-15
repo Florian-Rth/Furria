@@ -12,5 +12,6 @@ public sealed record ClothingOrderCommand
 public sealed record ClothingOrderItem(
     int ClothingVariantId,
     int Quantity,
-    ClothingDesignDraft? Design = null
+    ClothingDesignDraft? Design = null,
+    int? ExpectedPrintPriceCents = null
 );

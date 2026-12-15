@@ -420,6 +420,7 @@
     "./KkRehearsalRooms": "./src/KkRehearsalRooms/KkRehearsalRooms.tsx",
     "./KkRehearsalGuide": "./src/KkRehearsalGuide/KkRehearsalGuide.tsx",
     "./KkOrderPick": "./src/KkOrderPick/KkOrderPick.tsx",
+    "./KkLogoPicker": "./src/KkLogoPicker/KkLogoPicker.tsx",
     "./KkRehearsalLanding": "./src/KkRehearsalLanding/KkRehearsalLanding.tsx",
     "./KkRehearsalSteps": "./src/KkRehearsalSteps/KkRehearsalSteps.tsx",
     "./KkRehearsalStep": "./src/KkRehearsalStep/KkRehearsalStep.tsx",

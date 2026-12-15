@@ -34,7 +34,7 @@ public sealed class GetClothingOrderPlotFilesTests : IClassFixture<ApiTestFixtur
         var red = await FoilAsync(warden, "Rot", "#C8102E");
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(
                 On(shirt.BreastAreaId, TextLayer(shirt.WhiteFoilId)),
                 On(
@@ -82,7 +82,7 @@ public sealed class GetClothingOrderPlotFilesTests : IClassFixture<ApiTestFixtur
         );
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(On(shirt.BreastAreaId, LogoLayer(logoId, plotFoilId: null)))
         );
 
@@ -118,7 +118,7 @@ public sealed class GetClothingOrderPlotFilesTests : IClassFixture<ApiTestFixtur
         );
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(On(shirt.BreastAreaId, LogoLayer(logoId, plotFoilId: null)))
         );
 
@@ -139,7 +139,7 @@ public sealed class GetClothingOrderPlotFilesTests : IClassFixture<ApiTestFixtur
         var moon = await SvgLogoAsync(member, "Mond", "M0 0H50V50H0Z");
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(
                 On(
                     shirt.BackAreaId,

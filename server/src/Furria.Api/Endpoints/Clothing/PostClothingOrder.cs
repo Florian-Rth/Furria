@@ -42,7 +42,8 @@ public sealed class PostClothingOrder
                     .. req.Lines.Select(line => new ClothingOrderItem(
                         line.ClothingVariantId,
                         line.Quantity,
-                        line.Design?.ToDraft()
+                        line.Design?.ToDraft(),
+                        line.Design?.ExpectedPrintPriceCents
                     )),
                 ],
             },
@@ -83,6 +84,8 @@ public sealed class PostClothingOrderValidator : Validator<PostClothingOrderRequ
     private const int MaxPathCharsPerOrder = 1_200_000;
     private const string DistinctMessage = "Jede Variante ohne Personalisierung kommt einmal vor.";
     private const string PathSizeMessage = "Die Personalisierungen sind zusammen zu groß.";
+    private const string QuotedPriceMessage =
+        "Eine Personalisierung nennt den zuletzt berechneten Druckpreis.";
 
     private static readonly string QuantityMessage =
         $"Du bestellst 1 bis {MaxQuantity} Stück je Variante.";
@@ -125,6 +128,12 @@ public sealed class PostClothingOrderValidator : Validator<PostClothingOrderRequ
                     .WithMessage(QuantityMessage);
                 line.RuleFor(fields => fields.Design!)
                     .SetValidator(new ClothingDesignDataValidator())
+                    .When(fields => fields.Design is not null);
+                line.RuleFor(fields => fields.Design!.ExpectedPrintPriceCents)
+                    .Cascade(CascadeMode.Stop)
+                    .NotNull()
+                    .WithMessage(QuotedPriceMessage)
+                    .GreaterThanOrEqualTo(0)
                     .When(fields => fields.Design is not null);
             });
     }

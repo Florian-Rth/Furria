@@ -142,11 +142,20 @@ public sealed partial class ClothingOrderService
             );
             if (!design.IsSuccess)
                 return Result<Dictionary<int, ClothingDesign>>.Carrying(design);
+            if (IsPriceChangedSinceQuote(item, design.Value))
+                return Result<Dictionary<int, ClothingDesign>>.Conflict(
+                    PrintMessages.PrintPriceChanged,
+                    PrintMessages.PrintPriceChangedField
+                );
 
             designs[index] = design.Value;
         }
         return Result<Dictionary<int, ClothingDesign>>.Success(designs);
     }
+
+    [Pure]
+    private static bool IsPriceChangedSinceQuote(ClothingOrderItem item, ClothingDesign design) =>
+        item.ExpectedPrintPriceCents is { } quoted && quoted != design.PrintPriceCents;
 
     private Task<int?> OrderOfRequestAsync(ClothingOrderCommand command, CancellationToken ct) =>
         OrderOfRequestAsync(command.PersonId, command.RequestKey, ct);

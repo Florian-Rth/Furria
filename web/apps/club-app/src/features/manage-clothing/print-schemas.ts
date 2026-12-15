@@ -66,6 +66,7 @@ export const PrintLogoSchema = z.object({
   image: PictureSchema.nullable(),
   ownerGroup: ClothingGroupSchema.nullable(),
   isMine: z.boolean(),
+  isPending: z.boolean(),
 });
 export type PrintLogo = z.infer<typeof PrintLogoSchema>;
 

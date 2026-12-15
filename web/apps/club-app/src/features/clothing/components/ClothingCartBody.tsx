@@ -17,7 +17,7 @@ interface ClothingCartBodyProps {
 export const ClothingCartBody: FC<ClothingCartBodyProps> = ({ page }) => {
   const lines = page.rows.map((row) => (
     <ClothingCartLine
-      key={row.line.clothingVariantId}
+      key={row.lineKey}
       row={row}
       disabled={page.busy}
       onQuantity={page.setQuantity}

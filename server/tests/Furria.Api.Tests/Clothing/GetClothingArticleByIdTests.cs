@@ -320,6 +320,44 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
         Assert.Empty(result.PlotFonts);
     }
 
+    [Fact]
+    public async Task Should_OfferPersonalisation_When_TheArticleIsPersonalisableAndAPrintRateIsSet()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        await DesignSteps.RateAsync(warden, DesignSteps.RateCentsPerCm);
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Shirt), ct);
+
+        Assert.True(result.IsPersonalisationOffered);
+    }
+
+    [Fact]
+    public async Task Should_NotOfferPersonalisation_When_NoPrintRateIsSet()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Shirt), ct);
+
+        Assert.True(result.IsPersonalisable);
+        Assert.False(result.IsPersonalisationOffered);
+    }
+
+    [Fact]
+    public async Task Should_NotOfferPersonalisation_When_TheArticleIsNotPersonalisable()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await BuildAsync(clothing => HoodieInBlackAndRed(clothing), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        await DesignSteps.RateAsync(warden, DesignSteps.RateCentsPerCm);
+
+        var (_, result) = await ReadAsync(ctx, ctx.Clothing.Articles.IdOf(Hoodie), ct);
+
+        Assert.False(result.IsPersonalisationOffered);
+    }
+
     private static async Task<(HttpResponseMessage, GetClothingArticleByIdResponse)> ReadAsync(
         SeededContext ctx,
         int articleId,

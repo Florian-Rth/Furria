@@ -1,7 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import { useMeQuery } from '@/features/session/api';
 import type { Cart, CartSaveOutcome, CartTotals } from '../cart';
-import { addToCart, cartTotals, orderRequestFor, removeFromCart, setLineQuantity } from '../cart';
+import {
+  addToCart,
+  cartTotals,
+  orderRequestFor,
+  removeFromCart,
+  repricePrints,
+  setLineQuantity,
+} from '../cart';
 import type { CartItem } from '../cart-schemas';
 import {
   readCart,
@@ -18,8 +25,9 @@ export interface ClothingCart {
   lines: Cart;
   totals: CartTotals;
   add: (item: CartItem, quantity: number) => CartSaveOutcome;
-  setQuantity: (clothingVariantId: number, quantity: number) => void;
-  remove: (clothingVariantId: number) => void;
+  setQuantity: (lineKey: string, quantity: number) => void;
+  remove: (lineKey: string) => void;
+  repricePrints: (printPrices: ReadonlyMap<string, number>) => void;
   orderRequestKey: (ordered: Cart) => string;
 }
 
@@ -57,11 +65,14 @@ export const useClothingCart = (): ClothingCart => {
     lines,
     totals: cartTotals(lines),
     add,
-    setQuantity: (clothingVariantId, quantity) => {
-      write(setLineQuantity(readCart(accountId), clothingVariantId, quantity));
+    setQuantity: (lineKey, quantity) => {
+      write(setLineQuantity(readCart(accountId), lineKey, quantity));
     },
-    remove: (clothingVariantId) => {
-      write(removeFromCart(readCart(accountId), clothingVariantId));
+    remove: (lineKey) => {
+      write(removeFromCart(readCart(accountId), lineKey));
+    },
+    repricePrints: (printPrices) => {
+      write(repricePrints(readCart(accountId), printPrices));
     },
     orderRequestKey,
   };

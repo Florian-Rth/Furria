@@ -178,6 +178,8 @@ export const READ_NAMES = [
   'printTemplates',
   'groupPrintLogos',
   'groupPrintLogoCounts',
+  'myPrintLogos',
+  'clothingDesignQuote',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -298,6 +300,8 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   printTemplates: ['manage', 'clothing', 'templates'],
   groupPrintLogos: ['manage', 'clothing', 'group-logos'],
   groupPrintLogoCounts: ['manage', 'clothing', 'group-logo-counts'],
+  myPrintLogos: ['clothing', 'logos'],
+  clothingDesignQuote: ['clothing', 'design-quote'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -711,6 +715,7 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   clothingCatalogue: ['clothingCatalogue', 'media', 'group', 'groupMembership'],
   clothingArticle: [
     'clothingCatalogue',
+    'clothingPersonalisation',
     'clothingStock',
     'clothingOrder',
     'clothingLoan',
@@ -767,6 +772,8 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   printTemplates: ['clothingPersonalisation'],
   groupPrintLogos: ['clothingPersonalisation', 'media', 'group'],
   groupPrintLogoCounts: ['clothingPersonalisation', 'group'],
+  myPrintLogos: ['clothingPersonalisation', 'media', 'group', 'groupMembership'],
+  clothingDesignQuote: ['clothingPersonalisation', 'clothingCatalogue'],
   managedClothingLoans: [
     'clothingLoan',
     'clothingCatalogue',
@@ -933,4 +940,7 @@ export const queryKeys = {
   printTemplates: READ_ROOTS.printTemplates,
   groupPrintLogos: (groupId: number | null): QueryKey => keyOf('groupPrintLogos', groupId),
   groupPrintLogoCounts: READ_ROOTS.groupPrintLogoCounts,
+  myPrintLogos: READ_ROOTS.myPrintLogos,
+  clothingDesignQuote: (clothingArticleId: number, design: string): QueryKey =>
+    keyOf('clothingDesignQuote', clothingArticleId, design),
 } as const;

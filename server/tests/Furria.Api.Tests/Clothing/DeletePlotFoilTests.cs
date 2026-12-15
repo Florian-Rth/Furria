@@ -88,11 +88,7 @@ public sealed class DeletePlotFoilTests : IClassFixture<ApiTestFixture>
             "Name",
             [TextSlot(PrintPlacement.BackTop, silver)]
         );
-        await OrderDesignAsync(
-            member,
-            shirt.VariantId,
-            Design(On(shirt.BackAreaId, TextLayer(silver)))
-        );
+        await OrderDesignAsync(member, shirt, Design(On(shirt.BackAreaId, TextLayer(silver))));
         await warden.DELETEAsync<DeletePrintTemplate, DeletePrintTemplateRequest>(
             new() { PrintTemplateId = templateId }
         );

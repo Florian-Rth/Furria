@@ -207,7 +207,7 @@ public sealed class CancelClothingOrderLineTests : IClassFixture<ApiTestFixture>
         var shirt = await PersonalisableShirtAsync(ctx, ct);
         var warden = await ctx.Identity.ClientForAsync(Warden, ct);
         var member = await ctx.Identity.ClientForAsync(Member, ct);
-        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt));
         var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
         await PrintedAsync(warden, lineId);
 

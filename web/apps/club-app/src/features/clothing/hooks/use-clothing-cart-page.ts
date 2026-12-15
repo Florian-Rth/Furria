@@ -9,7 +9,14 @@ import {
   useMyClothingOrderQuery,
 } from '../api';
 import type { Cart, CartPayment } from '../cart';
-import { cartTotals, maxQuantityOf, orderLinesOf, paymentOf } from '../cart';
+import {
+  cartTotals,
+  lineKeyOf,
+  linePriceCentsOf,
+  maxQuantityOf,
+  orderLinesOf,
+  paymentOf,
+} from '../cart';
 import type { FreshArticle, ReconciledLine } from '../cart-reconcile';
 import { reconcileCart } from '../cart-reconcile';
 import type { CartLine } from '../cart-schemas';
@@ -21,10 +28,14 @@ import {
   placedOrderLine,
 } from '../clothing-copy';
 import type { MyClothingOrder } from '../schemas';
+import { designLineOf } from '../template-copy';
 import { useClothingCart } from './use-clothing-cart';
+import { usePrintRequote } from './use-print-requote';
 
 export interface ClothingCartRow {
+  lineKey: string;
   line: CartLine;
+  designLine: string | null;
   photo: Picture | null;
   price: string;
   maxQuantity: number;
@@ -46,8 +57,8 @@ export interface ClothingCartPage {
   payment: CartPayment;
   placed: ClothingPlacedOrder | null;
   refusal: string | null;
-  setQuantity: (clothingVariantId: number, quantity: number) => void;
-  remove: (clothingVariantId: number) => void;
+  setQuantity: (lineKey: string, quantity: number) => void;
+  remove: (lineKey: string) => void;
   action: KkScreenActionBar | undefined;
 }
 
@@ -83,6 +94,7 @@ export const useClothingCartPage = (): ClothingCartPage => {
   const catalogue = useClothingCatalogueQuery();
   const fresh = useFreshCartArticles(articleIdsOf(cart.lines));
   const placement = useClothingOrderPlacement(cart.accountId);
+  const requote = usePrintRequote(cart.repricePrints);
   const placedOrderId = placement.data?.clothingOrderId ?? null;
   const placedOrder = useMyClothingOrderQuery(placedOrderId);
   const reconciled = reconcileCart(cart.lines, fresh.articles);
@@ -96,29 +108,46 @@ export const useClothingCartPage = (): ClothingCartPage => {
         );
 
   const rowOf = ({ line, standing }: ReconciledLine): ClothingCartRow => ({
+    lineKey: lineKeyOf(line),
     line,
+    designLine:
+      line.design === undefined
+        ? null
+        : designLineOf(
+            line.design.templateName,
+            line.design.texts,
+            formatEuroCents(line.design.printPriceCents),
+          ),
     photo: photos.get(line.clothingArticleId) ?? null,
-    price: formatEuroCents(line.unitPriceCents * line.quantity),
+    price: formatEuroCents(linePriceCentsOf(line)),
     maxQuantity: maxQuantityOf(reconciled.orderable, line),
     unavailable: standing === 'unavailable',
     batchFact: lineBatchFactOf(line, fresh.articles.get(line.clothingArticleId)),
   });
 
   const order = (): void => {
-    placement.mutate({
-      requestKey: cart.orderRequestKey(reconciled.orderable),
-      lines: orderLinesOf(reconciled.orderable),
-    });
+    const ordered = reconciled.orderable;
+    placement.mutate(
+      {
+        requestKey: cart.orderRequestKey(ordered),
+        lines: orderLinesOf(ordered),
+      },
+      {
+        onError: (error) => {
+          requote(error, ordered);
+        },
+      },
+    );
   };
 
-  const setQuantity = (clothingVariantId: number, quantity: number): void => {
+  const setQuantity = (lineKey: string, quantity: number): void => {
     placement.reset();
-    cart.setQuantity(clothingVariantId, quantity);
+    cart.setQuantity(lineKey, quantity);
   };
 
-  const remove = (clothingVariantId: number): void => {
+  const remove = (lineKey: string): void => {
     placement.reset();
-    cart.remove(clothingVariantId);
+    cart.remove(lineKey);
   };
 
   const total = formatEuroCents(totals.totalCents);

@@ -32,6 +32,17 @@ public readonly record struct Result<TValue>
     public static Result<TValue> Conflict(string message) =>
         Failed(ResultErrorKind.Conflict, message);
 
+    public static Result<TValue> Conflict(string message, string field) =>
+        new(
+            default,
+            new ResultError
+            {
+                Kind = ResultErrorKind.Conflict,
+                Message = message,
+                Field = field,
+            }
+        );
+
     public static Result<TValue> Validation(string message) =>
         Failed(ResultErrorKind.Validation, message);
 

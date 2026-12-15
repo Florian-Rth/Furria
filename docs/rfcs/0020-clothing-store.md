@@ -551,7 +551,7 @@ Goal: a member personalises from a template, the Kleiderwart plots it.
 - [x] 11.2 Server: plot builder (mm SVG per line and area, one group per foil, raster marked
   *Druck*), *Plot begonnen* / *bedruckt* endpoints, downloads per line, per order and per batch
   as a ZIP.
-- [ ] 11.3 App:
+- [x] 11.3 App:
   - plot font loader with outlining: opentype.js catalog dependency plus the four OFL font files;
     bundle check with `pnpm build`
   - template designer: template, logo picker plus *Eigenes Logo hochladen*, name and number,
@@ -562,10 +562,10 @@ Goal: a member personalises from a template, the Kleiderwart plots it.
   - Kleiderwart order detail shows the design, *Plot begonnen* / *bedruckt* and the plot
     downloads
   - plot ZIP on the batch tab
-- [ ] 11.5 Pure tests for price-preview rounding and slot text fitting. Help sheet, dev seed,
+- [x] 11.5 Pure tests for slot text fitting (the app shows the server quote, no price rounding of its own). Help sheet, dev seed,
   browser check.
 
-- [ ] 11.6 Server follow-ups from phase 11a:
+- [x] 11.6 Server follow-ups from phase 11a:
   - Order reads carry a slim stored design summary (areas, heights, prices, layer kinds and
     texts) and never load the jsonb document; the geometry comes from a design read for the
     member (own lines) and the Kleiderwart.
@@ -596,6 +596,30 @@ Decided in phase 11a (2026-12-15):
   memory — club volumes are tens of lines.
 - Pending raster logos show only to their owner and to group-logo keepers; an hourly sweep
   deletes image-less logos older than a day.
+
+- [ ] 11.7 Follow-ups from phase 11b:
+  - A logo layer's box follows the logo's aspect ratio (SVG viewBox or the image's natural size),
+    so a wide, short logo is priced by its real height.
+  - Each text slot of a template carries a text height in mm, set by the Kleiderwart; the member's
+    text is set at that height and only shrinks when it would not fit the area's width. The price
+    of a template design no longer depends on the length of the name.
+  - The *fertig* push goes out once per line: undoing and setting *bedruckt* again sends nothing.
+  - Members can hide their own uploaded logos.
+  - Dev seed of designed orders; browser check of the refusal path, the raster upload and the group
+    logo picker.
+
+Decided in phase 11b (2026-12-15):
+- A changed print price is refused with the error field `printPriceChanged`; the cart quotes
+  every design again, stores the new prices and shows a notice.
+- Order list and detail reads carry the stored design summary; the geometry comes from
+  `…/orders/{id}/lines/{lineId}/design` (member and manager).
+- Undo routes are `DELETE manage/clothing/order-lines/{lineId}/plot-started` and `…/printed`;
+  undoing *Plot begonnen* needs *bedruckt* undone first.
+- *Zu bedrucken* (`toPrint`) lists orders with an open designed line that holds its unit and is
+  not bedruckt.
+- Cart lines are keyed per variant or per design, so one variant can sit in the cart once per
+  design. The designer lives at `/clothing/articles/$articleId/template`.
+- Plot fonts are the @fontsource woff files parsed by opentype.js in a lazy chunk.
 
 ### Phase 12 — Club app: free plot designer
 Goal: a member designs freely inside the print areas.

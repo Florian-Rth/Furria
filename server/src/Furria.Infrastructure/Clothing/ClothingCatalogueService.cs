@@ -16,6 +16,7 @@ public sealed class ClothingCatalogueService
     private readonly MediaPictures _pictures;
     private readonly ClothingStockLedger _stockLedger;
     private readonly ClothingBatches _batches;
+    private readonly ClothingSettingsService _settings;
     private readonly TimeProvider _timeProvider;
 
     public ClothingCatalogueService(
@@ -23,6 +24,7 @@ public sealed class ClothingCatalogueService
         MediaPictures pictures,
         ClothingStockLedger stockLedger,
         ClothingBatches batches,
+        ClothingSettingsService settings,
         TimeProvider timeProvider
     )
     {
@@ -30,6 +32,7 @@ public sealed class ClothingCatalogueService
         _pictures = pictures;
         _stockLedger = stockLedger;
         _batches = batches;
+        _settings = settings;
         _timeProvider = timeProvider;
     }
 
@@ -162,7 +165,16 @@ public sealed class ClothingCatalogueService
         var personalisation = row.IsPersonalisable
             ? await PersonalisationOfAsync(clothingArticleId, ct)
             : ShopPersonalisation.None;
-        return ShopDetailsOf(row, levels, holdsOpenLoan, batch, personalisation);
+        var isPersonalisationOffered =
+            row.IsPersonalisable && await _settings.PrintRateCentsPerCmAsync(ct) > 0;
+        return ShopDetailsOf(
+            row,
+            levels,
+            holdsOpenLoan,
+            batch,
+            personalisation,
+            isPersonalisationOffered
+        );
     }
 
     private async Task<ShopPersonalisation> PersonalisationOfAsync(
@@ -233,7 +245,8 @@ public sealed class ClothingCatalogueService
         IReadOnlyDictionary<int, ClothingStockLevel> levels,
         bool holdsOpenLoan,
         CollectingBatch? batch,
-        ShopPersonalisation personalisation
+        ShopPersonalisation personalisation,
+        bool isPersonalisationOffered
     ) =>
         new()
         {
@@ -244,6 +257,7 @@ public sealed class ClothingCatalogueService
             Silhouette = row.Silhouette,
             BasePriceCents = row.BasePriceCents,
             IsPersonalisable = row.IsPersonalisable,
+            IsPersonalisationOffered = isPersonalisationOffered,
             FrontPhoto = _pictures.Of(
                 MediaOwner.ClothingArticlePhoto(row.ClothingArticleId, ClothingPhotoSide.Front),
                 row.FrontPhotoId,

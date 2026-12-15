@@ -22,8 +22,8 @@ const TRAILING = { ml: 'auto' } as const;
 interface ClothingCartLineProps {
   row: ClothingCartRow;
   disabled: boolean;
-  onQuantity: (clothingVariantId: number, quantity: number) => void;
-  onRemove: (clothingVariantId: number) => void;
+  onQuantity: (lineKey: string, quantity: number) => void;
+  onRemove: (lineKey: string) => void;
 }
 
 export const ClothingCartLine: FC<ClothingCartLineProps> = ({
@@ -40,8 +40,8 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
       {LOAN_TAG}
     </KkChip>
   ) : null;
-  const changeQuantity = (quantity: number): void => onQuantity(line.clothingVariantId, quantity);
-  const remove = (): void => onRemove(line.clothingVariantId);
+  const changeQuantity = (quantity: number): void => onQuantity(row.lineKey, quantity);
+  const remove = (): void => onRemove(row.lineKey);
   const unavailableTag = (
     <KkChip tone="accent" size="small">
       {UNAVAILABLE_TAG}
@@ -61,6 +61,8 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
   );
   const stepper = row.unavailable ? unavailableTag : quantityControl;
   const shownPrice = row.unavailable ? null : <KkLineItem.Price>{price}</KkLineItem.Price>;
+  const designLine =
+    row.designLine === null ? null : <KkLineItem.Meta>{row.designLine}</KkLineItem.Meta>;
   const batchFact =
     row.batchFact === null || row.unavailable ? null : (
       <KkLineItem.Meta>{row.batchFact}</KkLineItem.Meta>
@@ -83,6 +85,7 @@ export const ClothingCartLine: FC<ClothingCartLineProps> = ({
           {shownPrice}
         </KkLineItem.Head>
         <KkLineItem.Meta>{variantLabel(line.colourName, line.size)}</KkLineItem.Meta>
+        {designLine}
         {batchFact}
         <KkLineItem.Foot>
           {stepper}

@@ -46,4 +46,10 @@ public static class LineReadiness
         if (IsReady(line) && line.ReadyAt is null)
             line.ReadyAt = now;
     }
+
+    public static void Unsettle(ClothingOrderLine line)
+    {
+        if (!IsReady(line))
+            line.ReadyAt = null;
+    }
 }

@@ -10,17 +10,17 @@ internal static class ClothingDesigns
     public static ClothingDesignSummary SummaryOf(
         int clothingDesignId,
         string? templateName,
-        ClothingDesignDocument document
+        DesignDigest summary
     ) =>
         new()
         {
             ClothingDesignId = clothingDesignId,
             TemplateName = templateName,
-            Areas = [.. document.Areas.Select(AreaOf)],
+            Areas = [.. summary.Areas.Select(AreaOf)],
         };
 
     [Pure]
-    private static ClothingDesignAreaSummary AreaOf(DesignArea area) =>
+    private static ClothingDesignAreaSummary AreaOf(DesignAreaDigest area) =>
         new()
         {
             PrintAreaId = area.PrintAreaId,
@@ -33,7 +33,7 @@ internal static class ClothingDesigns
         };
 
     [Pure]
-    private static ClothingDesignLayerSummary LayerOf(DesignLayer layer) =>
+    private static ClothingDesignLayerSummary LayerOf(DesignLayerDigest layer) =>
         new()
         {
             Kind = layer.Kind,

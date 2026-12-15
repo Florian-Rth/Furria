@@ -64,7 +64,7 @@ public sealed record GetManagedClothingOrdersRequest
 public sealed class GetManagedClothingOrdersValidator : Validator<GetManagedClothingOrdersRequest>
 {
     private const string QueueFiltersAreNotPaged =
-        "Open, waiting and ready return the whole queue at once; only handedOut and cancelled take a cursor, and only they apply the limit.";
+        "Open, waiting, ready and toPrint return the whole queue at once; only handedOut and cancelled take a cursor, and only they apply the limit.";
 
     public GetManagedClothingOrdersValidator()
     {

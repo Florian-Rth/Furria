@@ -22,6 +22,11 @@ internal static class PrintMessages
 
     public const string NotPersonalisableArticle =
         "Dieser Artikel lässt sich nicht personalisieren.";
+    public const string PrintPriceChangedField = "printPriceChanged";
+    public const string PersonalisationNotOffered =
+        "Personalisieren ist gerade nicht möglich, weil noch kein Druckpreis festgelegt ist.";
+    public const string PrintPriceChanged =
+        "Der Preis für den Druck hat sich geändert. Prüfe den neuen Preis und bestelle noch einmal.";
     public const string UnknownDesignArea =
         "Eine der Druckstellen gibt es an diesem Artikel nicht.";
     public const string RetiredTemplate = "Diese Vorlage wird nicht mehr angeboten.";
@@ -49,6 +54,8 @@ internal static class PrintMessages
     public const string PlotLineNotOpen = "Diese Position ist schon abgeholt oder storniert.";
     public const string PrintNeedsUnit =
         "Bedruckt werden kann erst, wenn das Stück für diese Position da ist.";
+    public const string UndoPrintedFirst =
+        "Diese Position ist schon bedruckt. Nimm erst „bedruckt“ zurück.";
     public const string NothingToPlot = "Hier gibt es keine Plotdateien.";
     public const string LogoArtworkMissing =
         "Ein geplottetes Logo hat keine Vektordatei mehr – die Plotdatei lässt sich nicht erstellen.";

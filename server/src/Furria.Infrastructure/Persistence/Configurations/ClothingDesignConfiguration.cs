@@ -21,6 +21,11 @@ public sealed class ClothingDesignConfiguration : IEntityTypeConfiguration<Cloth
                     "jsonb_typeof(document) = 'object' "
                         + "AND jsonb_typeof(document -> 'areas') = 'array'"
                 );
+                table.HasCheckConstraint(
+                    "ck_clothing_design_summary_shape",
+                    "jsonb_typeof(summary) = 'object' "
+                        + "AND jsonb_typeof(summary -> 'areas') = 'array'"
+                );
             }
         );
         builder.HasKey(design => design.Id);
@@ -28,6 +33,10 @@ public sealed class ClothingDesignConfiguration : IEntityTypeConfiguration<Cloth
         PlanDocumentColumn.Configure(
             builder.Property(design => design.Document),
             ClothingDesignDocument.Empty
+        );
+        PlanDocumentColumn.Configure(
+            builder.Property(design => design.Summary),
+            DesignDigest.Empty
         );
 
         builder

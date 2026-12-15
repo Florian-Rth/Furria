@@ -21,14 +21,14 @@ public static class ResultResponseExtensions
             ResultErrorKind.NotFound => response.SendNotFoundAsync(ct),
             ResultErrorKind.Conflict => SendSingleFailureAsync(
                 response,
-                ConflictField,
+                error.Field ?? ConflictField,
                 error.Message,
                 ConflictStatusCode,
                 ct
             ),
             ResultErrorKind.Validation => SendSingleFailureAsync(
                 response,
-                ValidationField,
+                error.Field ?? ValidationField,
                 error.Message,
                 ValidationStatusCode,
                 ct

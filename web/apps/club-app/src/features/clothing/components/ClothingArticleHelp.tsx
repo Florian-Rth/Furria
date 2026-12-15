@@ -21,5 +21,9 @@ export const ClothingArticleHelp: FC = () => (
       <KkHelp.Title>{ARTICLE_HELP_COPY.add.title}</KkHelp.Title>
       <KkHelp.Text>{ARTICLE_HELP_COPY.add.text}</KkHelp.Text>
     </KkHelp.Hint>
+    <KkHelp.Hint>
+      <KkHelp.Title>{ARTICLE_HELP_COPY.personalise.title}</KkHelp.Title>
+      <KkHelp.Text>{ARTICLE_HELP_COPY.personalise.text}</KkHelp.Text>
+    </KkHelp.Hint>
   </ScreenHelp>
 );

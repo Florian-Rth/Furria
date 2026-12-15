@@ -126,7 +126,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             "ordered ready partlyPickedUp pickedUp cancelled partlyReady",
         [typeof(ClothingAvailability)] = "inStock notInStock inBatch",
         [typeof(ClothingBatchState)] = "open ordered arrived cancelled",
-        [typeof(ClothingOrderFilter)] = "open waiting ready handedOut cancelled",
+        [typeof(ClothingOrderFilter)] = "open waiting ready handedOut cancelled toPrint",
         [typeof(PrintSide)] = "front back",
         [typeof(PrintPlacement)] =
             "breastLeft breastRight frontCenter backTop backCenter backBottom sleeveLeft sleeveRight",

@@ -19,6 +19,8 @@ public sealed record ClothingShopArticleDetails
 
     public required bool IsPersonalisable { get; init; }
 
+    public required bool IsPersonalisationOffered { get; init; }
+
     public required PictureDetails? FrontPhoto { get; init; }
 
     public required PictureDetails? BackPhoto { get; init; }

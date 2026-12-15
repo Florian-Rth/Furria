@@ -936,6 +936,11 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("print_template_id");
 
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("summary");
+
                     b.Property<string>("TemplateName")
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)")
@@ -958,6 +963,8 @@ namespace Furria.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_clothing_design_document_shape", "jsonb_typeof(document) = 'object' AND jsonb_typeof(document -> 'areas') = 'array'");
 
                             t.HasCheckConstraint("ck_clothing_design_print_price", "print_price_cents >= 0");
+
+                            t.HasCheckConstraint("ck_clothing_design_summary_shape", "jsonb_typeof(summary) = 'object' AND jsonb_typeof(summary -> 'areas') = 'array'");
                         });
                 });
 

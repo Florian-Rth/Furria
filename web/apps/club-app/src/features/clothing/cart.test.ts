@@ -8,6 +8,7 @@ import {
   orderRequestFor,
   parseStoredCart,
   paymentOf,
+  repricePrints,
   setLineQuantity,
 } from './cart';
 import type { CartItem, CartLine } from './cart-schemas';
@@ -34,6 +35,21 @@ const loan = (clothingVariantId: number, clothingArticleId = 7): CartItem => ({
   colourHex: '#E11D2A',
   size: 'L',
   unitPriceCents: 0,
+});
+
+const designed = (
+  clothingVariantId: number,
+  designKey: string,
+  printPriceCents: number,
+): CartItem => ({
+  ...sale(clothingVariantId),
+  design: {
+    designKey,
+    data: { printTemplateId: 2, areas: [] },
+    printPriceCents,
+    templateName: 'Name + Nummer',
+    texts: ['LENA', '11'],
+  },
 });
 
 const line = (item: CartItem, quantity: number): CartLine => ({ ...item, quantity });
@@ -145,7 +161,7 @@ describe('setLineQuantity', () => {
     { name: 'never exceeds 20', quantity: 30, after: 20 },
     { name: 'falls back to 1 for a quantity that is not a number', quantity: Number.NaN, after: 1 },
   ])('$name', ({ quantity, after }) => {
-    const cart = setLineQuantity([line(sale(10), 2)], 10, quantity);
+    const cart = setLineQuantity([line(sale(10), 2)], 'variant:10', quantity);
 
     expect(cart[0]?.quantity).toBe(after);
   });
@@ -153,7 +169,7 @@ describe('setLineQuantity', () => {
   it('never lets the order exceed 50 units', () => {
     const cart = setLineQuantity(
       [line(sale(10), 2), line(sale(11), 20), line(sale(12), 20)],
-      10,
+      'variant:10',
       15,
     );
 
@@ -161,7 +177,7 @@ describe('setLineQuantity', () => {
   });
 
   it('keeps a loan at 1', () => {
-    const cart = setLineQuantity([line(loan(30), 1)], 30, 3);
+    const cart = setLineQuantity([line(loan(30), 1)], 'variant:30', 3);
 
     expect(cart[0]?.quantity).toBe(1);
   });
@@ -207,8 +223,8 @@ describe('paymentOf', () => {
 describe('orderLinesOf', () => {
   it('sends one line per variant with its quantity', () => {
     expect(orderLinesOf([line(sale(10), 3), line(loan(30), 1)])).toEqual([
-      { clothingVariantId: 10, quantity: 3 },
-      { clothingVariantId: 30, quantity: 1 },
+      { clothingVariantId: 10, quantity: 3, design: null },
+      { clothingVariantId: 30, quantity: 1, design: null },
     ]);
   });
 });
@@ -261,5 +277,58 @@ describe('orderRequestFor', () => {
     },
   ])('$name', ({ stored, requestKey }) => {
     expect(orderRequestFor(stored, cart, 'fresh').requestKey).toBe(requestKey);
+  });
+});
+
+describe('designed lines', () => {
+  it('keeps each design of the same variant on its own line', () => {
+    const first = addToCart([line(sale(10), 1)], designed(10, 'a', 1200), 1).cart;
+    const second = addToCart(first, designed(10, 'b', 800), 2);
+
+    expect(second.outcome).toBe('added');
+    expect(quantities(second.cart)).toEqual([
+      [10, 1],
+      [10, 1],
+      [10, 2],
+    ]);
+  });
+
+  it('adds the print price to every piece', () => {
+    expect(cartTotals([line(designed(10, 'a', 1200), 2), line(sale(11, 1950), 1)])).toEqual({
+      units: 3,
+      totalCents: 2 * (3900 + 1200) + 1950,
+    });
+  });
+
+  it('sends the quoted print price with the design', () => {
+    expect(orderLinesOf([line(designed(10, 'a', 1200), 2)])).toEqual([
+      {
+        clothingVariantId: 10,
+        quantity: 2,
+        design: { printTemplateId: 2, areas: [], expectedPrintPriceCents: 1200 },
+      },
+    ]);
+  });
+
+  it('changes only the quantity of the addressed design', () => {
+    const cart = setLineQuantity(
+      [line(designed(10, 'a', 1200), 1), line(designed(10, 'b', 800), 1)],
+      'design:b',
+      3,
+    );
+
+    expect(quantities(cart)).toEqual([
+      [10, 1],
+      [10, 3],
+    ]);
+  });
+
+  it('reprices only designs with a new quote', () => {
+    const cart = repricePrints(
+      [line(designed(10, 'a', 1200), 1), line(designed(10, 'b', 800), 1), line(sale(11), 1)],
+      new Map([['design:b', 950]]),
+    );
+
+    expect(cart.map((entry) => entry.design?.printPriceCents ?? null)).toEqual([1200, 950, null]);
   });
 });

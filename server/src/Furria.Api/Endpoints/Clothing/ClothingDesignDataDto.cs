@@ -11,6 +11,8 @@ public sealed record ClothingDesignDataDto
 
     public required IReadOnlyList<ClothingDesignAreaDataDto> Areas { get; init; }
 
+    public int? ExpectedPrintPriceCents { get; init; }
+
     [Pure]
     internal ClothingDesignDraft ToDraft() =>
         new()

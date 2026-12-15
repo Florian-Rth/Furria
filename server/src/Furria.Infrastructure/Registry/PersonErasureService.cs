@@ -76,6 +76,7 @@ public sealed class PersonErasureService
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         await LockPersonAsync(personId, ct);
         await _clothingOrderService.CancelEveryOpenLineOfAsync(personId, actorPersonId, ct);
+        await _clothingOrderService.BlankDesignTextsOfAsync(personId, ct);
         await DropMailQueuedForAsync(personId, ct);
         await DropWhatsAppAddsQueuedForAsync(personId, ct);
         await StageNoticeAsync(personId, ct);

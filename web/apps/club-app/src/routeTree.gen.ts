@@ -174,6 +174,7 @@ import { Route as AppGroupsGroupIdAdminsNewRouteImport } from './routes/_app/gro
 import { Route as AppGroupsGroupIdAdminsAdminIdRouteImport } from './routes/_app/groups_.$groupId_.admins.$adminId'
 import { Route as AppEventsActsKindsNewRouteImport } from './routes/_app/events_.acts_.kinds_.new'
 import { Route as AppEventsActsKindsActKindIdRouteImport } from './routes/_app/events_.acts_.kinds_.$actKindId'
+import { Route as AppClothingArticlesArticleIdTemplateRouteImport } from './routes/_app/clothing_.articles.$articleId_.template'
 import { Route as AppBeerListManagePotsBeerPotIdRouteImport } from './routes/_app/beer-list_.manage.pots_.$beerPotId'
 import { Route as AppBeerListManagePersonsPersonIdRouteImport } from './routes/_app/beer-list_.manage.persons.$personId'
 import { Route as AppBeerListManageDrinksBeerDrinkIdRouteImport } from './routes/_app/beer-list_.manage.drinks_.$beerDrinkId'
@@ -1098,6 +1099,12 @@ const AppEventsActsKindsActKindIdRoute =
     path: '/events/acts/kinds/$actKindId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppClothingArticlesArticleIdTemplateRoute =
+  AppClothingArticlesArticleIdTemplateRouteImport.update({
+    id: '/clothing_/articles/$articleId_/template',
+    path: '/clothing/articles/$articleId/template',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppBeerListManagePotsBeerPotIdRoute =
   AppBeerListManagePotsBeerPotIdRouteImport.update({
     id: '/pots_/$beerPotId',
@@ -1501,6 +1508,7 @@ export interface FileRoutesByFullPath {
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/beer-list/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
   '/beer-list/manage/pots/$beerPotId': typeof AppBeerListManagePotsBeerPotIdRoute
+  '/clothing/articles/$articleId/template': typeof AppClothingArticlesArticleIdTemplateRoute
   '/events/acts/kinds/$actKindId': typeof AppEventsActsKindsActKindIdRoute
   '/events/acts/kinds/new': typeof AppEventsActsKindsNewRoute
   '/groups/$groupId/admins/$adminId': typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -1705,6 +1713,7 @@ export interface FileRoutesByTo {
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/beer-list/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
   '/beer-list/manage/pots/$beerPotId': typeof AppBeerListManagePotsBeerPotIdRoute
+  '/clothing/articles/$articleId/template': typeof AppClothingArticlesArticleIdTemplateRoute
   '/events/acts/kinds/$actKindId': typeof AppEventsActsKindsActKindIdRoute
   '/events/acts/kinds/new': typeof AppEventsActsKindsNewRoute
   '/groups/$groupId/admins/$adminId': typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -1917,6 +1926,7 @@ export interface FileRoutesById {
   '/_app/beer-list_/manage/drinks_/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/_app/beer-list_/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
   '/_app/beer-list_/manage/pots_/$beerPotId': typeof AppBeerListManagePotsBeerPotIdRoute
+  '/_app/clothing_/articles/$articleId_/template': typeof AppClothingArticlesArticleIdTemplateRoute
   '/_app/events_/acts_/kinds_/$actKindId': typeof AppEventsActsKindsActKindIdRoute
   '/_app/events_/acts_/kinds_/new': typeof AppEventsActsKindsNewRoute
   '/_app/groups_/$groupId_/admins/$adminId': typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -2127,6 +2137,7 @@ export interface FileRouteTypes {
     | '/beer-list/manage/drinks/$beerDrinkId'
     | '/beer-list/manage/persons/$personId'
     | '/beer-list/manage/pots/$beerPotId'
+    | '/clothing/articles/$articleId/template'
     | '/events/acts/kinds/$actKindId'
     | '/events/acts/kinds/new'
     | '/groups/$groupId/admins/$adminId'
@@ -2331,6 +2342,7 @@ export interface FileRouteTypes {
     | '/beer-list/manage/drinks/$beerDrinkId'
     | '/beer-list/manage/persons/$personId'
     | '/beer-list/manage/pots/$beerPotId'
+    | '/clothing/articles/$articleId/template'
     | '/events/acts/kinds/$actKindId'
     | '/events/acts/kinds/new'
     | '/groups/$groupId/admins/$adminId'
@@ -2542,6 +2554,7 @@ export interface FileRouteTypes {
     | '/_app/beer-list_/manage/drinks_/$beerDrinkId'
     | '/_app/beer-list_/manage/persons/$personId'
     | '/_app/beer-list_/manage/pots_/$beerPotId'
+    | '/_app/clothing_/articles/$articleId_/template'
     | '/_app/events_/acts_/kinds_/$actKindId'
     | '/_app/events_/acts_/kinds_/new'
     | '/_app/groups_/$groupId_/admins/$adminId'
@@ -3778,6 +3791,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEventsActsKindsActKindIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/clothing_/articles/$articleId_/template': {
+      id: '/_app/clothing_/articles/$articleId_/template'
+      path: '/clothing/articles/$articleId/template'
+      fullPath: '/clothing/articles/$articleId/template'
+      preLoaderRoute: typeof AppClothingArticlesArticleIdTemplateRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/beer-list_/manage/pots_/$beerPotId': {
       id: '/_app/beer-list_/manage/pots_/$beerPotId'
       path: '/pots/$beerPotId'
@@ -4412,6 +4432,7 @@ interface AppRouteChildren {
   AppManageSessionsNewRoute: typeof AppManageSessionsNewRoute
   AppManageVenuesVenueIdRoute: typeof AppManageVenuesVenueIdRoute
   AppManageVenuesNewRoute: typeof AppManageVenuesNewRoute
+  AppClothingArticlesArticleIdTemplateRoute: typeof AppClothingArticlesArticleIdTemplateRoute
   AppEventsActsKindsActKindIdRoute: typeof AppEventsActsKindsActKindIdRoute
   AppEventsActsKindsNewRoute: typeof AppEventsActsKindsNewRoute
   AppGroupsGroupIdAdminsAdminIdRoute: typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -4550,6 +4571,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppManageSessionsNewRoute: AppManageSessionsNewRoute,
   AppManageVenuesVenueIdRoute: AppManageVenuesVenueIdRoute,
   AppManageVenuesNewRoute: AppManageVenuesNewRoute,
+  AppClothingArticlesArticleIdTemplateRoute:
+    AppClothingArticlesArticleIdTemplateRoute,
   AppEventsActsKindsActKindIdRoute: AppEventsActsKindsActKindIdRoute,
   AppEventsActsKindsNewRoute: AppEventsActsKindsNewRoute,
   AppGroupsGroupIdAdminsAdminIdRoute: AppGroupsGroupIdAdminsAdminIdRoute,

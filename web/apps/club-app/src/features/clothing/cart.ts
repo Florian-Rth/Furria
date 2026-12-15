@@ -1,5 +1,6 @@
 import type { CartItem, CartLine, OrderRequest, StoredCart } from './cart-schemas';
 import { StoredCartSchema } from './cart-schemas';
+import type { ClothingDesignData } from './design-schemas';
 
 export const MAX_LINE_QUANTITY = 20;
 export const MAX_ORDER_UNITS = 50;
@@ -24,9 +25,12 @@ export interface CartTotals {
   totalCents: number;
 }
 
+export type CartOrderDesign = ClothingDesignData & { expectedPrintPriceCents: number };
+
 export interface CartOrderLine {
   clothingVariantId: number;
   quantity: number;
+  design: CartOrderDesign | null;
 }
 
 export const EMPTY_CART: Cart = [];
@@ -36,24 +40,32 @@ const wholeOf = (quantity: number): number =>
 
 const isLoan = (item: CartItem): boolean => item.kind === 'loan';
 
+export const lineKeyOf = (item: CartItem): string =>
+  item.design === undefined
+    ? `variant:${item.clothingVariantId}`
+    : `design:${item.design.designKey}`;
+
+export const piecePriceCentsOf = (item: CartItem): number =>
+  item.unitPriceCents + (item.design?.printPriceCents ?? 0);
+
+export const linePriceCentsOf = (line: CartLine): number => piecePriceCentsOf(line) * line.quantity;
+
 export const cartUnits = (cart: Cart): number =>
   cart.reduce((units, line) => units + line.quantity, NO_UNITS);
 
 export const cartTotals = (cart: Cart): CartTotals => ({
   units: cartUnits(cart),
-  totalCents: cart.reduce((total, line) => total + line.unitPriceCents * line.quantity, 0),
+  totalCents: cart.reduce((total, line) => total + linePriceCentsOf(line), 0),
 });
 
 export const paymentOf = (totalCents: number): CartPayment =>
   totalCents > 0 ? 'cashOnPickup' : 'handOutOnPickup';
 
-const roomBeside = (cart: Cart, clothingVariantId: number): number =>
-  MAX_ORDER_UNITS - cartUnits(cart.filter((line) => line.clothingVariantId !== clothingVariantId));
+const roomBeside = (cart: Cart, lineKey: string): number =>
+  MAX_ORDER_UNITS - cartUnits(cart.filter((line) => lineKeyOf(line) !== lineKey));
 
 export const maxQuantityOf = (cart: Cart, line: CartLine): number =>
-  isLoan(line)
-    ? LOAN_QUANTITY
-    : Math.min(MAX_LINE_QUANTITY, roomBeside(cart, line.clothingVariantId));
+  isLoan(line) ? LOAN_QUANTITY : Math.min(MAX_LINE_QUANTITY, roomBeside(cart, lineKeyOf(line)));
 
 const addLoan = (cart: Cart, item: CartItem): CartChange => {
   const held = cart.find((line) => line.clothingArticleId === item.clothingArticleId);
@@ -82,10 +94,11 @@ const saleOutcomeOf = (isCapped: boolean, isNew: boolean): CartAddOutcome => {
 };
 
 const addSale = (cart: Cart, item: CartItem, quantity: number): CartChange => {
-  const held = cart.find((line) => line.clothingVariantId === item.clothingVariantId);
+  const lineKey = lineKeyOf(item);
+  const held = cart.find((line) => lineKeyOf(line) === lineKey);
   const heldQuantity = held?.quantity ?? NO_UNITS;
   const wanted = heldQuantity + Math.max(1, wholeOf(quantity));
-  const ceiling = Math.min(MAX_LINE_QUANTITY, roomBeside(cart, item.clothingVariantId));
+  const ceiling = Math.min(MAX_LINE_QUANTITY, roomBeside(cart, lineKey));
   const next = Math.min(wanted, ceiling);
 
   if (next <= heldQuantity) {
@@ -104,9 +117,9 @@ const addSale = (cart: Cart, item: CartItem, quantity: number): CartChange => {
 export const addToCart = (cart: Cart, item: CartItem, quantity: number): CartChange =>
   isLoan(item) ? addLoan(cart, item) : addSale(cart, item, quantity);
 
-export const setLineQuantity = (cart: Cart, clothingVariantId: number, quantity: number): Cart =>
+export const setLineQuantity = (cart: Cart, lineKey: string, quantity: number): Cart =>
   cart.map((line) =>
-    line.clothingVariantId === clothingVariantId
+    lineKeyOf(line) === lineKey
       ? {
           ...line,
           quantity: Math.max(1, Math.min(wholeOf(quantity), maxQuantityOf(cart, line))),
@@ -114,11 +127,27 @@ export const setLineQuantity = (cart: Cart, clothingVariantId: number, quantity:
       : line,
   );
 
-export const removeFromCart = (cart: Cart, clothingVariantId: number): Cart =>
-  cart.filter((line) => line.clothingVariantId !== clothingVariantId);
+export const removeFromCart = (cart: Cart, lineKey: string): Cart =>
+  cart.filter((line) => lineKeyOf(line) !== lineKey);
+
+export const repricePrints = (cart: Cart, printPrices: ReadonlyMap<string, number>): Cart =>
+  cart.map((line) => {
+    const printPriceCents = printPrices.get(lineKeyOf(line));
+
+    return line.design === undefined || printPriceCents === undefined
+      ? line
+      : { ...line, design: { ...line.design, printPriceCents } };
+  });
 
 export const orderLinesOf = (cart: Cart): CartOrderLine[] =>
-  cart.map((line) => ({ clothingVariantId: line.clothingVariantId, quantity: line.quantity }));
+  cart.map((line) => ({
+    clothingVariantId: line.clothingVariantId,
+    quantity: line.quantity,
+    design:
+      line.design === undefined
+        ? null
+        : { ...line.design.data, expectedPrintPriceCents: line.design.printPriceCents },
+  }));
 
 const toItem = ({ quantity: _quantity, ...item }: CartLine): CartItem => item;
 

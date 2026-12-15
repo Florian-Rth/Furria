@@ -8,18 +8,26 @@ namespace Furria.Infrastructure.Clothing;
 public sealed partial class ClothingOrderService
 {
     public Task<Result> MarkPlotStartedAsync(int clothingOrderLineId, CancellationToken ct) =>
-        MarkPlotAsync(clothingOrderLineId, StartPlot, ct);
+        MarkPlotAsync(LineOf(clothingOrderLineId), StartPlot, ct);
 
     public Task<Result> MarkPrintedAsync(int clothingOrderLineId, CancellationToken ct) =>
-        MarkPlotAsync(clothingOrderLineId, Press, ct);
+        MarkPlotAsync(LineOf(clothingOrderLineId), Press, ct);
+
+    public Task<Result> UndoPlotStartedAsync(int clothingOrderLineId, CancellationToken ct) =>
+        MarkPlotAsync(LineOf(clothingOrderLineId), UnstartPlot, ct);
+
+    public Task<Result> UndoPrintedAsync(int clothingOrderLineId, CancellationToken ct) =>
+        MarkPlotAsync(LineOf(clothingOrderLineId), Unpress, ct);
+
+    private IQueryable<ClothingOrderLine> LineOf(int clothingOrderLineId) =>
+        _dbContext.ClothingOrderLines.Where(line => line.Id == clothingOrderLineId);
 
     private async Task<Result> MarkPlotAsync(
-        int clothingOrderLineId,
+        IQueryable<ClothingOrderLine> lines,
         Func<ClothingOrderLine, DateTimeOffset, Result> mark,
         CancellationToken ct
     )
     {
-        var lines = _dbContext.ClothingOrderLines.Where(line => line.Id == clothingOrderLineId);
         var target = await lines
             .Select(line => new { line.ClothingVariantId, line.ClothingOrderId })
             .SingleOrDefaultAsync(ct);
@@ -65,6 +73,29 @@ public sealed partial class ClothingOrderService
         line.PlotStartedAt ??= now;
         line.PrintedAt = now;
         LineReadiness.Settle(line, now);
+        return Result.Success();
+    }
+
+    private static Result UnstartPlot(ClothingOrderLine line, DateTimeOffset _)
+    {
+        var plottable = PlottableCheck(line);
+        if (!plottable.IsSuccess)
+            return plottable;
+        if (line.PrintedAt is not null)
+            return Result.Conflict(PrintMessages.UndoPrintedFirst);
+
+        line.PlotStartedAt = null;
+        return Result.Success();
+    }
+
+    private static Result Unpress(ClothingOrderLine line, DateTimeOffset _)
+    {
+        var plottable = PlottableCheck(line);
+        if (!plottable.IsSuccess)
+            return plottable;
+
+        line.PrintedAt = null;
+        LineReadiness.Unsettle(line);
         return Result.Success();
     }
 

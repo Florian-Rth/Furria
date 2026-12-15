@@ -159,7 +159,7 @@ public sealed class PostClothingReceiptTests : IClassFixture<ApiTestFixture>
         var shirt = await PersonalisableShirtAsync(ctx, ct);
         var member = await ctx.Identity.ClientForAsync(Member, ct);
         var membersPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-receipt-print", ct);
-        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt));
         var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
 
         var response = await ReceiveAsync(ctx, shirt.VariantId, 1, ct);

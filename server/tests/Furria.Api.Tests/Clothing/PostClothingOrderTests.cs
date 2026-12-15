@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Clothing;
 using Furria.Core.Clothing;
@@ -415,7 +416,7 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
 
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId))),
             quantity: 2
         );
@@ -444,7 +445,7 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
 
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(On(shirt.BreastAreaId, TextLayer(shirt.WhiteFoilId)))
         );
 
@@ -465,6 +466,7 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
             ct
         );
         var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
 
         var (response, result) = await OrderAsync(
             ctx,
@@ -474,18 +476,25 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
             {
                 ClothingVariantId = shirt.VariantId,
                 Quantity = 1,
-                Design = Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, "MIRA"))),
+                Design = await QuotedAsync(
+                    member,
+                    shirt,
+                    Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, "MIRA")))
+                ),
             },
             new ClothingOrderLineDataDto
             {
                 ClothingVariantId = shirt.VariantId,
                 Quantity = 1,
-                Design = Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, "PAPA"))),
+                Design = await QuotedAsync(
+                    member,
+                    shirt,
+                    Design(On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, "PAPA")))
+                ),
             }
         );
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var member = await ctx.Identity.ClientForAsync(Member, ct);
         Assert.Equal(
             ["MIRA", "PAPA"],
             (await MyLinesAsync(member, result.ClothingOrderId))
@@ -521,6 +530,82 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
         var (response, _) = await OrderAsync(ctx, Member, ct, lines);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnBadRequest_When_ADesignedLineLeavesOutTheQuotedPrintPrice()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+
+        var (response, _) = await OrderAsync(ctx, Member, ct, DesignedLine(shirt, null));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_ReturnConflict_When_ADesignIsOrderedWhileNoPrintRateIsSet()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct, rateCentsPerCm: 0);
+
+        var (response, _) = await OrderAsync(ctx, Member, ct, DesignedLine(shirt, 0));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_PlaceTheOrder_When_TheQuotedPrintPriceIsStillCurrent()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+
+        var (response, _) = await OrderAsync(
+            ctx,
+            Member,
+            ct,
+            DesignedLine(shirt, 5 * RateCentsPerCm)
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_RefuseWithThePriceChangedKey_When_ThePrintRateChangedSinceTheQuote()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        await RateAsync(warden, 2 * RateCentsPerCm);
+
+        var (response, _) = await OrderAsync(
+            ctx,
+            Member,
+            ct,
+            DesignedLine(shirt, 5 * RateCentsPerCm)
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(["printPriceChanged"], await ErrorKeysOfAsync(response, ct));
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var (_, mine) = await member.GETAsync<GetMyClothingOrders, GetMyClothingOrdersResponse>();
+        Assert.Empty(mine.Orders);
     }
 
     [Fact]
@@ -563,6 +648,35 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
 
     private static ClothingOrderLineDataDto Line(int variantId, int quantity) =>
         new() { ClothingVariantId = variantId, Quantity = quantity };
+
+    private static ClothingOrderLineDataDto DesignedLine(
+        ShirtSetup shirt,
+        int? expectedPrintPriceCents
+    ) =>
+        new()
+        {
+            ClothingVariantId = shirt.VariantId,
+            Quantity = 1,
+            Design = NameOnTheBack(shirt) with
+            {
+                ExpectedPrintPriceCents = expectedPrintPriceCents,
+            },
+        };
+
+    private static async Task<IReadOnlyList<string>> ErrorKeysOfAsync(
+        HttpResponseMessage response,
+        CancellationToken ct
+    )
+    {
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        return
+        [
+            .. problem
+                .RootElement.GetProperty("errors")
+                .EnumerateObject()
+                .Select(error => error.Name),
+        ];
+    }
 
     private static Task<(HttpResponseMessage, PostClothingOrderResponse)> OrderAsync(
         SeededContext ctx,

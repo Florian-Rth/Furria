@@ -35,8 +35,8 @@ public sealed class GetClothingBatchPlotFilesTests : IClassFixture<ApiTestFixtur
         var warden = await ctx.Identity.ClientForAsync(Warden, ct);
         var mira = await ctx.Identity.ClientForAsync(Member, ct);
         var jonas = await ctx.Identity.ClientForAsync(SecondMember, ct);
-        var miraOrder = await OrderDesignAsync(mira, shirt.VariantId, NameOnTheBack(shirt));
-        var jonasOrder = await OrderDesignAsync(jonas, shirt.VariantId, NameOnTheBack(shirt));
+        var miraOrder = await OrderDesignAsync(mira, shirt, NameOnTheBack(shirt));
+        var jonasOrder = await OrderDesignAsync(jonas, shirt, NameOnTheBack(shirt));
 
         var entries = await ZipEntriesAsync(
             await warden.GETAsync<GetClothingBatchPlotFiles, GetClothingBatchPlotFilesRequest>(

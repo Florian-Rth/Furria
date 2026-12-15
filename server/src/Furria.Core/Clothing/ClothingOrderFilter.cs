@@ -7,4 +7,5 @@ public enum ClothingOrderFilter
     Ready = 3,
     HandedOut = 4,
     Cancelled = 5,
+    ToPrint = 6,
 }

@@ -22,6 +22,42 @@ export interface KkPrintBox {
   maxHeightMm: number;
 }
 
+export interface KkPrintInkTransform {
+  xMm: number;
+  yMm: number;
+  rotationDeg: number;
+  scale: number;
+}
+
+interface KkPrintInkBase {
+  key: string;
+  transform: KkPrintInkTransform;
+}
+
+export interface KkPrintInkPath extends KkPrintInkBase {
+  kind: 'path';
+  pathData: string;
+  colour: string;
+}
+
+export interface KkPrintInkImage extends KkPrintInkBase {
+  kind: 'image';
+  src: string;
+  widthMm: number;
+  heightMm: number;
+  colour: string | null;
+}
+
+export type KkPrintInkLayer = KkPrintInkPath | KkPrintInkImage;
+
+export const printInkTransformOf = ({
+  xMm,
+  yMm,
+  rotationDeg,
+  scale,
+}: KkPrintInkTransform): string =>
+  `translate(${xMm} ${yMm}) rotate(${rotationDeg}) scale(${scale})`;
+
 export type KkPrintRectGrip = 'move' | 'nw' | 'ne' | 'se' | 'sw';
 
 export interface KkPrintShift {

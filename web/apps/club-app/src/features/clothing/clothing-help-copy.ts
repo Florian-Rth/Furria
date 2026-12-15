@@ -30,6 +30,10 @@ export const ARTICLE_HELP_COPY = {
     title: 'In den Warenkorb',
     text: 'Unten legst du das Stück in den Warenkorb. Bestellt ist es erst, wenn du dort auf „Bestellen“ tippst.',
   },
+  personalise: {
+    title: 'Personalisieren',
+    text: 'Steht unten „Personalisieren“, kannst du das Stück mit Logo, Name oder Nummer bedrucken lassen.',
+  },
 } as const;
 
 export const CART_HELP_COPY = {
@@ -65,10 +69,29 @@ export const ORDER_HELP_COPY = {
   },
   cancel: {
     title: 'Stornieren',
-    text: 'Solange ein Stück noch nicht abholbereit ist, kannst du es stornieren.',
+    text: 'Solange ein Stück noch nicht abholbereit ist, kannst du es stornieren. Personalisierte Stücke nur, bis der Druck begonnen hat.',
   },
   pay: {
     title: 'Bezahlen',
     text: '„Offen“ zahlst du bar, wenn du abholst.',
+  },
+} as const;
+
+export const TEMPLATE_HELP_COPY = {
+  template: {
+    title: 'Vorlage',
+    text: 'Eine Vorlage legt fest, was wohin kommt. Du füllst nur die Felder aus: Logo, Name oder Nummer.',
+  },
+  logo: {
+    title: 'Logo',
+    text: 'Du wählst ein Logo deiner Gruppe oder lädst ein eigenes hoch. Ein SVG wird aus Folie geschnitten, ein Bild wird gedruckt.',
+  },
+  foil: {
+    title: 'Folie',
+    text: 'Die Folie ist die Farbe des Drucks. Du kannst jede Folie wählen, die gerade da ist.',
+  },
+  price: {
+    title: 'Preis',
+    text: 'Der Druck kostet nach Höhe. Unten siehst du den Preis mit Druck, er gilt so, wie er im Warenkorb steht.',
   },
 } as const;

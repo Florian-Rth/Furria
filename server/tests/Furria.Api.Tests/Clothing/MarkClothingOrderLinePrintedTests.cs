@@ -28,7 +28,7 @@ public sealed class MarkClothingOrderLinePrintedTests : IClassFixture<ApiTestFix
         var warden = await ctx.Identity.ClientForAsync(Warden, ct);
         var member = await ctx.Identity.ClientForAsync(Member, ct);
         var membersPhone = await SubscribedDeviceAsync(ctx, Member, "clothing-printed-mira", ct);
-        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt));
         var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
 
         var response = await PrintedAsync(warden, lineId);
@@ -53,7 +53,7 @@ public sealed class MarkClothingOrderLinePrintedTests : IClassFixture<ApiTestFix
         var shirt = await PersonalisableShirtAsync(ctx, ct);
         var warden = await ctx.Identity.ClientForAsync(Warden, ct);
         var member = await ctx.Identity.ClientForAsync(Member, ct);
-        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt));
         var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
 
         var response = await PrintedAsync(warden, lineId);

@@ -72,6 +72,8 @@ public sealed class ClothingDesignService
         var article = await ArticleCheckAsync(clothingArticleId, basis.GroupIds, ct);
         if (!article.IsSuccess)
             return Result<ClothingDesign>.Carrying(article);
+        if (basis.PrintRateCentsPerCm <= 0)
+            return Result<ClothingDesign>.Conflict(PrintMessages.PersonalisationNotOffered);
 
         var areas = await _dbContext
             .PrintAreas.AsNoTracking()
@@ -102,21 +104,20 @@ public sealed class ClothingDesignService
         if (!document.IsSuccess)
             return Result<ClothingDesign>.Carrying(document);
 
-        return Result<ClothingDesign>.Success(
-            new ClothingDesign
-            {
-                PrintTemplateId = template.Value?.Id,
-                TemplateName = template.Value?.Name,
-                Document = document.Value,
-                PrintPriceCents = document.Value.Areas.Sum(area => area.PriceCents),
-                Foils =
-                [
-                    .. foils
-                        .Value.Keys.Order()
-                        .Select(foilId => new ClothingDesignFoil { PlotFoilId = foilId }),
-                ],
-            }
-        );
+        var design = new ClothingDesign
+        {
+            PrintTemplateId = template.Value?.Id,
+            TemplateName = template.Value?.Name,
+            PrintPriceCents = document.Value.Areas.Sum(area => area.PriceCents),
+            Foils =
+            [
+                .. foils
+                    .Value.Keys.Order()
+                    .Select(foilId => new ClothingDesignFoil { PlotFoilId = foilId }),
+            ],
+        };
+        design.Draw(document.Value);
+        return Result<ClothingDesign>.Success(design);
     }
 
     private async Task<Result> ArticleCheckAsync(

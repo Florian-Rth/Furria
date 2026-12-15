@@ -208,6 +208,22 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
+    public async Task Should_ReturnConflict_When_NoPrintRateIsSet()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => WithSecondMember(WardenMemberShirtAndHoodie(builder)),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct, rateCentsPerCm: 0);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+
+        var (response, _) = await QuoteAsync(member, shirt.ArticleId, NameOnTheBack(shirt));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Should_PriceTheTemplateDesign_When_EverySlotIsFilledWithItsElement()
     {
         var ct = TestContext.Current.CancellationToken;

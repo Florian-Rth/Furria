@@ -6,8 +6,13 @@ import type { FC } from 'react';
 import { COLOUR_LABEL, colourHeading, SIZE_LABEL, SIZE_MUTED_LABEL } from '../clothing-copy';
 import type { ClothingArticlePage } from '../hooks/use-clothing-article-page';
 
+type VariantPicking = Pick<
+  ClothingArticlePage,
+  'swatches' | 'colourName' | 'pickColour' | 'sizes' | 'size' | 'pickSize'
+>;
+
 interface ClothingArticlePickersProps {
-  page: ClothingArticlePage;
+  page: VariantPicking;
 }
 
 export const ClothingArticlePickers: FC<ClothingArticlePickersProps> = ({ page }) => {

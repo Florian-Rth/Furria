@@ -111,6 +111,38 @@ public sealed class GetManagedClothingOrdersTests : IClassFixture<ApiTestFixture
     }
 
     [Fact]
+    public async Task Should_ListOnlyOrdersWithAPieceOnHandAwaitingPrint_When_TheWardenFiltersToPrint()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder =>
+                PrintSteps
+                    .WardenMemberAndShirt(builder)
+                    .Clothing(clothing => clothing.AddClothingReceipt(PrintSteps.ShirtM, 2)),
+            ct
+        );
+        var shirt = await DesignSteps.PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var design = DesignSteps.NameOnTheBack(shirt);
+        var onHand = await DesignSteps.OrderDesignAsync(member, shirt, design);
+        var printed = await DesignSteps.OrderDesignAsync(member, shirt, design);
+        await DesignSteps.OrderDesignAsync(member, shirt, design);
+        var printedLine = (await DesignSteps.MyLinesAsync(member, printed))[0];
+        await DesignSteps.PrintedAsync(warden, printedLine.ClothingOrderLineId);
+
+        var (response, result) = await warden.GETAsync<
+            GetManagedClothingOrders,
+            GetManagedClothingOrdersRequest,
+            GetManagedClothingOrdersResponse
+        >(new() { Filter = ClothingOrderFilter.ToPrint });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal([onHand], result.Orders.Select(order => order.ClothingOrderId));
+        Assert.Null(result.NextCursor);
+    }
+
+    [Fact]
     public async Task Should_ReadTheFilterAsTheClubAppSpellsIt_When_ItComesInCamelCase()
     {
         var ct = TestContext.Current.CancellationToken;

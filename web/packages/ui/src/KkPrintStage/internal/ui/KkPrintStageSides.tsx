@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import type { KkChoiceChip } from '../../../KkChoiceChips';
 import { KkChoiceChips } from '../../../KkChoiceChips';
 import type { KkGarmentSide } from '../../../KkGarment/garment-silhouette';
+import type { KkSx } from '../../../kk-sx';
 
 const SIDES: readonly KkGarmentSide[] = ['front', 'back'];
 
@@ -12,6 +13,7 @@ interface KkPrintStageSidesProps {
   labels: Record<KkGarmentSide, string>;
   side: KkGarmentSide;
   onChange: (side: KkGarmentSide) => void;
+  sx?: KkSx;
 }
 
 export const KkPrintStageSides: FC<KkPrintStageSidesProps> = ({
@@ -19,6 +21,7 @@ export const KkPrintStageSides: FC<KkPrintStageSidesProps> = ({
   labels,
   side,
   onChange,
+  sx,
 }) => {
   const choices: readonly KkChoiceChip[] = SIDES.map((id) => ({ id, label: labels[id] }));
   const choose = (id: string): void => {
@@ -29,5 +32,5 @@ export const KkPrintStageSides: FC<KkPrintStageSidesProps> = ({
     }
   };
 
-  return <KkChoiceChips label={label} choices={choices} value={side} onChange={choose} />;
+  return <KkChoiceChips label={label} choices={choices} value={side} onChange={choose} sx={sx} />;
 };

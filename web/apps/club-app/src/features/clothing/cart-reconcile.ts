@@ -27,7 +27,7 @@ const freshLineOf = (line: CartLine, article: ClothingShopArticle): CartLine | n
     (entry) => entry.clothingVariantId === line.clothingVariantId,
   );
 
-  if (variant === undefined) {
+  if (variant === undefined || (line.design !== undefined && !article.isPersonalisationOffered)) {
     return null;
   }
 

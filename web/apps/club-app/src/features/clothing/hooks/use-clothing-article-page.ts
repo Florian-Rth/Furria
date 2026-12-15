@@ -24,8 +24,9 @@ import {
 import type { ClothingAvailability } from '../clothing-enums';
 import type { ClothingLoad } from '../clothing-load';
 import { clothingLoadOf, missingLoadOf } from '../clothing-load';
-import { CLOTHING_CART_PATH } from '../clothing-paths';
+import { CLOTHING_CART_PATH, CLOTHING_TEMPLATE_PATH } from '../clothing-paths';
 import type { ClothingShopArticle, ClothingShopVariant } from '../schemas';
+import { isTemplateOffered } from '../template-design';
 import { useClothingCart } from './use-clothing-cart';
 
 const FALLBACK_COLOUR = '#9AA0A8';
@@ -52,6 +53,7 @@ export interface ClothingArticlePage {
   price: string;
   availability: ClothingAvailability | null;
   batchFact: string | null;
+  personalise: (() => void) | null;
   action: KkScreenActionBar;
 }
 
@@ -115,6 +117,22 @@ export const useClothingArticlePage = (rawArticleId: string): ClothingArticlePag
     setSide(next === 'back' ? 'back' : 'front');
   };
 
+  const personalise = (): void => {
+    if (article === null) {
+      return;
+    }
+    void navigate({
+      to: CLOTHING_TEMPLATE_PATH,
+      params: { articleId: String(article.clothingArticleId) },
+      search: variant === null ? {} : { variant: variant.clothingVariantId },
+    });
+  };
+
+  const isPersonalisable =
+    article?.kind === 'sale' &&
+    article.isPersonalisationOffered &&
+    article.templates.some((template) => isTemplateOffered(template, article.printAreas));
+
   const action: KkScreenActionBar = {
     context: variant === null ? PICK_SIZE_CONTEXT : price,
     primary: {
@@ -150,6 +168,7 @@ export const useClothingArticlePage = (rawArticleId: string): ClothingArticlePag
     price,
     availability: variant?.availability ?? null,
     batchFact: batchFactOf(article?.batch ?? null),
+    personalise: isPersonalisable ? personalise : null,
     action,
   };
 };

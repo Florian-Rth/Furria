@@ -50,6 +50,7 @@ public sealed class GetClothingArticleById
             Silhouette = article.Silhouette,
             BasePriceCents = article.BasePriceCents,
             IsPersonalisable = article.IsPersonalisable,
+            IsPersonalisationOffered = article.IsPersonalisationOffered,
             FrontPhoto = PictureDto.From(article.FrontPhoto),
             BackPhoto = PictureDto.From(article.BackPhoto),
             ForGroups = [.. article.ForGroups.Select(ClothingGroupDto.From)],
@@ -127,6 +128,8 @@ public sealed record GetClothingArticleByIdResponse
     public required int BasePriceCents { get; init; }
 
     public required bool IsPersonalisable { get; init; }
+
+    public required bool IsPersonalisationOffered { get; init; }
 
     public required PictureDto? FrontPhoto { get; init; }
 

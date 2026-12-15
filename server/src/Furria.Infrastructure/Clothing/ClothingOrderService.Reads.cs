@@ -146,7 +146,7 @@ public sealed partial class ClothingOrderService
                         : new DesignRow(
                             line.Design.Id,
                             line.Design.TemplateName,
-                            line.Design.Document
+                            line.Design.Summary
                         ),
                     line.PlotStartedAt,
                     line.PrintedAt,
@@ -248,7 +248,7 @@ public sealed partial class ClothingOrderService
                 ? ClothingDesigns.SummaryOf(
                     design.ClothingDesignId,
                     design.TemplateName,
-                    design.Document
+                    design.Summary
                 )
                 : null,
             PlotStartedAt = row.PlotStartedAt,
@@ -291,6 +291,8 @@ public sealed partial class ClothingOrderService
                 order.Lines.AsQueryable().Any(ClothingOrderFilters.IsWaitingLine),
             ClothingOrderFilter.Ready => order =>
                 order.Lines.AsQueryable().Any(LineReadiness.ReadyLine),
+            ClothingOrderFilter.ToPrint => order =>
+                order.Lines.AsQueryable().Any(ClothingOrderFilters.IsLineToPrint),
             ClothingOrderFilter.HandedOut => order =>
                 order.Lines.Any(line => line.State == ClothingOrderLineState.HandedOut),
             ClothingOrderFilter.Cancelled => order =>
@@ -338,6 +340,6 @@ public sealed partial class ClothingOrderService
     private sealed record DesignRow(
         int ClothingDesignId,
         string? TemplateName,
-        ClothingDesignDocument Document
+        DesignDigest Summary
     );
 }

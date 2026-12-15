@@ -201,7 +201,7 @@ public sealed class MarkClothingBatchArrivedTests : IClassFixture<ApiTestFixture
             ct
         );
         var batchId = ctx.Clothing.Batches.IdOf(Batch);
-        var orderId = await OrderDesignAsync(member, shirt.VariantId, NameOnTheBack(shirt));
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt));
         var lineId = Assert.Single(await MyLinesAsync(member, orderId)).ClothingOrderLineId;
         await warden.POSTAsync<MarkClothingBatchOrdered, MarkClothingBatchOrderedRequest>(
             new() { ClothingBatchId = batchId }

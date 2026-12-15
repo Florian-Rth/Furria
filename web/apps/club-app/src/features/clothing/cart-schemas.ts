@@ -1,5 +1,15 @@
 import { z } from 'zod';
 import { ClothingArticleKindSchema, ClothingSilhouetteSchema } from './clothing-enums';
+import { ClothingDesignDataSchema } from './design-schemas';
+
+export const CartDesignSchema = z.object({
+  designKey: z.string().min(1),
+  data: ClothingDesignDataSchema,
+  printPriceCents: z.int().nonnegative(),
+  templateName: z.string().nullable(),
+  texts: z.array(z.string()),
+});
+export type CartDesign = z.infer<typeof CartDesignSchema>;
 
 export const CartItemSchema = z.object({
   clothingVariantId: z.int().positive(),
@@ -11,6 +21,7 @@ export const CartItemSchema = z.object({
   colourHex: z.string(),
   size: z.string(),
   unitPriceCents: z.int().nonnegative(),
+  design: CartDesignSchema.optional(),
 });
 export type CartItem = z.infer<typeof CartItemSchema>;
 

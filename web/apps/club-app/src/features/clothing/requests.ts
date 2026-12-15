@@ -1,5 +1,11 @@
+import type { CreatedPrintLogo, PrintLogos } from '@/features/manage-clothing/print-schemas';
+import { CreatedPrintLogoSchema, PrintLogosSchema } from '@/features/manage-clothing/print-schemas';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
+import type { CartOrderLine } from './cart';
+import type { ClothingDesignData, ClothingDesignQuote } from './design-schemas';
+import { ClothingDesignQuoteSchema } from './design-schemas';
+import type { PrintLogoKind } from './print-schemas';
 import type {
   ClothingCatalogue,
   ClothingShopArticle,
@@ -39,14 +45,9 @@ export const requestMyClothingOrder = (
     accessToken,
   });
 
-export interface ClothingOrderLineBody {
-  clothingVariantId: number;
-  quantity: number;
-}
-
 export interface ClothingOrderBody {
   requestKey: string;
-  lines: readonly ClothingOrderLineBody[];
+  lines: readonly CartOrderLine[];
 }
 
 export const requestClothingOrder = (
@@ -60,6 +61,7 @@ export const requestClothingOrder = (
       lines: body.lines.map((line) => ({
         clothingVariantId: line.clothingVariantId,
         quantity: line.quantity,
+        design: line.design,
       })),
     },
     schema: PlacedClothingOrderSchema,
@@ -72,6 +74,49 @@ export const requestClothingOrderLineCancel = (
 ): Promise<void> =>
   apiFetch(`/api/clothing/order-lines/${clothingOrderLineId}/cancel`, {
     method: 'POST',
+    schema: NoContentSchema,
+    accessToken,
+  });
+
+export interface ClothingDesignQuoteBody {
+  clothingArticleId: number;
+  design: ClothingDesignData;
+}
+
+export const requestClothingDesignQuote = (
+  body: ClothingDesignQuoteBody,
+  accessToken: string,
+): Promise<ClothingDesignQuote> =>
+  apiFetch('/api/clothing/designs/quote', {
+    method: 'POST',
+    body: { clothingArticleId: body.clothingArticleId, design: body.design },
+    schema: ClothingDesignQuoteSchema,
+    accessToken,
+  });
+
+export const requestMyPrintLogos = (accessToken: string): Promise<PrintLogos> =>
+  apiFetch('/api/clothing/logos', { schema: PrintLogosSchema, accessToken });
+
+export interface MyPrintLogoBody {
+  name: string;
+  kind: PrintLogoKind;
+  svgMarkup: string | null;
+}
+
+export const requestMyPrintLogoCreation = (
+  body: MyPrintLogoBody,
+  accessToken: string,
+): Promise<CreatedPrintLogo> =>
+  apiFetch('/api/clothing/logos', {
+    method: 'POST',
+    body: { name: body.name, kind: body.kind, svgMarkup: body.svgMarkup },
+    schema: CreatedPrintLogoSchema,
+    accessToken,
+  });
+
+export const requestMyPrintLogoHiding = (printLogoId: number, accessToken: string): Promise<void> =>
+  apiFetch(`/api/clothing/logos/${printLogoId}`, {
+    method: 'DELETE',
     schema: NoContentSchema,
     accessToken,
   });

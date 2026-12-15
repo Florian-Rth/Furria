@@ -29,12 +29,7 @@ public sealed class GetClothingOrderLinePlotFilesTests : IClassFixture<ApiTestFi
         var shirt = await PersonalisableShirtAsync(ctx, ct);
         var warden = await ctx.Identity.ClientForAsync(Warden, ct);
         var member = await ctx.Identity.ClientForAsync(Member, ct);
-        var orderId = await OrderDesignAsync(
-            member,
-            shirt.VariantId,
-            NameOnTheBack(shirt),
-            quantity: 2
-        );
+        var orderId = await OrderDesignAsync(member, shirt, NameOnTheBack(shirt), quantity: 2);
         var lineId = (await MyLinesAsync(member, orderId))[0].ClothingOrderLineId;
 
         var entries = await ZipEntriesAsync(await DownloadAsync(warden, lineId));
@@ -86,7 +81,7 @@ public sealed class GetClothingOrderLinePlotFilesTests : IClassFixture<ApiTestFi
         );
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(
                 On(shirt.BreastAreaId, TextLayer(shirt.WhiteFoilId)),
                 On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId))
@@ -109,7 +104,7 @@ public sealed class GetClothingOrderLinePlotFilesTests : IClassFixture<ApiTestFi
         var member = await ctx.Identity.ClientForAsync(Member, ct);
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(
                 On(
                     shirt.BreastAreaId,
@@ -149,7 +144,7 @@ public sealed class GetClothingOrderLinePlotFilesTests : IClassFixture<ApiTestFi
         var logoId = await MyLogoAsync(member, "Stern");
         var orderId = await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             Design(On(shirt.BreastAreaId, LogoLayer(logoId, shirt.WhiteFoilId)))
         );
         var lineId = (await MyLinesAsync(member, orderId))[0].ClothingOrderLineId;

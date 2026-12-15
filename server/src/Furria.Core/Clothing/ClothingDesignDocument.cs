@@ -7,6 +7,21 @@ public sealed record ClothingDesignDocument
     public static readonly ClothingDesignDocument Empty = new() { Areas = [] };
 
     public required IReadOnlyList<DesignArea> Areas { get; init; }
+
+    [Pure]
+    public ClothingDesignDocument WithoutTexts() =>
+        this with
+        {
+            Areas =
+            [
+                .. Areas.Select(area =>
+                    area with
+                    {
+                        Layers = [.. area.Layers.Select(layer => layer.WithoutText())],
+                    }
+                ),
+            ],
+        };
 }
 
 public sealed record DesignArea
@@ -58,6 +73,10 @@ public sealed record DesignLayer
 
     [Pure]
     public LayerTransform TransformOf() => new(XMm, YMm, RotationDeg, Scale);
+
+    [Pure]
+    public DesignLayer WithoutText() =>
+        Kind == DesignLayerKind.Text ? this with { Text = null, PathData = null } : this;
 }
 
 public sealed record DesignFoil

@@ -55,7 +55,7 @@ public sealed class DeletePrintTemplateTests : IClassFixture<ApiTestFixture>
         );
         await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             FromTemplate(templateId, On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId)))
         );
 
@@ -111,7 +111,7 @@ public sealed class DeletePrintTemplateTests : IClassFixture<ApiTestFixture>
         );
         await OrderDesignAsync(
             member,
-            shirt.VariantId,
+            shirt,
             FromTemplate(templateId, On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId)))
         );
         await warden.DELETEAsync<DeletePlotFoil, DeletePlotFoilRequest>(

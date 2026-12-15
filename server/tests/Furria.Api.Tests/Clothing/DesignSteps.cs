@@ -134,13 +134,24 @@ internal static class DesignSteps
         return (response, result);
     }
 
+    internal static async Task<ClothingDesignDataDto> QuotedAsync(
+        HttpClient member,
+        ShirtSetup shirt,
+        ClothingDesignDataDto design
+    )
+    {
+        var (_, quote) = await QuoteAsync(member, shirt.ArticleId, design);
+        return design with { ExpectedPrintPriceCents = quote.PrintPriceCents };
+    }
+
     internal static async Task<int> OrderDesignAsync(
         HttpClient member,
-        int variantId,
+        ShirtSetup shirt,
         ClothingDesignDataDto design,
         int quantity = 1
     )
     {
+        var quoted = await QuotedAsync(member, shirt, design);
         var (response, result) = await member.POSTAsync<
             PostClothingOrder,
             PostClothingOrderRequest,
@@ -153,9 +164,9 @@ internal static class DesignSteps
                 [
                     new()
                     {
-                        ClothingVariantId = variantId,
+                        ClothingVariantId = shirt.VariantId,
                         Quantity = quantity,
-                        Design = design,
+                        Design = quoted,
                     },
                 ],
             }
@@ -176,6 +187,29 @@ internal static class DesignSteps
         >(new() { ClothingOrderId = orderId });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return result.Order.Lines;
+    }
+
+    internal static async Task<IReadOnlyList<ManagedClothingOrderLineDto>> ManagedLinesAsync(
+        HttpClient warden,
+        int orderId
+    )
+    {
+        var (response, result) = await warden.GETAsync<
+            GetManagedClothingOrderById,
+            GetManagedClothingOrderByIdRequest,
+            GetManagedClothingOrderByIdResponse
+        >(new() { ClothingOrderId = orderId });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return result.Order.Lines;
+    }
+
+    internal static async Task HandOutAsync(HttpClient warden, int orderId, int lineId)
+    {
+        var response = await warden.POSTAsync<
+            HandOutClothingOrderLines,
+            HandOutClothingOrderLinesRequest
+        >(new() { ClothingOrderId = orderId, ClothingOrderLineIds = [lineId] });
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     internal static Task<HttpResponseMessage> PlotStartedAsync(HttpClient warden, int lineId) =>

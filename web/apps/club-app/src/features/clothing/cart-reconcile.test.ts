@@ -28,11 +28,16 @@ const hoodie = (
   silhouette: 'hoodie',
   basePriceCents: 3900,
   isPersonalisable: false,
+  isPersonalisationOffered: false,
   frontPhoto: null,
   backPhoto: null,
   forGroups: [],
   holdsOpenLoan: false,
   batch: null,
+  printAreas: [],
+  templates: [],
+  foils: [],
+  plotFonts: [],
   variants: variantPrices.map(([clothingVariantId, priceCents]) => ({
     clothingVariantId,
     colourName: 'Schwarz',
@@ -138,5 +143,31 @@ describe('reconcileCart', () => {
 
     expect(summary.standings).toEqual(['unavailable', 'kept']);
     expect(summary.orderable).toEqual([[11, 3, 3900]]);
+  });
+});
+
+describe('reconcileCart with designs', () => {
+  const designedLine: CartLine = {
+    ...hoodieLine(10, 1),
+    design: {
+      designKey: 'a',
+      data: { printTemplateId: 2, areas: [] },
+      printPriceCents: 1200,
+      templateName: 'Name + Nummer',
+      texts: ['LENA'],
+    },
+  };
+
+  it.each([
+    { name: 'keeps a design while personalisation is offered', offered: true, standing: 'kept' },
+    {
+      name: 'flags a design once personalisation is no longer offered',
+      offered: false,
+      standing: 'unavailable',
+    },
+  ])('$name', ({ offered, standing }) => {
+    const fresh = found(hoodie({ isPersonalisationOffered: offered }, [[10, 3900]]));
+
+    expect(summaryOf([designedLine], fresh).standings).toEqual([standing]);
   });
 });
