@@ -1,0 +1,491 @@
+---
+rfc: 0020
+title: Klamotten — the club's clothing store
+status: in progress
+github_issue: 123
+branch: feat/rfc-123-clothing-store
+created: 2026-12-15
+---
+
+# RFC 0020: Klamotten — the club's clothing store
+
+## Summary
+The club gets a store for its clothing. Members use it like any ordinary webshop: a grid of
+articles, an article page, a cart, *Bestellen*, and *Mein Konto* with their orders and the pieces
+they have borrowed. Two kinds of article sit side by side:
+- **Kaufen** articles are bought.
+- **Leihgaben** are lent free and come back. They look like every other article.
+
+Articles that allow it can be **personalised**, either from a **template** (group logo or an
+uploaded logo, plus name and number) or in a **free plot designer**. The **Kleiderwart** runs
+everything from one hub. It works first on a phone and also on a desktop: orders and hand-out,
+articles, stock, *Sammelbestellungen*, loans, templates and foils.
+
+By default everything goes through **stock**. An order is served from stock. If there is none, it
+waits with *kann etwas dauern* until goods come in. Only while the Kleiderwart has a
+*Sammelbestellung* open are the articles chosen for it collected and ordered as one batch.
+
+The design was approved on 2026-12-15 (Florian, canvas "Klamotten — club clothing concept", v2).
+Rulings of the same day: price per cm of height, own logo upload, cash only, stock first with
+opt-in batches, and waiting orders note the delay. Task 1.1 records the rulings below in
+CONTEXT.md under **Clothing**.
+
+## Motivation
+- Club clothing runs on WhatsApp messages, paper lists and memory. Nobody knows who holds which
+  uniform, which sizes are on the shelf, or who still owes money.
+- Members want an online shop: no forms, no codes, no club process shown in the store.
+- The Kleiderwart buys blank garments, has them plotted and collects orders. They need stock,
+  supplier lists and plot files on a phone, in the storeroom.
+- Personalised clothing is the club's identity. Groups want their logo on their jackets, and
+  members want their name on the back.
+
+## Proposal
+
+### Rulings (CONTEXT.md **Clothing**)
+1. **One store, two kinds.** A **clothing article** is either *Kaufen* (bought for a price) or a
+   *Leihgabe* (lent free, price 0). Both use the same card, article page, cart and order, and both
+   sit in the same categories. A Leihgabe differs only by a *Leihgabe* badge.
+2. **Categories** are chosen by the Kleiderwart per article from a short fixed list:
+   *Oberteile*, *Jacken*, *Kopfbedeckung*, *Accessoires*, *Uniform*. Members filter by category
+   and, when they have group-only articles, by *Für <Gruppe>*.
+3. **Visibility.** An article is shown to every member or only to members of chosen **groups**.
+4. **Variants.** An article comes in **colours × sizes**. Each combination is a **variant**, unique
+   per article, with an optional surcharge (e.g. XXL +3 €). A variant or article with open lines
+   cannot be switched off or archived until those lines are done or cancelled.
+5. **One unit per line.** A quantity in the cart becomes one **order line** per unit when the
+   order is placed. Each line reserves, waits, gets ready, is handed out and is paid as one piece.
+   A Leihgabe line is never more than 1. While the member holds an open loan of that article, the
+   article page says *Du hast schon eine* (the Kleiderwart may still hand out more).
+6. **Stock is derived from movements.** For each variant, *on hand* is the sum of its stock
+   movements:
+   - plus: *Receipt*, *Return*
+   - minus: *HandOut*, *WriteOff*
+   - either sign: *Correction*
+
+   *Reserved* is the number of lines that hold a unit and are not yet handed out. *Free* = on hand
+   − reserved. A count is never typed over: *Bestand zählen* books the difference between counted
+   and on-hand as a Correction, and free may never drop below 0.
+7. **Allocation.** On *Bestellen*, a line holds a unit if one is free (*reserviert*). Otherwise it
+   *wartet*, and the member sees *Nicht vorrätig – kann etwas dauern*. Whenever free stock rises
+   (receipt, cancel, return, positive correction, batch surplus), the oldest waiting lines of that
+   variant are served first, in the same transaction.
+8. **Sammelbestellung (batch order).** The Kleiderwart opens a batch for **selected articles** with
+   a *Bestellschluss*.
+   - **While open:** new lines of those articles join the batch instead of stock, and the waiting
+     lines of those articles join when it opens. Lines of other articles keep the stock flow. The
+     Kleiderwart may add **stock quantities** per variant for the shelf.
+   - **At Bestellschluss** the batch counts as closed (time decides, not a job), giving the
+     **supplier list** (count per variant) and the **plot files**.
+   - **Later stages:**
+     - *Bestellt*: sent to the supplier.
+     - *Eingetroffen*: received counts are booked as receipts. They serve the batch's lines
+       oldest first and the surplus goes to the shelf. If fewer arrived than ordered, the unserved
+       lines turn *wartet*.
+     - A batch may be *abgebrochen* (cancelled) until it is ordered. Its lines go back to the stock
+       flow. Removing an article from an open batch does the same for that article's lines.
+   - **At most one batch** is open at a time.
+   - For members the batch is a fact line only: *Bestellschluss 12.01. · Lieferung ca. Mitte
+     Februar*.
+9. **Orders outside a batch** are ordinary orders. With no stock they wait with the delay note
+   (ruling 7) until the Kleiderwart books a receipt or puts the article into the next batch.
+10. **Ready.** A line is **abholbereit** when it holds a unit and, if personalised, the
+    Kleiderwart has marked it *bedruckt*. One function decides this for every path, and the
+    member gets a push.
+11. **Hand-out and payment.** At hand-out the Kleiderwart ticks the lines handed over and takes the
+    **cash**: cash only, no PayPal. Each cash take is a **clothing payment** (amount, when, by
+    whom), which can be undone like a beer payment. What is still owed is derived. Clothing
+    payments are the store's entries for the club **Ledger**: when the Ledger is built, it adopts
+    them rather than duplicating them.
+12. **Hand-out without an order.** *Ausgeben* lets the Kleiderwart pick a person and pieces on the
+    spot (e.g. at training). It records an order whose lines are handed out at once, plus the cash
+    taken. A size swap is a return plus a new hand-out.
+13. **Cancelling.** A member may cancel a line until it is ready, until its batch closes, or (for
+    personalised lines) until the Kleiderwart has started the plot. Its unit is freed. A garment
+    that has already been pressed is written off, never returned to stock. The Kleiderwart may
+    cancel any line that is not handed out.
+14. **Order state for the member** is one word: *Bestellt*, *Abholbereit*, *Abgeholt* or
+    *Storniert*. Partial states read as *Teilweise abgeholt*.
+15. **Loans.** Handing out a Leihgabe line opens a **loan**: person, variant, since. *Leihgabe
+    eintragen* records pieces already out before the app, with no stock movement. A loan ends only
+    when the piece **comes back** (*Zurückgenommen*, a *Return* movement) or is *ausgemustert* (no
+    stock movement). It is the one person-linked fact that **archiving does not end**:
+    - The archive confirmation lists open loans.
+    - Archiving cancels the person's lines that are not handed out, freeing their units.
+    - *Leihgaben zurückholen* lists open loans whose holder is not **active in the club**
+      (archived or not), and loans of a group-only article whose holder is no longer in one of its
+      groups.
+16. **Personalisation price is by size.** A club-wide **print rate in cents per cm of height**
+    applies per **print area**: price = rate × design height in that area, rounded up to whole cm.
+    The server computes it and freezes it on the line.
+17. **Print areas** belong to an article. Each is a named place (*Brust links*, *Rücken oben*, …)
+    on the front or back mockup, with a rectangle on the picture and a maximum width × height in
+    mm.
+18. **Templates** are club-wide presets made of slots. A slot is a placement plus an element:
+    *Logo*, *Text* or *Nummer*. An article offers a template when it has a print area for every
+    slot. Members fill the slots and nothing else.
+19. **Free design.** On a personalisable article a member may design freely. They can use text
+    layers in the plot fonts, logo layers and simple shapes, and move, scale and rotate them inside
+    the print areas, on the front and the back.
+20. **Foils** are the plot colours, kept by the Kleiderwart (name, colour, material, *vorrätig*).
+    Members only pick foils that are vorrätig.
+21. **Logos.**
+    - The Kleiderwart or the group's admin keeps a **group logo** per group.
+    - Members may **upload their own logo**: SVG is sanitised and stored as data (ADR-0012);
+      PNG/JPEG/WebP goes through the media pipeline.
+    - Deleting a logo hides it from pickers; designs that use it keep it.
+    - Raster logos are marked *Druck* in plot files and are never auto-traced.
+22. **Plot fonts** are a fixed code list of OFL fonts:
+    - *Block* = Anton
+    - *Klar* = Archivo Black
+    - *Klassik* = Bitter Bold
+    - *Schrift* = Pacifico
+
+    The designer outlines the text with the font when the design is saved.
+23. **Plot files** are SVGs in real mm, made on the server per line and print area, with one group
+    per foil. They download per line, per order, or for a batch as a ZIP.
+24. **Who shops:** every person affiliated with the club. Ordering for children or family is out
+    of scope until a household model exists.
+25. **Push only, no mails.**
+    - Members get a push when a line is *Abholbereit*.
+    - Holders of `clothing.manage` get one per new order and when a batch reaches its
+      Bestellschluss.
+26. **No session boundary.** Like the beer pot, the store does not belong to a session.
+
+### Model (server, `Furria.Core/Clothing`)
+- **`ClothingArticle`:** Name, Kind (`Sale`|`Loan`), Category, BasePriceCents (0 for loans),
+  Silhouette (built-in drawing: hoodie, tShirt, polo, softshell, jacket, uniformJacket, trousers,
+  beanie, cap, hat, scarf), FrontPhotoId?, BackPhotoId?, IsPersonalisable, Audience
+  (`AllMembers`|`Groups`) with `ClothingArticleGroup` rows, SortOrder, ArchivedAt?.
+- **`ClothingVariant`:** ArticleId, ColourName, ColourHex, Size, SortOrder, SurchargeCents,
+  IsActive. Unique (ArticleId, ColourName, Size).
+- **`ClothingStockMovement`:** VariantId, Kind (`Receipt`|`Return`|`HandOut`|`WriteOff`|
+  `Correction`), Quantity (signed by kind), OrderLineId?, LoanId?, BatchId?, ByPersonId, At, Note?.
+- **`ClothingOrder`:** PersonId, PlacedAt, PlacedByPersonId (differs for *Ausgeben*).
+- **`ClothingOrderLine`** (one unit):
+  - OrderId, VariantId, UnitPriceCents, PrintPriceCents (both frozen)
+  - Supply (`Stock`|`Waiting`|`Batch`), HoldsUnit, BatchId?
+  - State (`Open`|`HandedOut`|`Cancelled`)
+  - PlotStartedAt?, PrintedAt?, ReadyAt?, HandedOutAt?, HandedOutByPersonId?
+  - CancelledAt?, CancelledByPersonId?
+  - DesignId? (personalisation phase)
+- **`ClothingPayment`:** OrderId, AmountCents, BookedAt, BookedByPersonId, UndoneAt?,
+  UndoneByPersonId?.
+- **`ClothingBatch`:** Title, OrderDeadline, State (`Open`|`Ordered`|`Arrived`|`Cancelled`; *closed*
+  means now ≥ deadline while Open), `ClothingBatchArticle` and `ClothingBatchStockQuantity` rows,
+  OrderedAt?, ArrivedAt?, DeadlinePushedAt?. A partial unique index allows one row in state Open.
+- **`ClothingLoan`:** PersonId, VariantId, OrderLineId?, SinceOn, EndedOn?, Ending
+  (`Returned`|`Retired`)?, RecordedByPersonId.
+- **`ClothingSettings`** (single row): PrintRateCentsPerCm.
+- **`PrintArea`:** ArticleId, Name, Side (`Front`|`Back`), Placement (`BreastLeft`|`BreastRight`|
+  `FrontCenter`|`BackTop`|`BackCenter`|`BackBottom`|`SleeveLeft`|`SleeveRight`), rectangle on the
+  mockup (fractions), MaxWidthMm, MaxHeightMm.
+- **`PrintTemplate`:** Name, SortOrder, IsActive, with `PrintTemplateSlot` rows (Placement, Element
+  `Logo`|`Text`|`Number`, MaxChars?, FontKey, FoilId).
+- **`PlotFoil`:** Name, ColourHex, Material (`Flex`|`Flock`|`Glitter`), IsInStock, SortOrder.
+- **`PrintLogo`:** OwnerGroupId? or OwnerPersonId?, Name, SvgMarkup? (raster comes via media owner
+  `printLogo` with `MediaItem.OwnerPrintLogoId`), HiddenAt?.
+- **`ClothingDesign`:** TemplateId? (null means a free design), Document (jsonb: per print area the
+  layers with kind, transform in mm, foil, font, text, outline path, logo id), HeightMm per area
+  (computed on the server from path bounds).
+
+**Concurrency:**
+- Writes lock the touched variant rows in ascending id order.
+- Placing an order takes `FOR SHARE` on the open batch row; opening, editing and cancelling a batch
+  take `FOR UPDATE`.
+- Every batch check compares against the deadline, not against a job's progress.
+
+**Media:**
+- The front and back photos are two owner slots of the media owner `clothingArticle`, with their
+  own FKs.
+- A `PrintLogo` row is created first, and the raster upload then goes into it.
+
+### Commands and reads (API, `Endpoints/Clothing/`)
+- **Member** (`RequireAffiliation`):
+  - `GET clothing/catalogue`
+  - `GET clothing/articles/{id}`: variants with *vorrätig* / *nicht vorrätig* / *in Sammelbestellung*,
+    the batch fact, the open-loan hint, print areas, templates, foils
+  - `POST clothing/orders`
+  - `GET clothing/orders`: mine, plus my loans
+  - `GET clothing/orders/{id}`
+  - `POST clothing/order-lines/{id}/cancel`
+  - Personalisation phases add:
+    - `GET clothing/logos`, `POST clothing/logos`, `DELETE clothing/logos/{id}`
+    - the `printLogo` media owner
+    - `POST clothing/designs/quote`
+- **Manager** (`RequirePermission(clothing.manage)`), under `manage/clothing/…`:
+  - **articles:** CRUD, archive, variants, photos
+  - **stock:** per-variant counts, receipt, count, write-off
+  - **orders:** list and detail, *Ausgeben*, hand-out, payments with undo, cancel
+  - **loans:** list, record, return, retire
+  - **batches:** open, edit, cancel, ordered, arrived, supplier list
+  - Personalisation phases add:
+    - **personalisation setup:** settings, foils, templates, print areas, group logos (the group
+      admin also, handler gate)
+    - **plot:** started / bedruckt on lines, plot files per line, order and batch
+- **Every endpoint lands in the same phase pair as its first caller.**
+- **Push topics** `ClothingOrders` (member) and `ClothingDesk` (manager) are sent through the outbox
+  and listed in `newerTopics` (ADR-0031).
+- **Integration:**
+  - `ManageHubDetails.Clothing` (nullable)
+  - `ToDoKind.LoanToTakeBack` and `ToDoKind.ClothingToHandOut`
+  - `StartPanelKind.Clothing`
+  - archive preview `OpenLoans` and `OpenOrderLines`
+  - `ReferencesToPerson`
+  - `ChangedTables` / `DomainChange`
+  - a background job that only sends the Bestellschluss push
+
+### Club app — member (`features/clothing`)
+One route per screen:
+- `/clothing`: shop with category chips and a two-column grid.
+- `/clothing/articles/$articleId`: photo or silhouette, front/back, colour, size, stock fact, and
+  *Personalisieren* (once phase 11 ships). A sticky *In den Warenkorb* sits at the foot.
+- `/clothing/articles/$articleId/template`: template designer.
+- `/clothing/articles/$articleId/design`: free plot designer.
+- `/clothing/cart`: cart and checkout.
+  - The cart is kept on the device per account.
+  - *Bar bei Abholung* shows only when the total is above 0; otherwise it reads *Ausgabe bei
+    Abholung*.
+  - *Bestellen* leads to a confirmation.
+- `/clothing/orders` and `/clothing/orders/$orderId`: *Mein Konto*, with orders and *Meine
+  Leihgaben*.
+
+Entry is from a More hub row and a Start panel. Every screen has a help sheet.
+
+### Club app — Kleiderwart (`features/manage-clothing`, mobile first)
+`/manage/clothing` is a working hub on the beer-hub pattern: master list, panes in a bottom drawer
+on phones, master–detail on wide screens. Each child route is one screen:
+- **Bestellungen:** a hand-out queue by person (tick lines, *Bar erhalten*, undo), filters for open,
+  waiting, ready and handed out, order detail, *Ausgeben*.
+- **Artikel:** list and editor (basics, Kaufen/Leihgabe, category, price, visibility, photos,
+  colour × size variants). Stock per variant with *Wareneingang*, *Bestand zählen*, *Ausmustern*.
+- **Sammelbestellung:** the open batch and its history. Open, stock quantities, supplier list,
+  plot ZIP, ordered, arrived with counts, cancel.
+- **Leihgaben:** holders by group, *zurückholen* flag, *Leihgabe eintragen*, *Zurückgenommen*,
+  *Ausgemustert*.
+- **Vorlagen:** print rate, foils, templates, group logos, and print areas on each article's
+  mockup.
+
+The hub is reached from the /manage panel and from More › Verwaltung.
+
+## Phases
+Each phase leaves the system intact (it builds, tests pass, no half-done migration) and fits a
+~120k-token session. Phases are vertical slices: each server phase is followed by the app phase
+that calls its endpoints, and each app phase seeds the dev data it checks and lists the ids. The
+branch is not released until the last phase. Old builds keep working (ADR-0031): Start kinds,
+to-dos, push topics and hub fields are additive only.
+
+### Phase 1 — Glossary, ADRs, catalogue (server)
+Goal: the domain words exist, and the catalogue can be kept and read.
+- [ ] 1.1 CONTEXT.md:
+  - Replace **Wardrobe** with **Clothing** (*Klamotten*) and retire its *Avoid* lines (the store
+    now sells).
+  - Add **Clothing article**, **Variant**, **Clothing stock** (on hand / reserved / free, stock
+    movement), **Clothing order** and **order line**, **Clothing payment**, **Sammelbestellung
+    (batch order)**, **Loan (Leihgabe)**, **Print area**, **Print template**, **Plot foil**,
+    **Print logo**, **Design**, **Plot file**, **Kleiderwart**.
+  - Add disambiguation against ticket **Order**, beer **Stock**, hall `Wardrobe` (Garderobe) and
+    the add-on "loan" in announcements.
+  - Amend **Ledger**, **Archived person** (loans stay open) and **Active in the club** (loans to
+    take back).
+- [ ] 1.2 ADRs:
+  - ADR-0052 *Clothing is served from stock unless the Kleiderwart opens a batch order*
+    (movement-derived stock, allocation, one open batch, time-decided close).
+  - ADR-0053 *A loan ends when the piece comes back, not when its holder is archived*.
+  - ADR-0054 *A personalised line carries an outlined design priced by height per print area*
+    (fonts named, client outlining, server bounds).
+- [ ] 1.3 Core and EF:
+  - `ClothingArticle`, `ClothingArticleGroup`, `ClothingVariant`.
+  - Permission `clothing.manage` (server, web key map, roles hub group).
+  - Media owner `clothingArticle` with front/back slots.
+- [ ] 1.4 Endpoints:
+  - Manager: article list, get, post, put, archive, put variants, photo crop/remove.
+  - Member: `GET clothing/catalogue` and `GET clothing/articles/{id}`, filtered by audience.
+- [ ] 1.5 Tests:
+  - One class per endpoint.
+  - `ClothingSeedBuilder` and expectations.
+  - `EnumWireNamesTests`.
+
+### Phase 2 — Stock and orders (server)
+Goal: members order, lines reserve or wait, stock moves, receipts serve waiting lines.
+- [ ] 2.1 `ClothingStockMovement`:
+  - On-hand / reserved / free reads.
+  - Ascending variant locks.
+  - Allocation on every rise in free stock.
+  - Manager stock read, *Wareneingang*, *Bestand zählen*, *Ausmustern*.
+- [ ] 2.2 `ClothingOrder` and `ClothingOrderLine` (one unit, frozen prices):
+  - `POST clothing/orders`, `GET clothing/orders`, `GET clothing/orders/{id}`, member cancel.
+  - Manager orders list and detail, and cancel.
+  - Stock facts and the open-loan hint on the article read.
+- [ ] 2.3 Readiness function (`LineReadiness`) used by every path.
+- [ ] 2.4 Tests per endpoint, including the last unit with two orders, cancel freeing a waiting
+  line, and a count correction.
+
+### Phase 3 — Hand-out, payments, loans, push (server)
+Goal: pieces leave the shelf, cash is booked, loans live.
+- [ ] 3.1 Hand-out of lines: the *HandOut* movement, and Leihgabe lines open loans.
+- [ ] 3.2 `ClothingPayment` with undo; owed is derived on the order reads.
+- [ ] 3.3 *Ausgeben* (order handed out at once, plus cash).
+- [ ] 3.4 Loans: list, record, return (a *Return* movement plus allocation), retire. My loans go in
+  `GET clothing/orders`.
+- [ ] 3.5 Push topics `ClothingOrders` / `ClothingDesk` via the outbox (`newerTopics`, web schema),
+  `ReferencesToPerson`, `ChangedTables` / `DomainChange`.
+- [ ] 3.6 Tests per endpoint.
+
+### Phase 4 — Club app: the store (member)
+Goal: a member shops end to end, without personalisation.
+- [ ] 4.1 `features/clothing`:
+  - schemas, requests, reads and domain changes
+  - routes `/clothing`, `/clothing/articles/$articleId`, `/clothing/cart`, `/clothing/orders`,
+    `/clothing/orders/$orderId`
+- [ ] 4.2 Shop:
+  - Shop grid with category and *Für <Gruppe>* chips, and cards showing the photo or a built-in
+    silhouette in the variant's colour.
+  - Article page: colour and size pickers, stock or batch fact, *Du hast schon eine*, sticky
+    add-to-cart.
+- [ ] 4.3 Device cart per account; pure cart logic is tested (merge, bounds, loan quantity 1,
+  totals). Checkout covers the payment line, *Bestellen* and the confirmation.
+- [ ] 4.4 *Mein Konto*: orders with one status word, order detail with cancel, my loans.
+- [ ] 4.5 More hub row, help sheets for every screen, dev seed (ids listed), browser check at phone
+  sizes.
+
+### Phase 5 — Club app: Kleiderwart hub, orders and stock (mobile first)
+Goal: the Kleiderwart runs daily business on a phone.
+- [ ] 5.1 `/manage/clothing` working hub with child routes (beer-hub pattern), the /manage panel
+  link and the More › Verwaltung entry.
+- [ ] 5.2 Bestellungen:
+  - hand-out queue by person: tick lines, *Bar erhalten* / undo, cancel
+  - filters
+  - order detail
+  - *Ausgeben*
+- [ ] 5.3 Artikel: list, then editor (basics, kind, category, price, visibility, photos, variants);
+  stock per variant with *Wareneingang*, *Bestand zählen*, *Ausmustern*.
+- [ ] 5.4 Leihgaben: holders by group, *Leihgabe eintragen*, *Zurückgenommen*, *Ausgemustert*.
+- [ ] 5.5 Help sheets, dev seed, browser check on phone and desktop.
+
+### Phase 6 — Integration (server + club app)
+Goal: the store shows up where the club works.
+- [ ] 6.1 `ManageHubDetails.Clothing` with its /manage panel summary.
+- [ ] 6.2 To-dos `LoanToTakeBack` (not active, archived included, or out of the article's groups)
+  and `ClothingToHandOut`, with their to-do rows in the app.
+- [ ] 6.3 Start panel `Clothing` (ready / open orders, loans) and its tile.
+- [ ] 6.4 Archive:
+  - Preview and confirmation list open loans (not ended) and open lines (cancelled, units freed).
+  - The person screen lists loans.
+- [ ] 6.5 Tests and browser check.
+
+### Phase 7 — Sammelbestellung (server)
+Goal: batches of selected articles, from opening to arrival.
+- [ ] 7.1 `ClothingBatch` with articles and stock quantities:
+  - Open: absorbs the waiting lines of its articles.
+  - Edit: removing an article releases its lines.
+  - Cancel (until ordered).
+  - Ordered.
+  - Arrived with received counts: lines oldest first, surplus to the shelf, shortfall goes back to
+    waiting.
+  - Partial unique index and locks.
+- [ ] 7.2 Order placement routes lines of batch articles into the batch until the deadline. Member
+  cancel is allowed until the deadline. The article read carries the batch fact.
+- [ ] 7.3 Supplier list read.
+- [ ] 7.4 Bestellschluss push job (records `DeadlinePushedAt`).
+- [ ] 7.5 Tests per endpoint, including deadline edges and arrival shortfall.
+
+### Phase 8 — Club app: Sammelbestellung
+Goal: the Kleiderwart runs a batch on a phone.
+- [ ] 8.1 Sammelbestellung tab:
+  - open (article picker, Bestellschluss)
+  - stock quantities per variant
+  - supplier list (share/print)
+  - ordered, then arrived with counts
+  - cancel
+  - history
+- [ ] 8.2 Member-facing batch fact on the article page and the cart.
+- [ ] 8.3 Help sheet, dev seed, browser check.
+
+### Phase 9 — Personalisation setup (server)
+Goal: the Kleiderwart can describe what may be printed where.
+- [ ] 9.1 `ClothingSettings` (print rate), `PlotFoil`, `PrintTemplate` and its slots, and
+  `PrintArea` per article, each with manager endpoints.
+- [ ] 9.2 `PrintLogo`:
+  - Group logos, managed by the manager or the group admin (handler gate).
+  - Member logos: SVG through `SvgSanitizer` with a size cap; raster through the media owner
+    `printLogo`.
+  - Hide instead of delete.
+- [ ] 9.3 Tests per endpoint.
+
+### Phase 10 — Club app: Vorlagen and the garment stage
+Goal: setup works in the hub, and the shared garment stage exists.
+- [ ] 10.1 Shared garment stage: mockup photo or silhouette, front/back, print areas mapped in mm.
+- [ ] 10.2 Vorlagen tab:
+  - print rate
+  - foils
+  - templates with slots
+  - group logos, also from the group hub for group admins
+- [ ] 10.3 Print-area editor on the article editor: drag the rectangle on the stage and set the
+  maximum size.
+- [ ] 10.4 Help sheets, dev seed, browser check.
+
+### Phase 11 — Designs and template personalisation (server + club app)
+Goal: a member personalises from a template, the Kleiderwart plots it.
+- [ ] 11.1 Server:
+  - `ClothingDesign` document and validation: layers inside their areas, foils in stock, logos
+    visible to the orderer, template slots filled.
+  - SVG path-bounds parser (tested) and the height/price quote endpoint.
+  - Designs on order lines, with the price frozen.
+  - Readiness requires *bedruckt*; tests cover all three ready paths.
+- [ ] 11.2 Server: plot builder (mm SVG per line and area, one group per foil, raster marked
+  *Druck*), *Plot begonnen* / *bedruckt* endpoints, downloads per line, per order and per batch
+  as a ZIP.
+- [ ] 11.3 App:
+  - plot font loader with outlining: opentype.js catalog dependency plus the four OFL font files;
+    bundle check with `pnpm build`
+  - template designer: template, logo picker plus *Eigenes Logo hochladen*, name and number,
+    foil, live preview, quote, add to cart with design
+  - *Personalisieren* entry on the article page
+- [ ] 11.4 App:
+  - cart and order lines show the design and its price
+  - Kleiderwart order detail shows the design, *Plot begonnen* / *bedruckt* and the plot
+    downloads
+  - plot ZIP on the batch tab
+- [ ] 11.5 Pure tests for price-preview rounding and slot text fitting. Help sheet, dev seed,
+  browser check.
+
+### Phase 12 — Club app: free plot designer
+Goal: a member designs freely inside the print areas.
+- [ ] 12.1 Designer canvas on `KkFloorPlan`:
+  - text, logo and shape layers
+  - move, scale and rotate, clamped to the area
+  - undo/redo (`PlanHistory`)
+- [ ] 12.2 Phone layout on `KkPlanTouch`: canvas, float action bar, and a tray with Text, Logo,
+  Form and Ebenen, plus foils, fonts and front/back. Desktop layout on `KkPlanDesk`.
+- [ ] 12.3 Saving outlines the text and adds the design to the cart, with a live quote.
+- [ ] 12.4 Help sheet, browser check at phone sizes, and a check by eye of a free design's plot
+  file.
+
+### Phase 13 — Finish
+- [ ] 13.1 Screenshot pass of every screen (phone and desktop, light and dark); fix what it finds.
+- [ ] 13.2 Old-build check (ADR-0031): the previous app build against the new API.
+- [ ] 13.3 RFC status done, docs synced, dev seed leftovers removed.
+
+## Risks & alternatives
+- **Client-side text outlining** trusts the member's device for the cut paths. The server checks
+  bounds and area, not glyph shapes. Server outlining was rejected because it needs a
+  font-rendering library with an open licence question. A broken path only affects that member's
+  order.
+- **Raster logos cannot be cut.** They print as print-and-cut, or the Kleiderwart traces them by
+  hand. Auto-tracing was rejected for v1 because its quality is unpredictable.
+- **Stock as a sum of movements** costs one aggregate per variant. Counts are small, and an index
+  on (variant, kind) covers it. A stored count was rejected: it drifts and hides who changed what.
+- **A single open batch.** Parallel batches (two suppliers) were rejected until a second supplier
+  exists.
+- **The device cart** is lost when the device changes. A server cart was rejected because orders
+  are quick and a cart is not club data.
+- **One unit per line** makes orders for ten shirts ten lines. The UI groups equal lines back
+  together. Quantities with per-unit sub-states were rejected as two models in one.
+
+## Out of scope
+- PayPal or any online payment (ruled 2026-12-15).
+- Orders for children or family (no household model yet).
+- Order mails, WhatsApp posts for batches, club assistant facts about orders.
+- Member-initiated returns or exchanges of bought items. The Kleiderwart cancels or swaps at
+  hand-out instead.
+- Auto-tracing raster logos.
