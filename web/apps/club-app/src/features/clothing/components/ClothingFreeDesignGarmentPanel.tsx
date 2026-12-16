@@ -1,9 +1,9 @@
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignPanels } from '../free-design-context';
 import { ClothingArticlePickers } from './ClothingArticlePickers';
 
 export const ClothingFreeDesignGarmentPanel: FC = () => {
-  const page = useFreeDesignContext();
+  const panels = useFreeDesignPanels();
 
-  return <ClothingArticlePickers page={page} />;
+  return <ClothingArticlePickers page={panels} />;
 };

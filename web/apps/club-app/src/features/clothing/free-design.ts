@@ -22,6 +22,8 @@ export interface FreeTextLayer extends FreeLayerFrame {
   text: string;
   fontKey: PlotFont;
   pathData: string;
+  capHeightMm: number;
+  intendedHeightMm: number;
 }
 
 export interface FreeLogoLayer extends FreeLayerFrame {
@@ -36,6 +38,12 @@ export interface FreeShapeLayer extends FreeLayerFrame {
 }
 
 export type FreeLayer = FreeTextLayer | FreeLogoLayer | FreeShapeLayer;
+
+export type NewFreeLayer = FreeLayer extends infer Layer
+  ? Layer extends FreeLayer
+    ? Omit<Layer, 'id'>
+    : never
+  : never;
 
 export interface FreeDesign {
   layers: readonly FreeLayer[];
@@ -98,6 +106,24 @@ export const clampPlacement = (
     rotationDeg,
     scale,
   };
+};
+
+export const placedLayerOf = <Layer extends FreeLayer | NewFreeLayer>(
+  before: LayerPlacement | null,
+  requested: Layer,
+  area: MmSize,
+): Layer => {
+  const resized = before !== null && requested.scale !== before.scale;
+  const scale =
+    requested.kind === 'text' && !resized && requested.capHeightMm > 0
+      ? requested.intendedHeightMm / requested.capHeightMm
+      : requested.scale;
+  const placed = clampPlacement({ ...requested, scale }, requested, area);
+  const moved = { ...requested, ...placed };
+
+  return requested.kind === 'text' && resized
+    ? { ...moved, intendedHeightMm: requested.capHeightMm * placed.scale }
+    : moved;
 };
 
 export const wireTransformOf = (
@@ -217,3 +243,19 @@ export const layersInArea = (
 
 export const designTextsOfFree = (design: FreeDesign): string[] =>
   design.layers.flatMap((layer) => (layer.kind === 'text' ? [layer.text] : []));
+
+const PATH_NUMBER = /-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+
+export const pathExtentOf = (pathData: string): MmSize | null => {
+  const numbers = (pathData.match(PATH_NUMBER) ?? []).map(Number);
+  const xs = numbers.filter((_, index) => index % 2 === 0);
+  const ys = numbers.filter((_, index) => index % 2 === 1);
+  if (xs.length === 0 || ys.length === 0) {
+    return null;
+  }
+
+  return {
+    widthMm: Math.max(...xs) - Math.min(...xs),
+    heightMm: Math.max(...ys) - Math.min(...ys),
+  };
+};

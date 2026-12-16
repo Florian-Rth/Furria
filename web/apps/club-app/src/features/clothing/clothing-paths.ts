@@ -1,4 +1,5 @@
 import type { KkScreenOrigin } from '@furria/ui/screen-declaration';
+import type { RedesignIn } from './cart-reconcile';
 import type { CartLine } from './cart-schemas';
 
 export const CLOTHING_PATH = '/clothing';
@@ -15,14 +16,11 @@ export interface RedesignTarget {
   search: { variant: number; redo: string };
 }
 
-export const redesignTargetOf = (line: CartLine): RedesignTarget | null =>
+export const redesignTargetOf = (line: CartLine, redesignIn: RedesignIn): RedesignTarget | null =>
   line.design === undefined
     ? null
     : {
-        to:
-          line.design.data.printTemplateId === null
-            ? CLOTHING_FREE_DESIGN_PATH
-            : CLOTHING_TEMPLATE_PATH,
+        to: redesignIn === 'free' ? CLOTHING_FREE_DESIGN_PATH : CLOTHING_TEMPLATE_PATH,
         params: { articleId: String(line.clothingArticleId) },
         search: { variant: line.clothingVariantId, redo: line.design.designKey },
       };

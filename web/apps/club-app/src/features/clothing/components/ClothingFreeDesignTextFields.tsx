@@ -4,19 +4,24 @@ import { KkText } from '@furria/ui/KkText';
 import { KkTextField } from '@furria/ui/KkTextField';
 import Stack from '@mui/material/Stack';
 import type { ChangeEvent, FC } from 'react';
-import type { FreeTextLayer } from '../free-design';
 import { MAX_LAYER_TEXT_CHARS } from '../free-design';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-context';
 import { FONT_LABEL, LAYER_HEADING, TEXT_FIELD_LABEL } from '../free-design-copy';
+import type { PlotFont } from '../print-schemas';
 
 interface ClothingFreeDesignTextFieldsProps {
-  layer: FreeTextLayer;
+  text: string;
+  fontKey: PlotFont;
 }
 
-export const ClothingFreeDesignTextFields: FC<ClothingFreeDesignTextFieldsProps> = ({ layer }) => {
-  const page = useFreeDesignContext();
+export const ClothingFreeDesignTextFields: FC<ClothingFreeDesignTextFieldsProps> = ({
+  text,
+  fontKey,
+}) => {
+  const panels = useFreeDesignPanels();
+  const actions = useFreeDesignActions();
   const changeText = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-    page.setText(event.target.value);
+    actions.setText(event.target.value);
   };
 
   return (
@@ -24,7 +29,7 @@ export const ClothingFreeDesignTextFields: FC<ClothingFreeDesignTextFieldsProps>
       <KkTextField
         name="free-text"
         label={TEXT_FIELD_LABEL}
-        value={layer.text}
+        value={text}
         onChange={changeText}
         autoComplete="off"
         maxLength={MAX_LAYER_TEXT_CHARS}
@@ -33,9 +38,9 @@ export const ClothingFreeDesignTextFields: FC<ClothingFreeDesignTextFieldsProps>
         <KkText variant="subtitle2">{FONT_LABEL}</KkText>
         <KkChoiceChips
           label={FONT_LABEL}
-          choices={page.fontChoices}
-          value={layer.fontKey}
-          onChange={page.setFont}
+          choices={panels.fontChoices}
+          value={fontKey}
+          onChange={actions.setFont}
         />
       </Stack>
     </KkFormSection>

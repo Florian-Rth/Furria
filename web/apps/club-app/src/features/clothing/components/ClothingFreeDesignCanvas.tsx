@@ -1,24 +1,23 @@
 import { KkFloorPlan } from '@furria/ui/KkFloorPlan';
 import { KkPrintStage } from '@furria/ui/KkPrintStage';
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignStage } from '../free-design-context';
 import { CANVAS_LABEL } from '../free-design-copy';
 import { ClothingFreeDesignArea } from './ClothingFreeDesignArea';
 
 export const ClothingFreeDesignCanvas: FC = () => {
-  const page = useFreeDesignContext();
-  const { canvas } = page;
-  const article = page.article;
+  const stage = useFreeDesignStage();
+  const { canvas, article } = stage;
   const plate =
     article === null ? null : (
       <KkPrintStage.Plate
         silhouette={article.silhouette}
-        colour={page.colourHex}
-        image={page.photo}
-        side={page.side}
+        colour={stage.colourHex}
+        image={stage.photo}
+        side={stage.side}
       />
     );
-  const areas = page.stageAreas.map((area) => (
+  const areas = stage.stageAreas.map((area) => (
     <ClothingFreeDesignArea key={area.view.area.printAreaId} area={area} />
   ));
   const selection =
@@ -40,7 +39,7 @@ export const ClothingFreeDesignCanvas: FC = () => {
       view={canvas.view}
       onViewChange={canvas.setView}
       grid={false}
-      touch={page.isTouch}
+      touch={stage.isTouch}
       onViewportResize={canvas.setSize}
       onPlanPointerDown={canvas.down}
       onPlanPointerMove={canvas.move}

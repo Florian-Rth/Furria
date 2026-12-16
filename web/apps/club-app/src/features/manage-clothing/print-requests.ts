@@ -3,7 +3,6 @@ import type {
   PlotFoilMaterial,
   PlotFont,
   PrintElement,
-  PrintLogoKind,
   PrintPlacement,
   PrintSide,
 } from '@/features/clothing/print-schemas';
@@ -12,22 +11,16 @@ import { NoContentSchema } from '@/lib/api/schemas';
 import type {
   ClothingSettings,
   CreatedPlotFoil,
-  CreatedPrintLogo,
   CreatedPrintTemplate,
-  GroupPrintLogoCounts,
   ManagedPlotFoils,
   ManagedPrintTemplates,
-  PrintLogos,
 } from './print-schemas';
 import {
   ClothingSettingsSchema,
   CreatedPlotFoilSchema,
-  CreatedPrintLogoSchema,
   CreatedPrintTemplateSchema,
-  GroupPrintLogoCountsSchema,
   ManagedPlotFoilsSchema,
   ManagedPrintTemplatesSchema,
-  PrintLogosSchema,
 } from './print-schemas';
 
 const BASE = '/api/manage/clothing';
@@ -179,51 +172,6 @@ export const requestPrintAreas = (body: PrintAreasBody, accessToken: string): Pr
   apiFetch(`${BASE}/articles/${body.clothingArticleId}/print-areas`, {
     method: 'PUT',
     body: { areas: body.areas.map((area) => ({ ...area })) },
-    schema: NoContentSchema,
-    accessToken,
-  });
-
-export const requestGroupPrintLogos = (
-  groupId: number | null,
-  accessToken: string,
-): Promise<PrintLogos> =>
-  apiFetch(groupId === null ? `${BASE}/group-logos` : `${BASE}/group-logos?groupId=${groupId}`, {
-    schema: PrintLogosSchema,
-    accessToken,
-  });
-
-export const requestGroupPrintLogoCounts = (accessToken: string): Promise<GroupPrintLogoCounts> =>
-  apiFetch(`${BASE}/group-logo-counts`, { schema: GroupPrintLogoCountsSchema, accessToken });
-
-export interface GroupPrintLogoBody {
-  groupId: number;
-  name: string;
-  kind: PrintLogoKind;
-  svgMarkup: string | null;
-}
-
-export const requestGroupPrintLogoCreation = (
-  body: GroupPrintLogoBody,
-  accessToken: string,
-): Promise<CreatedPrintLogo> =>
-  apiFetch(`/api/groups/${body.groupId}/print-logos`, {
-    method: 'POST',
-    body: { name: body.name, kind: body.kind, svgMarkup: body.svgMarkup },
-    schema: CreatedPrintLogoSchema,
-    accessToken,
-  });
-
-export interface GroupPrintLogoRef {
-  groupId: number;
-  printLogoId: number;
-}
-
-export const requestGroupPrintLogoHiding = (
-  ref: GroupPrintLogoRef,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`/api/groups/${ref.groupId}/print-logos/${ref.printLogoId}`, {
-    method: 'DELETE',
     schema: NoContentSchema,
     accessToken,
   });

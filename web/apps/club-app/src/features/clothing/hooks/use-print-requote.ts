@@ -1,12 +1,12 @@
-import { refusalOf } from '@furria/api-client';
+import { apiStatusOf, refusalOf } from '@furria/api-client';
 import { useKkNotice } from '@furria/ui/KkNotice';
 import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import type { Cart } from '../cart';
 import { lineKeyOf } from '../cart';
+import { isDesignRefusal, isPriceChangedRefusal, settleAtMost } from '../design-refusal';
 import { requestClothingDesignQuote } from '../requests';
 import { REPRICED_NOTICE, REQUOTE_FAILED_NOTICE } from '../template-copy';
-
-const PRICE_CHANGED_FIELD = 'printPriceChanged';
+import { MAX_PARALLEL_QUOTES } from './use-design-refusals';
 
 type PrintPrice = readonly [string, number];
 
@@ -29,23 +29,38 @@ const quotedPriceOf = async (line: Cart[number]): Promise<PrintPrice | null> => 
 
 export const usePrintRequote = (
   reprice: (printPrices: ReadonlyMap<string, number>) => void,
+  markRefused: (lineKey: string) => void,
 ): ((error: Error, ordered: Cart) => void) => {
   const raiseNotice = useKkNotice();
 
   return (error, ordered) => {
-    const isPriceChanged =
-      refusalOf(error)?.fields.some((failure) => failure.field === PRICE_CHANGED_FIELD) ?? false;
-    if (!isPriceChanged) {
+    if (!isPriceChangedRefusal(refusalOf(error)?.fields ?? [])) {
       return;
     }
-    void Promise.allSettled(ordered.map(quotedPriceOf)).then((outcomes) => {
-      const changed = outcomes.flatMap((outcome) =>
-        outcome.status === 'fulfilled' && outcome.value !== null ? [outcome.value] : [],
-      );
+    const designed = ordered.filter((line) => line.design !== undefined);
+    const changed: PrintPrice[] = [];
+    const failed: string[] = [];
+    const requote = async (line: Cart[number]): Promise<void> => {
+      try {
+        const price = await quotedPriceOf(line);
+        if (price !== null) {
+          changed.push(price);
+        }
+      } catch (failure) {
+        if (
+          failure instanceof Error &&
+          isDesignRefusal(apiStatusOf(failure), refusalOf(failure)?.fields ?? [])
+        ) {
+          markRefused(lineKeyOf(line));
+        }
+        failed.push(lineKeyOf(line));
+      }
+    };
+    void settleAtMost(designed, MAX_PARALLEL_QUOTES, requote).then(() => {
       if (changed.length > 0) {
         reprice(new Map(changed));
       }
-      if (outcomes.some((outcome) => outcome.status === 'rejected')) {
+      if (failed.length > 0) {
         raiseNotice({ tone: 'error', message: REQUOTE_FAILED_NOTICE });
         return;
       }

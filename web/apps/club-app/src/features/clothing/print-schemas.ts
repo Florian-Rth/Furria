@@ -24,9 +24,6 @@ export type PlotFont = z.infer<typeof PlotFontSchema>;
 export const PlotFoilMaterialSchema = z.enum(['flex', 'flock', 'glitter']);
 export type PlotFoilMaterial = z.infer<typeof PlotFoilMaterialSchema>;
 
-export const PrintLogoKindSchema = z.enum(['vector', 'raster']);
-export type PrintLogoKind = z.infer<typeof PrintLogoKindSchema>;
-
 export const PrintAreaSchema = z.object({
   printAreaId: z.int().positive(),
   name: z.string(),

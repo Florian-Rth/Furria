@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
+import type { PrintLogo } from '@/features/print-logos/schemas';
 import { pixelAspectOf, svgAspectOf } from '../logo-box';
 
-type Measured = ReadonlyMap<number, number | null>;
+type Measured = ReadonlyMap<string, number | null>;
 
 const NO_MEASURES: Measured = new Map();
 const measuring = new Map<number, Promise<number | null>>();
@@ -50,9 +50,7 @@ export const useLogoReadings = (logos: readonly PrintLogo[]): LogoReadings => {
   const unmeasured = logos
     .flatMap((logo) => {
       const src = rasterSourceOf(logo);
-      return src === null || measured.has(logo.printLogoId)
-        ? []
-        : [`${logo.printLogoId}${PAIR}${src}`];
+      return src === null || measured.has(src) ? [] : [`${logo.printLogoId}${PAIR}${src}`];
     })
     .join(LIST);
 
@@ -64,9 +62,10 @@ export const useLogoReadings = (logos: readonly PrintLogo[]): LogoReadings => {
     for (const pair of unmeasured.split(LIST)) {
       const split = pair.indexOf(PAIR);
       const printLogoId = Number(pair.slice(0, split));
-      void measureOnce(printLogoId, pair.slice(split + 1)).then((aspect) => {
+      const src = pair.slice(split + 1);
+      void measureOnce(printLogoId, src).then((aspect) => {
         if (live) {
-          setMeasured((current) => new Map([...current, [printLogoId, aspect]]));
+          setMeasured((current) => new Map([...current, [src, aspect]]));
         }
       });
     }
@@ -81,7 +80,9 @@ export const useLogoReadings = (logos: readonly PrintLogo[]): LogoReadings => {
       return svgAspectOf(logo.svgMarkup) ?? undefined;
     }
 
-    return measured.get(logo.printLogoId) ?? undefined;
+    const src = rasterSourceOf(logo);
+
+    return src === null ? undefined : (measured.get(src) ?? undefined);
   };
 
   const aspects = new Map<number, number>();
@@ -91,7 +92,8 @@ export const useLogoReadings = (logos: readonly PrintLogo[]): LogoReadings => {
     if (aspect !== undefined) {
       aspects.set(logo.printLogoId, aspect);
     }
-    if (rasterSourceOf(logo) !== null && measured.get(logo.printLogoId) === null) {
+    const src = rasterSourceOf(logo);
+    if (src !== null && measured.get(src) === null) {
       unreadable.add(logo.printLogoId);
     }
   }

@@ -13,9 +13,7 @@ export const ClothingFreeDesignArea: FC<ClothingFreeDesignAreaProps> = ({ area }
   const frame = view.frame;
   const placed = `translate(${frame.x} ${frame.y}) scale(${frame.unitsPerMm})`;
   const hitId = `area:${view.area.printAreaId}`;
-  const hits = area.layers.map((layer) => (
-    <ClothingFreeDesignLayerHit key={layer.id} layer={layer} />
-  ));
+  const hits = area.hits.map((hit) => <ClothingFreeDesignLayerHit key={hit.layer.id} hit={hit} />);
 
   return (
     <g data-kk-plan-id={hitId}>

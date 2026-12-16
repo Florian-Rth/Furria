@@ -52,7 +52,12 @@ const hoodie = (
   ...overrides,
 });
 
-const found = (article: ClothingShopArticle): FreshArticle => ({ state: 'found', article });
+const found = (
+  article: ClothingShopArticle,
+  offeredTemplateIds: readonly number[] = article.templates.map(
+    (template) => template.printTemplateId,
+  ),
+): FreshArticle => ({ state: 'found', article, offeredTemplateIds: new Set(offeredTemplateIds) });
 
 const summaryOf = (
   cart: readonly CartLine[],
@@ -356,6 +361,53 @@ describe('reconcileCart asking for a new design', () => {
   it('keeps a free design without a template while its foils and areas hold', () => {
     expect(summaryOf([lineWith(textLayer({}), null)], shop({ templates: [] })).standings).toEqual([
       'kept',
+    ]);
+  });
+
+  const shopOffering = (offeredTemplateIds: readonly number[]): FreshArticle => {
+    const fresh = shop({});
+
+    return fresh.state === 'found' ? found(fresh.article, offeredTemplateIds) : fresh;
+  };
+
+  it.each([
+    {
+      name: 'reopens the template designer while the template is offered',
+      fresh: shop({ foils: [] }),
+      printTemplateId: 2,
+      refused: [],
+      redesignIn: 'template',
+    },
+    {
+      name: 'opens the free designer once the template is no longer offered',
+      fresh: shopOffering([]),
+      printTemplateId: 2,
+      refused: [],
+      redesignIn: 'free',
+    },
+    {
+      name: 'reopens the free designer for a free design',
+      fresh: shop({ foils: [] }),
+      printTemplateId: null,
+      refused: [],
+      redesignIn: 'free',
+    },
+    {
+      name: 'reopens the template designer before its article is checked',
+      fresh: null,
+      printTemplateId: 2,
+      refused: ['design:name'],
+      redesignIn: 'template',
+    },
+  ])('$name', ({ fresh, printTemplateId, refused, redesignIn }) => {
+    const reconciled = reconcileCart(
+      [lineWith(textLayer({}), printTemplateId)],
+      new Map(fresh === null ? [] : [[1, fresh]]),
+      { logoIds: null, refusedLineKeys: new Set(refused) },
+    );
+
+    expect(reconciled.lines.map((entry) => [entry.standing, entry.redesignIn])).toEqual([
+      ['redesign', redesignIn],
     ]);
   });
 

@@ -1,4 +1,9 @@
-import { LOGO_NAME_MAX, LOGO_SVG_MAX_BYTES, LOGO_TOO_LARGE, LOGO_WRONG_TYPE } from './print-copy';
+import {
+  LOGO_NAME_MAX,
+  LOGO_SVG_MAX_BYTES,
+  LOGO_TOO_LARGE,
+  LOGO_WRONG_TYPE,
+} from './print-logo-copy';
 
 export type LogoFileKind = 'vector' | 'raster';
 

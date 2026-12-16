@@ -1,7 +1,11 @@
 import { KkPlanActionBar } from '@furria/ui/KkPlanActionBar';
 import { KkPlanTouch } from '@furria/ui/KkPlanTouch';
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import {
+  useFreeDesignActions,
+  useFreeDesignPanels,
+  useFreeDesignStage,
+} from '../free-design-context';
 import {
   DELETE_LAYER_LABEL,
   EDIT_LAYER_LABEL,
@@ -11,23 +15,24 @@ import {
 } from '../free-design-copy';
 
 export const ClothingFreeDesignFloatBar: FC = () => {
-  const page = useFreeDesignContext();
-  const { float } = page.canvas;
-  const selected = page.editor.selected;
-  const row = page.layerRows.find((entry) => entry.selected);
+  const stage = useFreeDesignStage();
+  const panels = useFreeDesignPanels();
+  const actions = useFreeDesignActions();
+  const { float } = stage.canvas;
+  const selected = panels.selection;
 
-  if (float === null || selected === null || row === undefined) {
+  if (float === null || selected === null) {
     return null;
   }
 
   const edit = (): void => {
-    page.openPanel('layer');
+    actions.openPanel('layer');
   };
   const raise = (): void => {
-    page.restack(selected.id, 'up');
+    actions.restack(selected.id, 'up');
   };
   const lower = (): void => {
-    page.restack(selected.id, 'down');
+    actions.restack(selected.id, 'down');
   };
 
   return (
@@ -38,14 +43,14 @@ export const ClothingFreeDesignFloatBar: FC = () => {
           id="raise"
           label={RAISE_LAYER_LABEL}
           icon="moveUp"
-          disabled={!row.canRaise}
+          disabled={!selected.canRaise}
           onClick={raise}
         />
         <KkPlanActionBar.Button
           id="lower"
           label={LOWER_LABEL}
           icon="moveDown"
-          disabled={!row.canLower}
+          disabled={!selected.canLower}
           onClick={lower}
         />
         <KkPlanActionBar.Divider />
@@ -54,7 +59,7 @@ export const ClothingFreeDesignFloatBar: FC = () => {
           label={DELETE_LAYER_LABEL}
           icon="delete"
           tone="danger"
-          onClick={page.removeSelected}
+          onClick={actions.removeSelected}
         />
       </KkPlanActionBar>
     </KkPlanTouch.Float>

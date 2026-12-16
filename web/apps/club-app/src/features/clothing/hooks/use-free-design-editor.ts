@@ -9,15 +9,9 @@ import {
   redo,
   undo,
 } from '@/features/hall-plan/plan-history';
-import type { FreeDesign, FreeLayer, RestackDirection } from '../free-design';
-import { clampPlacement, EMPTY_FREE_DESIGN, restackedLayers } from '../free-design';
+import type { FreeDesign, FreeLayer, NewFreeLayer, RestackDirection } from '../free-design';
+import { EMPTY_FREE_DESIGN, placedLayerOf, restackedLayers } from '../free-design';
 import type { PrintArea } from '../print-schemas';
-
-export type NewFreeLayer = FreeLayer extends infer Layer
-  ? Layer extends FreeLayer
-    ? Omit<Layer, 'id'>
-    : never
-  : never;
 
 export interface FreeDesignEditor {
   design: FreeDesign;
@@ -50,7 +44,8 @@ const sameLayer = (left: FreeLayer, right: FreeLayer): boolean => {
 
 const layerNumberOf = (id: string): number => Number(id.replace('layer-', ''));
 
-const clampedIn = <Layer extends FreeLayer | NewFreeLayer>(
+const placedIn = <Layer extends FreeLayer | NewFreeLayer>(
+  before: FreeLayer | null,
   layer: Layer,
   areas: readonly PrintArea[],
 ): Layer => {
@@ -59,10 +54,7 @@ const clampedIn = <Layer extends FreeLayer | NewFreeLayer>(
     return layer;
   }
 
-  return {
-    ...layer,
-    ...clampPlacement(layer, layer, { widthMm: area.maxWidthMm, heightMm: area.maxHeightMm }),
-  };
+  return placedLayerOf(before, layer, { widthMm: area.maxWidthMm, heightMm: area.maxHeightMm });
 };
 
 export const useFreeDesignEditor = (areas: readonly PrintArea[]): FreeDesignEditor => {
@@ -112,7 +104,7 @@ export const useFreeDesignEditor = (areas: readonly PrintArea[]): FreeDesignEdit
           : planned;
 
         return {
-          layers: [...present.layers, { ...clampedIn(layer, areas), id }],
+          layers: [...present.layers, { ...placedIn(null, layer, areas), id }],
           nextId: Math.max(present.nextId, layerNumberOf(id)) + 1,
         };
       });
@@ -126,7 +118,7 @@ export const useFreeDesignEditor = (areas: readonly PrintArea[]): FreeDesignEdit
               if (layer.id !== id) {
                 return layer;
               }
-              const next = clampedIn(recipe(layer), areas);
+              const next = placedIn(layer, recipe(layer), areas);
 
               return sameLayer(layer, next) ? layer : next;
             }),

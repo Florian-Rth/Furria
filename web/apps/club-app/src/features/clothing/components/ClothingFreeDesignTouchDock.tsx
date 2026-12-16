@@ -1,6 +1,6 @@
 import { KkPlanDock } from '@furria/ui/KkPlanDock';
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-context';
 import {
   DOCK_LABEL,
   LAYERS_TOOL_LABEL,
@@ -10,15 +10,16 @@ import {
 } from '../free-design-copy';
 
 export const ClothingFreeDesignTouchDock: FC = () => {
-  const page = useFreeDesignContext();
+  const panels = useFreeDesignPanels();
+  const actions = useFreeDesignActions();
   const openLogo = (): void => {
-    page.openPanel('logo');
+    actions.openPanel('logo');
   };
   const openShape = (): void => {
-    page.openPanel('shape');
+    actions.openPanel('shape');
   };
   const openLayers = (): void => {
-    page.openPanel('layers');
+    actions.openPanel('layers');
   };
 
   return (
@@ -27,30 +28,30 @@ export const ClothingFreeDesignTouchDock: FC = () => {
         id="text"
         label={TEXT_TOOL_LABEL}
         icon="text"
-        disabled={!page.canAddInk}
-        onClick={page.addText}
+        disabled={!panels.canAddInk}
+        onClick={actions.addText}
       />
       <KkPlanDock.Button
         id="logo"
         label={LOGO_TOOL_LABEL}
         icon="image"
-        disabled={!page.canAddLogo}
-        pressed={page.panel === 'logo'}
+        disabled={!panels.canAddLogo}
+        pressed={panels.panel === 'logo'}
         onClick={openLogo}
       />
       <KkPlanDock.Button
         id="shape"
         label={SHAPE_TOOL_LABEL}
         icon="shapes"
-        disabled={!page.canAddShape}
-        pressed={page.panel === 'shape'}
+        disabled={!panels.canAddShape}
+        pressed={panels.panel === 'shape'}
         onClick={openShape}
       />
       <KkPlanDock.Button
         id="layers"
         label={LAYERS_TOOL_LABEL}
         icon="list"
-        pressed={page.panel === 'layers'}
+        pressed={panels.panel === 'layers'}
         onClick={openLayers}
       />
     </KkPlanDock>

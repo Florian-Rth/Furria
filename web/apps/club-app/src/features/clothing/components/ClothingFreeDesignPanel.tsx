@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignPanels } from '../free-design-context';
 import type { FreePanel } from '../hooks/use-clothing-free-design-page';
 import { ClothingFreeDesignGarmentPanel } from './ClothingFreeDesignGarmentPanel';
 import { ClothingFreeDesignLayerPanel } from './ClothingFreeDesignLayerPanel';
@@ -12,8 +12,8 @@ interface ClothingFreeDesignPanelProps {
 }
 
 export const ClothingFreeDesignPanel: FC<ClothingFreeDesignPanelProps> = ({ panel }) => {
-  const page = useFreeDesignContext();
-  const selected = page.editor.selected;
+  const panels = useFreeDesignPanels();
+  const selected = panels.selection;
 
   switch (panel) {
     case 'layer':

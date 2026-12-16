@@ -1,7 +1,7 @@
 import { refusalMessageOf } from '@furria/api-client';
 import type { KkScreenActionBar } from '@furria/ui/screen-declaration';
 import { useNavigate } from '@tanstack/react-router';
-import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
+import type { PrintLogo } from '@/features/print-logos/schemas';
 import type { Picture } from '@/lib/api/schemas';
 import { formatEuroCents } from '@/lib/money';
 import {
@@ -128,8 +128,8 @@ export const useClothingCartPage = (): ClothingCartPage => {
       : new Set(
           logosQuery.data.logos.flatMap((logo) => (logo.isPending ? [] : [logo.printLogoId])),
         );
-  const requote = usePrintRequote(cart.repricePrints);
   const refusals = useDesignRefusals();
+  const requote = usePrintRequote(cart.repricePrints, refusals.mark);
   const navigate = useNavigate();
   const placedOrderId = placement.data?.clothingOrderId ?? null;
   const placedOrder = useMyClothingOrderQuery(placedOrderId);
@@ -176,7 +176,7 @@ export const useClothingCartPage = (): ClothingCartPage => {
       {
         onError: (error) => {
           requote(error, ordered);
-          refusals.check(error, ordered);
+          refusals.check(error, ordered, cart.lines);
         },
       },
     );
@@ -193,8 +193,13 @@ export const useClothingCartPage = (): ClothingCartPage => {
   };
 
   const redesign = (lineKey: string): void => {
-    const line = cart.lines.find((entry) => lineKeyOf(entry) === lineKey);
-    const target = line === undefined ? null : redesignTargetOf(line);
+    const entry = reconciled.lines.find(
+      (reconciledLine) => lineKeyOf(reconciledLine.line) === lineKey,
+    );
+    const target =
+      entry === undefined || entry.redesignIn === null
+        ? null
+        : redesignTargetOf(entry.line, entry.redesignIn);
     if (target !== null) {
       void navigate(target);
     }

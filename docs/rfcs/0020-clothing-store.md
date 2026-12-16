@@ -675,9 +675,9 @@ Decided in phase 12 (2026-12-15):
 ### Phase 13 — Finish
 - [ ] 13.1 Screenshot pass of every screen (phone and desktop, light and dark); fix what it finds.
 - [ ] 13.2 Old-build check (ADR-0031): the previous app build against the new API.
-- [ ] 13.4 `PrintLogoKeeper` and its hook move into their own print-logos feature (group hub and
+- [x] 13.4 `PrintLogoKeeper` and its hook move into their own print-logos feature (group hub and
   manage-clothing both use it).
-- [ ] 13.5 Designer follow-ups from phase 12:
+- [x] 13.5 Designer follow-ups from phase 12:
   - One shared module for what both designers repeat (cart item, logo choice, garment photo,
     colour/size/quote/add-to-cart).
   - Text layers keep their intended height, so typing and deleting letters does not shrink the
@@ -687,6 +687,13 @@ Decided in phase 12 (2026-12-15):
   - Refused orders re-quote only on design refusals, a few at a time, and a successful quote
     clears the mark.
   - Desktop keyboard: arrow-key nudge, Delete, Ctrl+Z / Ctrl+Shift+Z, focusable layers.
+- [ ] 13.6 Follow-ups from 13.5:
+  - Layers that cannot be restored into a designer (logo gone or unreadable, foil retired) are
+    named in a notice on the designer; the member decides by saving or leaving.
+  - The free designer page hook is split (restore, layer commands, view); foil swatch helpers
+    live once in `design-garment.ts`.
+  - The server marks design refusals with their own error field `designRefused`, and the cart
+    re-quotes only on that field or `printPriceChanged`.
 - [ ] 13.3 RFC status done, docs synced, dev seed leftovers removed.
 
 ## Risks & alternatives

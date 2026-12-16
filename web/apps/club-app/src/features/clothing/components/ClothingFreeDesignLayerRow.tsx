@@ -2,7 +2,7 @@ import { KkIconButton } from '@furria/ui/KkIconButton';
 import { KkSelectRow } from '@furria/ui/KkSelectRow';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions } from '../free-design-context';
 import {
   DELETE_LAYER_LABEL,
   LOWER_LABEL,
@@ -19,19 +19,19 @@ interface ClothingFreeDesignLayerRowProps {
 }
 
 export const ClothingFreeDesignLayerRow: FC<ClothingFreeDesignLayerRowProps> = ({ row }) => {
-  const page = useFreeDesignContext();
+  const actions = useFreeDesignActions();
   const select = (): void => {
-    page.selectLayer(row.id);
-    page.openPanel('layer');
+    actions.selectLayer(row.id);
+    actions.openPanel('layer');
   };
   const raise = (): void => {
-    page.restack(row.id, 'up');
+    actions.restack(row.id, 'up');
   };
   const lower = (): void => {
-    page.restack(row.id, 'down');
+    actions.restack(row.id, 'down');
   };
   const remove = (): void => {
-    page.remove(row.id);
+    actions.remove(row.id);
   };
   const raiseLabel = layerActionLabel(RAISE_LAYER_LABEL, row.name);
   const lowerLabel = layerActionLabel(LOWER_LABEL, row.name);

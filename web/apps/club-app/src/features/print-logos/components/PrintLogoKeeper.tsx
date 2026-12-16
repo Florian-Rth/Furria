@@ -7,7 +7,6 @@ import { KkTextField } from '@furria/ui/KkTextField';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { ChangeEvent, FC } from 'react';
-import { CLOTHING_HUB_SPOTS } from '../clothing-hub-help-copy';
 import { useGroupPrintLogos } from '../hooks/use-group-print-logos';
 import {
   LOGO_ACCEPT,
@@ -17,8 +16,9 @@ import {
   LOGO_UPLOAD,
   LOGO_UPLOADING,
   NO_LOGOS,
-} from '../print-copy';
-import { ClothingPaneLoad } from './ClothingPaneLoad';
+  PRINT_LOGO_SPOTS,
+} from '../print-logo-copy';
+import { PrintLogoLoad } from './PrintLogoLoad';
 import { PrintLogoRow } from './PrintLogoRow';
 
 interface PrintLogoKeeperProps {
@@ -40,7 +40,7 @@ export const PrintLogoKeeper: FC<PrintLogoKeeperProps> = ({ groupId }) => {
   ));
   const list =
     keeper.logos === null ? (
-      <ClothingPaneLoad error={keeper.error} retrying={keeper.retrying} onRetry={keeper.retry} />
+      <PrintLogoLoad error={keeper.error} retrying={keeper.retrying} onRetry={keeper.retry} />
     ) : keeper.logos.length === 0 ? (
       <KkText variant="body2" tone="secondary">
         {NO_LOGOS}
@@ -55,7 +55,7 @@ export const PrintLogoKeeper: FC<PrintLogoKeeperProps> = ({ groupId }) => {
   return (
     <Stack sx={{ gap: 2.5, minWidth: 0 }}>
       {list}
-      <KkFormSection title={LOGO_UPLOAD} landing={CLOTHING_HUB_SPOTS.logoUpload}>
+      <KkFormSection title={LOGO_UPLOAD} landing={PRINT_LOGO_SPOTS.upload}>
         <KkTextField
           name="print-logo-name"
           label={LOGO_NAME_LABEL}

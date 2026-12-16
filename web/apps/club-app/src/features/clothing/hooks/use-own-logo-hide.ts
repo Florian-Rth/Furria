@@ -1,6 +1,6 @@
 import { useKkNotice } from '@furria/ui/KkNotice';
 import { useState } from 'react';
-import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
+import type { PrintLogo } from '@/features/print-logos/schemas';
 import { useMyPrintLogoHiding } from '../api';
 import { LOGO_HIDDEN_NOTICE } from '../template-copy';
 

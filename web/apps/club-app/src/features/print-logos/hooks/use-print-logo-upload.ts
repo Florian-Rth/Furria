@@ -1,13 +1,12 @@
 import { useKkNotice } from '@furria/ui/KkNotice';
 import type { ChangeEvent } from 'react';
 import { useState } from 'react';
-import type { PrintLogoKind } from '@/features/clothing/print-schemas';
 import { toUploadFailureMessage } from '@/features/pictures/picture-labels';
 import { startUpload } from '@/lib/media/start-upload';
 import { useRefreshAfter } from '@/lib/query/use-refresh-after';
-import { LOGO_ADDED_NOTICE } from '../print-copy';
+import { LOGO_ADDED_NOTICE } from '../print-logo-copy';
 import { logoFileKindOf, logoFileRejectionOf, logoNameOf } from '../print-logo-file';
-import type { CreatedPrintLogo } from '../print-schemas';
+import type { CreatedPrintLogo, PrintLogoKind } from '../schemas';
 
 export interface PrintLogoDraft {
   name: string;

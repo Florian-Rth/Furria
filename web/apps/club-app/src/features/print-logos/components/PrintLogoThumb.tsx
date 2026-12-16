@@ -1,13 +1,17 @@
 import { toImageSource } from '@furria/ui/image-source';
 import { KkPhoto } from '@furria/ui/KkPhoto';
 import type { FC } from 'react';
-import { ROW_THUMB } from '../hub-sizes';
 import { svgSourceOf } from '../print-logo-file';
-import type { PrintLogo } from '../print-schemas';
+import type { PrintLogo } from '../schemas';
 
 const SQUARE = 1;
 const THUMB_SIZES = '3.5rem';
-const THUMB_PAINT = { ...ROW_THUMB, bgcolor: 'grey.300', borderRadius: 1 } as const;
+const THUMB_PAINT = {
+  width: { xs: '3rem', sm: '3.5rem' },
+  flexShrink: 0,
+  bgcolor: 'grey.300',
+  borderRadius: 1,
+} as const;
 
 interface PrintLogoThumbProps {
   logo: PrintLogo;

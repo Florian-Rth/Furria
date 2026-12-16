@@ -4,27 +4,24 @@ import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import type { Cart } from '../cart';
 import { lineKeyOf } from '../cart';
 import type { CartLine } from '../cart-schemas';
+import { isDesignRefusal, isPriceChangedRefusal, settleAtMost } from '../design-refusal';
 import { requestClothingDesignQuote } from '../requests';
 
-const PRICE_CHANGED_FIELD = 'printPriceChanged';
-const DESIGN_REFUSAL_STATUSES: readonly number[] = [400, 404, 409, 422];
+export const MAX_PARALLEL_QUOTES = 3;
 const NO_REFUSALS: ReadonlySet<string> = new Set();
 
 export interface DesignRefusals {
   refusedLineKeys: ReadonlySet<string>;
-  check: (error: Error, ordered: Cart) => void;
+  check: (error: Error, ordered: Cart, cart: Cart) => void;
+  mark: (lineKey: string) => void;
 }
 
-const isDesignRefusal = (error: Error): boolean =>
-  DESIGN_REFUSAL_STATUSES.includes(apiStatusOf(error) ?? 0);
+type QuoteVerdict = 'fits' | 'refused' | 'unknown';
 
-const isPriceChanged = (error: Error): boolean =>
-  refusalOf(error)?.fields.some((failure) => failure.field === PRICE_CHANGED_FIELD) ?? false;
-
-const refusedKeyOf = async (line: CartLine): Promise<string | null> => {
+const verdictOf = async (line: CartLine): Promise<QuoteVerdict> => {
   const { design } = line;
   if (design === undefined) {
-    return null;
+    return 'unknown';
   }
 
   try {
@@ -34,26 +31,51 @@ const refusedKeyOf = async (line: CartLine): Promise<string | null> => {
         accessToken,
       ),
     );
-    return null;
+    return 'fits';
   } catch (error) {
-    return error instanceof Error && isDesignRefusal(error) ? lineKeyOf(line) : null;
+    return error instanceof Error &&
+      isDesignRefusal(apiStatusOf(error), refusalOf(error)?.fields ?? [])
+      ? 'refused'
+      : 'unknown';
   }
+};
+
+const markedWith = (
+  current: ReadonlySet<string>,
+  lineKey: string,
+  verdict: QuoteVerdict,
+): ReadonlySet<string> => {
+  if (verdict === 'refused' && !current.has(lineKey)) {
+    return new Set([...current, lineKey]);
+  }
+  if (verdict === 'fits' && current.has(lineKey)) {
+    return new Set([...current].filter((key) => key !== lineKey));
+  }
+
+  return current;
 };
 
 export const useDesignRefusals = (): DesignRefusals => {
   const [refusedLineKeys, setRefusedLineKeys] = useState<ReadonlySet<string>>(NO_REFUSALS);
 
-  const check = (error: Error, ordered: Cart): void => {
-    if (!isDesignRefusal(error) || isPriceChanged(error)) {
-      return;
-    }
-    void Promise.all(ordered.map(refusedKeyOf)).then((keys) => {
-      const refused = keys.filter((key): key is string => key !== null);
-      if (refused.length > 0) {
-        setRefusedLineKeys((current) => new Set([...current, ...refused]));
-      }
-    });
+  const quote = async (line: CartLine): Promise<void> => {
+    const verdict = await verdictOf(line);
+    setRefusedLineKeys((current) => markedWith(current, lineKeyOf(line), verdict));
   };
 
-  return { refusedLineKeys, check };
+  const check = (error: Error, ordered: Cart, cart: Cart): void => {
+    const fields = refusalOf(error)?.fields ?? [];
+    if (!isDesignRefusal(apiStatusOf(error), fields) || isPriceChangedRefusal(fields)) {
+      return;
+    }
+    const marked = cart.filter((line) => refusedLineKeys.has(lineKeyOf(line)));
+    const designed = [...ordered, ...marked].filter((line) => line.design !== undefined);
+    void settleAtMost(designed, MAX_PARALLEL_QUOTES, quote);
+  };
+
+  const mark = (lineKey: string): void => {
+    setRefusedLineKeys((current) => markedWith(current, lineKey, 'refused'));
+  };
+
+  return { refusedLineKeys, check, mark };
 };

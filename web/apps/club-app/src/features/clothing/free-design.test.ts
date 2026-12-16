@@ -3,6 +3,7 @@ import type { FreeDesign } from './free-design';
 import {
   clampPlacement,
   freeDesignDataOf,
+  placedLayerOf,
   placementOfWire,
   restackedLayers,
   wireTransformOf,
@@ -173,5 +174,75 @@ describe('restackedLayers', () => {
     const layers = [shapeLayer('a', 7), shapeLayer('b', 9), shapeLayer('c', 7)];
 
     expect(restackedLayers(layers, id, direction).map((layer) => layer.id)).toEqual(order);
+  });
+});
+
+describe('placedLayerOf', () => {
+  const area = { widthMm: 100, heightMm: 100 };
+  const name = {
+    id: 'layer-1',
+    printAreaId: 4,
+    kind: 'text' as const,
+    text: 'LENA',
+    fontKey: 'block' as const,
+    pathData: 'M0 0H200V70H0Z',
+    cxMm: 50,
+    cyMm: 50,
+    rotationDeg: 0,
+    scale: 0.4,
+    widthMm: 200,
+    heightMm: 70,
+    capHeightMm: 70,
+    intendedHeightMm: 35,
+    plotFoilId: 3,
+  };
+
+  it.each([
+    {
+      name: 'shrinks a long text to the width of its area',
+      typed: { text: 'MAXIMILIANE', widthMm: 500 },
+      scale: 0.2,
+    },
+    {
+      name: 'grows the text back to its intended height once it fits again',
+      typed: { text: 'LEA', widthMm: 150 },
+      scale: 0.5,
+    },
+  ])('$name', ({ typed, scale }) => {
+    const placed = placedLayerOf(name, { ...name, ...typed }, area);
+
+    expect({ scale: placed.scale, intendedHeightMm: placed.intendedHeightMm }).toEqual({
+      scale: expect.closeTo(scale, 9),
+      intendedHeightMm: 35,
+    });
+  });
+
+  it.each([
+    { name: 'takes a resize as the new intended height', asked: 0.3, scale: 0.3, intended: 21 },
+    { name: 'keeps only what fits of a resize', asked: 0.9, scale: 0.5, intended: 35 },
+  ])('$name', ({ asked, scale, intended }) => {
+    const placed = placedLayerOf(name, { ...name, scale: asked }, area);
+
+    expect({ scale: placed.scale, intendedHeightMm: placed.intendedHeightMm }).toEqual({
+      scale: expect.closeTo(scale, 9),
+      intendedHeightMm: expect.closeTo(intended, 9),
+    });
+  });
+
+  it('keeps the intended height while a turn shrinks the text', () => {
+    const short = { ...name, widthMm: 190, scale: 0.5 };
+    const low = { widthMm: 100, heightMm: 80 };
+    const turned = placedLayerOf(short, { ...short, rotationDeg: 90 }, low);
+    const back = placedLayerOf(turned, { ...turned, rotationDeg: 0 }, low);
+
+    expect([turned.scale < 0.5, back.scale, back.intendedHeightMm]).toEqual([
+      true,
+      expect.closeTo(0.5, 9),
+      35,
+    ]);
+  });
+
+  it('sets a new text at its intended height', () => {
+    expect(placedLayerOf(null, { ...name, widthMm: 100 }, area).scale).toBeCloseTo(0.5, 9);
   });
 });

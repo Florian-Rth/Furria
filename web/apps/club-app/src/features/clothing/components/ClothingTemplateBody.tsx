@@ -6,12 +6,12 @@ import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
+import { LOGO_ACCEPT } from '@/features/print-logos/print-logo-copy';
 import type { ClothingTemplatePage } from '../hooks/use-clothing-template-page';
 import type { ClothingShopArticle } from '../schemas';
 import {
   FONTS_FAILED_TEXT,
   GARMENT_LABEL,
-  LOGO_ACCEPT,
   QUOTE_FAILED_TEXT,
   TEMPLATE_LABEL,
 } from '../template-copy';

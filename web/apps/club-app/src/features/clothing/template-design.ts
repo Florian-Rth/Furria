@@ -1,6 +1,6 @@
 import type { KkPrintInkLayer } from '@furria/ui/print-stage-geometry';
-import { svgSourceOf } from '@/features/manage-clothing/print-logo-file';
-import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
+import { svgSourceOf } from '@/features/print-logos/print-logo-file';
+import type { PrintLogo } from '@/features/print-logos/schemas';
 import type { Picture } from '@/lib/api/schemas';
 import type {
   ClothingDesignData,
@@ -13,6 +13,7 @@ import { logoBoxOf } from './logo-box';
 import type { PlotFaces } from './plot-faces';
 import { fitText, plottableTextOf } from './plot-outline';
 import type { PrintArea, PrintPlacement } from './print-schemas';
+import type { ClothingShopArticle } from './schemas';
 
 export interface SlotPlan {
   slot: ClothingShopTemplateSlot;
@@ -57,6 +58,11 @@ export const isTemplateOffered = (
   template: ClothingShopTemplate,
   areas: readonly PrintArea[],
 ): boolean => slotPlansOf(template, areas).length === template.slots.length;
+
+export const offeredTemplatesOf = (article: ClothingShopArticle | null): ClothingShopTemplate[] =>
+  article === null || article.kind !== 'sale' || !article.isPersonalisationOffered
+    ? []
+    : article.templates.filter((template) => isTemplateOffered(template, article.printAreas));
 
 export const slotTextOf = (slot: ClothingShopTemplateSlot, typed: string): string => {
   const cleaned = slot.element === 'number' ? typed.replace(DIGITS, '') : typed;

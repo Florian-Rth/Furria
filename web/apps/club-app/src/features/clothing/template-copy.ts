@@ -11,7 +11,6 @@ export const LOGO_UPLOAD_LABEL = 'Eigenes Logo';
 export const LOGO_UPLOADING_LABEL = 'Lädt hoch …';
 export const LOGO_PENDING_LABEL = 'wird verarbeitet';
 export const LOGO_UNREADABLE_LABEL = 'nicht verfügbar';
-export const LOGO_ACCEPT = 'image/svg+xml,.svg,image/png,image/jpeg,image/webp';
 export const LOGO_UPLOAD_HINT = 'SVG wird geplottet, PNG, JPEG und WebP werden gedruckt.';
 export const NO_LOGOS_TEXT = 'Noch kein Logo – lade eins hoch.';
 export const FOIL_LABEL = 'Folie';

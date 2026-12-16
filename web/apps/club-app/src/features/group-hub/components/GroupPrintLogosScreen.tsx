@@ -2,7 +2,7 @@ import { KkScreen } from '@furria/ui/KkScreen';
 import { useParams } from '@tanstack/react-router';
 import type { FC } from 'react';
 import { toScreenHelp } from '@/features/help/screen-help';
-import { PrintLogoKeeper } from '@/features/manage-clothing/components/PrintLogoKeeper';
+import { PrintLogoKeeper } from '@/features/print-logos/components/PrintLogoKeeper';
 import { parsePositiveId } from '@/lib/positive-id';
 import { useGroupHubQuery } from '../api';
 import { EDITOR_DENIED_MESSAGE, GROUP_LOGOS_ENTRY, toHubEditorOrigin } from '../group-hub-labels';

@@ -3,9 +3,9 @@ import {
   useGroupPrintLogoCreation,
   useGroupPrintLogoHiding,
   useGroupPrintLogosQuery,
-} from '../print-api';
-import { requestGroupPrintLogoHiding } from '../print-requests';
-import type { PrintLogo } from '../print-schemas';
+} from '../api';
+import { requestGroupPrintLogoHiding } from '../requests';
+import type { PrintLogo } from '../schemas';
 import type { PrintLogoUpload } from './use-print-logo-upload';
 import { usePrintLogoUpload } from './use-print-logo-upload';
 

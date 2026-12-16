@@ -1,7 +1,8 @@
 import { refusalMessageOf } from '@furria/api-client';
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
-import type { CreatedPrintLogo, PrintLogos } from '@/features/manage-clothing/print-schemas';
+import { PRINT_LOGO_CHANGES } from '@/features/print-logos/api';
+import type { CreatedPrintLogo, PrintLogos } from '@/features/print-logos/schemas';
 import { useApiMutation } from '@/lib/api/api-mutation';
 import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import { queryKeys } from '@/lib/query/reads';
@@ -36,9 +37,9 @@ import type {
   MyClothingOrders,
   PlacedClothingOrder,
 } from './schemas';
+import { offeredTemplatesOf } from './template-design';
 
 const ORDER_CHANGES = ['clothingOrder', 'clothingStock'] as const;
-const LOGO_CHANGES = ['clothingPersonalisation', 'media'] as const;
 const FNV_OFFSET = 0x811c9dc5;
 const FNV_PRIME = 0x01000193;
 const HEX = 16;
@@ -79,7 +80,11 @@ export const useClothingArticleQuery = (
 
 const freshArticleOf = (result: UseQueryResult<ClothingShopArticle, Error>): FreshArticle => {
   if (result.data !== undefined) {
-    return { state: 'found', article: result.data };
+    const offeredTemplateIds = new Set(
+      offeredTemplatesOf(result.data).map((template) => template.printTemplateId),
+    );
+
+    return { state: 'found', article: result.data, offeredTemplateIds };
   }
 
   return isNotFoundError(result.error) ? { state: 'gone' } : { state: 'unknown' };
@@ -184,14 +189,14 @@ export const useMyPrintLogoCreation = (): UseMutationResult<
 > =>
   useApiMutation({
     request: requestMyPrintLogoCreation,
-    changes: LOGO_CHANGES,
+    changes: PRINT_LOGO_CHANGES,
     notice: { failure: (error) => toWriteErrorMessage(error) },
   });
 
 export const useMyPrintLogoHiding = (): UseMutationResult<void, Error, number> =>
   useApiMutation({
     request: requestMyPrintLogoHiding,
-    changes: LOGO_CHANGES,
+    changes: PRINT_LOGO_CHANGES,
     notice: { failure: (error) => toWriteErrorMessage(error) },
   });
 

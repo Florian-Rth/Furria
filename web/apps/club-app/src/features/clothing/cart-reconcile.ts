@@ -12,13 +12,21 @@ import { slotPlansOf } from './template-design';
 export type FreshArticle =
   | { state: 'unknown' }
   | { state: 'gone' }
-  | { state: 'found'; article: ClothingShopArticle };
+  | { state: 'found'; article: ClothingShopArticle; offeredTemplateIds: ReadonlySet<number> };
 
 export type CartLineStanding = 'kept' | 'updated' | 'redesign' | 'unavailable';
+
+export type RedesignIn = 'template' | 'free';
 
 export interface ReconciledLine {
   line: CartLine;
   standing: CartLineStanding;
+  redesignIn: RedesignIn | null;
+}
+
+interface OfferedArticle {
+  article: ClothingShopArticle;
+  offeredTemplateIds: ReadonlySet<number>;
 }
 
 export interface ReconciledCart {
@@ -65,13 +73,14 @@ const fillsSlot = (layer: ClothingDesignLayer, slot: ClothingShopTemplateSlot): 
   );
 };
 
-const fitsTemplate = (data: ClothingDesignData, article: ClothingShopArticle): boolean => {
+const fitsTemplate = (data: ClothingDesignData, offered: OfferedArticle): boolean => {
+  const { article, offeredTemplateIds } = offered;
   if (data.printTemplateId === null) {
     return true;
   }
-  const template = article.templates.find(
-    (entry) => entry.printTemplateId === data.printTemplateId,
-  );
+  const template = offeredTemplateIds.has(data.printTemplateId)
+    ? article.templates.find((entry) => entry.printTemplateId === data.printTemplateId)
+    : undefined;
   const plans = template === undefined ? [] : slotPlansOf(template, article.printAreas);
   if (
     template === undefined ||
@@ -93,13 +102,13 @@ const fitsTemplate = (data: ClothingDesignData, article: ClothingShopArticle): b
 
 const designFits = (
   data: ClothingDesignData,
-  article: ClothingShopArticle,
+  offered: OfferedArticle,
   logoIds: ReadonlySet<number> | null,
 ): boolean =>
   holdsLogos(data, logoIds) &&
-  holdsFoils(data, article) &&
-  holdsAreas(data, article) &&
-  fitsTemplate(data, article);
+  holdsFoils(data, offered.article) &&
+  holdsAreas(data, offered.article) &&
+  fitsTemplate(data, offered);
 
 const freshLineOf = (line: CartLine, article: ClothingShopArticle): CartLine | null => {
   const variant = article.variants.find(
@@ -125,12 +134,27 @@ const freshLineOf = (line: CartLine, article: ClothingShopArticle): CartLine | n
 
 const needsRedesign = (
   line: CartLine,
-  article: ClothingShopArticle | null,
+  offered: OfferedArticle | null,
   checks: DesignChecks,
 ): boolean =>
   line.design !== undefined &&
   (checks.refusedLineKeys.has(lineKeyOf(line)) ||
-    (article !== null && !designFits(line.design.data, article, checks.logoIds)));
+    (offered !== null && !designFits(line.design.data, offered, checks.logoIds)));
+
+const redesignInOf = (line: CartLine, offered: OfferedArticle | null): RedesignIn => {
+  const printTemplateId = line.design?.data.printTemplateId ?? null;
+  if (printTemplateId === null) {
+    return 'free';
+  }
+
+  return offered === null || offered.offeredTemplateIds.has(printTemplateId) ? 'template' : 'free';
+};
+
+const redesignOf = (line: CartLine, offered: OfferedArticle | null): ReconciledLine => ({
+  line,
+  standing: 'redesign',
+  redesignIn: redesignInOf(line, offered),
+});
 
 const isSameLine = (stored: CartLine, fresh: CartLine): boolean =>
   stored.articleName === fresh.articleName &&
@@ -148,24 +172,26 @@ const reconcileLine = (
   checks: DesignChecks,
 ): ReconciledLine => {
   if (fresh.state === 'gone') {
-    return { line, standing: 'unavailable' };
+    return { line, standing: 'unavailable', redesignIn: null };
   }
   if (fresh.state === 'unknown') {
-    return { line, standing: needsRedesign(line, null, checks) ? 'redesign' : 'kept' };
+    return needsRedesign(line, null, checks)
+      ? redesignOf(line, null)
+      : { line, standing: 'kept', redesignIn: null };
   }
 
   const freshLine = freshLineOf(line, fresh.article);
 
   if (freshLine === null) {
-    return { line, standing: 'unavailable' };
+    return { line, standing: 'unavailable', redesignIn: null };
   }
-  if (needsRedesign(freshLine, fresh.article, checks)) {
-    return { line: freshLine, standing: 'redesign' };
+  if (needsRedesign(freshLine, fresh, checks)) {
+    return redesignOf(freshLine, fresh);
   }
 
   return isSameLine(line, freshLine)
-    ? { line, standing: 'kept' }
-    : { line: freshLine, standing: 'updated' };
+    ? { line, standing: 'kept', redesignIn: null }
+    : { line: freshLine, standing: 'updated', redesignIn: null };
 };
 
 const isOrderable = (entry: ReconciledLine): boolean =>

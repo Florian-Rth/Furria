@@ -12,8 +12,6 @@ export const PRINT_SAVED_NOTICE = 'Gespeichert';
 export const FOIL_REMOVED_NOTICE = 'Folie entfernt';
 export const FOIL_RESTORED_NOTICE = 'Folie wieder in Gebrauch';
 export const TEMPLATE_REMOVED_NOTICE = 'Vorlage entfernt';
-export const LOGO_HIDDEN_NOTICE = 'Logo ausgeblendet';
-export const LOGO_ADDED_NOTICE = 'Logo hinzugefügt';
 
 export const RATE_TITLE = 'Druckpreis';
 export const FOILS_TITLE = 'Folien';
@@ -173,26 +171,5 @@ export const printAreaLineOf = (widthMm: number, heightMm: number): string =>
 
 export const LOGOS_TITLE = 'Logos';
 export const groupLogosTitleOf = (groupName: string): string => `Logos ${groupName}`;
-export const LOGO_NAME_LABEL = 'Name';
-export const LOGO_NAME_HINT = 'Leer lassen für den Dateinamen';
-export const LOGO_NAME_MAX = 60;
-export const LOGO_UPLOAD = 'Logo hochladen';
-export const LOGO_UPLOADING = 'Lädt hoch …';
-export const LOGO_HIDE = 'Ausblenden';
-export const LOGO_HIDE_CONFIRM = {
-  eyebrow: 'Logo',
-  question: 'Logo ausblenden?',
-  explanation: 'Es steht nicht mehr zur Wahl und lässt sich nicht wieder einblenden.',
-  confirmLabel: LOGO_HIDE,
-  cancelLabel: 'Behalten',
-  closeLabel: CLOSE_LABEL,
-};
-export const LOGO_VECTOR = 'SVG';
-export const LOGO_RASTER = 'Druck';
-export const NO_LOGOS = 'Noch kein Logo.';
-export const LOGO_TOO_LARGE = 'Das SVG ist größer als 256 KB.';
-export const LOGO_WRONG_TYPE = 'Nur SVG, PNG, JPEG oder WebP.';
-export const LOGO_ACCEPT = '.svg,image/svg+xml,image/png,image/jpeg,image/webp';
-export const LOGO_SVG_MAX_BYTES = 256 * 1024;
 export const logoCountOf = (count: number): string =>
   count === 0 ? 'kein Logo' : count === 1 ? '1 Logo' : `${count} Logos`;

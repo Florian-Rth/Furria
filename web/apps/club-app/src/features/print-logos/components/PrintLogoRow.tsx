@@ -3,8 +3,8 @@ import { KkConfirmDialog } from '@furria/ui/KkConfirmDialog';
 import { KkFactRow } from '@furria/ui/KkFactRow';
 import type { FC } from 'react';
 import { useState } from 'react';
-import { LOGO_HIDE, LOGO_HIDE_CONFIRM, LOGO_RASTER, LOGO_VECTOR } from '../print-copy';
-import type { PrintLogo } from '../print-schemas';
+import { LOGO_HIDE, LOGO_HIDE_CONFIRM, LOGO_RASTER, LOGO_VECTOR } from '../print-logo-copy';
+import type { PrintLogo } from '../schemas';
 import { PrintLogoThumb } from './PrintLogoThumb';
 
 const NO_FACTS: readonly [] = [];

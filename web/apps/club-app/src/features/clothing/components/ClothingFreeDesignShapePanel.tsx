@@ -3,7 +3,7 @@ import type { KkPlanChoice } from '@furria/ui/KkPlanChoiceGrid';
 import { KkPlanChoiceGrid } from '@furria/ui/KkPlanChoiceGrid';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-context';
 import {
   ADD_SHAPE_HEADING,
   AREA_FULL_TEXT,
@@ -20,16 +20,17 @@ const CHOICES: readonly KkPlanChoice[] = FREE_SHAPES.map((shape) => ({
 }));
 
 export const ClothingFreeDesignShapePanel: FC = () => {
-  const page = useFreeDesignContext();
+  const panels = useFreeDesignPanels();
+  const actions = useFreeDesignActions();
   const pick = (id: string): void => {
     const shape = FREE_SHAPES.find((entry) => entry === id);
     if (shape !== undefined) {
-      page.addShape(shape);
+      actions.addShape(shape);
     }
   };
 
-  const blockedText = page.canAddLogo ? NO_FOILS_TEXT : AREA_FULL_TEXT;
-  const blocked = page.canAddShape ? null : <KkAlert severity="info">{blockedText}</KkAlert>;
+  const blockedText = panels.canAddLogo ? NO_FOILS_TEXT : AREA_FULL_TEXT;
+  const blocked = panels.canAddShape ? null : <KkAlert severity="info">{blockedText}</KkAlert>;
 
   return (
     <Stack sx={{ gap: 1.25, minWidth: 0 }}>

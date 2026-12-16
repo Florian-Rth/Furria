@@ -3,30 +3,29 @@ import { KkIcon } from '@furria/ui/KkIcon';
 import { KkIconButton } from '@furria/ui/KkIconButton';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
-import type { FreeLayer } from '../free-design';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions } from '../free-design-context';
 import { DELETE_LAYER_LABEL, LOWER_LABEL, RAISE_LAYER_LABEL } from '../free-design-copy';
+import type { FreeSelection } from '../hooks/use-clothing-free-design-page';
 
 const DELETE_ICON = <KkIcon name="delete" />;
 const TOOLS_ROW = { alignItems: 'center', gap: 1 } as const;
 const PUSH_END = { ml: 'auto' } as const;
 
 interface ClothingFreeDesignLayerToolsProps {
-  layer: FreeLayer;
+  layer: FreeSelection;
 }
 
 export const ClothingFreeDesignLayerTools: FC<ClothingFreeDesignLayerToolsProps> = ({ layer }) => {
-  const page = useFreeDesignContext();
-  const row = page.layerRows.find((entry) => entry.id === layer.id);
+  const actions = useFreeDesignActions();
   const raise = (): void => {
-    page.restack(layer.id, 'up');
+    actions.restack(layer.id, 'up');
   };
   const lower = (): void => {
-    page.restack(layer.id, 'down');
+    actions.restack(layer.id, 'down');
   };
   const remove = (): void => {
-    page.remove(layer.id);
-    page.openPanel(null);
+    actions.remove(layer.id);
+    actions.openPanel(null);
   };
 
   return (
@@ -34,13 +33,13 @@ export const ClothingFreeDesignLayerTools: FC<ClothingFreeDesignLayerToolsProps>
       <KkIconButton
         label={RAISE_LAYER_LABEL}
         icon="moveUp"
-        disabled={row?.canRaise !== true}
+        disabled={!layer.canRaise}
         onClick={raise}
       />
       <KkIconButton
         label={LOWER_LABEL}
         icon="moveDown"
-        disabled={row?.canLower !== true}
+        disabled={!layer.canLower}
         onClick={lower}
       />
       <KkButton

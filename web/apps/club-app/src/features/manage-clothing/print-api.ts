@@ -8,13 +8,10 @@ import { failureNoticeOf } from './api';
 import {
   FOIL_REMOVED_NOTICE,
   FOIL_RESTORED_NOTICE,
-  LOGO_HIDDEN_NOTICE,
   PRINT_SAVED_NOTICE,
   TEMPLATE_REMOVED_NOTICE,
 } from './print-copy';
 import type {
-  GroupPrintLogoBody,
-  GroupPrintLogoRef,
   PlotFoilChange,
   PlotFoilFields,
   PrintAreasBody,
@@ -24,10 +21,6 @@ import type {
 import {
   requestClothingSettings,
   requestClothingSettingsChange,
-  requestGroupPrintLogoCounts,
-  requestGroupPrintLogoCreation,
-  requestGroupPrintLogoHiding,
-  requestGroupPrintLogos,
   requestPlotFoilChange,
   requestPlotFoilCreation,
   requestPlotFoilRemoval,
@@ -42,16 +35,12 @@ import {
 import type {
   ClothingSettings,
   CreatedPlotFoil,
-  CreatedPrintLogo,
   CreatedPrintTemplate,
-  GroupPrintLogoCounts,
   ManagedPlotFoils,
   ManagedPrintTemplates,
-  PrintLogos,
 } from './print-schemas';
 
 const PRINT_CHANGES: readonly DomainChange[] = ['clothingPersonalisation', 'clothingCatalogue'];
-const LOGO_CHANGES: readonly DomainChange[] = ['clothingPersonalisation', 'media'];
 const FAILURE = { failure: failureNoticeOf };
 
 export const useClothingSettingsQuery = (
@@ -76,26 +65,6 @@ export const usePrintTemplatesQuery = (
   useQuery({
     queryKey: queryKeys.printTemplates,
     queryFn: () => withFreshAccessToken(requestPrintTemplates),
-    enabled,
-  });
-
-export const useGroupPrintLogosQuery = (
-  groupId: number | null,
-  enabled: boolean,
-): UseQueryResult<PrintLogos, Error> =>
-  useQuery({
-    queryKey: queryKeys.groupPrintLogos(groupId),
-    queryFn: () =>
-      withFreshAccessToken((accessToken) => requestGroupPrintLogos(groupId, accessToken)),
-    enabled,
-  });
-
-export const useGroupPrintLogoCountsQuery = (
-  enabled: boolean,
-): UseQueryResult<GroupPrintLogoCounts, Error> =>
-  useQuery({
-    queryKey: queryKeys.groupPrintLogoCounts,
-    queryFn: () => withFreshAccessToken(requestGroupPrintLogoCounts),
     enabled,
   });
 
@@ -164,22 +133,4 @@ export const usePrintAreasSave = (): UseMutationResult<void, Error, PrintAreasBo
     request: requestPrintAreas,
     changes: PRINT_CHANGES,
     notice: { ...FAILURE, success: () => PRINT_SAVED_NOTICE },
-  });
-
-export const useGroupPrintLogoCreation = (): UseMutationResult<
-  CreatedPrintLogo,
-  Error,
-  GroupPrintLogoBody
-> =>
-  useApiMutation({
-    request: requestGroupPrintLogoCreation,
-    changes: LOGO_CHANGES,
-    notice: FAILURE,
-  });
-
-export const useGroupPrintLogoHiding = (): UseMutationResult<void, Error, GroupPrintLogoRef> =>
-  useApiMutation({
-    request: requestGroupPrintLogoHiding,
-    changes: LOGO_CHANGES,
-    notice: { ...FAILURE, success: () => LOGO_HIDDEN_NOTICE },
   });

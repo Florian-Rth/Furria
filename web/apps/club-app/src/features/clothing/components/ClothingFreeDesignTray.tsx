@@ -1,23 +1,24 @@
 import { KkPlanStatusStrip } from '@furria/ui/KkPlanStatusStrip';
 import { KkPlanTouch } from '@furria/ui/KkPlanTouch';
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-context';
 import { TRAY_LABEL } from '../free-design-copy';
 import { ClothingFreeDesignAreaChip } from './ClothingFreeDesignAreaChip';
 
 export const ClothingFreeDesignTray: FC = () => {
-  const page = useFreeDesignContext();
-  if (page.areaChoices.length < 2) {
+  const panels = useFreeDesignPanels();
+  const actions = useFreeDesignActions();
+  if (panels.areaChoices.length < 2) {
     return null;
   }
 
-  const areas = page.areaChoices.map((choice) => (
+  const areas = panels.areaChoices.map((choice) => (
     <ClothingFreeDesignAreaChip
       key={choice.id}
       id={choice.id}
       label={choice.label}
-      pressed={choice.id === page.focusAreaId}
-      onPick={page.pickArea}
+      pressed={choice.id === panels.focusAreaId}
+      onPick={actions.pickArea}
     />
   ));
 

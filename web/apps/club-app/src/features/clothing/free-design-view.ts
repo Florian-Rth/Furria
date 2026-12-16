@@ -1,33 +1,17 @@
-import type { KkImageSource } from '@furria/ui/image-source';
-import { toImageSource } from '@furria/ui/image-source';
 import type {
   KkPrintAreaFrame,
   KkPrintInkLayer,
   KkPrintRect,
 } from '@furria/ui/print-stage-geometry';
 import { printAreaFrameOf } from '@furria/ui/print-stage-geometry';
-import { svgSourceOf } from '@/features/manage-clothing/print-logo-file';
-import type { PrintLogo } from '@/features/manage-clothing/print-schemas';
-import type { CartItem } from './cart-schemas';
+import type { PrintLogo } from '@/features/print-logos/schemas';
 import type { ClothingShopFoil } from './design-schemas';
 import type { FreeLayer } from './free-design';
 import { wireLayerOf } from './free-design';
 import { LOGO_TOOL_LABEL, SHAPE_LABELS } from './free-design-copy';
 import { PLOT_FONT_LABELS } from './plot-fonts';
 import type { PrintArea } from './print-schemas';
-import type { ClothingShopArticle, ClothingShopVariant } from './schemas';
 import { inkLayerOf } from './template-design';
-
-const SQUARE = 1;
-const LOGO_THUMB_SIZES = '3.5rem';
-
-export interface FreeLogoChoice {
-  printLogoId: number;
-  label: string;
-  image: KkImageSource | null;
-  pendingLabel: string | null;
-  removeLabel: string | null;
-}
 
 export interface FreeAreaView {
   area: PrintArea;
@@ -47,36 +31,6 @@ export const areaViewOf = (area: PrintArea): FreeAreaView => {
 
   return { area, rect, frame: printAreaFrameOf(rect, area.maxWidthMm, area.maxHeightMm) };
 };
-
-export const freeCartItemOf = (
-  article: ClothingShopArticle,
-  variant: ClothingShopVariant,
-): CartItem => ({
-  clothingVariantId: variant.clothingVariantId,
-  clothingArticleId: article.clothingArticleId,
-  articleName: article.name,
-  kind: article.kind,
-  silhouette: article.silhouette,
-  colourName: variant.colourName,
-  colourHex: variant.colourHex,
-  size: variant.size,
-  unitPriceCents: variant.priceCents,
-});
-
-export const freeLogoChoiceOf = (
-  logo: PrintLogo,
-  unusableLabel: string | null,
-  removeLabelOf: (name: string) => string,
-): FreeLogoChoice => ({
-  printLogoId: logo.printLogoId,
-  label: logo.ownerGroup?.name ?? logo.name,
-  image:
-    logo.svgMarkup === null
-      ? toImageSource(logo.image, SQUARE, LOGO_THUMB_SIZES)
-      : { src: svgSourceOf(logo.svgMarkup) },
-  pendingLabel: unusableLabel,
-  removeLabel: logo.isMine ? removeLabelOf(logo.name) : null,
-});
 
 export const layerNameOf = (layer: FreeLayer, logos: readonly PrintLogo[]): string => {
   switch (layer.kind) {
@@ -98,12 +52,6 @@ export const freeInkOf = (
 
   return ink === null ? null : { ...ink, key: layer.id };
 };
-
-export const photoOfSide = (
-  article: ClothingShopArticle,
-  side: 'front' | 'back',
-): KkImageSource | null =>
-  toImageSource(side === 'front' ? article.frontPhoto : article.backPhoto, SQUARE);
 
 const HEX_COLOUR = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
 const CHANNEL_MAX = 255;

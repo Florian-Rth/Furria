@@ -1,5 +1,5 @@
-import type { CreatedPrintLogo, PrintLogos } from '@/features/manage-clothing/print-schemas';
-import { CreatedPrintLogoSchema, PrintLogosSchema } from '@/features/manage-clothing/print-schemas';
+import type { CreatedPrintLogo, PrintLogoKind, PrintLogos } from '@/features/print-logos/schemas';
+import { CreatedPrintLogoSchema, PrintLogosSchema } from '@/features/print-logos/schemas';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
 import type { CartOrderLine } from './cart';
@@ -9,7 +9,6 @@ import type {
   ClothingDesignQuote,
 } from './design-schemas';
 import { ClothingDesignDocumentResponseSchema, ClothingDesignQuoteSchema } from './design-schemas';
-import type { PrintLogoKind } from './print-schemas';
 import type {
   ClothingCatalogue,
   ClothingShopArticle,

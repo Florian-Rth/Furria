@@ -2,8 +2,7 @@ import { KkIconButton } from '@furria/ui/KkIconButton';
 import { KkText } from '@furria/ui/KkText';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
-import type { FreeLayer } from '../free-design';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions } from '../free-design-context';
 import {
   BIGGER_LABEL,
   SIZE_LABEL,
@@ -14,30 +13,31 @@ import {
   TURN_RIGHT_LABEL,
   turnReadout,
 } from '../free-design-copy';
+import type { FreeSelection } from '../hooks/use-clothing-free-design-page';
 
 const STEP_ROW = { alignItems: 'center', gap: 1 } as const;
 const STEP_NAME = { flex: 1 } as const;
 const STEP_VALUE = { minWidth: '4.5rem', textAlign: 'center' } as const;
 
 interface ClothingFreeDesignLayerStepsProps {
-  layer: FreeLayer;
+  layer: FreeSelection;
 }
 
 export const ClothingFreeDesignLayerSteps: FC<ClothingFreeDesignLayerStepsProps> = ({ layer }) => {
-  const page = useFreeDesignContext();
+  const actions = useFreeDesignActions();
   const smaller = (): void => {
-    page.scaleBy(-1);
+    actions.scaleBy(-1);
   };
   const bigger = (): void => {
-    page.scaleBy(1);
+    actions.scaleBy(1);
   };
   const left = (): void => {
-    page.turnBy(-1);
+    actions.turnBy(-1);
   };
   const right = (): void => {
-    page.turnBy(1);
+    actions.turnBy(1);
   };
-  const size = sizeReadout(page.selectedHeightMm ?? 0);
+  const size = sizeReadout(layer.heightMm);
   const turn = turnReadout(layer.rotationDeg);
 
   return (

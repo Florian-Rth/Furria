@@ -1,3 +1,4 @@
+import { PRINT_LOGO_SPOTS } from '@/features/print-logos/print-logo-copy';
 import type { ClothingHubTab } from './clothing-hub-copy';
 
 export const CLOTHING_HUB_SPOTS = {
@@ -18,7 +19,7 @@ export const CLOTHING_HUB_SPOTS = {
   foilForm: 'clothing-hub-foil-form',
   templateForm: 'clothing-hub-template-form',
   templateSlots: 'clothing-hub-template-slots',
-  logoUpload: 'clothing-hub-logo-upload',
+  logoUpload: PRINT_LOGO_SPOTS.upload,
   printAreas: 'clothing-hub-print-areas',
 } as const;
 

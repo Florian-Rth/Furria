@@ -1,7 +1,7 @@
 import type { KkPlanTool, KkPlanToolAction } from '@furria/ui/KkPlanToolRail';
 import { KkPlanToolRail } from '@furria/ui/KkPlanToolRail';
 import type { FC } from 'react';
-import { useFreeDesignContext } from '../free-design-context';
+import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-context';
 import {
   DOCK_LABEL,
   GARMENT_TOOL_LABEL,
@@ -25,36 +25,37 @@ const TOOLS: readonly KkPlanTool[] = [
 const PANELS: readonly FreePanel[] = ['logo', 'shape', 'layers', 'garment'];
 
 export const ClothingFreeDesignRail: FC = () => {
-  const page = useFreeDesignContext();
-  const actions: readonly KkPlanToolAction[] = [
+  const panels = useFreeDesignPanels();
+  const actions = useFreeDesignActions();
+  const history: readonly KkPlanToolAction[] = [
     {
       id: 'undo',
       label: UNDO_LABEL,
       icon: 'undo',
-      disabled: !page.editor.canUndo,
-      onClick: page.editor.undo,
+      disabled: !panels.canUndo,
+      onClick: actions.undo,
     },
     {
       id: 'redo',
       label: REDO_LABEL,
       icon: 'redo',
-      disabled: !page.editor.canRedo,
-      onClick: page.editor.redo,
+      disabled: !panels.canRedo,
+      onClick: actions.redo,
     },
   ];
   const choose = (id: string): void => {
     if (id === 'text') {
-      if (page.canAddInk) {
-        page.addText();
+      if (panels.canAddInk) {
+        actions.addText();
       }
       return;
     }
     const panel = PANELS.find((entry) => entry === id);
     if (panel !== undefined) {
-      page.openPanel(panel);
+      actions.openPanel(panel);
     }
   };
-  const value = page.panel ?? 'layers';
+  const value = panels.panel ?? 'layers';
 
   return (
     <KkPlanToolRail
@@ -63,7 +64,7 @@ export const ClothingFreeDesignRail: FC = () => {
       tools={TOOLS}
       value={value}
       onChange={choose}
-      actions={actions}
+      actions={history}
     />
   );
 };

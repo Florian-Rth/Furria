@@ -1,10 +1,10 @@
 import { z } from 'zod';
+import { PrintLogoKindSchema } from '@/features/print-logos/schemas';
 import { PictureSchema } from '@/lib/api/schemas';
 import {
   PlotFoilMaterialSchema,
   PlotFontSchema,
   PrintElementSchema,
-  PrintLogoKindSchema,
   PrintPlacementSchema,
   PrintSideSchema,
 } from './print-schemas';

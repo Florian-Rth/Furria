@@ -1,9 +1,9 @@
 import { KkLogoPicker } from '@furria/ui/KkLogoPicker';
 import type { FC } from 'react';
-import type { TemplateLogoChoice } from '../hooks/use-clothing-template-page';
+import type { DesignLogoChoice } from '../design-garment';
 
 interface ClothingLogoChoiceProps {
-  choice: TemplateLogoChoice;
+  choice: DesignLogoChoice;
   selected: boolean;
   onPick: (printLogoId: number) => void;
   onRemove: (printLogoId: number) => void;

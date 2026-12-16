@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 import { useGroupsQuery } from '@/features/groups/api';
+import { PrintLogoKeeper } from '@/features/print-logos/components/PrintLogoKeeper';
 import { useClothingHubContext } from '../clothing-hub-context';
 import { GROUP_LOGOS_TITLE, groupLogosTitleOf } from '../print-copy';
 import { ClothingPaneFrame } from './ClothingPaneFrame';
-import { PrintLogoKeeper } from './PrintLogoKeeper';
 
 interface ClothingGroupLogosPaneProps {
   groupId: number;
