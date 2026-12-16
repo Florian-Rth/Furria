@@ -98,6 +98,16 @@ server {
         try_files /index.html =404;
     }
 
+    # The printed QR code spells the pin page in upper case (alphanumeric mode, a smaller code);
+    # exact matches only, so the canonical /pin never redirects to itself.
+    location = /PIN {
+        return 301 $forwarded_proto://$host/pin;
+    }
+
+    location = /PIN/ {
+        return 301 $forwarded_proto://$host/pin;
+    }
+
     # Static pages are prerendered to <path>/index.html; every other path gets the noindex shell.
     location / {
         include /etc/nginx/snippets/security-headers.conf;
