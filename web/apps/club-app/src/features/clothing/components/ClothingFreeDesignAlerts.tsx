@@ -5,13 +5,17 @@ import type { FC } from 'react';
 import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-context';
 import { NO_FOILS_TEXT } from '../free-design-copy';
 import { FONTS_FAILED_TEXT, QUOTE_FAILED_TEXT } from '../template-copy';
+import { ClothingRestoreNoticeAlert } from './ClothingRestoreNoticeAlert';
 
 export const ClothingFreeDesignAlerts: FC = () => {
   const panels = useFreeDesignPanels();
   const actions = useFreeDesignActions();
   const restored =
     panels.restoreNotice === null ? null : (
-      <KkAlert severity="warning">{panels.restoreNotice}</KkAlert>
+      <ClothingRestoreNoticeAlert
+        notice={panels.restoreNotice}
+        onDismiss={actions.dismissRestoreNotice}
+      />
     );
   const noFoils =
     panels.foilSwatches.length === 0 ? <KkAlert severity="info">{NO_FOILS_TEXT}</KkAlert> : null;

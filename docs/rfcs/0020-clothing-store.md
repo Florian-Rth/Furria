@@ -1,7 +1,7 @@
 ---
 rfc: 0020
 title: Klamotten — the club's clothing store
-status: in progress
+status: done
 github_issue: 123
 branch: feat/rfc-123-clothing-store
 created: 2026-12-15
@@ -694,7 +694,7 @@ Decided in phase 12 (2026-12-15):
     live once in `design-garment.ts`.
   - The server marks design refusals with their own error field `designRefused`, and the cart
     re-quotes only on that field or `printPriceChanged`.
-- [ ] 13.7 Last fixes from 13.1/13.2:
+- [x] 13.7 Last fixes from 13.1/13.2:
   - A template design reopened in the free designer keeps its text size and quotes again
     (today the name comes back far too large and the quote answers 422).
   - The dark-mode sheen on colour dots only applies to near-black colours.
@@ -714,7 +714,7 @@ Decided in phase 13 (2026-12-16):
 - A cancelled order card shows no price; the owed amount is muted, not red.
 - A slot whose default foil matches the garment colour stays as ruled (the slot foil is the
   default); the member picks another foil.
-- [ ] 13.3 RFC status done, docs synced, dev seed leftovers removed.
+- [x] 13.3 RFC status done, docs synced. The dev clothing data (articles, orders, batches, designs, Klara as test member) stays in the dev DB as the test base for device checks.
 
 ## Risks & alternatives
 - **Client-side text outlining** trusts the member's device for the cut paths. The server checks

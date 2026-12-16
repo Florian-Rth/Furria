@@ -39,6 +39,7 @@ import { useFreeDesignView } from './use-free-design-view';
 import { useFreeLayerCommands } from './use-free-layer-commands';
 import type { OwnLogoHide } from './use-own-logo-hide';
 import { usePlotFaces } from './use-plot-faces';
+import { useRestoreNotice } from './use-restore-notice';
 
 const SIDES: readonly KkGarmentSide[] = ['front', 'back'];
 
@@ -90,6 +91,7 @@ const useStableActions = (handlers: FreeDesignActions): FreeDesignActions => {
     chooseLogoFile: () => latest.current.chooseLogoFile(),
     askLogoHide: (printLogoId) => latest.current.askLogoHide(printLogoId),
     foilNameOf: (plotFoilId) => latest.current.foilNameOf(plotFoilId),
+    dismissRestoreNotice: () => latest.current.dismissRestoreNotice(),
   }));
 
   return actions;
@@ -165,6 +167,8 @@ export const useClothingFreeDesignPage = (
     load: editor.load,
     showArea: (area) => showLayerArea(area.side, area.printAreaId),
   });
+
+  const restoreNotice = useRestoreNotice(restore.losses);
 
   const commands = useFreeLayerCommands({
     editor,
@@ -243,6 +247,7 @@ export const useClothingFreeDesignPage = (
     chooseLogoFile: designLogos.upload.chooseFile,
     askLogoHide: designLogos.logoHide.ask,
     foilNameOf: (plotFoilId) => foilNameOf(foils, plotFoilId),
+    dismissRestoreNotice: restoreNotice.dismiss,
   });
 
   const view = useFreeDesignView({
@@ -270,7 +275,7 @@ export const useClothingFreeDesignPage = (
     garment,
     quote: checkout,
     fontsFailed: plotFaces.failed,
-    restoreNotice: restore.notice,
+    restoreNotice: restoreNotice.notice,
   });
 
   const loadOf = (): ClothingLoad => {

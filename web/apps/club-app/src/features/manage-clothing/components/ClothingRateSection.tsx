@@ -2,10 +2,11 @@ import { KkFactRow } from '@furria/ui/KkFactRow';
 import { KkPanel } from '@furria/ui/KkPanel';
 import { KkPanelSection } from '@furria/ui/KkPanelSection';
 import type { FC } from 'react';
+import { formatEuroCents } from '@/lib/money';
 import { useClothingHubContext } from '../clothing-hub-context';
 import { CLOTHING_HUB_SPOTS } from '../clothing-hub-help-copy';
 import { useClothingSettingsQuery } from '../print-api';
-import { RATE_TITLE, rateLineOf } from '../print-copy';
+import { RATE_FIELD_LABEL, RATE_TITLE } from '../print-copy';
 import { ClothingPaneLoad } from './ClothingPaneLoad';
 
 export const ClothingRateSection: FC = () => {
@@ -21,8 +22,8 @@ export const ClothingRateSection: FC = () => {
     ) : (
       <KkPanel>
         <KkFactRow
-          title={RATE_TITLE}
-          span={rateLineOf(query.data.printRateCentsPerCm)}
+          title={RATE_FIELD_LABEL}
+          span={formatEuroCents(query.data.printRateCentsPerCm)}
           highlight={selected}
           onSelect={hub.openPrintRate}
         />

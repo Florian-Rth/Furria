@@ -16,7 +16,9 @@ interface ClothingOrderHeadProps {
 
 export const ClothingOrderHead: FC<ClothingOrderHeadProps> = ({ order, opensDetail }) => {
   const hub = useClothingHubContext();
-  const heading = orderHeadingOf(order.clothingOrderId);
+  const heading = opensDetail ? (
+    <KkText variant="subtitle2">{orderHeadingOf(order.clothingOrderId)}</KkText>
+  ) : null;
   const placed = placedLineOf(order.placedAt, order.person, order.placedBy);
   const open = (): void => {
     hub.openOrder(order.clothingOrderId);
@@ -27,7 +29,7 @@ export const ClothingOrderHead: FC<ClothingOrderHeadProps> = ({ order, opensDeta
 
   return (
     <Stack direction="row" sx={{ alignItems: 'center', gap: 1, minWidth: 0 }}>
-      <KkText variant="subtitle2">{heading}</KkText>
+      {heading}
       <KkMeta sx={{ flex: 1, minWidth: 0 }} lines={1}>
         {placed}
       </KkMeta>

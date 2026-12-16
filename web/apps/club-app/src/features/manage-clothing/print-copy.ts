@@ -5,7 +5,6 @@ import type {
   PrintPlacement,
   PrintSide,
 } from '@/features/clothing/print-schemas';
-import { formatEuroCents } from '@/lib/money';
 import { CLOSE_LABEL } from './clothing-hub-copy';
 
 export const PRINT_SAVED_NOTICE = 'Gespeichert';
@@ -18,7 +17,6 @@ export const FOILS_TITLE = 'Folien';
 export const TEMPLATES_TITLE = 'Vorlagen';
 export const GROUP_LOGOS_TITLE = 'Gruppenlogos';
 
-export const rateLineOf = (cents: number): string => `${formatEuroCents(cents)} je cm Höhe`;
 export const RATE_FIELD_LABEL = 'Preis je cm Motivhöhe';
 export const RATE_FIELD_HINT = 'Je Druckstelle, auf ganze cm aufgerundet';
 export const RATE_INVALID = 'Ein Betrag zwischen 0 € und 100 €.';

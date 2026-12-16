@@ -17,6 +17,7 @@ import {
 } from '../template-copy';
 import { ClothingArticlePickers } from './ClothingArticlePickers';
 import { ClothingLogoHideDialog } from './ClothingLogoHideDialog';
+import { ClothingRestoreNoticeAlert } from './ClothingRestoreNoticeAlert';
 import { ClothingTemplateSlot } from './ClothingTemplateSlot';
 import { ClothingTemplateStage } from './ClothingTemplateStage';
 
@@ -36,8 +37,6 @@ export const ClothingTemplateBody: FC<ClothingTemplateBodyProps> = ({ page, arti
   const slots = page.slots.map((slot) => (
     <ClothingTemplateSlot key={slot.placement} slot={slot} page={page} />
   ));
-  const restoreNotice =
-    page.restoreNotice === null ? null : <KkAlert severity="warning">{page.restoreNotice}</KkAlert>;
   const refusal =
     page.quoteRefusal === null ? null : <KkAlert severity="error">{page.quoteRefusal}</KkAlert>;
   const fontsFailure = page.fontsFailed ? (
@@ -71,7 +70,10 @@ export const ClothingTemplateBody: FC<ClothingTemplateBodyProps> = ({ page, arti
               onChange={page.pickTemplate}
             />
           </Stack>
-          {restoreNotice}
+          <ClothingRestoreNoticeAlert
+            notice={page.restoreNotice}
+            onDismiss={page.dismissRestoreNotice}
+          />
           {slots}
           {fontsFailure}
           {rejection}

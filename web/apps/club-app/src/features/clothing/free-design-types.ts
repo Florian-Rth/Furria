@@ -117,4 +117,5 @@ export interface FreeDesignActions {
   chooseLogoFile: () => void;
   askLogoHide: (printLogoId: number) => void;
   foilNameOf: (plotFoilId: number | null) => string;
+  dismissRestoreNotice: () => void;
 }

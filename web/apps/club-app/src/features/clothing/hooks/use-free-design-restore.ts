@@ -7,7 +7,6 @@ import { pathExtentOf, placementOfWire } from '../free-design';
 import { FREE_SHAPES, shapeOutlineOf } from '../free-shapes';
 import type { OutlinedText } from '../free-text-outline';
 import type { PlotFont, PrintArea } from '../print-schemas';
-import { restoreNoticeOf } from '../template-copy';
 
 export interface FreeDesignRestoreInputs {
   redoDesign: ClothingDesignData | null;
@@ -26,7 +25,7 @@ export interface FreeDesignRestoreInputs {
 
 export interface FreeDesignRestore {
   isRestored: boolean;
-  notice: string | null;
+  losses: readonly RestoreLoss[] | null;
 }
 
 interface LayerRestore {
@@ -59,7 +58,7 @@ const designOfRestored = (restored: readonly FreeLayer[]): FreeDesign => {
 export const useFreeDesignRestore = (inputs: FreeDesignRestoreInputs): FreeDesignRestore => {
   const { redoDesign, printAreas, foils, defaultFoil, logos, outlineOf } = inputs;
   const [isRestored, setRestored] = useState(false);
-  const [losses, setLosses] = useState<readonly RestoreLoss[]>([]);
+  const [losses, setLosses] = useState<readonly RestoreLoss[] | null>(null);
 
   const usableLogoOf = (printLogoId: number | null): PrintLogo | undefined =>
     logos.find(
@@ -153,7 +152,9 @@ export const useFreeDesignRestore = (inputs: FreeDesignRestoreInputs): FreeDesig
     const stored = wire.pathData === null ? null : pathExtentOf(wire.pathData);
     const fresh = pathExtentOf(outlined.pathData);
     const sizeRatio =
-      stored === null || fresh === null || fresh.widthMm <= 0 ? 1 : stored.widthMm / fresh.widthMm;
+      stored === null || fresh === null || stored.widthMm <= 0 || fresh.widthMm <= 0
+        ? 1
+        : stored.widthMm / fresh.widthMm;
     const size = { widthMm: outlined.widthMm, heightMm: outlined.heightMm };
     const placement = placementOfWire({ ...wire, scale: wire.scale * sizeRatio }, size);
 
@@ -228,5 +229,5 @@ export const useFreeDesignRestore = (inputs: FreeDesignRestoreInputs): FreeDesig
     }
   }
 
-  return { isRestored, notice: losses.length === 0 ? null : restoreNoticeOf(losses) };
+  return { isRestored, losses };
 };

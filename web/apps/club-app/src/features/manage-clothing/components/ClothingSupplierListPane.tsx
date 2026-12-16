@@ -38,7 +38,7 @@ export const ClothingSupplierListPane: FC<ClothingSupplierListPaneProps> = ({
   const copyVariant = pane.canShare ? 'outlined' : 'contained';
 
   return (
-    <ClothingPaneFrame icon="factSheet" title={SUPPLIER_PANE_TITLE} context={list.title}>
+    <ClothingPaneFrame icon="factSheet" title={SUPPLIER_PANE_TITLE}>
       <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
         {share}
         <KkButton

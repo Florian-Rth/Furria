@@ -10,11 +10,12 @@ const ClothingFreeDesignRoute: FC = () => {
   const { variant, redo } = Route.useSearch();
   const variantId = variant ?? null;
   const redoKey = redo ?? null;
+  const pageKey = `${articleId}:${redoKey ?? ''}`;
 
   return (
     <RequireAffiliation origin={CLOTHING_ORIGIN}>
       <ClothingFreeDesignPage
-        key={articleId}
+        key={pageKey}
         articleId={articleId}
         variantId={variantId}
         redoKey={redoKey}

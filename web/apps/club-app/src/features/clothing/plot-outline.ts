@@ -1,4 +1,5 @@
 import type { Font, Glyph, Path } from 'opentype.js';
+import { pathDataOf } from './plot-path-data';
 import type { MmOffset, MmSize } from './slot-fit';
 import { centredOffsetOf, slotFontSizeOf } from './slot-fit';
 
@@ -8,7 +9,6 @@ export interface TextOutline extends MmSize {
 
 export type FittedText = TextOutline & MmOffset;
 
-const PATH_DECIMALS = 3;
 const PROBE_SIZE_MM = 100;
 const MISSING_GLYPH = 0;
 
@@ -79,7 +79,7 @@ export const outlineText = (
   }
 
   return {
-    pathData: placed.toPathData(PATH_DECIMALS),
+    pathData: pathDataOf(placed.commands),
     widthMm: bounds.x2 - bounds.x1,
     heightMm: bounds.y2 - bounds.y1,
   };

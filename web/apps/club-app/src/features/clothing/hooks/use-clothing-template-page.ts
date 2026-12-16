@@ -18,7 +18,7 @@ import type { ClothingDesignData } from '../design-schemas';
 import { plottableTextOf } from '../plot-outline';
 import type { PrintElement, PrintPlacement } from '../print-schemas';
 import type { ClothingShopArticle } from '../schemas';
-import { FILL_SLOTS_CONTEXT, LOGO_PENDING_CONTEXT, restoreNoticeOf } from '../template-copy';
+import { FILL_SLOTS_CONTEXT, LOGO_PENDING_CONTEXT } from '../template-copy';
 import type { DesignInputs, PlannedLayer, SlotFills } from '../template-design';
 import {
   designDataOf,
@@ -37,6 +37,7 @@ import { useDesignGarment } from './use-design-garment';
 import { useDesignLogos } from './use-design-logos';
 import type { OwnLogoHide } from './use-own-logo-hide';
 import { usePlotFaces } from './use-plot-faces';
+import { useRestoreNotice } from './use-restore-notice';
 
 const NO_FILLS: SlotFills = { texts: {}, logos: {}, foils: {} };
 
@@ -88,6 +89,7 @@ export interface ClothingTemplatePage {
   foilNameOf: (plotFoilId: number) => string;
   upload: PrintLogoUpload;
   restoreNotice: string | null;
+  dismissRestoreNotice: () => void;
   quoteRefusal: string | null;
   quoteFailed: boolean;
   quoteRetrying: boolean;
@@ -203,19 +205,23 @@ export const useClothingTemplatePage = (
           logoIds: designLogos.usableIds,
         });
   const fills = editedFills ?? prefill;
-  const restoreLosses =
+  const settledLosses =
     redoDesign === null ||
     article === null ||
     leavesTemplate ||
     !designLogos.isSettled ||
     !designLogos.isRead
-      ? []
+      ? null
       : restoreLossesOf(redoDesign, {
           areaIds: new Set(article.printAreas.map((area) => area.printAreaId)),
           foilIds: new Set(foils.map((foil) => foil.plotFoilId)),
           logoIds: designLogos.usableIds,
           logosFailed: designLogos.isFailed,
         });
+  const restoreNotice = useRestoreNotice(
+    settledLosses,
+    designLogos.isFailed ? 'logosFailed' : 'logosRead',
+  );
   const inputs: DesignInputs = { faces, logos, logoAspects: designLogos.aspects, foils, fills };
   const planned = plannedLayersOf(plans, inputs);
   const design: ClothingDesignData | null =
@@ -324,7 +330,8 @@ export const useClothingTemplatePage = (
     foilSwatches: foilSwatchesOf(foils),
     foilNameOf: (plotFoilId) => foilNameOf(foils, plotFoilId),
     upload,
-    restoreNotice: restoreLosses.length === 0 ? null : restoreNoticeOf(restoreLosses),
+    restoreNotice: restoreNotice.notice,
+    dismissRestoreNotice: restoreNotice.dismiss,
     quoteRefusal: checkout.quoteRefusal,
     quoteFailed: checkout.quoteFailed,
     quoteRetrying: checkout.quoteRetrying,
