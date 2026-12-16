@@ -1,4 +1,5 @@
 import { KkChip } from '@furria/ui/KkChip';
+import { KkIcon } from '@furria/ui/KkIcon';
 import { KkMeta } from '@furria/ui/KkMeta';
 import { KkPanel } from '@furria/ui/KkPanel';
 import { KkText } from '@furria/ui/KkText';
@@ -20,23 +21,30 @@ export const ClothingOrderCard: FC<ClothingOrderCardProps> = ({ order }) => {
   const owed = order.owed === null ? null : <KkMeta>{order.owed}</KkMeta>;
 
   return (
-    <KkPanel variant="block" component={Link} to={CLOTHING_ORDER_PATH} params={params}>
-      <Stack sx={{ gap: 1.25, minWidth: 0 }}>
-        <Stack
-          direction="row"
-          sx={{ gap: 1, alignItems: 'flex-start', justifyContent: 'space-between' }}
-        >
-          <Stack sx={{ minWidth: 0 }}>
+    <KkPanel
+      variant="block"
+      component={Link}
+      to={CLOTHING_ORDER_PATH}
+      params={params}
+      chevron={false}
+    >
+      <Stack sx={{ gap: 1, minWidth: 0 }}>
+        <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
+          <Stack sx={{ minWidth: 0, flex: 1 }}>
             <KkText variant="subtitle2">{order.heading}</KkText>
-            <KkMeta>{order.placedOn}</KkMeta>
+            <Stack direction="row" sx={{ columnGap: 1.5, flexWrap: 'wrap' }}>
+              <KkMeta>{order.meta}</KkMeta>
+              {owed}
+            </Stack>
           </Stack>
           <KkChip tone={STATUS_TONES[order.status]}>{STATUS_LABELS[order.status]}</KkChip>
+          <Stack aria-hidden>
+            <KkMeta component="span">
+              <KkIcon name="chevron" size="small" />
+            </KkMeta>
+          </Stack>
         </Stack>
         <ClothingOrderThumbs lines={order.thumbs} />
-        <Stack direction="row" sx={{ gap: 1.5, flexWrap: 'wrap' }}>
-          <KkMeta>{order.meta}</KkMeta>
-          {owed}
-        </Stack>
       </Stack>
     </KkPanel>
   );

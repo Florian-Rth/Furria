@@ -3,8 +3,8 @@ import type { FC } from 'react';
 import type { MyClothingOrderLine } from '../schemas';
 import { ClothingPack } from './ClothingPack';
 
-const THUMB_SIZE = { xs: 3, sm: 2 } as const;
-const THUMB_IMAGE_SIZES = '6rem';
+const THUMB_SIZE = { xs: 2, md: 1 } as const;
+const THUMB_IMAGE_SIZES = '4rem';
 
 interface ClothingOrderThumbsProps {
   lines: readonly MyClothingOrderLine[];

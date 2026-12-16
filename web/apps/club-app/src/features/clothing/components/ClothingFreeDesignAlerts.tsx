@@ -9,6 +9,10 @@ import { FONTS_FAILED_TEXT, QUOTE_FAILED_TEXT } from '../template-copy';
 export const ClothingFreeDesignAlerts: FC = () => {
   const panels = useFreeDesignPanels();
   const actions = useFreeDesignActions();
+  const restored =
+    panels.restoreNotice === null ? null : (
+      <KkAlert severity="warning">{panels.restoreNotice}</KkAlert>
+    );
   const noFoils =
     panels.foilSwatches.length === 0 ? <KkAlert severity="info">{NO_FOILS_TEXT}</KkAlert> : null;
   const fonts = panels.fontsFailed ? (
@@ -24,12 +28,19 @@ export const ClothingFreeDesignAlerts: FC = () => {
     />
   ) : null;
 
-  if (noFoils === null && fonts === null && refusal === null && quote === null) {
+  if (
+    restored === null &&
+    noFoils === null &&
+    fonts === null &&
+    refusal === null &&
+    quote === null
+  ) {
     return null;
   }
 
   return (
     <Stack sx={{ gap: 1 }}>
+      {restored}
       {noFoils}
       {fonts}
       {refusal}

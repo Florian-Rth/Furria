@@ -5,7 +5,7 @@ import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
 import { useFreeDesignActions } from '../free-design-context';
 import { DELETE_LAYER_LABEL, LOWER_LABEL, RAISE_LAYER_LABEL } from '../free-design-copy';
-import type { FreeSelection } from '../hooks/use-clothing-free-design-page';
+import type { FreeSelection } from '../free-design-types';
 
 const DELETE_ICON = <KkIcon name="delete" />;
 const TOOLS_ROW = { alignItems: 'center', gap: 1 } as const;

@@ -13,7 +13,7 @@ import {
   TURN_RIGHT_LABEL,
   turnReadout,
 } from '../free-design-copy';
-import type { FreeSelection } from '../hooks/use-clothing-free-design-page';
+import type { FreeSelection } from '../free-design-types';
 
 const STEP_ROW = { alignItems: 'center', gap: 1 } as const;
 const STEP_NAME = { flex: 1 } as const;

@@ -1,6 +1,6 @@
 import type { KkIconName } from '@furria/ui/KkIcon';
 import type { FreeShape } from './free-design';
-import type { FreePanel } from './hooks/use-clothing-free-design-page';
+import type { FreePanel } from './free-design-types';
 
 export const FREE_DESIGN_TITLE = 'Frei gestalten';
 export const FREE_DESIGN_ENTRY_LABEL = 'Frei gestalten';

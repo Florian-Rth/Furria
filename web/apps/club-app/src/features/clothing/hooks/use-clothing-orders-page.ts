@@ -10,7 +10,6 @@ import type { MyClothingLoan, MyClothingOrderLine } from '../schemas';
 export interface ClothingOrderRow {
   clothingOrderId: number;
   heading: string;
-  placedOn: string;
   status: ClothingOrderStatus;
   thumbs: readonly MyClothingOrderLine[];
   meta: string;
@@ -36,10 +35,13 @@ export const useClothingOrdersPage = (): ClothingOrdersPage => {
     orders: orders.map((order) => ({
       clothingOrderId: order.clothingOrderId,
       heading: orderHeading(order.clothingOrderId),
-      placedOn: formatDay(order.placedAt),
       status: order.status,
       thumbs: orderThumbsOf(order.lines),
-      meta: orderMetaLine(unitsOf(order.lines), formatEuroCents(order.totalCents)),
+      meta: orderMetaLine(
+        formatDay(order.placedAt),
+        unitsOf(order.lines),
+        order.status === 'cancelled' ? null : formatEuroCents(order.totalCents),
+      ),
       owed: order.owedCents > 0 ? owedLine(formatEuroCents(order.owedCents)) : null,
     })),
     loans: query.data?.myLoans ?? NO_LOANS,

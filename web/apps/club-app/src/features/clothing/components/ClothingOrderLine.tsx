@@ -4,6 +4,7 @@ import { KkLineItem } from '@furria/ui/KkLineItem';
 import type { FC } from 'react';
 import { formatEuroCents } from '@/lib/money';
 import {
+  CANCEL_LABEL,
   CANCEL_ONE_LABEL,
   LINE_WORD_LABELS,
   LOAN_PRICE,
@@ -52,10 +53,11 @@ export const ClothingOrderLine: FC<ClothingOrderLineProps> = ({
       onCancel(cancellableLineId);
     }
   };
+  const cancelLabel = quantity === 1 ? CANCEL_LABEL : CANCEL_ONE_LABEL;
   const cancel =
     cancellableLineId === null ? null : (
       <KkButton variant="text" size="small" tone="danger" onClick={cancelOne}>
-        {CANCEL_ONE_LABEL}
+        {cancelLabel}
       </KkButton>
     );
 

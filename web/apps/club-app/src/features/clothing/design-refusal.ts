@@ -1,25 +1,10 @@
 import type { ApiFieldFailure } from '@furria/api-client';
 
 const PRICE_CHANGED_FIELD = 'printPriceChanged';
-const RESULT_FIELDS: ReadonlySet<string> = new Set(['request', 'conflict']);
-const NOT_FOUND = 404;
-const CONFLICT = 409;
-const UNPROCESSABLE = 422;
+const DESIGN_REFUSED_FIELD = 'designRefused';
 
-export const isDesignRefusal = (
-  status: number | null,
-  fields: readonly ApiFieldFailure[],
-): boolean => {
-  if (status === NOT_FOUND) {
-    return true;
-  }
-
-  return (
-    (status === CONFLICT || status === UNPROCESSABLE) &&
-    fields.length > 0 &&
-    fields.every((failure) => RESULT_FIELDS.has(failure.field))
-  );
-};
+export const isDesignRefusal = (fields: readonly ApiFieldFailure[]): boolean =>
+  fields.some((failure) => failure.field === DESIGN_REFUSED_FIELD);
 
 export const isPriceChangedRefusal = (fields: readonly ApiFieldFailure[]): boolean =>
   fields.some((failure) => failure.field === PRICE_CHANGED_FIELD);
@@ -29,12 +14,12 @@ export const settleAtMost = async <TItem, TResult>(
   limit: number,
   run: (item: TItem) => Promise<TResult>,
 ): Promise<void> => {
-  const queue = [...items];
+  const queue = items.values();
   const worker = async (): Promise<void> => {
-    for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
+    for (const item of queue) {
       await run(item).catch(() => undefined);
     }
   };
 
-  await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
 };

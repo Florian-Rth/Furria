@@ -24,6 +24,9 @@ public readonly record struct Result<TValue>
     public override string ToString() =>
         IsSuccess ? $"Success({typeof(TValue).Name})" : $"{Error.Kind}({Error.Message})";
 
+    public Result<TValue> UnderField(string field) =>
+        IsSuccess ? this : new(default, Error with { Field = Error.Field ?? field });
+
     public static Result<TValue> Success(TValue value) => new(value, null);
 
     public static Result<TValue> NotFound(string message) =>

@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import type { FC } from 'react';
 import { useFreeDesignActions } from '../free-design-context';
-import type { FreeLayerHit } from '../hooks/use-clothing-free-design-page';
+import type { FreeLayerHit } from '../free-design-types';
 
 const HIT_ROLE = 'button';
 const HIT_PAINT = { outline: 'none' } as const;

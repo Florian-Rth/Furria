@@ -12,12 +12,13 @@ import type { ClothingLoad } from '../clothing-load';
 import { clothingLoadOf, missingLoadOf } from '../clothing-load';
 import { redesignTargetOf } from '../clothing-paths';
 import type { DesignLogoChoice } from '../design-garment';
-import { garmentPhotoOf } from '../design-garment';
+import { foilNameOf, foilSwatchesOf, garmentPhotoOf } from '../design-garment';
+import { restoreLossesOf } from '../design-restore';
 import type { ClothingDesignData } from '../design-schemas';
 import { plottableTextOf } from '../plot-outline';
 import type { PrintElement, PrintPlacement } from '../print-schemas';
 import type { ClothingShopArticle } from '../schemas';
-import { FILL_SLOTS_CONTEXT, LOGO_PENDING_CONTEXT } from '../template-copy';
+import { FILL_SLOTS_CONTEXT, LOGO_PENDING_CONTEXT, restoreNoticeOf } from '../template-copy';
 import type { DesignInputs, PlannedLayer, SlotFills } from '../template-design';
 import {
   designDataOf,
@@ -86,6 +87,7 @@ export interface ClothingTemplatePage {
   foilSwatches: readonly KkSwatch[];
   foilNameOf: (plotFoilId: number) => string;
   upload: PrintLogoUpload;
+  restoreNotice: string | null;
   quoteRefusal: string | null;
   quoteFailed: boolean;
   quoteRetrying: boolean;
@@ -201,6 +203,19 @@ export const useClothingTemplatePage = (
           logoIds: designLogos.usableIds,
         });
   const fills = editedFills ?? prefill;
+  const restoreLosses =
+    redoDesign === null ||
+    article === null ||
+    leavesTemplate ||
+    !designLogos.isSettled ||
+    !designLogos.isRead
+      ? []
+      : restoreLossesOf(redoDesign, {
+          areaIds: new Set(article.printAreas.map((area) => area.printAreaId)),
+          foilIds: new Set(foils.map((foil) => foil.plotFoilId)),
+          logoIds: designLogos.usableIds,
+          logosFailed: designLogos.isFailed,
+        });
   const inputs: DesignInputs = { faces, logos, logoAspects: designLogos.aspects, foils, fills };
   const planned = plannedLayersOf(plans, inputs);
   const design: ClothingDesignData | null =
@@ -306,13 +321,10 @@ export const useClothingTemplatePage = (
     slots: plans.map(slotView),
     logoChoices: designLogos.choicesOf(true),
     logoHide: designLogos.logoHide,
-    foilSwatches: foils.map((foil) => ({
-      id: String(foil.plotFoilId),
-      label: foil.name,
-      colour: foil.colourHex,
-    })),
-    foilNameOf: (plotFoilId) => foils.find((foil) => foil.plotFoilId === plotFoilId)?.name ?? '',
+    foilSwatches: foilSwatchesOf(foils),
+    foilNameOf: (plotFoilId) => foilNameOf(foils, plotFoilId),
     upload,
+    restoreNotice: restoreLosses.length === 0 ? null : restoreNoticeOf(restoreLosses),
     quoteRefusal: checkout.quoteRefusal,
     quoteFailed: checkout.quoteFailed,
     quoteRetrying: checkout.quoteRetrying,

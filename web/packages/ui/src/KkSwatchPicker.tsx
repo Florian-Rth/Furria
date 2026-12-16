@@ -3,6 +3,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import Stack from '@mui/material/Stack';
 import type { CSSObject, Theme } from '@mui/material/styles';
 import type { FC, KeyboardEvent, MouseEvent } from 'react';
+import { COLOUR_DOT_EDGE, colourDotPaint } from './internal/colour-dot-paint';
 import { focusRing } from './internal/focus-ring';
 import { nextRovingId } from './internal/roving-focus';
 import type { KkSx } from './kk-sx';
@@ -28,15 +29,13 @@ const swatchButtonPaint = (theme: Theme): CSSObject => ({
   },
 });
 
-const dotPaint = (colour: string): KkSx => ({
-  width: '2rem',
-  height: '2rem',
-  borderRadius: '50%',
-  backgroundColor: colour,
-  borderWidth: kkTokens.line.hair,
-  borderStyle: 'solid',
-  borderColor: 'divider',
-});
+const dotPaint =
+  (colour: string): KkSx =>
+  (theme) => ({
+    width: '2rem',
+    height: '2rem',
+    ...colourDotPaint(theme, colour, COLOUR_DOT_EDGE),
+  });
 
 interface KkSwatchPickerProps {
   label: string;

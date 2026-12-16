@@ -1,6 +1,6 @@
 import { KkPrintStage } from '@furria/ui/KkPrintStage';
 import type { FC } from 'react';
-import type { FreeStageArea } from '../hooks/use-clothing-free-design-page';
+import type { FreeStageArea } from '../free-design-types';
 import { ClothingFreeDesignLayerHit } from './ClothingFreeDesignLayerHit';
 
 interface ClothingFreeDesignAreaProps {

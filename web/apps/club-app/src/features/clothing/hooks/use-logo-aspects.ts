@@ -43,6 +43,7 @@ const measureOnce = (printLogoId: number, src: string): Promise<number | null> =
 export interface LogoReadings {
   aspects: ReadonlyMap<number, number>;
   unreadable: ReadonlySet<number>;
+  isRead: boolean;
 }
 
 export const useLogoReadings = (logos: readonly PrintLogo[]): LogoReadings => {
@@ -98,5 +99,5 @@ export const useLogoReadings = (logos: readonly PrintLogo[]): LogoReadings => {
     }
   }
 
-  return { aspects, unreadable };
+  return { aspects, unreadable, isRead: unmeasured === '' };
 };

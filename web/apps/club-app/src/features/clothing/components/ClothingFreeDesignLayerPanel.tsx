@@ -3,7 +3,7 @@ import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
 import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-context';
 import { RASTER_LOGO_NOTE } from '../free-design-copy';
-import type { FreeSelection } from '../hooks/use-clothing-free-design-page';
+import type { FreeSelection } from '../free-design-types';
 import { ClothingFoilChoice } from './ClothingFoilChoice';
 import { ClothingFreeDesignLayerSteps } from './ClothingFreeDesignLayerSteps';
 import { ClothingFreeDesignLayerTools } from './ClothingFreeDesignLayerTools';

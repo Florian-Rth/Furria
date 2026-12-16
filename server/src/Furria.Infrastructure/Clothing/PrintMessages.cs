@@ -23,6 +23,7 @@ internal static class PrintMessages
     public const string NotPersonalisableArticle =
         "Dieser Artikel lässt sich nicht personalisieren.";
     public const string PrintPriceChangedField = "printPriceChanged";
+    public const string DesignRefusedField = "designRefused";
     public const string PersonalisationNotOffered =
         "Personalisieren ist gerade nicht möglich, weil noch kein Druckpreis festgelegt ist.";
     public const string PrintPriceChanged =

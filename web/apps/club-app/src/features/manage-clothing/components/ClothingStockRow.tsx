@@ -25,7 +25,7 @@ export const ClothingStockRow: FC<ClothingStockRowProps> = ({ variant, selectedI
   ].join(SEPARATOR);
   const free = `${variant.free} ${STOCK_COLUMNS.free}`;
   const trailing = (
-    <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+    <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexShrink: 0 }}>
       <KkColourDot colour={variant.colourHex} />
       <KkText variant="subtitle2">{free}</KkText>
     </Stack>

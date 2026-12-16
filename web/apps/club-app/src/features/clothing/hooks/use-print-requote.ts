@@ -1,12 +1,10 @@
-import { apiStatusOf, refusalOf } from '@furria/api-client';
+import { refusalOf } from '@furria/api-client';
 import { useKkNotice } from '@furria/ui/KkNotice';
-import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import type { Cart } from '../cart';
 import { lineKeyOf } from '../cart';
+import { MAX_PARALLEL_QUOTES, quoteCartLine } from '../cart-line-quote';
 import { isDesignRefusal, isPriceChangedRefusal, settleAtMost } from '../design-refusal';
-import { requestClothingDesignQuote } from '../requests';
 import { REPRICED_NOTICE, REQUOTE_FAILED_NOTICE } from '../template-copy';
-import { MAX_PARALLEL_QUOTES } from './use-design-refusals';
 
 type PrintPrice = readonly [string, number];
 
@@ -15,12 +13,7 @@ const quotedPriceOf = async (line: Cart[number]): Promise<PrintPrice | null> => 
     return null;
   }
   const { design } = line;
-  const quote = await withFreshAccessToken((accessToken) =>
-    requestClothingDesignQuote(
-      { clothingArticleId: line.clothingArticleId, design: design.data },
-      accessToken,
-    ),
-  );
+  const quote = await quoteCartLine({ ...line, design });
 
   return quote.printPriceCents === design.printPriceCents
     ? null
@@ -47,11 +40,9 @@ export const usePrintRequote = (
           changed.push(price);
         }
       } catch (failure) {
-        if (
-          failure instanceof Error &&
-          isDesignRefusal(apiStatusOf(failure), refusalOf(failure)?.fields ?? [])
-        ) {
+        if (failure instanceof Error && isDesignRefusal(refusalOf(failure)?.fields ?? [])) {
           markRefused(lineKeyOf(line));
+          return;
         }
         failed.push(lineKeyOf(line));
       }

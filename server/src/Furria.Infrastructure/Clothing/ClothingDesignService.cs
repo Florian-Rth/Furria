@@ -75,6 +75,17 @@ public sealed class ClothingDesignService
         if (basis.PrintRateCentsPerCm <= 0)
             return Result<ClothingDesign>.Conflict(PrintMessages.PersonalisationNotOffered);
 
+        var design = await DrawAsync(basis, clothingArticleId, draft, ct);
+        return design.UnderField(PrintMessages.DesignRefusedField);
+    }
+
+    private async Task<Result<ClothingDesign>> DrawAsync(
+        DesignBasis basis,
+        int clothingArticleId,
+        ClothingDesignDraft draft,
+        CancellationToken ct
+    )
+    {
         var areas = await _dbContext
             .PrintAreas.AsNoTracking()
             .Where(area => area.ClothingArticleId == clothingArticleId)

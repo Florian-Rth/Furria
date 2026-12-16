@@ -9,13 +9,19 @@ import { ClothingFreeDesignPanel } from './ClothingFreeDesignPanel';
 export const ClothingFreeDesignInspector: FC = () => {
   const panels = useFreeDesignPanels();
   const panel = panels.panel ?? (panels.selection === null ? 'layers' : 'layer');
+  const bringsOwnHeading = panel === 'layer' && panels.selection?.kind === 'text';
+  const content = bringsOwnHeading ? (
+    <ClothingFreeDesignPanel panel={panel} />
+  ) : (
+    <KkPanelSection title={PANEL_LABELS[panel]}>
+      <ClothingFreeDesignPanel panel={panel} />
+    </KkPanelSection>
+  );
 
   return (
     <Stack sx={{ gap: 2, p: 1.5 }}>
       <ClothingFreeDesignAlerts />
-      <KkPanelSection title={PANEL_LABELS[panel]}>
-        <ClothingFreeDesignPanel panel={panel} />
-      </KkPanelSection>
+      {content}
     </Stack>
   );
 };

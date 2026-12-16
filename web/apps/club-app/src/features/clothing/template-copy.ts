@@ -1,3 +1,5 @@
+import type { RestoreLoss, RestoreLossReason } from './design-restore';
+import type { DesignLayerKind } from './design-schemas';
 import type { PrintElement } from './print-schemas';
 
 export const PERSONALISE_LABEL = 'Personalisieren';
@@ -52,3 +54,26 @@ export const LOGO_HIDE_CONFIRM = 'Entfernen';
 export const LOGO_HIDE_KEEP = 'Behalten';
 export const LOGO_HIDDEN_NOTICE = 'Logo entfernt.';
 export const DESIGN_LOAD_FAILED = 'Die Vorschau ließ sich gerade nicht laden.';
+
+const RESTORE_KIND_LABELS: Record<DesignLayerKind, string> = {
+  text: 'Text',
+  logo: 'Logo',
+  shape: 'Form',
+};
+
+const RESTORE_OUTCOMES: Record<RestoreLossReason, string> = {
+  area: 'entfällt',
+  logo: 'entfällt',
+  logoUnloaded: 'ließ sich nicht laden',
+  foil: 'andere Folie',
+  dropped: 'entfällt',
+};
+
+const restoreLossLabelOf = (loss: RestoreLoss): string => {
+  const named = loss.text === null ? '' : ` „${loss.text}“`;
+
+  return `${RESTORE_KIND_LABELS[loss.kind]}${named} – ${RESTORE_OUTCOMES[loss.reason]}`;
+};
+
+export const restoreNoticeOf = (losses: readonly RestoreLoss[]): string =>
+  `Nicht wie bestellt übernommen: ${losses.map(restoreLossLabelOf).join(', ')}.`;

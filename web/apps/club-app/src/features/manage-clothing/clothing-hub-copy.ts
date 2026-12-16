@@ -199,8 +199,11 @@ export const AUDIENCE_LABELS: Record<ClothingAudience, string> = {
   allMembers: 'Alle Mitglieder',
   groups: 'Nur Gruppen',
 };
+const variantsWord = (count: number): string => (count === 1 ? 'Variante' : 'Varianten');
 export const variantsCountOf = (active: number, total: number): string =>
-  active === total ? `${total} Varianten` : `${active} von ${total} Varianten aktiv`;
+  active === total
+    ? `${total} ${variantsWord(total)}`
+    : `${active} von ${total} ${variantsWord(total)} aktiv`;
 export const RESTORE_LABEL = 'Wiederherstellen';
 export const STOCK_LABEL = 'Bestand';
 export const ARCHIVE_LABEL = 'Archivieren';

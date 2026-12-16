@@ -21,6 +21,8 @@ export interface DesignLogos {
   logos: readonly PrintLogo[];
   isLoaded: boolean;
   isSettled: boolean;
+  isFailed: boolean;
+  isRead: boolean;
   aspects: ReadonlyMap<number, number>;
   unreadable: ReadonlySet<number>;
   usableIds: ReadonlySet<number>;
@@ -42,6 +44,7 @@ export const useDesignLogos = (events: DesignLogoEvents): DesignLogos => {
     onAdded: events.onAdded,
   });
   const logoHide = useOwnLogoHide(logos, events.onHidden);
+  const isFailed = logosQuery.data === undefined && logosQuery.error !== null;
 
   const choicesOf = (hasVectorFoil: boolean): readonly DesignLogoChoice[] => {
     const usability: LogoUsability = { unreadable: readings.unreadable, hasVectorFoil };
@@ -52,10 +55,16 @@ export const useDesignLogos = (events: DesignLogoEvents): DesignLogos => {
   return {
     logos,
     isLoaded: logosQuery.data !== undefined,
-    isSettled: logosQuery.data !== undefined || logosQuery.error !== null,
+    isSettled: logosQuery.data !== undefined || isFailed,
+    isFailed,
+    isRead: readings.isRead,
     aspects: readings.aspects,
     unreadable: readings.unreadable,
-    usableIds: new Set(logos.flatMap((logo) => (logo.isPending ? [] : [logo.printLogoId]))),
+    usableIds: new Set(
+      logos.flatMap((logo) =>
+        logo.isPending || readings.unreadable.has(logo.printLogoId) ? [] : [logo.printLogoId],
+      ),
+    ),
     choicesOf,
     upload,
     logoHide,

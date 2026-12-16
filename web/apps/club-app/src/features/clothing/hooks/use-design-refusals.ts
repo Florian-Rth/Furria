@@ -1,13 +1,11 @@
-import { apiStatusOf, refusalOf } from '@furria/api-client';
+import { refusalOf } from '@furria/api-client';
 import { useState } from 'react';
-import { withFreshAccessToken } from '@/lib/api/session/session-store';
 import type { Cart } from '../cart';
 import { lineKeyOf } from '../cart';
+import { MAX_PARALLEL_QUOTES, quoteCartLine } from '../cart-line-quote';
 import type { CartLine } from '../cart-schemas';
-import { isDesignRefusal, isPriceChangedRefusal, settleAtMost } from '../design-refusal';
-import { requestClothingDesignQuote } from '../requests';
+import { isDesignRefusal, settleAtMost } from '../design-refusal';
 
-export const MAX_PARALLEL_QUOTES = 3;
 const NO_REFUSALS: ReadonlySet<string> = new Set();
 
 export interface DesignRefusals {
@@ -25,16 +23,10 @@ const verdictOf = async (line: CartLine): Promise<QuoteVerdict> => {
   }
 
   try {
-    await withFreshAccessToken((accessToken) =>
-      requestClothingDesignQuote(
-        { clothingArticleId: line.clothingArticleId, design: design.data },
-        accessToken,
-      ),
-    );
+    await quoteCartLine({ ...line, design });
     return 'fits';
   } catch (error) {
-    return error instanceof Error &&
-      isDesignRefusal(apiStatusOf(error), refusalOf(error)?.fields ?? [])
+    return error instanceof Error && isDesignRefusal(refusalOf(error)?.fields ?? [])
       ? 'refused'
       : 'unknown';
   }
@@ -65,7 +57,7 @@ export const useDesignRefusals = (): DesignRefusals => {
 
   const check = (error: Error, ordered: Cart, cart: Cart): void => {
     const fields = refusalOf(error)?.fields ?? [];
-    if (!isDesignRefusal(apiStatusOf(error), fields) || isPriceChangedRefusal(fields)) {
+    if (!isDesignRefusal(fields)) {
       return;
     }
     const marked = cart.filter((line) => refusedLineKeys.has(lineKeyOf(line)));

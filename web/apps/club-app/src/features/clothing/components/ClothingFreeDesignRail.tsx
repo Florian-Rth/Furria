@@ -12,7 +12,7 @@ import {
   TEXT_TOOL_LABEL,
   UNDO_LABEL,
 } from '../free-design-copy';
-import type { FreePanel } from '../hooks/use-clothing-free-design-page';
+import type { FreePanel } from '../free-design-types';
 
 const TOOLS: readonly KkPlanTool[] = [
   { id: 'text', label: TEXT_TOOL_LABEL, icon: 'text' },

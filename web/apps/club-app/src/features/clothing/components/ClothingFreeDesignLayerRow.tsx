@@ -9,7 +9,7 @@ import {
   layerActionLabel,
   RAISE_LAYER_LABEL,
 } from '../free-design-copy';
-import type { FreeLayerRow } from '../hooks/use-clothing-free-design-page';
+import type { FreeLayerRow } from '../free-design-types';
 
 const ROW = { alignItems: 'center', gap: 0.5, minWidth: 0 } as const;
 const GROW = { flex: 1, minWidth: 0 } as const;

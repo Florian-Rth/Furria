@@ -673,8 +673,8 @@ Decided in phase 12 (2026-12-15):
 - The hub pane deep links open on first load; the earlier sighting was a stale dev server.
 
 ### Phase 13 — Finish
-- [ ] 13.1 Screenshot pass of every screen (phone and desktop, light and dark); fix what it finds.
-- [ ] 13.2 Old-build check (ADR-0031): the previous app build against the new API.
+- [x] 13.1 Screenshot pass of every screen (phone and desktop, light and dark); fix what it finds.
+- [x] 13.2 Old-build check (ADR-0031): the previous app build against the new API.
 - [x] 13.4 `PrintLogoKeeper` and its hook move into their own print-logos feature (group hub and
   manage-clothing both use it).
 - [x] 13.5 Designer follow-ups from phase 12:
@@ -687,13 +687,33 @@ Decided in phase 12 (2026-12-15):
   - Refused orders re-quote only on design refusals, a few at a time, and a successful quote
     clears the mark.
   - Desktop keyboard: arrow-key nudge, Delete, Ctrl+Z / Ctrl+Shift+Z, focusable layers.
-- [ ] 13.6 Follow-ups from 13.5:
+- [x] 13.6 Follow-ups from 13.5:
   - Layers that cannot be restored into a designer (logo gone or unreadable, foil retired) are
     named in a notice on the designer; the member decides by saving or leaving.
   - The free designer page hook is split (restore, layer commands, view); foil swatch helpers
     live once in `design-garment.ts`.
   - The server marks design refusals with their own error field `designRefused`, and the cart
     re-quotes only on that field or `printPriceChanged`.
+- [ ] 13.7 Last fixes from 13.1/13.2:
+  - A template design reopened in the free designer keeps its text size and quotes again
+    (today the name comes back far too large and the quote answers 422).
+  - The dark-mode sheen on colour dots only applies to near-black colours.
+  - The restore notice can be dismissed and does not flicker while a logo is measured.
+  - `@furria/api-client` tests a 404 with and without an error body.
+  - Doubled headings removed (order number, *Druckpreis*, supplier-list title); dev seed print
+    areas on the T-shirt corrected (Brust links off the seam, Rücken areas not overlapping).
+
+Decided in phase 13 (2026-12-16):
+- Design refusals carry the error field `designRefused` (404 included: a 404 with a field has a
+  body and counts as a refusal). Article-level refusals (hidden, archived, not personalisable,
+  no print rate) stay plain `conflict`.
+- Old builds (13.2): main's build walks Start, manage hub, person, more and profile against the
+  new API with no parse error; unknown Start panels, to-do kinds and the manage-hub `clothing`
+  field are dropped. Old builds have no clothing store, so refused cart lines never reach them.
+- The editable print stage lets the page scroll and only holds a touch that starts on an area.
+- A cancelled order card shows no price; the owed amount is muted, not red.
+- A slot whose default foil matches the garment colour stays as ruled (the slot foil is the
+  default); the member picks another foil.
 - [ ] 13.3 RFC status done, docs synced, dev seed leftovers removed.
 
 ## Risks & alternatives

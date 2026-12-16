@@ -90,6 +90,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -111,6 +112,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -127,6 +129,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -156,7 +159,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_ReturnConflict_When_TheFoilIsNotInStock()
+    public async Task Should_RefuseTheDesign_When_TheFoilIsNotInStock()
     {
         var ct = TestContext.Current.CancellationToken;
         var (ctx, shirt) = await BuildAsync(ct);
@@ -171,10 +174,11 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
-    public async Task Should_ReturnNotFound_When_TheLogoIsAnotherMembersOwn()
+    public async Task Should_RefuseTheDesignAsUnknown_When_TheLogoIsAnotherMembersOwn()
     {
         var ct = TestContext.Current.CancellationToken;
         var (ctx, shirt) = await BuildAsync(ct);
@@ -189,6 +193,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -205,6 +210,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(["conflict"], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -268,6 +274,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -291,6 +298,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -332,6 +340,24 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
+    }
+
+    [Fact]
+    public async Task Should_RefuseTheDesignAsUnknown_When_TheTemplateDoesNotExist()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (ctx, shirt) = await BuildAsync(ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+
+        var (response, _) = await QuoteAsync(
+            member,
+            shirt.ArticleId,
+            FromTemplate(int.MaxValue, On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId)))
+        );
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     private static Task<HttpResponseMessage> QuoteRawAsync(

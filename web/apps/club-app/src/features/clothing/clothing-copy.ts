@@ -178,7 +178,7 @@ export const LINE_WORD_LABELS: Record<ClothingLineWord, string> = {
   cancelled: 'Storniert',
 };
 
-export const orderMetaLine = (units: number, total: string): string =>
-  `${piecesLabel(units)} · ${total}`;
+export const orderMetaLine = (placedOn: string, units: number, total: string | null): string =>
+  [placedOn, piecesLabel(units), ...(total === null ? [] : [total])].join(' · ');
 
 export const owedLine = (owed: string): string => `${OWED_LABEL} ${owed}`;

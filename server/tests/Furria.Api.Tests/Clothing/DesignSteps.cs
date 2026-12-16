@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Net;
+using System.Text.Json;
 using System.Xml.Linq;
 using FastEndpoints;
 using Furria.Api.Endpoints.Clothing;
@@ -15,6 +16,8 @@ internal static class DesignSteps
 {
     internal const string Outline20By42 = "M0 0H20V42H0Z";
     internal const int RateCentsPerCm = 150;
+    internal const string DesignRefusedKey = "designRefused";
+    internal const string PriceChangedKey = "printPriceChanged";
 
     internal static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
 
@@ -239,6 +242,21 @@ internal static class DesignSteps
             entries[entry.FullName] = copy.ToArray();
         }
         return entries;
+    }
+
+    internal static async Task<IReadOnlyList<string>> ErrorKeysOfAsync(
+        HttpResponseMessage response,
+        CancellationToken ct
+    )
+    {
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        return
+        [
+            .. problem
+                .RootElement.GetProperty("errors")
+                .EnumerateObject()
+                .Select(error => error.Name),
+        ];
     }
 
     internal static XElement SvgOf(byte[] content) =>

@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using FastEndpoints;
 using Furria.Api.Endpoints.Clothing;
 using Furria.Core.Clothing;
@@ -560,6 +559,7 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
         var (response, _) = await OrderAsync(ctx, Member, ct, DesignedLine(shirt, 0));
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(["conflict"], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -602,10 +602,41 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
         );
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal(["printPriceChanged"], await ErrorKeysOfAsync(response, ct));
+        Assert.Equal([PriceChangedKey], await ErrorKeysOfAsync(response, ct));
         var member = await ctx.Identity.ClientForAsync(Member, ct);
         var (_, mine) = await member.GETAsync<GetMyClothingOrders, GetMyClothingOrdersResponse>();
         Assert.Empty(mine.Orders);
+    }
+
+    [Fact]
+    public async Task Should_RefuseWithTheDesignRefusedKey_When_TheDesignsFoilIsNotInStock()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(
+            builder => PrintSteps.WardenMemberAndShirt(builder),
+            ct
+        );
+        var shirt = await PersonalisableShirtAsync(ctx, ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var glitter = await PrintSteps.FoilAsync(warden, "Glitzer", isInStock: false);
+
+        var (response, _) = await OrderAsync(
+            ctx,
+            Member,
+            ct,
+            new ClothingOrderLineDataDto
+            {
+                ClothingVariantId = shirt.VariantId,
+                Quantity = 1,
+                Design = Design(On(shirt.BackAreaId, TextLayer(glitter))) with
+                {
+                    ExpectedPrintPriceCents = 5 * RateCentsPerCm,
+                },
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
     [Fact]
@@ -662,21 +693,6 @@ public sealed class PostClothingOrderTests : IClassFixture<ApiTestFixture>
                 ExpectedPrintPriceCents = expectedPrintPriceCents,
             },
         };
-
-    private static async Task<IReadOnlyList<string>> ErrorKeysOfAsync(
-        HttpResponseMessage response,
-        CancellationToken ct
-    )
-    {
-        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-        return
-        [
-            .. problem
-                .RootElement.GetProperty("errors")
-                .EnumerateObject()
-                .Select(error => error.Name),
-        ];
-    }
 
     private static Task<(HttpResponseMessage, PostClothingOrderResponse)> OrderAsync(
         SeededContext ctx,

@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { useFreeDesignPanels } from '../free-design-context';
-import type { FreePanel } from '../hooks/use-clothing-free-design-page';
+import type { FreePanel } from '../free-design-types';
 import { ClothingFreeDesignGarmentPanel } from './ClothingFreeDesignGarmentPanel';
 import { ClothingFreeDesignLayerPanel } from './ClothingFreeDesignLayerPanel';
 import { ClothingFreeDesignLayersPanel } from './ClothingFreeDesignLayersPanel';

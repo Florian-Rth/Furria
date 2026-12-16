@@ -1,21 +1,19 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
+import { COLOUR_DOT_EDGE, colourDotPaint } from '../../../internal/colour-dot-paint';
 import type { KkSx } from '../../../kk-sx';
-import { kkTokens } from '../../../tokens';
 
 const SHOWN_DOTS = 5;
 
-const dotPaint = (colour: string): KkSx => ({
-  width: '0.625rem',
-  height: '0.625rem',
-  borderRadius: '50%',
-  flexShrink: 0,
-  backgroundColor: colour,
-  borderWidth: kkTokens.line.hair / 2,
-  borderStyle: 'solid',
-  borderColor: 'divider',
-});
+const dotPaint =
+  (colour: string): KkSx =>
+  (theme) => ({
+    width: '0.625rem',
+    height: '0.625rem',
+    flexShrink: 0,
+    ...colourDotPaint(theme, colour, COLOUR_DOT_EDGE / 2),
+  });
 
 interface KkProductCardSwatchesProps {
   colours: readonly string[];

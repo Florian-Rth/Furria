@@ -1,9 +1,5 @@
 import { createContext, useContext } from 'react';
-import type {
-  FreeDesignActions,
-  FreeDesignPanels,
-  FreeDesignStage,
-} from './hooks/use-clothing-free-design-page';
+import type { FreeDesignActions, FreeDesignPanels, FreeDesignStage } from './free-design-types';
 
 export const FreeDesignStageContext = createContext<FreeDesignStage | null>(null);
 export const FreeDesignPanelsContext = createContext<FreeDesignPanels | null>(null);
