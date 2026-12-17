@@ -56,4 +56,38 @@ public sealed class GetPrintTemplatesTests : IClassFixture<ApiTestFixture>
             result.Templates[1].Slots.Select(slot => slot.Placement)
         );
     }
+
+    [Fact]
+    public async Task Should_NameTheFirstArticleForEachPlacement_When_TheWardenOpensTheTemplates()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        await PrintAreasAsync(
+            warden,
+            ctx.Clothing.Articles.IdOf(Shirt),
+            Area(
+                "Rücken",
+                PrintSide.Back,
+                PrintPlacement.BackCenter,
+                maxWidthMm: 300,
+                maxHeightMm: 400
+            )
+        );
+
+        var (_, result) = await warden.GETAsync<GetPrintTemplates, GetPrintTemplatesResponse>();
+
+        Assert.Equal(
+            [(PrintPlacement.BackCenter, "Vereinsshirt", "#C8102E", 300, 400)],
+            result.ReferenceAreas.Select(area =>
+                (
+                    area.Placement,
+                    area.ArticleName,
+                    area.ColourHex ?? "",
+                    area.MaxWidthMm,
+                    area.MaxHeightMm
+                )
+            )
+        );
+    }
 }

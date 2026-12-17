@@ -57,6 +57,7 @@ interface KkPrintStageAreaProps {
   rect: KkPrintRect;
   label: string;
   selected?: boolean;
+  filled?: boolean;
   printBox?: KkPrintBox;
   onSelect?: () => void;
   onChange?: (rect: KkPrintRect) => void;
@@ -66,6 +67,7 @@ export const KkPrintStageArea: FC<KkPrintStageAreaProps> = ({
   rect,
   label,
   selected = false,
+  filled = true,
   printBox,
   onSelect,
   onChange,
@@ -73,6 +75,8 @@ export const KkPrintStageArea: FC<KkPrintStageAreaProps> = ({
   const movable = selected && onChange !== undefined;
   const drag = usePrintRectDrag(rect, onChange);
   const hitRadius = hitRadiusOf(rect);
+  const tint = selected ? SELECTED_FILL_OPACITY : FILL_OPACITY;
+  const fillOpacity = filled ? tint : 0;
   const startMove = drag.start('move');
   const press = (event: PointerEvent<SVGElement>): void => {
     onSelect?.();
@@ -171,7 +175,7 @@ export const KkPrintStageArea: FC<KkPrintStageAreaProps> = ({
         width={rect.width * PRINT_STAGE_UNITS}
         height={rect.height * PRINT_STAGE_UNITS}
         fill="currentColor"
-        fillOpacity={selected ? SELECTED_FILL_OPACITY : FILL_OPACITY}
+        fillOpacity={fillOpacity}
         stroke="currentColor"
         strokeWidth={2}
         strokeDasharray={selected ? undefined : '6 4'}

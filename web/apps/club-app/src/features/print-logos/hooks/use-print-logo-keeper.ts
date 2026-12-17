@@ -1,15 +1,12 @@
 import { withFreshAccessToken } from '@/lib/api/session/session-store';
-import {
-  useGroupPrintLogoCreation,
-  useGroupPrintLogoHiding,
-  useGroupPrintLogosQuery,
-} from '../api';
-import { requestGroupPrintLogoHiding } from '../requests';
+import { usePrintLogoCreation, usePrintLogoHiding, usePrintLogosQuery } from '../api';
+import type { PrintLogoOwner } from '../requests';
+import { requestPrintLogoHiding } from '../requests';
 import type { PrintLogo } from '../schemas';
 import type { PrintLogoUpload } from './use-print-logo-upload';
 import { usePrintLogoUpload } from './use-print-logo-upload';
 
-export interface GroupPrintLogos extends PrintLogoUpload {
+export interface PrintLogoKeeping extends PrintLogoUpload {
   logos: readonly PrintLogo[] | null;
   error: Error | null;
   retrying: boolean;
@@ -18,16 +15,20 @@ export interface GroupPrintLogos extends PrintLogoUpload {
   hide: (printLogoId: number) => void;
 }
 
-export const useGroupPrintLogos = (groupId: number): GroupPrintLogos => {
-  const query = useGroupPrintLogosQuery(groupId, true);
-  const creation = useGroupPrintLogoCreation();
-  const hiding = useGroupPrintLogoHiding();
+export const usePrintLogoKeeper = (
+  owner: PrintLogoOwner,
+  onAdded?: (printLogoId: number) => void,
+): PrintLogoKeeping => {
+  const query = usePrintLogosQuery(owner, true);
+  const creation = usePrintLogoCreation();
+  const hiding = usePrintLogoHiding();
   const upload = usePrintLogoUpload({
-    create: (draft) => creation.mutateAsync({ groupId, ...draft }),
+    create: (draft) => creation.mutateAsync({ owner, ...draft }),
     discard: (printLogoId) =>
       withFreshAccessToken((accessToken) =>
-        requestGroupPrintLogoHiding({ groupId, printLogoId }, accessToken),
+        requestPrintLogoHiding({ owner, printLogoId }, accessToken),
       ),
+    onAdded,
   });
 
   return {
@@ -40,7 +41,7 @@ export const useGroupPrintLogos = (groupId: number): GroupPrintLogos => {
     },
     hidingId: hiding.isPending ? (hiding.variables?.printLogoId ?? null) : null,
     hide: (printLogoId) => {
-      hiding.mutate({ groupId, printLogoId });
+      hiding.mutate({ owner, printLogoId });
     },
   };
 };

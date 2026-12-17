@@ -37,6 +37,10 @@ public sealed record ClothingShopArticleDetails
 
     public required IReadOnlyList<PrintTemplateSummary> Templates { get; init; }
 
+    public required IReadOnlyList<PrintLogoSummary> FixedLogos { get; init; }
+
+    public required IReadOnlyList<ClothingGroupSummary> OwnGroups { get; init; }
+
     public required IReadOnlyList<ClothingShopFoilSummary> Foils { get; init; }
 
     public required IReadOnlyList<PlotFont> PlotFonts { get; init; }

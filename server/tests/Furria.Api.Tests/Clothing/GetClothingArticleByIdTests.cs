@@ -231,10 +231,7 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
         var crest = await TemplateAsync(
             warden,
             "Wappen und Name",
-            [
-                LogoSlot(PrintPlacement.BreastLeft, gold),
-                TextSlot(PrintPlacement.BackTop, gold, textHeightMm: 45),
-            ]
+            [LogoSlot(PrintPlacement.BreastLeft, gold), TextSlot(PrintPlacement.BackTop, gold)]
         );
         await TemplateAsync(
             warden,
@@ -256,9 +253,38 @@ public sealed class GetClothingArticleByIdTests : IClassFixture<ApiTestFixture>
             result.PrintAreas.Select(area => area.Placement)
         );
         Assert.Equal([crest], result.Templates.Select(template => template.PrintTemplateId));
+    }
+
+    [Fact]
+    public async Task Should_BringTheFixedLogoAndTheMembersGroups_When_ATemplateUsesThem()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => WardenMemberAndShirt(builder), ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var shirtId = ctx.Clothing.Articles.IdOf(Shirt);
+        var gold = await FoilAsync(warden, "Gold");
+        var crest = await ClubLogoAsync(warden, "Vereinswappen");
+        await ClubLogoAsync(warden, "Altes Wappen");
+        await PrintAreasAsync(
+            warden,
+            shirtId,
+            Area("Rücken oben", PrintSide.Back, PrintPlacement.BackTop)
+        );
+        await TemplateAsync(
+            warden,
+            "Gardeshirt",
+            [
+                FixedLogoSlot(PrintPlacement.BackTop, gold, crest).InBox(0, 0, 1, 0.5),
+                GroupNameSlot(PrintPlacement.BackTop, gold).InBox(0, 0.5, 1, 0.5),
+            ]
+        );
+
+        var (_, result) = await ReadAsync(ctx, shirtId, ct);
+
+        Assert.Equal([crest], result.FixedLogos.Select(logo => logo.PrintLogoId));
         Assert.Equal(
-            [null, 45],
-            Assert.Single(result.Templates).Slots.Select(slot => slot.TextHeightMm)
+            [ctx.Groups.Groups.IdOf(Guard)],
+            result.OwnGroups.Select(group => group.GroupId)
         );
     }
 

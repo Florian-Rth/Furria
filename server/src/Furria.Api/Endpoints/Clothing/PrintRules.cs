@@ -31,7 +31,9 @@ internal static class PrintRules
     private static readonly string LogoNameMessage =
         $"Der Name hat 1 bis {PrintLogo.NameLength} Zeichen.";
     private static readonly string LetteringMessage =
-        $"Ein Logo hat weder Zeichenzahl, Schrift noch Schrifthöhe; Text (1–{PrintTemplateSlot.MaxTextChars}) und Nummer (1–{PrintTemplateSlot.MaxNumberChars}) haben alle drei, die Schrifthöhe zwischen {PrintTemplateSlot.MinTextHeightMm} und {PrintTemplateSlot.MaxTextHeightMm} mm.";
+        $"Ein Feld für Mitglieder ist ein Logo, ein Text (1–{PrintTemplateSlot.MaxTextChars} Zeichen) oder eine Nummer (1–{PrintTemplateSlot.MaxNumberChars}). Ein fester Text hat 1 bis {PrintTemplateSlot.MaxFixedTextChars} Zeichen, ein festes Logo nennt sein Logo. Jeder Text hat eine Schrift.";
+    private const string BoxMessage = "Jede Stelle liegt ganz in ihrer Druckfläche.";
+
     private static readonly int PlacementCount = Enum.GetValues<PrintPlacement>().Length;
 
     internal static void FoilSettings<T>(
@@ -79,8 +81,6 @@ internal static class PrintRules
             .RuleFor(request => fieldsOf(request).Slots)
             .Must(slots => slots.Count is > 0 and <= PrintTemplate.MaxSlots)
             .WithMessage(SlotCountMessage)
-            .Must(slots => IsDistinct([.. slots.Select(slot => slot.Placement)]))
-            .WithMessage(PlacementTwiceMessage)
             .OverridePropertyName("slots");
         validator
             .RuleForEach(request => fieldsOf(request).Slots)
@@ -88,11 +88,14 @@ internal static class PrintRules
             {
                 slot.RuleFor(fields => fields.Placement).IsInEnum();
                 slot.RuleFor(fields => fields.Element).IsInEnum();
+                slot.RuleFor(fields => fields.Fill).IsInEnum();
                 slot.RuleFor(fields => fields.FontKey).IsInEnum();
                 slot.RuleFor(fields => fields.PlotFoilId).GreaterThan(0).WithMessage(FoilIdMessage);
                 slot.RuleFor(fields => fields)
                     .Must(HasFittingLettering)
-                    .WithMessage(LetteringMessage);
+                    .WithMessage(LetteringMessage)
+                    .Must(LiesInItsArea)
+                    .WithMessage(BoxMessage);
             })
             .OverridePropertyName("slots");
     }
@@ -178,9 +181,15 @@ internal static class PrintRules
                 {
                     Placement = slot.Placement,
                     Element = slot.Element,
+                    Fill = slot.Fill,
+                    FixedText = slot.FixedText?.Trim(),
+                    FixedLogoId = slot.FixedLogoId,
                     MaxChars = slot.MaxChars,
                     FontKey = slot.FontKey,
-                    TextHeightMm = slot.TextHeightMm,
+                    BoxLeft = slot.BoxLeft,
+                    BoxTop = slot.BoxTop,
+                    BoxWidth = slot.BoxWidth,
+                    BoxHeight = slot.BoxHeight,
                     PlotFoilId = slot.PlotFoilId,
                 }),
             ],
@@ -195,25 +204,53 @@ internal static class PrintRules
 
     [Pure]
     private static bool HasFittingLettering(PrintTemplateSlotDataDto slot) =>
-        slot.Element switch
+        HasFittingFont(slot)
+        && slot.Fill switch
         {
-            PrintElement.Logo => slot.MaxChars is null
-                && slot.FontKey is null
-                && slot.TextHeightMm is null,
-            PrintElement.Text => slot.FontKey is not null
-                && HasFittingTextHeight(slot.TextHeightMm)
-                && slot.MaxChars is >= 1 and <= PrintTemplateSlot.MaxTextChars,
-            PrintElement.Number => slot.FontKey is not null
-                && HasFittingTextHeight(slot.TextHeightMm)
-                && slot.MaxChars is >= 1 and <= PrintTemplateSlot.MaxNumberChars,
+            PrintSlotFill.Member => HasNoFixedContent(slot) && HasFittingMaxChars(slot),
+            PrintSlotFill.GroupName => HasNoFixedContent(slot)
+                && slot.Element == PrintElement.Text
+                && slot.MaxChars is null,
+            PrintSlotFill.Fixed => slot.MaxChars is null && HasFittingFixedContent(slot),
             _ => false,
         };
 
     [Pure]
-    private static bool HasFittingTextHeight(int? textHeightMm) =>
-        textHeightMm
-            is >= PrintTemplateSlot.MinTextHeightMm
-                and <= PrintTemplateSlot.MaxTextHeightMm;
+    private static bool HasFittingFont(PrintTemplateSlotDataDto slot) =>
+        slot.FontKey is null == (slot.Element == PrintElement.Logo);
+
+    [Pure]
+    private static bool HasNoFixedContent(PrintTemplateSlotDataDto slot) =>
+        slot.FixedText is null && slot.FixedLogoId is null;
+
+    [Pure]
+    private static bool HasFittingMaxChars(PrintTemplateSlotDataDto slot) =>
+        slot.Element switch
+        {
+            PrintElement.Logo => slot.MaxChars is null,
+            PrintElement.Text => slot.MaxChars is >= 1 and <= PrintTemplateSlot.MaxTextChars,
+            PrintElement.Number => slot.MaxChars is >= 1 and <= PrintTemplateSlot.MaxNumberChars,
+            _ => false,
+        };
+
+    [Pure]
+    private static bool HasFittingFixedContent(PrintTemplateSlotDataDto slot) =>
+        slot.Element switch
+        {
+            PrintElement.Logo => slot.FixedText is null && slot.FixedLogoId is > 0,
+            PrintElement.Text => slot.FixedLogoId is null
+                && FitsLength(slot.FixedText ?? "", PrintTemplateSlot.MaxFixedTextChars),
+            _ => false,
+        };
+
+    [Pure]
+    private static bool LiesInItsArea(PrintTemplateSlotDataDto slot) =>
+        slot.BoxLeft >= 0
+        && slot.BoxTop >= 0
+        && slot.BoxWidth >= PrintTemplateSlot.SmallestBoxSide - FractionTolerance
+        && slot.BoxHeight >= PrintTemplateSlot.SmallestBoxSide - FractionTolerance
+        && slot.BoxLeft + slot.BoxWidth <= 1 + FractionTolerance
+        && slot.BoxTop + slot.BoxHeight <= 1 + FractionTolerance;
 
     [Pure]
     private static bool LiesOnThePicture(PrintAreaSettings area) =>
@@ -264,11 +301,23 @@ public sealed record PrintTemplateSlotDataDto
 
     public required PrintElement Element { get; init; }
 
+    public required PrintSlotFill Fill { get; init; }
+
+    public required string? FixedText { get; init; }
+
+    public required int? FixedLogoId { get; init; }
+
     public required int? MaxChars { get; init; }
 
     public required PlotFont? FontKey { get; init; }
 
-    public required int? TextHeightMm { get; init; }
+    public required double BoxLeft { get; init; }
+
+    public required double BoxTop { get; init; }
+
+    public required double BoxWidth { get; init; }
+
+    public required double BoxHeight { get; init; }
 
     public required int PlotFoilId { get; init; }
 }

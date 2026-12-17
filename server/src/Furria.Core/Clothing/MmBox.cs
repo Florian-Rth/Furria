@@ -35,4 +35,11 @@ public readonly record struct MmBox(double Left, double Top, double Right, doubl
         && Top >= -toleranceMm
         && Right <= widthMm + toleranceMm
         && Bottom <= heightMm + toleranceMm;
+
+    [Pure]
+    public bool LiesWithin(MmBox outer, double toleranceMm) =>
+        Left >= outer.Left - toleranceMm
+        && Top >= outer.Top - toleranceMm
+        && Right <= outer.Right + toleranceMm
+        && Bottom <= outer.Bottom + toleranceMm;
 }

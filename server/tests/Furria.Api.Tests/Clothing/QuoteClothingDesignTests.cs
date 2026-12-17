@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
+using FastEndpoints;
+using Furria.Api.Endpoints.Clothing;
 using Furria.Core.Clothing;
 using Furria.Tests.Common.Builder;
 using Furria.Tests.Common.Fixtures;
@@ -278,13 +280,13 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_RefuseTheTemplateDesign_When_TheNameIsTallerThanTheSlotsTextHeight()
+    public async Task Should_RefuseTheTemplateDesign_When_TheNameIsTallerThanItsPartOfTheTemplate()
     {
         var ct = TestContext.Current.CancellationToken;
         var (ctx, shirt) = await BuildAsync(ct);
         var warden = await ctx.Identity.ClientForAsync(Warden, ct);
         var member = await ctx.Identity.ClientForAsync(Member, ct);
-        var templateId = await JerseyTemplateAsync(warden, shirt, maxChars: 12, textHeightMm: 40);
+        var templateId = await JerseyTemplateAsync(warden, shirt, maxChars: 12, boxHeight: 0.4);
         var crest = await GroupLogoAsync(warden, ctx.Groups.Groups.IdOf(Guard), "Gardewappen");
 
         var (response, _) = await QuoteAsync(
@@ -302,13 +304,13 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_PriceTheTemplateDesign_When_TheNameOvershootsTheTextHeightByHalfAMillimetre()
+    public async Task Should_PriceTheTemplateDesign_When_TheNameOvershootsItsPartByLessThanATenthOfAMillimetre()
     {
         var ct = TestContext.Current.CancellationToken;
         var (ctx, shirt) = await BuildAsync(ct);
         var warden = await ctx.Identity.ClientForAsync(Warden, ct);
         var member = await ctx.Identity.ClientForAsync(Member, ct);
-        var templateId = await JerseyTemplateAsync(warden, shirt, maxChars: 12, textHeightMm: 42);
+        var templateId = await JerseyTemplateAsync(warden, shirt, maxChars: 12, boxHeight: 0.42);
         var crest = await GroupLogoAsync(warden, ctx.Groups.Groups.IdOf(Guard), "Gardewappen");
 
         var (response, _) = await QuoteAsync(
@@ -317,7 +319,7 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
             FromTemplate(
                 templateId,
                 On(shirt.BreastAreaId, LogoLayer(crest, shirt.WhiteFoilId)),
-                On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, pathData: "M0 0H20V42.5H0Z"))
+                On(shirt.BackAreaId, TextLayer(shirt.WhiteFoilId, pathData: "M0 0H20V42.05H0Z"))
             )
         );
 
@@ -360,6 +362,153 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
     }
 
+    [Fact]
+    public async Task Should_PriceTheWholeBackPrint_When_FixedGroupAndMemberPartsShareOneArea()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (ctx, shirt) = await BuildAsync(ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var club = await ClubLogoAsync(warden, "Vereinswappen");
+        var own = await MyLogoAsync(member, "Stern");
+        var guardName = await GuardNameAsync(member, shirt);
+        var templateId = await BackPrintAsync(warden, shirt, club);
+
+        var (response, result) = await QuoteAsync(
+            member,
+            shirt.ArticleId,
+            FromTemplate(templateId, BackPrint(shirt, "FCC", guardName, club, own))
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(10 * RateCentsPerCm, result.PrintPriceCents);
+    }
+
+    [Theory]
+    [InlineData("SV Anderswo", true, true)]
+    [InlineData("FCC", false, true)]
+    [InlineData("FCC", true, false)]
+    public async Task Should_RefuseTheTemplateDesign_When_AFixedPartOrTheGroupNameIsChanged(
+        string clubName,
+        bool namesOwnGroup,
+        bool keepsClubLogo
+    )
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (ctx, shirt) = await BuildAsync(ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var club = await ClubLogoAsync(warden, "Vereinswappen");
+        var own = await MyLogoAsync(member, "Stern");
+        var guardName = await GuardNameAsync(member, shirt);
+        var templateId = await BackPrintAsync(warden, shirt, club);
+
+        var (response, _) = await QuoteAsync(
+            member,
+            shirt.ArticleId,
+            FromTemplate(
+                templateId,
+                BackPrint(
+                    shirt,
+                    clubName,
+                    namesOwnGroup ? guardName : "Erfundene Garde",
+                    keepsClubLogo ? club : own,
+                    own
+                )
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal([DesignRefusedKey], await ErrorKeysOfAsync(response, ct));
+    }
+
+    [Fact]
+    public async Task Should_RefuseTheTemplateDesign_When_AFixedPartTakesAnotherFoil()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (ctx, shirt) = await BuildAsync(ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var gold = await FoilAsync(warden, "Gold");
+        var templateId = await TemplateAsync(
+            warden,
+            "Rücken",
+            [FixedTextSlot(PrintPlacement.BackTop, shirt.WhiteFoilId, "FCC")]
+        );
+
+        var (response, _) = await QuoteAsync(
+            member,
+            shirt.ArticleId,
+            FromTemplate(templateId, On(shirt.BackAreaId, TextLayer(gold, "FCC")))
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Should_RefuseTheClubLogoAsUnknown_When_ItIsUsedOutsideATemplate()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (ctx, shirt) = await BuildAsync(ct);
+        var warden = await ctx.Identity.ClientForAsync(Warden, ct);
+        var member = await ctx.Identity.ClientForAsync(Member, ct);
+        var club = await ClubLogoAsync(warden, "Vereinswappen");
+
+        var (response, _) = await QuoteAsync(
+            member,
+            shirt.ArticleId,
+            Design(On(shirt.BreastAreaId, LogoLayer(club, shirt.WhiteFoilId)))
+        );
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static Task<int> BackPrintAsync(HttpClient warden, ShirtSetup shirt, int clubLogoId) =>
+        TemplateAsync(
+            warden,
+            "Rückendruck",
+            [
+                FixedTextSlot(PrintPlacement.BackTop, shirt.WhiteFoilId, "FCC")
+                    .InBox(0, 0, 0.5, 0.5),
+                GroupNameSlot(PrintPlacement.BackTop, shirt.WhiteFoilId).InBox(0.5, 0, 0.5, 0.5),
+                FixedLogoSlot(PrintPlacement.BackTop, shirt.WhiteFoilId, clubLogoId)
+                    .InBox(0, 0.5, 0.5, 0.5),
+                LogoSlot(PrintPlacement.BackTop, shirt.WhiteFoilId).InBox(0.5, 0.5, 0.5, 0.5),
+            ]
+        );
+
+    private static ClothingDesignAreaDataDto BackPrint(
+        ShirtSetup shirt,
+        string clubName,
+        string groupName,
+        int clubLogoId,
+        int ownLogoId
+    ) =>
+        On(
+            shirt.BackAreaId,
+            TextLayer(shirt.WhiteFoilId, clubName),
+            TextLayer(shirt.WhiteFoilId, groupName, xMm: 160),
+            LogoLayer(clubLogoId, shirt.WhiteFoilId) with
+            {
+                YMm = 55,
+            },
+            LogoLayer(ownLogoId, shirt.WhiteFoilId) with
+            {
+                XMm = 200,
+                YMm = 60,
+            }
+        );
+
+    private static async Task<string> GuardNameAsync(HttpClient member, ShirtSetup shirt)
+    {
+        var (_, article) = await member.GETAsync<
+            GetClothingArticleById,
+            GetClothingArticleByIdRequest,
+            GetClothingArticleByIdResponse
+        >(new() { ClothingArticleId = shirt.ArticleId });
+        return Assert.Single(article.OwnGroups).Name;
+    }
+
     private static Task<HttpResponseMessage> QuoteRawAsync(
         HttpClient member,
         string body,
@@ -375,19 +524,15 @@ public sealed class QuoteClothingDesignTests : IClassFixture<ApiTestFixture>
         HttpClient warden,
         ShirtSetup shirt,
         int maxChars,
-        int textHeightMm = 60
+        double boxHeight = 1
     ) =>
         TemplateAsync(
             warden,
             "Trikot",
             [
                 LogoSlot(PrintPlacement.BreastLeft, shirt.WhiteFoilId),
-                TextSlot(
-                    PrintPlacement.BackTop,
-                    shirt.WhiteFoilId,
-                    maxChars,
-                    textHeightMm: textHeightMm
-                ),
+                TextSlot(PrintPlacement.BackTop, shirt.WhiteFoilId, maxChars)
+                    .InBox(0, 0, 1, boxHeight),
             ]
         );
 

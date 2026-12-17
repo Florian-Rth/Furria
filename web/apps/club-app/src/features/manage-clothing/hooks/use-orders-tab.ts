@@ -8,9 +8,10 @@ import {
 import { useClothingHubContext } from '../clothing-hub-context';
 import { HANDED_OUT_NOTICE } from '../clothing-hub-copy';
 import type { QueuePerson } from '../hand-out-queue';
-import { handOutBatchesOf, handOutQueueOf } from '../hand-out-queue';
+import { handOutBatchesOf } from '../hand-out-queue';
 import { isPagedOrderFilter } from '../requests';
 import type { ClothingOrderFilter, ManagedClothingOrder } from '../schemas';
+import { useQueueOrder } from './use-queue-order';
 import { useTickedLines } from './use-ticked-lines';
 
 const NO_ORDERS: readonly ManagedClothingOrder[] = [];
@@ -53,14 +54,14 @@ export const useOrdersTab = (): OrdersTab => {
   const orders =
     (paged ? history.data?.pages.flatMap((page) => page.orders) : queue.data?.orders) ?? NO_ORDERS;
 
+  const persons = useQueueOrder(filter, orders);
+
   const stateOf = (): OrdersTabState => {
     if (query.data === undefined) {
       return query.error === null ? { kind: 'loading' } : { kind: 'failed', error: query.error };
     }
 
-    return QUEUE_FILTERS.has(filter)
-      ? { kind: 'queue', persons: handOutQueueOf(orders) }
-      : { kind: 'list', orders };
+    return QUEUE_FILTERS.has(filter) ? { kind: 'queue', persons } : { kind: 'list', orders };
   };
 
   const handOut = (person: QueuePerson): void => {

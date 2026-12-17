@@ -6,7 +6,6 @@ import type { DesignLogoChoice } from '../design-garment';
 import type { TemplateSlotView } from '../hooks/use-clothing-template-page';
 import {
   LOGO_LABEL,
-  LOGO_UPLOAD_HINT,
   LOGO_UPLOAD_LABEL,
   LOGO_UPLOADING_LABEL,
   NO_LOGOS_TEXT,
@@ -54,9 +53,6 @@ export const ClothingLogoChoices: FC<ClothingLogoChoicesProps> = ({
           onSelect={slot.upload}
         />
       </KkLogoPicker>
-      <KkText variant="caption" tone="secondary">
-        {LOGO_UPLOAD_HINT}
-      </KkText>
     </Stack>
   );
 };

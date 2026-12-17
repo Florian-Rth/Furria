@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import {
   PlotFoilMaterialSchema,
-  PlotFontSchema,
-  PrintElementSchema,
   PrintPlacementSchema,
+  PrintTemplateSlotSchema,
 } from '@/features/clothing/print-schemas';
 
 export const ClothingSettingsSchema = z.object({
@@ -29,16 +28,6 @@ export type ManagedPlotFoils = z.infer<typeof ManagedPlotFoilsSchema>;
 export const CreatedPlotFoilSchema = z.object({ plotFoilId: z.int().positive() });
 export type CreatedPlotFoil = z.infer<typeof CreatedPlotFoilSchema>;
 
-export const PrintTemplateSlotSchema = z.object({
-  placement: PrintPlacementSchema,
-  element: PrintElementSchema,
-  maxChars: z.int().nullable(),
-  fontKey: PlotFontSchema.nullable(),
-  plotFoilId: z.int().positive(),
-  textHeightMm: z.int().positive().nullable(),
-});
-export type PrintTemplateSlot = z.infer<typeof PrintTemplateSlotSchema>;
-
 export const ManagedPrintTemplateSchema = z.object({
   printTemplateId: z.int().positive(),
   name: z.string(),
@@ -48,8 +37,18 @@ export const ManagedPrintTemplateSchema = z.object({
 });
 export type ManagedPrintTemplate = z.infer<typeof ManagedPrintTemplateSchema>;
 
+export const PrintReferenceAreaSchema = z.object({
+  placement: PrintPlacementSchema,
+  articleName: z.string(),
+  colourHex: z.string().nullable(),
+  maxWidthMm: z.int().positive(),
+  maxHeightMm: z.int().positive(),
+});
+export type PrintReferenceArea = z.infer<typeof PrintReferenceAreaSchema>;
+
 export const ManagedPrintTemplatesSchema = z.object({
   templates: z.array(ManagedPrintTemplateSchema),
+  referenceAreas: z.array(PrintReferenceAreaSchema),
 });
 export type ManagedPrintTemplates = z.infer<typeof ManagedPrintTemplatesSchema>;
 

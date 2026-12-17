@@ -7,7 +7,7 @@ import { KkTextField } from '@furria/ui/KkTextField';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import type { ChangeEvent, FC } from 'react';
-import { useGroupPrintLogos } from '../hooks/use-group-print-logos';
+import { usePrintLogoKeeper } from '../hooks/use-print-logo-keeper';
 import {
   LOGO_ACCEPT,
   LOGO_NAME_HINT,
@@ -18,15 +18,16 @@ import {
   NO_LOGOS,
   PRINT_LOGO_SPOTS,
 } from '../print-logo-copy';
+import type { PrintLogoOwner } from '../requests';
 import { PrintLogoLoad } from './PrintLogoLoad';
 import { PrintLogoRow } from './PrintLogoRow';
 
 interface PrintLogoKeeperProps {
-  groupId: number;
+  owner: PrintLogoOwner;
 }
 
-export const PrintLogoKeeper: FC<PrintLogoKeeperProps> = ({ groupId }) => {
-  const keeper = useGroupPrintLogos(groupId);
+export const PrintLogoKeeper: FC<PrintLogoKeeperProps> = ({ owner }) => {
+  const keeper = usePrintLogoKeeper(owner);
   const changeName = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
     keeper.setName(event.target.value);
   };

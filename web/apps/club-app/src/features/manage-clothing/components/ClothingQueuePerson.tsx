@@ -1,15 +1,13 @@
 import { KkButton } from '@furria/ui/KkButton';
 import { KkPanel } from '@furria/ui/KkPanel';
 import Stack from '@mui/material/Stack';
-import type { FC, ReactNode } from 'react';
+import type { FC } from 'react';
 import { handOutTickedOf } from '../clothing-hub-copy';
 import type { QueuePerson } from '../hand-out-queue';
-import { handOutBatchesOf, onlyOwesMoney } from '../hand-out-queue';
+import { handOutBatchesOf, hasOpenLine } from '../hand-out-queue';
 import type { OrdersTab } from '../hooks/use-orders-tab';
-import type { ManagedClothingOrder } from '../schemas';
 import { ClothingOrderBlock } from './ClothingOrderBlock';
 import { ClothingQueuePersonHead } from './ClothingQueuePersonHead';
-import { ClothingSettleBlock } from './ClothingSettleBlock';
 
 interface ClothingQueuePersonProps {
   person: QueuePerson;
@@ -25,30 +23,25 @@ export const ClothingQueuePerson: FC<ClothingQueuePersonProps> = ({ person, tab 
   const handOut = (): void => {
     tab.handOut(person);
   };
-  const handOutButton =
-    person.readyCount === 0 ? null : (
-      <KkButton
-        variant="contained"
-        disabled={tickedCount === 0 || tab.handingOut !== null}
-        loading={busy}
-        onClick={handOut}
-      >
-        {handOutTickedOf(tickedCount)}
-      </KkButton>
-    );
-  const blockOf = (order: ManagedClothingOrder): ReactNode =>
-    onlyOwesMoney(order) ? (
-      <ClothingSettleBlock key={order.clothingOrderId} order={order} />
-    ) : (
-      <ClothingOrderBlock
-        key={order.clothingOrderId}
-        order={order}
-        ticked={tab.ticked}
-        onToggle={tab.toggle}
-        opensDetail
-      />
-    );
-  const blocks = person.orders.map(blockOf);
+  const handOutButton = !person.orders.some(hasOpenLine) ? null : (
+    <KkButton
+      variant="contained"
+      disabled={tickedCount === 0 || tab.handingOut !== null}
+      loading={busy}
+      onClick={handOut}
+    >
+      {handOutTickedOf(tickedCount)}
+    </KkButton>
+  );
+  const blocks = person.orders.map((order) => (
+    <ClothingOrderBlock
+      key={order.clothingOrderId}
+      order={order}
+      ticked={tab.ticked}
+      onToggle={tab.toggle}
+      opensDetail
+    />
+  ));
 
   return (
     <KkPanel variant="block" sx={{ height: 1 }}>

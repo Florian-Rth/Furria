@@ -15,6 +15,8 @@ public sealed class PrintLogoService
 
     private static readonly Expression<Func<PrintLogo, bool>> IsKept = logo =>
         logo.HiddenAt == null;
+    private static readonly Expression<Func<PrintLogo, bool>> IsClubOwned = logo =>
+        logo.OwnerGroupId == null && logo.OwnerPersonId == null;
 
     private readonly AppDbContext _dbContext;
     private readonly MediaPictures _pictures;
@@ -63,6 +65,32 @@ public sealed class PrintLogoService
             .OrderBy(group => group.Key)
             .Select(group => new PrintLogoGroupCount(group.Key, group.Count()))
             .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<PrintLogoSummary>> ClubLogosAsync(CancellationToken ct)
+    {
+        var rows = await Rows(_dbContext.PrintLogos.Where(IsKept).Where(IsClubOwned))
+            .ToListAsync(ct);
+        return [.. rows.Select(row => SummaryOf(row, null))];
+    }
+
+    internal async Task<IReadOnlyList<PrintLogoSummary>> FixedLogosOfAsync(
+        IReadOnlyCollection<PrintTemplateSummary> templates,
+        CancellationToken ct
+    )
+    {
+        var logoIds = templates
+            .SelectMany(template => template.Slots)
+            .Select(slot => slot.FixedLogoId)
+            .OfType<int>()
+            .Distinct()
+            .ToList();
+        if (logoIds.Count == 0)
+            return [];
+
+        var rows = await Rows(_dbContext.PrintLogos.Where(logo => logoIds.Contains(logo.Id)))
+            .ToListAsync(ct);
+        return [.. rows.Select(row => SummaryOf(row, null))];
+    }
 
     public async Task<int> SweepPendingAsync(CancellationToken ct)
     {
@@ -147,6 +175,29 @@ public sealed class PrintLogoService
         return await HideAsync(logo, ct);
     }
 
+    public async Task<Result> HideClubLogoAsync(int printLogoId, CancellationToken ct)
+    {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
+        var logo = await _dbContext
+            .PrintLogos.FromSql($"SELECT * FROM print_logo WHERE id = {printLogoId} FOR UPDATE")
+            .Where(IsKept)
+            .Where(IsClubOwned)
+            .SingleOrDefaultAsync(ct);
+        if (logo is null)
+            return Result.NotFound(PrintMessages.UnknownLogo);
+        if (
+            await _dbContext.PrintTemplateSlots.AnyAsync(
+                slot => slot.FixedLogoId == printLogoId,
+                ct
+            )
+        )
+            return Result.Conflict(PrintMessages.LogoInTemplate);
+
+        var hidden = await HideAsync(logo, ct);
+        await transaction.CommitAsync(ct);
+        return hidden;
+    }
+
     public async Task<Result> HideOwnLogoAsync(int personId, int printLogoId, CancellationToken ct)
     {
         var logo = await _dbContext.PrintLogos.SingleOrDefaultAsync(
@@ -182,9 +233,12 @@ public sealed class PrintLogoService
         if (logo is null)
             return Result.NotFound(PrintMessages.UnknownLogo);
 
-        var mayUpload = logo.OwnerGroupId is { } groupId
-            ? await _keepers.MayKeepGroupLogosAsync(accountId, groupId, ct)
-            : personId is not null && logo.OwnerPersonId == personId;
+        var mayUpload = (logo.OwnerGroupId, logo.OwnerPersonId) switch
+        {
+            ({ } groupId, _) => await _keepers.MayKeepGroupLogosAsync(accountId, groupId, ct),
+            (_, { } ownerId) => ownerId == personId,
+            _ => await _keepers.MayKeepEveryGroupLogoAsync(accountId, ct),
+        };
         if (!mayUpload)
             return Result.Forbidden(PrintMessages.ForeignLogo);
         if (logo.IsHidden)

@@ -7,23 +7,25 @@ import type {
   ClothingDesignLayer,
   ClothingShopFoil,
   ClothingShopTemplate,
-  ClothingShopTemplateSlot,
 } from './design-schemas';
 import { logoBoxOf } from './logo-box';
 import type { PlotFaces } from './plot-faces';
 import { fitText, plottableTextOf } from './plot-outline';
-import type { PrintArea, PrintPlacement } from './print-schemas';
+import type { PrintArea, PrintTemplateSlot } from './print-schemas';
 import type { ClothingShopArticle } from './schemas';
+import type { MmOffset, MmSize } from './slot-fit';
 
 export interface SlotPlan {
-  slot: ClothingShopTemplateSlot;
+  key: number;
+  slot: PrintTemplateSlot;
   area: PrintArea;
 }
 
 export interface SlotFills {
-  texts: Partial<Record<PrintPlacement, string>>;
-  logos: Partial<Record<PrintPlacement, number>>;
-  foils: Partial<Record<PrintPlacement, number>>;
+  texts: Partial<Record<number, string>>;
+  logos: Partial<Record<number, number>>;
+  foils: Partial<Record<number, number>>;
+  groupName: string | null;
 }
 
 export interface InkInputs {
@@ -45,14 +47,27 @@ export interface PlannedLayer {
 const DIGITS = /\D/g;
 
 export const slotPlansOf = (
-  template: ClothingShopTemplate,
+  template: Pick<ClothingShopTemplate, 'slots'>,
   areas: readonly PrintArea[],
 ): SlotPlan[] =>
-  template.slots.flatMap((slot) => {
+  template.slots.flatMap((slot, key) => {
     const area = areas.find((entry) => entry.placement === slot.placement);
 
-    return area === undefined ? [] : [{ slot, area }];
+    return area === undefined ? [] : [{ key, slot, area }];
   });
+
+export const plansByAreaOf = (
+  plans: readonly SlotPlan[],
+): ReadonlyMap<number, readonly SlotPlan[]> => {
+  const byArea = new Map<number, SlotPlan[]>();
+
+  for (const plan of plans) {
+    const held = byArea.get(plan.area.printAreaId) ?? [];
+    byArea.set(plan.area.printAreaId, [...held, plan]);
+  }
+
+  return byArea;
+};
 
 export const isTemplateOffered = (
   template: ClothingShopTemplate,
@@ -64,7 +79,7 @@ export const offeredTemplatesOf = (article: ClothingShopArticle | null): Clothin
     ? []
     : article.templates.filter((template) => isTemplateOffered(template, article.printAreas));
 
-export const slotTextOf = (slot: ClothingShopTemplateSlot, typed: string): string => {
+export const slotTextOf = (slot: PrintTemplateSlot, typed: string): string => {
   const cleaned = slot.element === 'number' ? typed.replace(DIGITS, '') : typed;
 
   return slot.maxChars === null ? cleaned : Array.from(cleaned).slice(0, slot.maxChars).join('');
@@ -75,68 +90,110 @@ export interface UsableInks {
   logoIds: ReadonlySet<number>;
 }
 
+const kindOf = (slot: PrintTemplateSlot): ClothingDesignLayer['kind'] =>
+  slot.element === 'logo' ? 'logo' : 'text';
+
+const withLayer = (
+  fills: SlotFills,
+  { key, slot }: SlotPlan,
+  layer: ClothingDesignLayer,
+  usable: UsableInks,
+): SlotFills => {
+  const { plotFoilId, printLogoId, text } = layer;
+  if (slot.fill === 'fixed' || layer.kind !== kindOf(slot)) {
+    return fills;
+  }
+  const foils =
+    plotFoilId === null || !usable.foilIds.has(plotFoilId)
+      ? fills.foils
+      : { ...fills.foils, [key]: plotFoilId };
+
+  if (slot.fill === 'groupName') {
+    return { ...fills, foils, groupName: text };
+  }
+
+  return {
+    ...fills,
+    foils,
+    texts: text === null ? fills.texts : { ...fills.texts, [key]: text },
+    logos:
+      printLogoId === null || !usable.logoIds.has(printLogoId)
+        ? fills.logos
+        : { ...fills.logos, [key]: printLogoId },
+  };
+};
+
+export const NO_FILLS: SlotFills = { texts: {}, logos: {}, foils: {}, groupName: null };
+
 export const slotFillsOf = (
   data: ClothingDesignData,
-  areas: readonly PrintArea[],
+  plans: readonly SlotPlan[],
   usable: UsableInks,
-): SlotFills =>
-  data.areas.reduce<SlotFills>(
-    (fills, designArea) => {
-      const placement = areas.find(
-        (area) => area.printAreaId === designArea.printAreaId,
-      )?.placement;
-      const [layer] = designArea.layers;
-      if (placement === undefined || layer === undefined) {
-        return fills;
-      }
-      const { plotFoilId, printLogoId, text } = layer;
+): SlotFills => {
+  const byArea = plansByAreaOf(plans);
 
-      return {
-        texts: text === null ? fills.texts : { ...fills.texts, [placement]: text },
-        logos:
-          printLogoId === null || !usable.logoIds.has(printLogoId)
-            ? fills.logos
-            : { ...fills.logos, [placement]: printLogoId },
-        foils:
-          plotFoilId === null || !usable.foilIds.has(plotFoilId)
-            ? fills.foils
-            : { ...fills.foils, [placement]: plotFoilId },
-      };
-    },
-    { texts: {}, logos: {}, foils: {} },
+  return data.areas.reduce<SlotFills>(
+    (areaFills, designArea) =>
+      (byArea.get(designArea.printAreaId) ?? []).reduce<SlotFills>((fills, plan, index) => {
+        const layer = designArea.layers[index];
+
+        return layer === undefined ? fills : withLayer(fills, plan, layer, usable);
+      }, areaFills),
+    NO_FILLS,
   );
+};
 
-export const foilOf = (slot: ClothingShopTemplateSlot, fills: SlotFills): number =>
-  fills.foils[slot.placement] ?? slot.plotFoilId;
+export const ownGroupNameOf = (
+  chosen: string | null,
+  ownGroupNames: readonly string[],
+): string | null => {
+  if (chosen !== null && ownGroupNames.includes(chosen)) {
+    return chosen;
+  }
+
+  return ownGroupNames.length === 1 ? (ownGroupNames[0] ?? null) : null;
+};
+
+export const foilOf = ({ key, slot }: SlotPlan, fills: SlotFills): number =>
+  slot.fill === 'fixed' ? slot.plotFoilId : (fills.foils[key] ?? slot.plotFoilId);
+
+export const slotBoxOf = ({ slot, area }: SlotPlan): MmSize & MmOffset => ({
+  xMm: slot.boxLeft * area.maxWidthMm,
+  yMm: slot.boxTop * area.maxHeightMm,
+  widthMm: slot.boxWidth * area.maxWidthMm,
+  heightMm: slot.boxHeight * area.maxHeightMm,
+});
+
+const printedTextOf = ({ key, slot }: SlotPlan, inputs: DesignInputs): string => {
+  switch (slot.fill) {
+    case 'fixed':
+      return slot.fixedText ?? '';
+    case 'groupName':
+      return inputs.fills.groupName ?? '';
+    case 'member':
+      return slotTextOf(slot, inputs.fills.texts[key] ?? '').trim();
+  }
+};
 
 const textLayerOf = (plan: SlotPlan, inputs: DesignInputs): ClothingDesignLayer | null => {
-  const { slot, area } = plan;
+  const { slot } = plan;
   const faces = slot.fontKey === null ? undefined : inputs.faces.get(slot.fontKey);
   if (faces === undefined || slot.fontKey === null) {
     return null;
   }
-  const typed = plottableTextOf(faces, inputs.fills.texts[slot.placement] ?? '');
-  const text = slotTextOf(slot, typed).trim();
-  if (text === '') {
-    return null;
-  }
-
-  const fitted = fitText(
-    faces,
-    text,
-    { widthMm: area.maxWidthMm, heightMm: area.maxHeightMm },
-    slot.textHeightMm,
-  );
+  const text = printedTextOf(plan, inputs);
+  const box = slotBoxOf(plan);
+  const fitted = fitText(faces, plottableTextOf(faces, text), box, box.heightMm);
 
   return fitted === null
     ? null
     : {
         kind: 'text',
-        xMm: fitted.xMm,
-        yMm: fitted.yMm,
+        xMm: box.xMm + fitted.xMm,
+        yMm: box.yMm + fitted.yMm,
         rotationDeg: 0,
         scale: 1,
-        plotFoilId: foilOf(slot, inputs.fills),
+        plotFoilId: foilOf(plan, inputs.fills),
         text,
         fontKey: slot.fontKey,
         pathData: fitted.pathData,
@@ -147,25 +204,23 @@ const textLayerOf = (plan: SlotPlan, inputs: DesignInputs): ClothingDesignLayer 
 };
 
 const logoLayerOf = (plan: SlotPlan, inputs: DesignInputs): ClothingDesignLayer | null => {
-  const { slot, area } = plan;
-  const printLogoId = inputs.fills.logos[slot.placement];
+  const { key, slot } = plan;
+  const printLogoId = slot.fill === 'fixed' ? slot.fixedLogoId : inputs.fills.logos[key];
   const logo = inputs.logos.find((entry) => entry.printLogoId === printLogoId);
   const aspect = logo === undefined ? undefined : inputs.logoAspects.get(logo.printLogoId);
-  const box =
-    aspect === undefined
-      ? null
-      : logoBoxOf(aspect, { widthMm: area.maxWidthMm, heightMm: area.maxHeightMm });
+  const slotBox = slotBoxOf(plan);
+  const box = aspect === undefined ? null : logoBoxOf(aspect, slotBox);
   if (logo === undefined || logo.isPending || box === null) {
     return null;
   }
 
   return {
     kind: 'logo',
-    xMm: box.xMm,
-    yMm: box.yMm,
+    xMm: slotBox.xMm + box.xMm,
+    yMm: slotBox.yMm + box.yMm,
     rotationDeg: 0,
     scale: 1,
-    plotFoilId: logo.kind === 'vector' ? foilOf(slot, inputs.fills) : null,
+    plotFoilId: logo.kind === 'vector' ? foilOf(plan, inputs.fills) : null,
     text: null,
     fontKey: null,
     pathData: null,
@@ -185,17 +240,28 @@ export const designDataOf = (
   template: ClothingShopTemplate,
   planned: readonly PlannedLayer[],
 ): ClothingDesignData | null => {
-  const areas = planned.flatMap(({ plan, layer }) =>
-    layer === null ? [] : [{ printAreaId: plan.area.printAreaId, layers: [layer] }],
-  );
+  const layersOfArea = new Map<number, ClothingDesignLayer[]>();
 
-  return planned.length === 0 || areas.length !== planned.length
+  for (const { plan, layer } of planned) {
+    if (layer === null) {
+      return null;
+    }
+    const held = layersOfArea.get(plan.area.printAreaId) ?? [];
+    layersOfArea.set(plan.area.printAreaId, [...held, layer]);
+  }
+
+  return planned.length === 0
     ? null
-    : { printTemplateId: template.printTemplateId, areas };
+    : {
+        printTemplateId: template.printTemplateId,
+        areas: [...layersOfArea].map(([printAreaId, layers]) => ({ printAreaId, layers })),
+      };
 };
 
 export const designTextsOf = (planned: readonly PlannedLayer[]): string[] =>
-  planned.flatMap(({ layer }) => (layer === null || layer.text === null ? [] : [layer.text]));
+  planned.flatMap(({ plan, layer }) =>
+    layer === null || layer.text === null || plan.slot.fill === 'fixed' ? [] : [layer.text],
+  );
 
 export interface LogoArtwork {
   svgMarkup: string | null;

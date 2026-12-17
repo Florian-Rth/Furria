@@ -34,6 +34,7 @@ export interface ClothingHub {
   openFoil: (plotFoilId: number) => void;
   openNewTemplate: () => void;
   openTemplate: (printTemplateId: number) => void;
+  openClubLogos: () => void;
   openGroupLogos: (groupId: number) => void;
   closePane: () => void;
 }
@@ -193,6 +194,9 @@ export const useClothingHub = (): ClothingHub => {
         params: { templateId: String(printTemplateId) },
         resetScroll: false,
       });
+    },
+    openClubLogos: () => {
+      void navigate({ to: '/manage/clothing/print/logos/club', resetScroll: false });
     },
     openGroupLogos: (groupId) => {
       void navigate({

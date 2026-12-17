@@ -36,7 +36,6 @@ public sealed class PrintTemplateExpectations
             PrintElement Element,
             int? MaxChars,
             PlotFont? FontKey,
-            int? TextHeightMm,
             int PlotFoilId
         )[] slots
     ) =>
@@ -51,13 +50,40 @@ public sealed class PrintTemplateExpectations
                 Assert.Equal(
                     slots,
                     stored.Select(slot =>
+                        (slot.Placement, slot.Element, slot.MaxChars, slot.FontKey, slot.PlotFoilId)
+                    )
+                );
+            }
+        );
+
+    public Expected ToHaveParts(
+        params (
+            PrintPlacement Placement,
+            PrintSlotFill Fill,
+            string? FixedText,
+            int? FixedLogoId,
+            double Top,
+            double Height
+        )[] parts
+    ) =>
+        _expected.Enqueue(
+            async (dbContext, ct) =>
+            {
+                var stored = await dbContext
+                    .PrintTemplateSlots.AsNoTracking()
+                    .Where(slot => slot.PrintTemplateId == _printTemplateId)
+                    .OrderBy(slot => slot.SortOrder)
+                    .ToListAsync(ct);
+                Assert.Equal(
+                    parts,
+                    stored.Select(slot =>
                         (
                             slot.Placement,
-                            slot.Element,
-                            slot.MaxChars,
-                            slot.FontKey,
-                            slot.TextHeightMm,
-                            slot.PlotFoilId
+                            slot.Fill,
+                            slot.FixedText,
+                            slot.FixedLogoId,
+                            slot.BoxTop,
+                            slot.BoxHeight
                         )
                     )
                 );

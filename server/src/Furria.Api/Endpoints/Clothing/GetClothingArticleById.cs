@@ -77,6 +77,8 @@ public sealed class GetClothingArticleById
             ],
             PrintAreas = [.. article.PrintAreas.Select(PrintAreaDto.From)],
             Templates = [.. article.Templates.Select(ToDto)],
+            FixedLogos = [.. article.FixedLogos.Select(PrintLogoDto.From)],
+            OwnGroups = [.. article.OwnGroups.Select(ClothingGroupDto.From)],
             Foils =
             [
                 .. article.Foils.Select(foil => new ClothingShopFoilDto
@@ -146,6 +148,10 @@ public sealed record GetClothingArticleByIdResponse
     public required IReadOnlyList<PrintAreaDto> PrintAreas { get; init; }
 
     public required IReadOnlyList<ClothingShopTemplateDto> Templates { get; init; }
+
+    public required IReadOnlyList<PrintLogoDto> FixedLogos { get; init; }
+
+    public required IReadOnlyList<ClothingGroupDto> OwnGroups { get; init; }
 
     public required IReadOnlyList<ClothingShopFoilDto> Foils { get; init; }
 

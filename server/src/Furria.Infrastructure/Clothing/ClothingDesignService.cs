@@ -93,7 +93,7 @@ public sealed class ClothingDesignService
         if (draft.Areas.Any(area => !areas.ContainsKey(area.PrintAreaId)))
             return Result<ClothingDesign>.NotFound(PrintMessages.UnknownDesignArea);
 
-        var template = await TemplateCheckAsync(draft, [.. areas.Values], ct);
+        var template = await TemplateCheckAsync(draft, [.. areas.Values], basis.GroupIds, ct);
         if (!template.IsSuccess)
             return Result<ClothingDesign>.Carrying(template);
 
@@ -101,7 +101,7 @@ public sealed class ClothingDesignService
         if (!foils.IsSuccess)
             return Result<ClothingDesign>.Carrying(foils);
 
-        var logos = await LogosAsync(draft, basis.PersonId, basis.GroupIds, ct);
+        var logos = await LogosAsync(draft, basis, FixedLogoIdsOf(template.Value), ct);
         if (!logos.IsSuccess)
             return Result<ClothingDesign>.Carrying(logos);
 
@@ -114,11 +114,8 @@ public sealed class ClothingDesignService
         );
         if (!document.IsSuccess)
             return Result<ClothingDesign>.Carrying(document);
-        if (
-            template.Value is { } filledTemplate
-            && !FitsTextHeights(filledTemplate, document.Value)
-        )
-            return Result<ClothingDesign>.Validation(PrintMessages.TemplateTextTooTall);
+        if (template.Value is { } filledTemplate && !LiesInItsSlots(filledTemplate, document.Value))
+            return Result<ClothingDesign>.Validation(PrintMessages.LayerOutsideSlot);
 
         var design = new ClothingDesign
         {
@@ -159,6 +156,7 @@ public sealed class ClothingDesignService
     private async Task<Result<PrintTemplate?>> TemplateCheckAsync(
         ClothingDesignDraft draft,
         IReadOnlyList<PrintArea> areas,
+        IReadOnlyCollection<int> groupIds,
         CancellationToken ct
     )
     {
@@ -177,11 +175,25 @@ public sealed class ClothingDesignService
         if (!template.IsActive)
             return Result<PrintTemplate?>.Conflict(PrintMessages.RetiredTemplate);
 
-        var filled = TemplateDesignCheck(template, areas, draft);
+        var groupNames = await GroupNamesAsync(template, groupIds, ct);
+        var filled = TemplateDesignCheck(template, areas, groupNames, draft);
         return filled.IsSuccess
             ? Result<PrintTemplate?>.Success(template)
             : Result<PrintTemplate?>.Carrying(filled);
     }
+
+    private async Task<IReadOnlyCollection<string>> GroupNamesAsync(
+        PrintTemplate template,
+        IReadOnlyCollection<int> groupIds,
+        CancellationToken ct
+    ) =>
+        template.Slots.Any(slot => slot.Fill == PrintSlotFill.GroupName)
+            ? await _dbContext
+                .Groups.AsNoTracking()
+                .Where(group => groupIds.Contains(group.Id))
+                .Select(group => group.Name)
+                .ToListAsync(ct)
+            : [];
 
     private async Task<Result<Dictionary<int, PlotFoil>>> FoilsAsync(
         ClothingDesignDraft draft,
@@ -210,8 +222,8 @@ public sealed class ClothingDesignService
 
     private async Task<Result<Dictionary<int, PrintLogo>>> LogosAsync(
         ClothingDesignDraft draft,
-        int personId,
-        IReadOnlyCollection<int> groupIds,
+        DesignBasis basis,
+        IReadOnlyCollection<int> fixedLogoIds,
         CancellationToken ct
     )
     {
@@ -227,11 +239,12 @@ public sealed class ClothingDesignService
                 && logo.HiddenAt == null
                 && (logo.Kind == PrintLogoKind.Vector || logo.ImageId != null)
                 && (
-                    logo.OwnerPersonId == personId
+                    logo.OwnerPersonId == basis.PersonId
+                    || fixedLogoIds.Contains(logo.Id)
                     || (
                         logo.OwnerGroupId != null
                         && logo.OwnerGroup!.ArchivedOn == null
-                        && groupIds.Contains(logo.OwnerGroupId.Value)
+                        && basis.GroupIds.Contains(logo.OwnerGroupId.Value)
                     )
                 )
             )
@@ -242,28 +255,34 @@ public sealed class ClothingDesignService
     }
 
     [Pure]
+    private static IReadOnlyCollection<int> FixedLogoIdsOf(PrintTemplate? template) =>
+        [.. template?.Slots.Select(slot => slot.FixedLogoId).OfType<int>() ?? []];
+
+    [Pure]
     private static Result TemplateDesignCheck(
         PrintTemplate template,
         IReadOnlyList<PrintArea> areas,
+        IReadOnlyCollection<string> groupNames,
         ClothingDesignDraft draft
     )
     {
-        var areaOfPlacement = areas.ToDictionary(area => area.Placement, area => area.Id);
-        if (template.Slots.Any(slot => !areaOfPlacement.ContainsKey(slot.Placement)))
+        var placementOfArea = areas.ToDictionary(area => area.Id, area => area.Placement);
+        var slotsOf = SlotsByPlacement(template);
+        if (slotsOf.Keys.Except(placementOfArea.Values).Any())
             return Result.Conflict(PrintMessages.TemplateNotOffered);
-
-        var slotOfArea = template.Slots.ToDictionary(slot => areaOfPlacement[slot.Placement]);
         if (
-            draft.Areas.Count != slotOfArea.Count
+            draft.Areas.Count != slotsOf.Count
             || draft.Areas.Any(area =>
-                !slotOfArea.ContainsKey(area.PrintAreaId) || area.Layers.Count != 1
+                !slotsOf.TryGetValue(placementOfArea[area.PrintAreaId], out var slots)
+                || slots.Count != area.Layers.Count
             )
         )
             return Result.Validation(PrintMessages.TemplateSlotsUnfilled);
 
         foreach (var area in draft.Areas)
+        foreach (var (slot, layer) in slotsOf[placementOfArea[area.PrintAreaId]].Zip(area.Layers))
         {
-            var filled = SlotCheck(slotOfArea[area.PrintAreaId], area.Layers[0]);
+            var filled = SlotCheck(slot, layer, groupNames);
             if (!filled.IsSuccess)
                 return filled;
         }
@@ -271,19 +290,63 @@ public sealed class ClothingDesignService
     }
 
     [Pure]
-    private static bool FitsTextHeights(PrintTemplate template, ClothingDesignDocument document)
+    private static Dictionary<PrintPlacement, List<PrintTemplateSlot>> SlotsByPlacement(
+        PrintTemplate template
+    ) =>
+        template
+            .Slots.OrderBy(slot => slot.SortOrder)
+            .GroupBy(slot => slot.Placement)
+            .ToDictionary(group => group.Key, group => group.ToList());
+
+    [Pure]
+    private static bool LiesInItsSlots(PrintTemplate template, ClothingDesignDocument document)
     {
-        var textHeightOf = template
-            .Slots.Where(slot => slot.TextHeightMm is not null)
-            .ToDictionary(slot => slot.Placement, slot => slot.TextHeightMm!.Value);
+        var slotsOf = SlotsByPlacement(template);
         return document.Areas.All(area =>
-            !textHeightOf.TryGetValue(area.Placement, out var textHeightMm)
-            || area.DesignHeightMm <= textHeightMm + PrintTemplateSlot.TextHeightToleranceMm
+            slotsOf[area.Placement]
+                .Zip(area.Layers)
+                .All(pair =>
+                    DesignMeasure.BoundsOf(pair.Second) is { } bounds
+                    && bounds.LiesWithin(
+                        BoxOf(pair.First, area.MaxWidthMm, area.MaxHeightMm),
+                        DesignMeasure.ToleranceMm
+                    )
+                )
         );
     }
 
     [Pure]
-    private static Result SlotCheck(PrintTemplateSlot slot, ClothingDesignLayerDraft layer)
+    private static MmBox BoxOf(PrintTemplateSlot slot, int areaWidthMm, int areaHeightMm) =>
+        new(
+            slot.BoxLeft * areaWidthMm,
+            slot.BoxTop * areaHeightMm,
+            (slot.BoxLeft + slot.BoxWidth) * areaWidthMm,
+            (slot.BoxTop + slot.BoxHeight) * areaHeightMm
+        );
+
+    [Pure]
+    private static Result SlotCheck(
+        PrintTemplateSlot slot,
+        ClothingDesignLayerDraft layer,
+        IReadOnlyCollection<string> groupNames
+    )
+    {
+        var element = ElementCheck(slot, layer);
+        if (!element.IsSuccess)
+            return element;
+
+        return slot.Fill switch
+        {
+            PrintSlotFill.Fixed => FixedCheck(slot, layer),
+            PrintSlotFill.GroupName => groupNames.Contains(layer.Text ?? "")
+                ? Result.Success()
+                : Result.Validation(PrintMessages.ForeignGroupName),
+            _ => MemberTextCheck(slot, layer.Text ?? ""),
+        };
+    }
+
+    [Pure]
+    private static Result ElementCheck(PrintTemplateSlot slot, ClothingDesignLayerDraft layer)
     {
         if (layer.Kind == DesignLayerKind.Shape)
             return Result.Validation(PrintMessages.ShapeInTemplate);
@@ -292,12 +355,28 @@ public sealed class ClothingDesignService
             slot.Element == PrintElement.Logo ? DesignLayerKind.Logo : DesignLayerKind.Text;
         if (layer.Kind != expected)
             return Result.Validation(PrintMessages.TemplateSlotMismatch);
-        if (slot.Element == PrintElement.Logo)
-            return Result.Success();
-        if (layer.FontKey != slot.FontKey)
-            return Result.Validation(PrintMessages.TemplateFontMismatch);
 
-        var text = layer.Text ?? "";
+        return expected == DesignLayerKind.Text && layer.FontKey != slot.FontKey
+            ? Result.Validation(PrintMessages.TemplateFontMismatch)
+            : Result.Success();
+    }
+
+    [Pure]
+    private static Result FixedCheck(PrintTemplateSlot slot, ClothingDesignLayerDraft layer)
+    {
+        var keepsContent =
+            slot.Element == PrintElement.Logo
+                ? layer.PrintLogoId == slot.FixedLogoId
+                : layer.Text == slot.FixedText;
+        var keepsFoil = layer.PlotFoilId is null || layer.PlotFoilId == slot.PlotFoilId;
+        return keepsContent && keepsFoil
+            ? Result.Success()
+            : Result.Validation(PrintMessages.FixedSlotChanged);
+    }
+
+    [Pure]
+    private static Result MemberTextCheck(PrintTemplateSlot slot, string text)
+    {
         if (slot.MaxChars is { } maxChars && text.Length > maxChars)
             return Result.Validation(PrintMessages.TemplateTextTooLong);
 

@@ -4,9 +4,9 @@ import { PictureSchema } from '@/lib/api/schemas';
 import {
   PlotFoilMaterialSchema,
   PlotFontSchema,
-  PrintElementSchema,
   PrintPlacementSchema,
   PrintSideSchema,
+  PrintTemplateSlotSchema,
 } from './print-schemas';
 
 export const DesignLayerKindSchema = z.enum(['text', 'logo', 'shape']);
@@ -52,20 +52,10 @@ export const ClothingDesignQuoteSchema = z.object({
 });
 export type ClothingDesignQuote = z.infer<typeof ClothingDesignQuoteSchema>;
 
-export const ClothingShopTemplateSlotSchema = z.object({
-  placement: PrintPlacementSchema,
-  element: PrintElementSchema,
-  maxChars: z.int().nullable(),
-  fontKey: PlotFontSchema.nullable(),
-  plotFoilId: z.int().positive(),
-  textHeightMm: z.int().positive().nullable(),
-});
-export type ClothingShopTemplateSlot = z.infer<typeof ClothingShopTemplateSlotSchema>;
-
 export const ClothingShopTemplateSchema = z.object({
   printTemplateId: z.int().positive(),
   name: z.string(),
-  slots: z.array(ClothingShopTemplateSlotSchema),
+  slots: z.array(PrintTemplateSlotSchema),
 });
 export type ClothingShopTemplate = z.infer<typeof ClothingShopTemplateSchema>;
 

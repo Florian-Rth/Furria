@@ -13,7 +13,7 @@ interface ClothingTemplateContentProps {
 }
 
 export const ClothingTemplateContent: FC<ClothingTemplateContentProps> = ({ page }) => {
-  if (page.article !== null && page.slots.length > 0) {
+  if (page.article !== null && page.templateId !== null) {
     return <ClothingTemplateBody page={page} article={page.article} />;
   }
   if (page.article !== null) {

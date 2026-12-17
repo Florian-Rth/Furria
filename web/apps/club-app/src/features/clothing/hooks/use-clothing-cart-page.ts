@@ -93,7 +93,7 @@ const linePlatesOf = (
   line.design === undefined || fresh?.state !== 'found'
     ? NO_PLATES
     : cartPlatesOf(line.design.data, fresh.article.printAreas, {
-        logos,
+        logos: [...logos, ...fresh.article.fixedLogos],
         foils: fresh.article.foils,
       });
 

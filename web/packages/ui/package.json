@@ -429,7 +429,6 @@
     "./KkRehearsalEditor": "./src/KkRehearsalEditor/KkRehearsalEditor.tsx",
     "./KkGarment": "./src/KkGarment/KkGarment.tsx",
     "./KkPrintStage": "./src/KkPrintStage/KkPrintStage.tsx",
-    "./KkFontSample": "./src/KkFontSample.tsx",
     "./print-stage-geometry": "./src/KkPrintStage/print-stage-geometry.ts",
     "./garment-silhouette": "./src/KkGarment/garment-silhouette.ts",
     "./KkProductCard": "./src/KkProductCard/KkProductCard.tsx",

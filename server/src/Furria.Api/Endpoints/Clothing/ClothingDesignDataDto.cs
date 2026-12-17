@@ -1,5 +1,6 @@
 using System.Diagnostics.Contracts;
 using FluentValidation;
+using Furria.Api.Endpoints.Groups;
 using Furria.Application.Clothing;
 using Furria.Core.Clothing;
 
@@ -84,18 +85,18 @@ public sealed record ClothingDesignLayerDataDto
 internal sealed class ClothingDesignDataValidator : AbstractValidator<ClothingDesignDataDto>
 {
     private const int MaxLayersPerArea = 20;
-    private const int MaxTextChars = 60;
+    private const int MaxTextChars = GroupLimits.NameLength;
     private const int MaxPathCharsPerDesign = 600_000;
     private const double MaxOffsetMm = PrintArea.LargestSideMm;
     private const double MaxScale = 100;
     private const double MaxTurnDeg = 360;
     private const string AreasMessage = "Ein Design nutzt jede Druckstelle höchstens einmal.";
     private const string NumbersMessage = "Lage, Drehung und Größe sind endliche Zahlen.";
-    private const string TextMessage = "Ein Text hat höchstens 60 Zeichen.";
     private const string PathSizeMessage = "Das Design ist zu groß.";
     private const string MissingPartMessage = "Jede Druckstelle und jedes Element ist angegeben.";
 
     private static readonly int PlacementCount = Enum.GetValues<PrintPlacement>().Length;
+    private static readonly string TextMessage = $"Ein Text hat höchstens {MaxTextChars} Zeichen.";
     private static readonly string LayersMessage =
         $"Jede Druckstelle trägt 1 bis {MaxLayersPerArea} Elemente.";
 

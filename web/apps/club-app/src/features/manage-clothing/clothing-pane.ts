@@ -18,6 +18,7 @@ export type ClothingPane =
   | { kind: 'foil'; plotFoilId: number }
   | { kind: 'newTemplate' }
   | { kind: 'template'; printTemplateId: number }
+  | { kind: 'clubLogos' }
   | { kind: 'groupLogos'; groupId: number };
 
 export type BatchPaneKind = 'batch' | 'editBatch' | 'supplierList' | 'arrival';
@@ -137,6 +138,8 @@ export const clothingPlaceOf = (match: ClothingRouteMatch | undefined): Clothing
       return printPlaceOf({ kind: 'newTemplate' });
     case 'print_/templates/$templateId':
       return templatePlaceOf(match.params.templateId);
+    case 'print_/logos/club':
+      return printPlaceOf({ kind: 'clubLogos' });
     case 'print_/logos/$groupId':
       return logosPlaceOf(match.params.groupId);
     default:

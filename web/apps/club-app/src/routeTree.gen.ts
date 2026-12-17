@@ -201,6 +201,7 @@ import { Route as AppManageKeysVenueIdHoldingsNewRouteImport } from './routes/_a
 import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId_.edit'
 import { Route as AppManageClothingPrintTemplatesNewRouteImport } from './routes/_app/manage.clothing.print_.templates.new'
 import { Route as AppManageClothingPrintTemplatesTemplateIdRouteImport } from './routes/_app/manage.clothing.print_.templates.$templateId'
+import { Route as AppManageClothingPrintLogosClubRouteImport } from './routes/_app/manage.clothing.print_.logos.club'
 import { Route as AppManageClothingPrintLogosGroupIdRouteImport } from './routes/_app/manage.clothing.print_.logos.$groupId'
 import { Route as AppManageClothingPrintFoilsNewRouteImport } from './routes/_app/manage.clothing.print_.foils.new'
 import { Route as AppManageClothingPrintFoilsFoilIdRouteImport } from './routes/_app/manage.clothing.print_.foils.$foilId'
@@ -1257,6 +1258,12 @@ const AppManageClothingPrintTemplatesTemplateIdRoute =
     path: '/print/templates/$templateId',
     getParentRoute: () => AppManageClothingRoute,
   } as any)
+const AppManageClothingPrintLogosClubRoute =
+  AppManageClothingPrintLogosClubRouteImport.update({
+    id: '/print_/logos/club',
+    path: '/print/logos/club',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
 const AppManageClothingPrintLogosGroupIdRoute =
   AppManageClothingPrintLogosGroupIdRouteImport.update({
     id: '/print_/logos/$groupId',
@@ -1558,6 +1565,7 @@ export interface FileRoutesByFullPath {
   '/manage/clothing/print/foils/$foilId': typeof AppManageClothingPrintFoilsFoilIdRoute
   '/manage/clothing/print/foils/new': typeof AppManageClothingPrintFoilsNewRoute
   '/manage/clothing/print/logos/$groupId': typeof AppManageClothingPrintLogosGroupIdRoute
+  '/manage/clothing/print/logos/club': typeof AppManageClothingPrintLogosClubRoute
   '/manage/clothing/print/templates/$templateId': typeof AppManageClothingPrintTemplatesTemplateIdRoute
   '/manage/clothing/print/templates/new': typeof AppManageClothingPrintTemplatesNewRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
@@ -1764,6 +1772,7 @@ export interface FileRoutesByTo {
   '/manage/clothing/print/foils/$foilId': typeof AppManageClothingPrintFoilsFoilIdRoute
   '/manage/clothing/print/foils/new': typeof AppManageClothingPrintFoilsNewRoute
   '/manage/clothing/print/logos/$groupId': typeof AppManageClothingPrintLogosGroupIdRoute
+  '/manage/clothing/print/logos/club': typeof AppManageClothingPrintLogosClubRoute
   '/manage/clothing/print/templates/$templateId': typeof AppManageClothingPrintTemplatesTemplateIdRoute
   '/manage/clothing/print/templates/new': typeof AppManageClothingPrintTemplatesNewRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
@@ -1978,6 +1987,7 @@ export interface FileRoutesById {
   '/_app/manage/clothing/print_/foils/$foilId': typeof AppManageClothingPrintFoilsFoilIdRoute
   '/_app/manage/clothing/print_/foils/new': typeof AppManageClothingPrintFoilsNewRoute
   '/_app/manage/clothing/print_/logos/$groupId': typeof AppManageClothingPrintLogosGroupIdRoute
+  '/_app/manage/clothing/print_/logos/club': typeof AppManageClothingPrintLogosClubRoute
   '/_app/manage/clothing/print_/templates/$templateId': typeof AppManageClothingPrintTemplatesTemplateIdRoute
   '/_app/manage/clothing/print_/templates/new': typeof AppManageClothingPrintTemplatesNewRoute
   '/_app/manage/groups_/kinds/$groupKindId_/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
@@ -2190,6 +2200,7 @@ export interface FileRouteTypes {
     | '/manage/clothing/print/foils/$foilId'
     | '/manage/clothing/print/foils/new'
     | '/manage/clothing/print/logos/$groupId'
+    | '/manage/clothing/print/logos/club'
     | '/manage/clothing/print/templates/$templateId'
     | '/manage/clothing/print/templates/new'
     | '/manage/groups/kinds/$groupKindId/edit'
@@ -2396,6 +2407,7 @@ export interface FileRouteTypes {
     | '/manage/clothing/print/foils/$foilId'
     | '/manage/clothing/print/foils/new'
     | '/manage/clothing/print/logos/$groupId'
+    | '/manage/clothing/print/logos/club'
     | '/manage/clothing/print/templates/$templateId'
     | '/manage/clothing/print/templates/new'
     | '/manage/groups/kinds/$groupKindId/edit'
@@ -2609,6 +2621,7 @@ export interface FileRouteTypes {
     | '/_app/manage/clothing/print_/foils/$foilId'
     | '/_app/manage/clothing/print_/foils/new'
     | '/_app/manage/clothing/print_/logos/$groupId'
+    | '/_app/manage/clothing/print_/logos/club'
     | '/_app/manage/clothing/print_/templates/$templateId'
     | '/_app/manage/clothing/print_/templates/new'
     | '/_app/manage/groups_/kinds/$groupKindId_/edit'
@@ -3993,6 +4006,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppManageClothingPrintTemplatesTemplateIdRouteImport
       parentRoute: typeof AppManageClothingRoute
     }
+    '/_app/manage/clothing/print_/logos/club': {
+      id: '/_app/manage/clothing/print_/logos/club'
+      path: '/print/logos/club'
+      fullPath: '/manage/clothing/print/logos/club'
+      preLoaderRoute: typeof AppManageClothingPrintLogosClubRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
     '/_app/manage/clothing/print_/logos/$groupId': {
       id: '/_app/manage/clothing/print_/logos/$groupId'
       path: '/print/logos/$groupId'
@@ -4242,6 +4262,7 @@ interface AppManageClothingRouteChildren {
   AppManageClothingPrintFoilsFoilIdRoute: typeof AppManageClothingPrintFoilsFoilIdRoute
   AppManageClothingPrintFoilsNewRoute: typeof AppManageClothingPrintFoilsNewRoute
   AppManageClothingPrintLogosGroupIdRoute: typeof AppManageClothingPrintLogosGroupIdRoute
+  AppManageClothingPrintLogosClubRoute: typeof AppManageClothingPrintLogosClubRoute
   AppManageClothingPrintTemplatesTemplateIdRoute: typeof AppManageClothingPrintTemplatesTemplateIdRoute
   AppManageClothingPrintTemplatesNewRoute: typeof AppManageClothingPrintTemplatesNewRoute
 }
@@ -4276,6 +4297,7 @@ const AppManageClothingRouteChildren: AppManageClothingRouteChildren = {
   AppManageClothingPrintFoilsNewRoute: AppManageClothingPrintFoilsNewRoute,
   AppManageClothingPrintLogosGroupIdRoute:
     AppManageClothingPrintLogosGroupIdRoute,
+  AppManageClothingPrintLogosClubRoute: AppManageClothingPrintLogosClubRoute,
   AppManageClothingPrintTemplatesTemplateIdRoute:
     AppManageClothingPrintTemplatesTemplateIdRoute,
   AppManageClothingPrintTemplatesNewRoute:

@@ -7,6 +7,10 @@ internal static class PrintMessages
     public const string UnknownFoil = "Diese Folie gibt es nicht.";
     public const string UnknownTemplate = "Diese Vorlage gibt es nicht.";
     public const string UnknownTemplateFoil = "Eine der gewählten Folien gibt es nicht.";
+    public const string UnknownTemplateLogo =
+        "Eines der festen Logos gibt es nicht mehr oder es hat noch kein Bild.";
+    public const string LogoInTemplate =
+        "Eine Vorlage nutzt dieses Logo. Nimm es zuerst aus der Vorlage.";
     public const string RetiredTemplateFoil =
         "Eine der gewählten Folien ist ausgemustert. Wähle eine andere.";
     public const string NotPersonalisable =
@@ -34,12 +38,16 @@ internal static class PrintMessages
     public const string TemplateNotOffered = "Diese Vorlage passt nicht zu diesem Artikel.";
     public const string TemplateSlotsUnfilled =
         "Fülle jede Stelle der Vorlage mit genau einem Element.";
+    public const string FixedSlotChanged =
+        "Ein fester Teil der Vorlage passt nicht mehr. Öffne die Vorlage neu.";
+    public const string ForeignGroupName = "Der Gruppenname gehört zu keiner deiner Gruppen.";
+    public const string LayerOutsideSlot =
+        "Ein Element ragt über seine Stelle in der Vorlage hinaus.";
     public const string TemplateSlotMismatch =
         "Ein Element passt nicht zu seiner Stelle in der Vorlage.";
     public const string TemplateFontMismatch =
         "Die Vorlage gibt für diese Stelle eine andere Schrift vor.";
     public const string TemplateTextTooLong = "Ein Text ist länger, als die Vorlage erlaubt.";
-    public const string TemplateTextTooTall = "Ein Text ist höher, als die Vorlage erlaubt.";
     public const string NumberNotDigits = "Eine Nummer besteht nur aus Ziffern.";
     public const string ShapeInTemplate = "In einer Vorlage gibt es keine Formen.";
     public const string UnknownDesignFoil = "Eine der gewählten Folien gibt es nicht.";

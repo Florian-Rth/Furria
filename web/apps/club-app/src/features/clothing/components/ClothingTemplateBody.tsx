@@ -35,7 +35,7 @@ interface ClothingTemplateBodyProps {
 
 export const ClothingTemplateBody: FC<ClothingTemplateBodyProps> = ({ page, article }) => {
   const slots = page.slots.map((slot) => (
-    <ClothingTemplateSlot key={slot.placement} slot={slot} page={page} />
+    <ClothingTemplateSlot key={slot.key} slot={slot} page={page} />
   ));
   const refusal =
     page.quoteRefusal === null ? null : <KkAlert severity="error">{page.quoteRefusal}</KkAlert>;

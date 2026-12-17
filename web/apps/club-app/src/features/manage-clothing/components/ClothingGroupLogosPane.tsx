@@ -14,10 +14,11 @@ export const ClothingGroupLogosPane: FC<ClothingGroupLogosPaneProps> = ({ groupI
   const groups = useGroupsQuery(hub.allowed);
   const groupName = groups.data?.groups.find((group) => group.groupId === groupId)?.name;
   const title = groupName === undefined ? GROUP_LOGOS_TITLE : groupLogosTitleOf(groupName);
+  const owner = { kind: 'group', groupId } as const;
 
   return (
     <ClothingPaneFrame icon="group" title={title}>
-      <PrintLogoKeeper groupId={groupId} />
+      <PrintLogoKeeper owner={owner} />
     </ClothingPaneFrame>
   );
 };

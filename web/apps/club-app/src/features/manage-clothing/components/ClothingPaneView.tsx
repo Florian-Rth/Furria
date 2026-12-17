@@ -5,6 +5,7 @@ import { ClothingBatchArrivalPane } from './ClothingBatchArrivalPane';
 import { ClothingBatchEditPane } from './ClothingBatchEditPane';
 import { ClothingBatchNewPane } from './ClothingBatchNewPane';
 import { ClothingBatchPane } from './ClothingBatchPane';
+import { ClothingClubLogosPane } from './ClothingClubLogosPane';
 import { ClothingFoilPane } from './ClothingFoilPane';
 import { ClothingGroupLogosPane } from './ClothingGroupLogosPane';
 import { ClothingHandOutPane } from './ClothingHandOutPane';
@@ -57,6 +58,8 @@ export const ClothingPaneView: FC<ClothingPaneViewProps> = ({ pane }) => {
       return <ClothingTemplatePane printTemplateId={null} />;
     case 'template':
       return <ClothingTemplatePane printTemplateId={pane.printTemplateId} />;
+    case 'clubLogos':
+      return <ClothingClubLogosPane />;
     case 'groupLogos':
       return <ClothingGroupLogosPane groupId={pane.groupId} />;
     default:

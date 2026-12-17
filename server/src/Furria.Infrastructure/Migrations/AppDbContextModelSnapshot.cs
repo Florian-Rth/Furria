@@ -1723,7 +1723,7 @@ namespace Furria.Infrastructure.Migrations
 
                             t.HasCheckConstraint("ck_print_logo_name", "btrim(name) <> ''");
 
-                            t.HasCheckConstraint("ck_print_logo_one_owner", "num_nonnulls(owner_group_id, owner_person_id) = 1");
+                            t.HasCheckConstraint("ck_print_logo_one_owner", "num_nonnulls(owner_group_id, owner_person_id) <= 1");
 
                             t.HasCheckConstraint("ck_print_logo_svg_size", "svg_markup IS NULL OR octet_length(svg_markup) <= 262144");
                         });
@@ -1792,11 +1792,42 @@ namespace Furria.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<double>("BoxHeight")
+                        .HasColumnType("double precision")
+                        .HasColumnName("box_height");
+
+                    b.Property<double>("BoxLeft")
+                        .HasColumnType("double precision")
+                        .HasColumnName("box_left");
+
+                    b.Property<double>("BoxTop")
+                        .HasColumnType("double precision")
+                        .HasColumnName("box_top");
+
+                    b.Property<double>("BoxWidth")
+                        .HasColumnType("double precision")
+                        .HasColumnName("box_width");
+
                     b.Property<string>("Element")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("element");
+
+                    b.Property<string>("Fill")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("fill");
+
+                    b.Property<int?>("FixedLogoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("fixed_logo_id");
+
+                    b.Property<string>("FixedText")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("fixed_text");
 
                     b.Property<string>("FontKey")
                         .HasMaxLength(32)
@@ -1825,27 +1856,32 @@ namespace Furria.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
 
-                    b.Property<int?>("TextHeightMm")
-                        .HasColumnType("integer")
-                        .HasColumnName("text_height_mm");
-
                     b.HasKey("Id")
                         .HasName("pk_print_template_slot");
+
+                    b.HasIndex("FixedLogoId")
+                        .HasDatabaseName("ix_print_template_slot_fixed_logo_id")
+                        .HasFilter("fixed_logo_id IS NOT NULL");
 
                     b.HasIndex("PlotFoilId")
                         .HasDatabaseName("ix_print_template_slot_plot_foil_id");
 
-                    b.HasIndex("PrintTemplateId", "Placement")
-                        .IsUnique()
-                        .HasDatabaseName("uq_print_template_slot_placement");
+                    b.HasIndex("PrintTemplateId")
+                        .HasDatabaseName("ix_print_template_slot_print_template_id");
 
                     b.ToTable("print_template_slot", null, t =>
                         {
+                            t.HasCheckConstraint("ck_print_template_slot_box", "box_left >= 0 AND box_top >= 0 AND box_width > 0 AND box_height > 0 AND box_left + box_width <= 1.00001 AND box_top + box_height <= 1.00001");
+
+                            t.HasCheckConstraint("ck_print_template_slot_content", "(fill = 'Member' AND fixed_text IS NULL AND fixed_logo_id IS NULL AND (\n    (element = 'Logo' AND max_chars IS NULL)\n    OR (element = 'Text' AND max_chars BETWEEN 1 AND 30)\n    OR (element = 'Number' AND max_chars BETWEEN 1 AND 3)))\nOR (fill = 'GroupName' AND element = 'Text' AND fixed_text IS NULL AND fixed_logo_id IS NULL AND max_chars IS NULL)\nOR (fill = 'Fixed' AND max_chars IS NULL AND (\n    (element = 'Text' AND btrim(fixed_text) <> '' AND fixed_text IS NOT NULL AND fixed_logo_id IS NULL)\n    OR (element = 'Logo' AND fixed_text IS NULL AND fixed_logo_id IS NOT NULL)))");
+
                             t.HasCheckConstraint("ck_print_template_slot_element", "element IN ('Logo', 'Text', 'Number')");
+
+                            t.HasCheckConstraint("ck_print_template_slot_fill", "fill IN ('Member', 'Fixed', 'GroupName')");
 
                             t.HasCheckConstraint("ck_print_template_slot_font", "font_key IS NULL OR font_key IN ('Block', 'Clear', 'Classic', 'Script')");
 
-                            t.HasCheckConstraint("ck_print_template_slot_lettering", "(element = 'Logo' AND max_chars IS NULL AND font_key IS NULL AND text_height_mm IS NULL)\nOR (element = 'Text' AND max_chars BETWEEN 1 AND 30 AND font_key IS NOT NULL AND text_height_mm BETWEEN 10 AND 300)\nOR (element = 'Number' AND max_chars BETWEEN 1 AND 3 AND font_key IS NOT NULL AND text_height_mm BETWEEN 10 AND 300)");
+                            t.HasCheckConstraint("ck_print_template_slot_font_use", "(element = 'Logo') = (font_key IS NULL)");
 
                             t.HasCheckConstraint("ck_print_template_slot_placement", "placement IN ('BreastLeft', 'BreastRight', 'FrontCenter', 'BackTop', 'BackCenter', 'BackBottom', 'SleeveLeft', 'SleeveRight')");
                         });
@@ -9002,6 +9038,12 @@ namespace Furria.Infrastructure.Migrations
 
             modelBuilder.Entity("Furria.Core.Clothing.PrintTemplateSlot", b =>
                 {
+                    b.HasOne("Furria.Core.Clothing.PrintLogo", "FixedLogo")
+                        .WithMany()
+                        .HasForeignKey("FixedLogoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_print_template_slot_print_logo_fixed_logo_id");
+
                     b.HasOne("Furria.Core.Clothing.PlotFoil", "Foil")
                         .WithMany()
                         .HasForeignKey("PlotFoilId")
@@ -9015,6 +9057,8 @@ namespace Furria.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_print_template_slot_print_template_print_template_id");
+
+                    b.Navigation("FixedLogo");
 
                     b.Navigation("Foil");
 

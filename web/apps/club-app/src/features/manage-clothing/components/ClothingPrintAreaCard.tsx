@@ -8,6 +8,7 @@ import type { ChangeEvent, FC } from 'react';
 import type { PrintAreaControl } from '../hooks/use-print-areas-editor';
 import {
   MM_STEP_LABELS,
+  PLACEMENT_LABEL,
   PRINT_AREA_HEIGHT_LABEL,
   PRINT_AREA_NAME_LABEL,
   PRINT_AREA_NAME_MAX,
@@ -15,7 +16,6 @@ import {
   PRINT_AREA_SIZE_MAX_MM,
   PRINT_AREA_SIZE_MIN_MM,
   PRINT_AREA_WIDTH_LABEL,
-  SLOT_PLACEMENT_LABEL,
 } from '../print-copy';
 
 interface ClothingPrintAreaCardProps {
@@ -51,7 +51,7 @@ export const ClothingPrintAreaCard: FC<ClothingPrintAreaCardProps> = ({ control 
         </Stack>
         <KkSelectField
           name={`${fieldName}-placement`}
-          label={SLOT_PLACEMENT_LABEL}
+          label={PLACEMENT_LABEL}
           value={area.placement}
           options={control.placementOptions}
           onChange={control.choosePlacement}

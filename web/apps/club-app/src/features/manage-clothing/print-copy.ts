@@ -1,7 +1,5 @@
-import type { KkSelectOption } from '@furria/ui/KkSelectField';
 import type {
   PlotFoilMaterial,
-  PrintElement,
   PrintPlacement,
   PrintSide,
 } from '@/features/clothing/print-schemas';
@@ -75,27 +73,61 @@ export const TEMPLATE_NAME_MAX = 60;
 export const TEMPLATE_NAME_INVALID = 'Name mit 1 bis 60 Zeichen.';
 export const TEMPLATE_ACTIVE_LABEL = 'Im Shop anbieten';
 export const TEMPLATE_INACTIVE = 'Aus';
-export const SLOTS_TITLE = 'Stellen';
-export const SLOT_ADD = 'Stelle hinzufügen';
-export const SLOT_PLACEMENT_LABEL = 'Stelle';
-export const SLOT_ELEMENT_LABEL = 'Inhalt';
-export const SLOT_MAX_CHARS_LABEL = 'Höchstens Zeichen';
-export const SLOT_TEXT_HEIGHT_LABEL = 'Schrifthöhe (mm)';
-export const TEXT_HEIGHT_STEP_LABELS = {
-  less: 'Einen Millimeter kleiner',
-  more: 'Einen Millimeter größer',
-};
-export const SLOT_FONT_LABEL = 'Schrift';
-export const SLOT_FOIL_LABEL = 'Folie';
-export const SLOT_UP = 'Nach oben';
-export const SLOT_DOWN = 'Nach unten';
-export const SLOT_REMOVE = 'Stelle entfernen';
-export const SLOT_COUNT_MAX = 8;
-export const SLOTS_INVALID = 'Jede Stelle nur einmal, jede mit Folie, 1 bis 8 Stellen.';
+export const PARTS_TITLE = 'Gestaltung';
+export const PLACEMENT_LABEL = 'Druckstelle';
+export const PARTS_LABEL = 'Teile';
+export const PART_ADD_TITLE = 'Hinzufügen';
+export const PART_REMOVE = 'Teil entfernen';
+export const PART_CENTRE = 'Mittig';
+export const PART_FULL_WIDTH = 'Volle Breite';
+export const PART_TEXT_LABEL = 'Text';
+export const PART_LOGO_LABEL = 'Vereinslogo';
+export const PART_LOGO_UPLOAD = 'Hochladen';
+export const PART_MAX_CHARS_LABEL = 'Höchstens Zeichen';
+export const PART_FONT_LABEL = 'Schrift';
+export const PART_FOIL_LABEL = 'Folie';
+export const PARTS_STAGE_LABEL = 'Teile auf der Druckstelle';
+export const PART_COUNT_MAX = 12;
+export const PARTS_NONE_INVALID = 'Eine Vorlage braucht mindestens ein Teil.';
+export const partInvalidOf = (placement: string, part: string): string =>
+  `${placement}: „${part}“ ist noch nicht fertig.`;
+export const FIXED_TEXT_MAX = 60;
 export const TEXT_CHARS_MAX = 30;
 export const NUMBER_CHARS_MAX = 3;
-export const TEXT_HEIGHT_MIN_MM = 10;
-export const TEXT_HEIGHT_MAX_MM = 300;
+
+export const PART_KIND_LABELS = {
+  fixedText: 'Fester Text',
+  fixedLogo: 'Festes Logo',
+  groupName: 'Gruppenname',
+  memberLogo: 'Feld: Logo',
+  memberText: 'Feld: Name',
+  memberNumber: 'Feld: Nummer',
+} as const;
+
+export const PART_SAMPLES = {
+  groupName: 'Gruppenname',
+  memberLogo: 'Logo',
+  memberText: 'Name',
+  memberNumber: '11',
+} as const;
+
+export const referenceLineOf = (
+  widthMm: number,
+  heightMm: number,
+  articleName: string | null,
+): string =>
+  articleName === null
+    ? `${widthMm} × ${heightMm} mm · noch kein Artikel hat diese Druckstelle`
+    : `${widthMm} × ${heightMm} mm · ${articleName}`;
+
+export const partSizeOf = (widthMm: number, heightMm: number): string =>
+  `${Math.round(widthMm)} × ${Math.round(heightMm)} mm`;
+
+export const placementPartsLabelOf = (placement: PrintPlacement, count: number): string =>
+  count === 0
+    ? PLACEMENT_LABELS[placement]
+    : `${PLACEMENT_LABELS[placement]} · ${count === 1 ? '1 Teil' : `${count} Teile`}`;
+
 export const TEMPLATE_DELETE = 'Vorlage entfernen';
 export const TEMPLATE_DELETE_CONFIRM = {
   eyebrow: 'Vorlage',
@@ -107,12 +139,9 @@ export const TEMPLATE_DELETE_CONFIRM = {
 };
 export const NO_TEMPLATES = 'Noch keine Vorlage.';
 export const TEMPLATE_GONE = 'Diese Vorlage gibt es nicht mehr.';
-export const FONT_SAMPLE = 'Prinzengarde 11';
-export const NUMBER_SAMPLE = '11';
 export const CHARS_STEP_LABELS = { less: 'Ein Zeichen weniger', more: 'Ein Zeichen mehr' };
 
-export const slotsLineOf = (count: number): string =>
-  count === 1 ? '1 Stelle' : `${count} Stellen`;
+export const partsLineOf = (count: number): string => (count === 1 ? '1 Teil' : `${count} Teile`);
 
 export const PLACEMENT_LABELS: Record<PrintPlacement, string> = {
   breastLeft: 'Brust links',
@@ -125,19 +154,8 @@ export const PLACEMENT_LABELS: Record<PrintPlacement, string> = {
   sleeveRight: 'Ärmel rechts',
 };
 
-export const ELEMENT_LABELS: Record<PrintElement, string> = {
-  logo: 'Logo',
-  text: 'Text',
-  number: 'Nummer',
-};
-
 export const SIDE_LABELS: Record<PrintSide, string> = { front: 'Vorne', back: 'Hinten' };
 export const SIDES_LABEL = 'Seite';
-
-export const placementOptionOf = (placement: PrintPlacement): KkSelectOption => ({
-  value: placement,
-  label: PLACEMENT_LABELS[placement],
-});
 
 export const foilOptionLabelOf = (name: string, isRetired: boolean, isInStock: boolean): string => {
   if (isRetired) {
@@ -168,6 +186,8 @@ export const printAreaLineOf = (widthMm: number, heightMm: number): string =>
   `${widthMm} × ${heightMm} mm`;
 
 export const LOGOS_TITLE = 'Logos';
+export const CLUB_OWNER_LABEL = 'Verein';
+export const CLUB_LOGOS_TITLE = 'Logos Verein';
 export const groupLogosTitleOf = (groupName: string): string => `Logos ${groupName}`;
 export const logoCountOf = (count: number): string =>
   count === 0 ? 'kein Logo' : count === 1 ? '1 Logo' : `${count} Logos`;

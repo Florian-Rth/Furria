@@ -34,11 +34,23 @@ public sealed record PrintTemplateSlotDto
 
     public required PrintElement Element { get; init; }
 
+    public required PrintSlotFill Fill { get; init; }
+
+    public required string? FixedText { get; init; }
+
+    public required int? FixedLogoId { get; init; }
+
     public required int? MaxChars { get; init; }
 
     public required PlotFont? FontKey { get; init; }
 
-    public required int? TextHeightMm { get; init; }
+    public required double BoxLeft { get; init; }
+
+    public required double BoxTop { get; init; }
+
+    public required double BoxWidth { get; init; }
+
+    public required double BoxHeight { get; init; }
 
     public required int PlotFoilId { get; init; }
 
@@ -48,9 +60,15 @@ public sealed record PrintTemplateSlotDto
         {
             Placement = slot.Placement,
             Element = slot.Element,
+            Fill = slot.Fill,
+            FixedText = slot.FixedText,
+            FixedLogoId = slot.FixedLogoId,
             MaxChars = slot.MaxChars,
             FontKey = slot.FontKey,
-            TextHeightMm = slot.TextHeightMm,
+            BoxLeft = slot.BoxLeft,
+            BoxTop = slot.BoxTop,
+            BoxWidth = slot.BoxWidth,
+            BoxHeight = slot.BoxHeight,
             PlotFoilId = slot.PlotFoilId,
         };
 }

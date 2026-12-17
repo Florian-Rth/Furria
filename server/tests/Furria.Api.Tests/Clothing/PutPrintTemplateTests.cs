@@ -46,8 +46,8 @@ public sealed class PutPrintTemplateTests : IClassFixture<ApiTestFixture>
             .ToRead("Trikot neu", 5, false)
             .PrintTemplate(templateId)
             .ToHaveSlots(
-                (PrintPlacement.BackCenter, PrintElement.Number, 2, PlotFont.Clear, 200, white),
-                (PrintPlacement.BackTop, PrintElement.Text, 20, PlotFont.Block, 60, white)
+                (PrintPlacement.BackCenter, PrintElement.Number, 2, PlotFont.Clear, white),
+                (PrintPlacement.BackTop, PrintElement.Text, 20, PlotFont.Block, white)
             )
             .AssertAsync(ct);
     }

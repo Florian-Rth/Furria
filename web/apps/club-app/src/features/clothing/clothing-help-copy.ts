@@ -80,11 +80,11 @@ export const ORDER_HELP_COPY = {
 export const TEMPLATE_HELP_COPY = {
   template: {
     title: 'Vorlage',
-    text: 'Eine Vorlage legt fest, was wohin kommt. Du füllst nur die Felder aus: Logo, Name oder Nummer.',
+    text: 'Eine Vorlage legt fest, was wohin kommt. Feste Teile wie der Vereinsname stehen schon da, der Gruppenname kommt aus deiner Gruppe. Du füllst nur die Felder aus: Logo, Name oder Nummer.',
   },
   logo: {
     title: 'Logo',
-    text: 'Du wählst ein Logo deiner Gruppe oder lädst ein eigenes hoch. Ein SVG wird aus Folie geschnitten, ein Bild wird gedruckt. Eigene Logos entfernst du mit dem Kreuz.',
+    text: 'Du wählst ein Logo deiner Gruppe oder lädst ein eigenes hoch. Möglich sind SVG, PNG, JPEG und WebP: Ein SVG wird aus Folie geschnitten, ein Bild wird gedruckt. Eigene Logos entfernst du mit dem Kreuz.',
   },
   foil: {
     title: 'Folie',
@@ -92,6 +92,6 @@ export const TEMPLATE_HELP_COPY = {
   },
   price: {
     title: 'Preis',
-    text: 'Der Druck kostet nach Höhe. Namen und Nummern haben eine feste Schrifthöhe, nur sehr lange Namen werden kleiner. Unten siehst du den Preis mit Druck, er gilt so, wie er im Warenkorb steht.',
+    text: 'Der Druck kostet nach Höhe. Jeder Text hat seinen festen Platz, lange Namen werden dafür kleiner. Unten siehst du den Preis mit Druck, er gilt so, wie er im Warenkorb steht.',
   },
 } as const;

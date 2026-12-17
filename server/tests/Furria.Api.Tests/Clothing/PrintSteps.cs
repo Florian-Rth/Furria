@@ -76,9 +76,15 @@ internal static class PrintSteps
         {
             Placement = placement,
             Element = PrintElement.Logo,
+            Fill = PrintSlotFill.Member,
+            FixedText = null,
+            FixedLogoId = null,
             MaxChars = null,
             FontKey = null,
-            TextHeightMm = null,
+            BoxLeft = 0,
+            BoxTop = 0,
+            BoxWidth = 1,
+            BoxHeight = 1,
             PlotFoilId = plotFoilId,
         };
 
@@ -86,33 +92,78 @@ internal static class PrintSteps
         PrintPlacement placement,
         int plotFoilId,
         int maxChars = 12,
-        PlotFont font = PlotFont.Block,
-        int textHeightMm = 60
+        PlotFont font = PlotFont.Block
     ) =>
-        new()
+        LogoSlot(placement, plotFoilId) with
         {
-            Placement = placement,
             Element = PrintElement.Text,
             MaxChars = maxChars,
             FontKey = font,
-            TextHeightMm = textHeightMm,
-            PlotFoilId = plotFoilId,
         };
 
-    internal static PrintTemplateSlotDataDto NumberSlot(
+    internal static PrintTemplateSlotDataDto NumberSlot(PrintPlacement placement, int plotFoilId) =>
+        TextSlot(placement, plotFoilId, maxChars: 2, PlotFont.Clear) with
+        {
+            Element = PrintElement.Number,
+        };
+
+    internal static PrintTemplateSlotDataDto FixedTextSlot(
         PrintPlacement placement,
         int plotFoilId,
-        int textHeightMm = 200
+        string text
     ) =>
-        new()
+        TextSlot(placement, plotFoilId) with
         {
-            Placement = placement,
-            Element = PrintElement.Number,
-            MaxChars = 2,
-            FontKey = PlotFont.Clear,
-            TextHeightMm = textHeightMm,
-            PlotFoilId = plotFoilId,
+            Fill = PrintSlotFill.Fixed,
+            FixedText = text,
+            MaxChars = null,
         };
+
+    internal static PrintTemplateSlotDataDto FixedLogoSlot(
+        PrintPlacement placement,
+        int plotFoilId,
+        int printLogoId
+    ) =>
+        LogoSlot(placement, plotFoilId) with
+        {
+            Fill = PrintSlotFill.Fixed,
+            FixedLogoId = printLogoId,
+        };
+
+    internal static PrintTemplateSlotDataDto GroupNameSlot(
+        PrintPlacement placement,
+        int plotFoilId
+    ) => TextSlot(placement, plotFoilId) with { Fill = PrintSlotFill.GroupName, MaxChars = null };
+
+    internal static PrintTemplateSlotDataDto InBox(
+        this PrintTemplateSlotDataDto slot,
+        double left,
+        double top,
+        double width,
+        double height
+    ) => slot with { BoxLeft = left, BoxTop = top, BoxWidth = width, BoxHeight = height };
+
+    internal static async Task<int> ClubLogoAsync(
+        HttpClient warden,
+        string name,
+        PrintLogoKind kind = PrintLogoKind.Vector
+    )
+    {
+        var (response, result) = await warden.POSTAsync<
+            PostClubPrintLogo,
+            PostClubPrintLogoRequest,
+            PostClubPrintLogoResponse
+        >(
+            new()
+            {
+                Name = name,
+                Kind = kind,
+                SvgMarkup = kind == PrintLogoKind.Vector ? CleanSvg : null,
+            }
+        );
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return result.PrintLogoId;
+    }
 
     internal static async Task<int> FoilAsync(
         HttpClient warden,

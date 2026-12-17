@@ -2059,9 +2059,10 @@ _UI copy_: *Brust links*, *Rücken oben*, …
 _Avoid_: zone, flat price per print
 
 **Print template** (`PrintTemplate`):
-A club-wide preset for personalising, made of **slots**: a placement plus an element — *Logo*,
-*Text* or *Nummer*. An article offers a template when it has a print area for every slot. Members
-fill the slots and nothing else (ruled 2026-12-15).
+A club-wide preset for personalising, made of **parts**, each in its own box inside a print area; one
+area can hold several. A part is **fixed** (club text or club logo, changed by nobody), the **group
+name** (taken from the member's own group) or a **member field** (*Logo*, *Name*, *Nummer*). An article
+offers a template when it has every print area the template uses (ruled 2026-12-15, parts 2026-12-17).
 _UI copy_: Vorlage
 _Avoid_: preset, layout
 
@@ -2072,7 +2073,7 @@ _UI copy_: Folie; *vorrätig*
 _Avoid_: ink, colour (alone — that is a variant's)
 
 **Print logo** (`PrintLogo`):
-A logo to press. A **group logo** is kept per group by the Kleiderwart or the group's admin; a
+A logo to press. A **club logo** is kept by the Kleiderwart for the fixed parts of templates. A **group logo** is kept per group by the Kleiderwart or the group's admin; a
 member may **upload her own** — SVG is sanitised and stored as data
 ([ADR-0012](docs/adr/0012-the-motto-stage-is-code-the-session-logo-is-data.md)), PNG/JPEG/WebP goes through
 the media pipeline. Deleting a logo only hides it from pickers; designs that use it keep it. A

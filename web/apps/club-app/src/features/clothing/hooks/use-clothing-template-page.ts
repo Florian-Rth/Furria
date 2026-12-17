@@ -8,6 +8,7 @@ import type { KkScreenActionBar } from '@furria/ui/screen-declaration';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { PrintLogoUpload } from '@/features/print-logos/hooks/use-print-logo-upload';
+import type { PrintLogo } from '@/features/print-logos/schemas';
 import type { ClothingLoad } from '../clothing-load';
 import { clothingLoadOf, missingLoadOf } from '../clothing-load';
 import { redesignTargetOf } from '../clothing-paths';
@@ -16,17 +17,20 @@ import { foilNameOf, foilSwatchesOf, garmentPhotoOf } from '../design-garment';
 import { restoreLossesOf } from '../design-restore';
 import type { ClothingDesignData } from '../design-schemas';
 import { plottableTextOf } from '../plot-outline';
-import type { PrintElement, PrintPlacement } from '../print-schemas';
+import type { PrintElement } from '../print-schemas';
 import type { ClothingShopArticle } from '../schemas';
-import { FILL_SLOTS_CONTEXT, LOGO_PENDING_CONTEXT } from '../template-copy';
-import type { DesignInputs, PlannedLayer, SlotFills } from '../template-design';
+import { FILL_SLOTS_CONTEXT, LOGO_PENDING_CONTEXT, NO_GROUP_CONTEXT } from '../template-copy';
+import type { DesignInputs, PlannedLayer, SlotFills, SlotPlan } from '../template-design';
 import {
   designDataOf,
   designTextsOf,
   foilOf,
   inkLayerOf,
+  NO_FILLS,
   offeredTemplatesOf,
+  ownGroupNameOf,
   plannedLayersOf,
+  plansByAreaOf,
   slotFillsOf,
   slotPlansOf,
   slotTextOf,
@@ -35,15 +39,23 @@ import { useClothingCart } from './use-clothing-cart';
 import { useDesignCheckout } from './use-design-checkout';
 import { useDesignGarment } from './use-design-garment';
 import { useDesignLogos } from './use-design-logos';
+import { useLogoReadings } from './use-logo-aspects';
 import type { OwnLogoHide } from './use-own-logo-hide';
 import { usePlotFaces } from './use-plot-faces';
 import { useRestoreNotice } from './use-restore-notice';
 
-const NO_FILLS: SlotFills = { texts: {}, logos: {}, foils: {} };
+const NO_LOGOS: readonly PrintLogo[] = [];
+
+export interface TemplateGroupChoice {
+  choices: readonly KkChoiceChip[];
+  value: string | null;
+  pick: (groupName: string) => void;
+}
 
 export interface TemplateSlotView {
-  placement: PrintPlacement;
+  key: number;
   element: PrintElement;
+  group: TemplateGroupChoice | null;
   areaName: string;
   side: KkGarmentSide;
   text: string;
@@ -101,17 +113,19 @@ export interface ClothingTemplatePage {
 }
 
 const stageAreasOf = (
+  plans: readonly SlotPlan[],
   planned: readonly PlannedLayer[],
   inputs: DesignInputs,
   side: KkGarmentSide,
 ): TemplateStageArea[] =>
-  planned
-    .filter(({ plan }) => plan.area.side === side)
-    .map(({ plan, layer }) => {
-      const { area } = plan;
-      const ink = layer === null ? null : inkLayerOf(layer, inputs);
+  [...plansByAreaOf(plans).values()].flatMap((areaPlans) => {
+    const area = areaPlans[0]?.area;
+    if (area === undefined || area.side !== side) {
+      return [];
+    }
 
-      return {
+    return [
+      {
         printAreaId: area.printAreaId,
         name: area.name,
         rect: {
@@ -121,9 +135,17 @@ const stageAreasOf = (
           height: area.rectHeight,
         },
         printBox: { maxWidthMm: area.maxWidthMm, maxHeightMm: area.maxHeightMm },
-        ink: ink === null ? [] : [ink],
-      };
-    });
+        ink: planned.flatMap(({ plan, layer }) => {
+          const ink =
+            layer === null || plan.area.printAreaId !== area.printAreaId
+              ? null
+              : inkLayerOf(layer, inputs);
+
+          return ink === null ? [] : [{ ...ink, key: `part-${plan.key}` }];
+        }),
+      },
+    ];
+  });
 
 export const useClothingTemplatePage = (
   rawArticleId: string,
@@ -136,7 +158,7 @@ export const useClothingTemplatePage = (
   const [pickedTemplate, setPickedTemplate] = useState<string | null>(null);
   const [pickedSide, setPickedSide] = useState<KkGarmentSide | null>(null);
   const [editedFills, setEditedFills] = useState<SlotFills | null>(null);
-  const [uploadSlot, setUploadSlot] = useState<PrintPlacement | null>(null);
+  const [uploadSlot, setUploadSlot] = useState<number | null>(null);
 
   const templates = offeredTemplatesOf(article);
   const navigate = useNavigate();
@@ -177,13 +199,14 @@ export const useClothingTemplatePage = (
 
   const designLogos = useDesignLogos({
     onAdded: (printLogoId) => {
-      const placement =
-        uploadSlot ?? plans.find(({ slot }) => slot.element === 'logo')?.slot.placement;
+      const key =
+        uploadSlot ??
+        plans.find(({ slot }) => slot.element === 'logo' && slot.fill === 'member')?.key;
       setUploadSlot(null);
-      if (placement !== undefined) {
+      if (key !== undefined) {
         setFills((current) => ({
           ...current,
-          logos: { ...current.logos, [placement]: printLogoId },
+          logos: { ...current.logos, [key]: printLogoId },
         }));
       }
     },
@@ -200,11 +223,18 @@ export const useClothingTemplatePage = (
   const prefill =
     redoDesign === null || article === null
       ? NO_FILLS
-      : slotFillsOf(redoDesign, article.printAreas, {
+      : slotFillsOf(redoDesign, plans, {
           foilIds: new Set(foils.map((foil) => foil.plotFoilId)),
           logoIds: designLogos.usableIds,
         });
-  const fills = editedFills ?? prefill;
+  const fixedLogos = article?.fixedLogos ?? NO_LOGOS;
+  const fixedReadings = useLogoReadings(fixedLogos);
+  const ownGroupNames = (article?.ownGroups ?? []).map((group) => group.name);
+  const heldFills = editedFills ?? prefill;
+  const fills: SlotFills = {
+    ...heldFills,
+    groupName: ownGroupNameOf(heldFills.groupName, ownGroupNames),
+  };
   const settledLosses =
     redoDesign === null ||
     article === null ||
@@ -215,76 +245,102 @@ export const useClothingTemplatePage = (
       : restoreLossesOf(redoDesign, {
           areaIds: new Set(article.printAreas.map((area) => area.printAreaId)),
           foilIds: new Set(foils.map((foil) => foil.plotFoilId)),
-          logoIds: designLogos.usableIds,
+          logoIds: new Set([
+            ...designLogos.usableIds,
+            ...fixedLogos.map((logo) => logo.printLogoId),
+          ]),
           logosFailed: designLogos.isFailed,
         });
   const restoreNotice = useRestoreNotice(
     settledLosses,
     designLogos.isFailed ? 'logosFailed' : 'logosRead',
   );
-  const inputs: DesignInputs = { faces, logos, logoAspects: designLogos.aspects, foils, fills };
+  const inputs: DesignInputs = {
+    faces,
+    logos: [...logos, ...fixedLogos],
+    logoAspects: new Map([...designLogos.aspects, ...fixedReadings.aspects]),
+    foils,
+    fills,
+  };
   const planned = plannedLayersOf(plans, inputs);
   const design: ClothingDesignData | null =
     template === null ? null : designDataOf(template, planned);
   const side = pickedSide ?? plans[0]?.area.side ?? 'front';
 
-  const slotView = ({ slot, area }: (typeof plans)[number]): TemplateSlotView => {
-    const placement = slot.placement;
-    const logo = logos.find((entry) => entry.printLogoId === fills.logos[placement]);
+  const groupChoice: TemplateGroupChoice = {
+    choices: ownGroupNames.map((name) => ({ id: name, label: name })),
+    value: fills.groupName,
+    pick: (groupName) => {
+      setFills((current) => ({ ...current, groupName }));
+    },
+  };
+
+  const slotView = (plan: SlotPlan): TemplateSlotView => {
+    const { key, slot, area } = plan;
+    const logo = logos.find((entry) => entry.printLogoId === fills.logos[key]);
     const slotFaces = slot.fontKey === null ? undefined : faces.get(slot.fontKey);
     const enteredTextOf = (typed: string): string =>
       slotTextOf(slot, slotFaces === undefined ? typed : plottableTextOf(slotFaces, typed));
 
     return {
-      placement,
+      key,
       element: slot.element,
+      group: slot.fill === 'groupName' ? groupChoice : null,
       areaName: area.name,
       side: area.side,
-      text: enteredTextOf(fills.texts[placement] ?? ''),
+      text: enteredTextOf(fills.texts[key] ?? ''),
       maxChars: slot.maxChars,
       setText: (typed) => {
         setFills((current) => ({
           ...current,
-          texts: { ...current.texts, [placement]: enteredTextOf(typed) },
+          texts: { ...current.texts, [key]: enteredTextOf(typed) },
         }));
         setPickedSide(area.side);
       },
-      printLogoId: fills.logos[placement] ?? null,
+      printLogoId: fills.logos[key] ?? null,
       pickLogo: (printLogoId) => {
         setFills((current) => ({
           ...current,
-          logos: { ...current.logos, [placement]: printLogoId },
+          logos: { ...current.logos, [key]: printLogoId },
         }));
         setPickedSide(area.side);
       },
       upload: () => {
-        setUploadSlot(placement);
+        setUploadSlot(key);
         upload.chooseFile();
       },
-      foilId: foilOf(slot, fills),
+      foilId: foilOf(plan, fills),
       needsFoil: slot.element !== 'logo' || logo?.kind !== 'raster',
       pickFoil: (plotFoilId) => {
         setFills((current) => ({
           ...current,
-          foils: { ...current.foils, [placement]: Number(plotFoilId) },
+          foils: { ...current.foils, [key]: Number(plotFoilId) },
         }));
         setPickedSide(area.side);
       },
     };
   };
 
-  const isLogoPending = plans.some(
-    ({ slot }) =>
-      slot.element === 'logo' &&
-      logos.some((logo) => logo.printLogoId === fills.logos[slot.placement] && logo.isPending),
+  const isLogoPending = plans.some(({ key }) =>
+    logos.some((logo) => logo.printLogoId === fills.logos[key] && logo.isPending),
   );
-  const blockedContext =
-    design !== null ? null : isLogoPending ? LOGO_PENDING_CONTEXT : FILL_SLOTS_CONTEXT;
+  const lacksGroup =
+    ownGroupNames.length === 0 && plans.some(({ slot }) => slot.fill === 'groupName');
+  const blockedContextOf = (): string | null => {
+    if (design !== null) {
+      return null;
+    }
+    if (lacksGroup) {
+      return NO_GROUP_CONTEXT;
+    }
+
+    return isLogoPending ? LOGO_PENDING_CONTEXT : FILL_SLOTS_CONTEXT;
+  };
   const checkout = useDesignCheckout({
     article,
     variant,
     design,
-    blockedContext,
+    blockedContext: blockedContextOf(),
     templateName: template?.name ?? null,
     texts: () => designTextsOf(planned),
     redoLine,
@@ -323,8 +379,8 @@ export const useClothingTemplatePage = (
     pickSide: setPickedSide,
     colourHex: garment.colourHex,
     photo: garmentPhotoOf(article, side),
-    stageAreas: stageAreasOf(planned, inputs, side),
-    slots: plans.map(slotView),
+    stageAreas: stageAreasOf(plans, planned, inputs, side),
+    slots: plans.filter(({ slot }) => slot.fill !== 'fixed').map(slotView),
     logoChoices: designLogos.choicesOf(true),
     logoHide: designLogos.logoHide,
     foilSwatches: foilSwatchesOf(foils),

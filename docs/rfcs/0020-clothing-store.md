@@ -120,9 +120,10 @@ CONTEXT.md under **Clothing**.
 17. **Print areas** belong to an article. Each is a named place (*Brust links*, *Rücken oben*, …)
     on the front or back mockup, with a rectangle on the picture and a maximum width × height in
     mm.
-18. **Templates** are club-wide presets made of slots. A slot is a placement plus an element:
-    *Logo*, *Text* or *Nummer*. An article offers a template when it has a print area for every
-    slot. Members fill the slots and nothing else.
+18. **Templates** are club-wide presets made of parts. A part sits in a box inside a print area, and
+    one area can hold several. A part is fixed (club text or club logo, nobody changes it), the
+    group name (taken from the member's own group) or a member field (*Logo*, *Name*, *Nummer*).
+    An article offers a template when it has every print area the template uses.
 19. **Free design.** On a personalisable article a member may design freely. They can use text
     layers in the plot fonts, logo layers and simple shapes, and move, scale and rotate them inside
     the print areas, on the front and the back.
@@ -181,9 +182,10 @@ CONTEXT.md under **Clothing**.
   `FrontCenter`|`BackTop`|`BackCenter`|`BackBottom`|`SleeveLeft`|`SleeveRight`), rectangle on the
   mockup (fractions), MaxWidthMm, MaxHeightMm.
 - **`PrintTemplate`:** Name, SortOrder, IsActive, with `PrintTemplateSlot` rows (Placement, Element
-  `Logo`|`Text`|`Number`, MaxChars?, FontKey, FoilId).
+  `Logo`|`Text`|`Number`, Fill `Member`|`Fixed`|`GroupName`, FixedText?, FixedLogoId?, box as
+  fractions of the area, MaxChars?, FontKey?, FoilId).
 - **`PlotFoil`:** Name, ColourHex, Material (`Flex`|`Flock`|`Glitter`), IsInStock, SortOrder.
-- **`PrintLogo`:** OwnerGroupId? or OwnerPersonId?, Name, SvgMarkup? (raster comes via media owner
+- **`PrintLogo`:** OwnerGroupId? or OwnerPersonId? (neither: a club logo), Name, SvgMarkup? (raster comes via media owner
   `printLogo` with `MediaItem.OwnerPrintLogoId`), HiddenAt?.
 - **`ClothingDesign`:** TemplateId? (null means a free design), Document (jsonb: per print area the
   layers with kind, transform in mm, foil, font, text, outline path, logo id), HeightMm per area
@@ -715,6 +717,24 @@ Decided in phase 13 (2026-12-16):
 - A slot whose default foil matches the garment colour stays as ruled (the slot foil is the
   default); the member picks another foil.
 - [x] 13.3 RFC status done, docs synced. The dev clothing data (articles, orders, batches, designs, Klara as test member) stays in the dev DB as the test base for device checks.
+
+### Phase 14 — Feedback of 2026-12-17
+- [x] 14.1 The SVG/PNG hint under the logo pickers is gone; the help sheet names the formats.
+- [x] 14.2 The hand-out queue never re-orders: oldest first, lines in article order, persons keep
+  their place while the screen is open, handed-out lines keep their row and tick.
+- [x] 14.3 Server: template parts (fixed text, fixed club logo, group name, member fields) with a box
+  inside the print area, several per area; club logos; design checks per part.
+- [x] 14.4 Club app: visual template editor (drag and resize on the print area), club logos in the
+  Vorlagen tab, member designer fills only the open fields.
+
+Decided in phase 14:
+- The box replaces the text height in mm: text fills its box and shrinks to its width. The
+  migration turns old text heights into boxes.
+- Fixed parts keep their foil. Group name and member fields may take any foil in stock.
+- One group: its name is set at once. Several: the member picks. None: the template cannot be used.
+- Emojis in a group name are not plotted.
+- A club logo used by a template cannot be hidden. Members cannot use club logos in free designs.
+- Parts are stored in reading order (area, top, left); members see their fields in that order.
 
 ## Risks & alternatives
 - **Client-side text outlining** trusts the member's device for the cut paths. The server checks

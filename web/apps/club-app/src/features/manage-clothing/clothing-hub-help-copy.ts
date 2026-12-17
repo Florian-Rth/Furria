@@ -32,7 +32,7 @@ export const CLOTHING_HUB_HELP: Record<ClothingHubTab, readonly HelpHint[]> = {
   orders: [
     {
       title: 'Ausgabe',
-      text: 'Offene Bestellungen stehen nach Person, Abholbereites zuerst. Stücke anhaken und „ausgeben“ tippen.',
+      text: 'Offene Bestellungen stehen nach Person, die ältesten zuerst. Stücke anhaken und „ausgeben“ tippen.',
     },
     {
       title: 'Bar erhalten',
@@ -124,15 +124,15 @@ export const CLOTHING_HUB_HELP: Record<ClothingHubTab, readonly HelpHint[]> = {
     },
     {
       title: 'Vorlagen',
-      text: 'Eine Vorlage legt Stellen fest: was wohin kommt (Logo, Text oder Nummer), in welcher Schrift und Folie. Ein Artikel bietet die Vorlage an, wenn er für jede Stelle eine Druckstelle hat.',
+      text: 'Eine Druckstelle kann mehrere Teile haben. Feste Teile (Text oder Vereinslogo) ändert niemand, der Gruppenname kommt aus der Gruppe des Mitglieds, Felder füllt das Mitglied selbst. Teile ziehst du an ihren Platz und änderst an den Ecken die Größe. Ein Artikel bietet die Vorlage an, wenn er jede benutzte Druckstelle hat.',
     },
     {
       title: 'Folien',
       text: 'Folien sind die Plotfarben. Nur vorrätige Folien stehen Mitgliedern zur Wahl. Folien in Vorlagen werden ausgemustert statt gelöscht und lassen sich wieder verwenden.',
     },
     {
-      title: 'Gruppenlogos',
-      text: 'Je Gruppe die Logos für den Druck. SVG wird geplottet, Bilder kommen als Druck. Ausgeblendete Logos bleiben in bestehenden Bestellungen.',
+      title: 'Logos',
+      text: 'Vereinslogos für feste Teile in Vorlagen, dazu je Gruppe die Logos für den Druck. SVG wird geplottet, Bilder kommen als Druck. Ausgeblendete Logos bleiben in bestehenden Bestellungen.',
     },
     {
       title: 'Druckstellen',

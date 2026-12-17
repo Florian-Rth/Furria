@@ -131,6 +131,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(PrintPlacement)] =
             "breastLeft breastRight frontCenter backTop backCenter backBottom sleeveLeft sleeveRight",
         [typeof(PrintElement)] = "logo text number",
+        [typeof(PrintSlotFill)] = "member fixed groupName",
         [typeof(PlotFont)] = "block clear classic script",
         [typeof(PlotFoilMaterial)] = "flex flock glitter",
         [typeof(PrintLogoKind)] = "vector raster",

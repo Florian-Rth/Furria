@@ -4,17 +4,20 @@ import type { CreatedPrintLogo, GroupPrintLogoCounts, PrintLogoKind, PrintLogos 
 import { CreatedPrintLogoSchema, GroupPrintLogoCountsSchema, PrintLogosSchema } from './schemas';
 
 const MANAGE_BASE = '/api/manage/clothing';
+const CLUB_LOGOS = `${MANAGE_BASE}/club-logos`;
 
-export const requestGroupPrintLogos = (
-  groupId: number | null,
+export type PrintLogoOwner = { kind: 'club' } | { kind: 'group'; groupId: number };
+
+const listPathOf = (owner: PrintLogoOwner): string =>
+  owner.kind === 'club' ? CLUB_LOGOS : `${MANAGE_BASE}/group-logos?groupId=${owner.groupId}`;
+
+const keepPathOf = (owner: PrintLogoOwner): string =>
+  owner.kind === 'club' ? CLUB_LOGOS : `/api/groups/${owner.groupId}/print-logos`;
+
+export const requestPrintLogos = (
+  owner: PrintLogoOwner,
   accessToken: string,
-): Promise<PrintLogos> =>
-  apiFetch(
-    groupId === null
-      ? `${MANAGE_BASE}/group-logos`
-      : `${MANAGE_BASE}/group-logos?groupId=${groupId}`,
-    { schema: PrintLogosSchema, accessToken },
-  );
+): Promise<PrintLogos> => apiFetch(listPathOf(owner), { schema: PrintLogosSchema, accessToken });
 
 export const requestGroupPrintLogoCounts = (accessToken: string): Promise<GroupPrintLogoCounts> =>
   apiFetch(`${MANAGE_BASE}/group-logo-counts`, {
@@ -22,34 +25,31 @@ export const requestGroupPrintLogoCounts = (accessToken: string): Promise<GroupP
     accessToken,
   });
 
-export interface GroupPrintLogoBody {
-  groupId: number;
+export interface PrintLogoBody {
+  owner: PrintLogoOwner;
   name: string;
   kind: PrintLogoKind;
   svgMarkup: string | null;
 }
 
-export const requestGroupPrintLogoCreation = (
-  body: GroupPrintLogoBody,
+export const requestPrintLogoCreation = (
+  body: PrintLogoBody,
   accessToken: string,
 ): Promise<CreatedPrintLogo> =>
-  apiFetch(`/api/groups/${body.groupId}/print-logos`, {
+  apiFetch(keepPathOf(body.owner), {
     method: 'POST',
     body: { name: body.name, kind: body.kind, svgMarkup: body.svgMarkup },
     schema: CreatedPrintLogoSchema,
     accessToken,
   });
 
-export interface GroupPrintLogoRef {
-  groupId: number;
+export interface PrintLogoRef {
+  owner: PrintLogoOwner;
   printLogoId: number;
 }
 
-export const requestGroupPrintLogoHiding = (
-  ref: GroupPrintLogoRef,
-  accessToken: string,
-): Promise<void> =>
-  apiFetch(`/api/groups/${ref.groupId}/print-logos/${ref.printLogoId}`, {
+export const requestPrintLogoHiding = (ref: PrintLogoRef, accessToken: string): Promise<void> =>
+  apiFetch(`${keepPathOf(ref.owner)}/${ref.printLogoId}`, {
     method: 'DELETE',
     schema: NoContentSchema,
     accessToken,

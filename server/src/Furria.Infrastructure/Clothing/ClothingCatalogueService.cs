@@ -17,6 +17,7 @@ public sealed class ClothingCatalogueService
     private readonly ClothingStockLedger _stockLedger;
     private readonly ClothingBatches _batches;
     private readonly ClothingSettingsService _settings;
+    private readonly PrintLogoService _printLogos;
     private readonly TimeProvider _timeProvider;
 
     public ClothingCatalogueService(
@@ -25,6 +26,7 @@ public sealed class ClothingCatalogueService
         ClothingStockLedger stockLedger,
         ClothingBatches batches,
         ClothingSettingsService settings,
+        PrintLogoService printLogos,
         TimeProvider timeProvider
     )
     {
@@ -33,6 +35,7 @@ public sealed class ClothingCatalogueService
         _stockLedger = stockLedger;
         _batches = batches;
         _settings = settings;
+        _printLogos = printLogos;
         _timeProvider = timeProvider;
     }
 
@@ -163,7 +166,7 @@ public sealed class ClothingCatalogueService
         var batch =
             collecting?.ClothingArticleIds.Contains(clothingArticleId) == true ? collecting : null;
         var personalisation = row.IsPersonalisable
-            ? await PersonalisationOfAsync(clothingArticleId, ct)
+            ? await PersonalisationOfAsync(clothingArticleId, groupIds, ct)
             : ShopPersonalisation.None;
         var isPersonalisationOffered =
             row.IsPersonalisable && await _settings.PrintRateCentsPerCmAsync(ct) > 0;
@@ -179,6 +182,7 @@ public sealed class ClothingCatalogueService
 
     private async Task<ShopPersonalisation> PersonalisationOfAsync(
         int clothingArticleId,
+        List<int> groupIds,
         CancellationToken ct
     )
     {
@@ -212,7 +216,20 @@ public sealed class ClothingCatalogueService
                 Material = foil.Material,
             })
             .ToListAsync(ct);
-        return new ShopPersonalisation(areas, templates, foils, PlotFonts);
+        var ownGroups = await _dbContext
+            .Groups.AsNoTracking()
+            .Where(group => groupIds.Contains(group.Id))
+            .OrderBy(group => group.Name)
+            .Select(group => new ClothingGroupSummary { GroupId = group.Id, Name = group.Name })
+            .ToListAsync(ct);
+        return new ShopPersonalisation(
+            areas,
+            templates,
+            await _printLogos.FixedLogosOfAsync(templates, ct),
+            ownGroups,
+            foils,
+            PlotFonts
+        );
     }
 
     private ClothingCatalogueArticleSummary CatalogueSummaryOf(CatalogueRow row) =>
@@ -285,6 +302,8 @@ public sealed class ClothingCatalogueService
             ],
             PrintAreas = personalisation.PrintAreas,
             Templates = personalisation.Templates,
+            FixedLogos = personalisation.FixedLogos,
+            OwnGroups = personalisation.OwnGroups,
             Foils = personalisation.Foils,
             PlotFonts = personalisation.PlotFonts,
         };
@@ -357,10 +376,12 @@ public sealed class ClothingCatalogueService
     private sealed record ShopPersonalisation(
         IReadOnlyList<PrintAreaSummary> PrintAreas,
         IReadOnlyList<PrintTemplateSummary> Templates,
+        IReadOnlyList<PrintLogoSummary> FixedLogos,
+        IReadOnlyList<ClothingGroupSummary> OwnGroups,
         IReadOnlyList<ClothingShopFoilSummary> Foils,
         IReadOnlyList<PlotFont> PlotFonts
     )
     {
-        internal static readonly ShopPersonalisation None = new([], [], [], []);
+        internal static readonly ShopPersonalisation None = new([], [], [], [], [], []);
     }
 }

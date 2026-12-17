@@ -1,6 +1,5 @@
 import Stack from '@mui/material/Stack';
 import type { FC } from 'react';
-import { linesInQueueOrder } from '../hand-out-queue';
 import type { ManagedClothingOrder } from '../schemas';
 import { ClothingCashBox } from './ClothingCashBox';
 import { ClothingManagedLine } from './ClothingManagedLine';
@@ -21,7 +20,7 @@ export const ClothingOrderBlock: FC<ClothingOrderBlockProps> = ({
   onToggle,
   opensDetail,
 }) => {
-  const lines = linesInQueueOrder(order.lines).map((line) => (
+  const lines = order.lines.map((line) => (
     <ClothingManagedLine
       key={line.clothingOrderLineId}
       clothingOrderId={order.clothingOrderId}

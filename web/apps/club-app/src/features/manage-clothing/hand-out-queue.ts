@@ -16,26 +16,20 @@ export interface HandOutBatch {
 export const canHandOut = (line: ManagedClothingOrderLine): boolean =>
   line.state === 'open' && line.isReady;
 
-export const onlyOwesMoney = (order: ManagedClothingOrder): boolean =>
-  order.owedCents > 0 && order.lines.every((line) => line.state !== 'open');
+export const hasOpenLine = (order: ManagedClothingOrder): boolean =>
+  order.lines.some((line) => line.state === 'open');
 
 export const canCancel = (line: ManagedClothingOrderLine): boolean => line.state === 'open';
-
-const LINE_RANKS = { ready: 0, open: 1, handedOut: 2, cancelled: 3 } as const;
-
-const rankOf = (line: ManagedClothingOrderLine): number =>
-  canHandOut(line) ? LINE_RANKS.ready : LINE_RANKS[line.state];
-
-export const linesInQueueOrder = (
-  lines: readonly ManagedClothingOrderLine[],
-): ManagedClothingOrderLine[] => [...lines].sort((first, second) => rankOf(first) - rankOf(second));
 
 const readyCountOf = (order: ManagedClothingOrder): number => order.lines.filter(canHandOut).length;
 
 const personKeyOf = (order: ManagedClothingOrder): string =>
   order.person === null ? `order:${order.clothingOrderId}` : `person:${order.person.personId}`;
 
-export const handOutQueueOf = (orders: readonly ManagedClothingOrder[]): QueuePerson[] => {
+export const handOutQueueOf = (
+  orders: readonly ManagedClothingOrder[],
+  heldKeys: readonly string[],
+): QueuePerson[] => {
   const byKey = new Map<string, QueuePerson>();
 
   for (const order of orders) {
@@ -50,12 +44,10 @@ export const handOutQueueOf = (orders: readonly ManagedClothingOrder[]): QueuePe
     });
   }
 
-  const persons = [...byKey.values()];
+  const held = heldKeys.flatMap((key) => byKey.get(key) ?? []);
+  const added = [...byKey.values()].filter((person) => !heldKeys.includes(person.key));
 
-  return [
-    ...persons.filter((person) => person.readyCount > 0),
-    ...persons.filter((person) => person.readyCount === 0),
-  ];
+  return [...held, ...added];
 };
 
 export const handOutBatchesOf = (

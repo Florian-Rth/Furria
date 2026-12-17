@@ -23,7 +23,7 @@ public sealed class PrintLogoConfiguration : IEntityTypeConfiguration<PrintLogo>
                 table.HasCheckConstraint("ck_print_logo_kind", $"kind IN ({KnownKinds})");
                 table.HasCheckConstraint(
                     "ck_print_logo_one_owner",
-                    "num_nonnulls(owner_group_id, owner_person_id) = 1"
+                    "num_nonnulls(owner_group_id, owner_person_id) <= 1"
                 );
                 table.HasCheckConstraint(
                     "ck_print_logo_artwork",

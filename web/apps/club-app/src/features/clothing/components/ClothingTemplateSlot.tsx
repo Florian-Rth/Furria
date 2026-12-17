@@ -2,9 +2,10 @@ import { KkFormSection } from '@furria/ui/KkFormSection';
 import { KkTextField } from '@furria/ui/KkTextField';
 import type { ChangeEvent, FC } from 'react';
 import type { ClothingTemplatePage, TemplateSlotView } from '../hooks/use-clothing-template-page';
-import { charsHint, SLOT_ELEMENT_LABELS, slotHeading } from '../template-copy';
+import { charsHint, GROUP_NAME_LABEL, SLOT_ELEMENT_LABELS, slotHeading } from '../template-copy';
 import { ClothingFoilChoice } from './ClothingFoilChoice';
 import { ClothingLogoChoices } from './ClothingLogoChoices';
+import { ClothingTemplateGroup } from './ClothingTemplateGroup';
 
 interface ClothingTemplateSlotProps {
   slot: TemplateSlotView;
@@ -18,10 +19,10 @@ export const ClothingTemplateSlot: FC<ClothingTemplateSlotProps> = ({ slot, page
   const inputMode = slot.element === 'number' ? 'numeric' : 'text';
   const maxLength = slot.maxChars ?? undefined;
   const hint = charsHint(Array.from(slot.text).length, slot.maxChars);
-  const title = slotHeading(slot.element, slot.areaName);
-  const label = SLOT_ELEMENT_LABELS[slot.element];
+  const label = slot.group === null ? SLOT_ELEMENT_LABELS[slot.element] : GROUP_NAME_LABEL;
+  const title = slotHeading(label, slot.areaName);
   const foilName = page.foilNameOf(slot.foilId);
-  const field =
+  const memberField =
     slot.element === 'logo' ? (
       <ClothingLogoChoices
         slot={slot}
@@ -31,7 +32,7 @@ export const ClothingTemplateSlot: FC<ClothingTemplateSlotProps> = ({ slot, page
       />
     ) : (
       <KkTextField
-        name={`slot-${slot.placement}`}
+        name={`slot-${slot.key}`}
         label={label}
         value={slot.text}
         onChange={changeText}
@@ -41,6 +42,7 @@ export const ClothingTemplateSlot: FC<ClothingTemplateSlotProps> = ({ slot, page
         helperText={hint}
       />
     );
+  const field = slot.group === null ? memberField : <ClothingTemplateGroup group={slot.group} />;
   const foil = slot.needsFoil ? (
     <ClothingFoilChoice
       swatches={page.foilSwatches}

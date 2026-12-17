@@ -2,7 +2,7 @@ import { KkChip } from '@furria/ui/KkChip';
 import { KkFactRow } from '@furria/ui/KkFactRow';
 import type { FC } from 'react';
 import { useClothingHubContext } from '../clothing-hub-context';
-import { PLACEMENT_LABELS, slotsLineOf, TEMPLATE_INACTIVE } from '../print-copy';
+import { PLACEMENT_LABELS, partsLineOf, TEMPLATE_INACTIVE } from '../print-copy';
 import type { ManagedPrintTemplate } from '../print-schemas';
 
 const SEPARATOR = ' · ';
@@ -13,7 +13,9 @@ interface ClothingTemplateRowProps {
 
 export const ClothingTemplateRow: FC<ClothingTemplateRowProps> = ({ template }) => {
   const hub = useClothingHubContext();
-  const meta = template.slots.map((slot) => PLACEMENT_LABELS[slot.placement]).join(SEPARATOR);
+  const meta = [...new Set(template.slots.map((slot) => PLACEMENT_LABELS[slot.placement]))].join(
+    SEPARATOR,
+  );
   const chip = template.isActive ? undefined : (
     <KkChip size="small" tone="neutral">
       {TEMPLATE_INACTIVE}
@@ -28,7 +30,7 @@ export const ClothingTemplateRow: FC<ClothingTemplateRowProps> = ({ template }) 
   return (
     <KkFactRow
       title={template.name}
-      span={slotsLineOf(template.slots.length)}
+      span={partsLineOf(template.slots.length)}
       meta={meta}
       chip={chip}
       dimmed={!template.isActive}

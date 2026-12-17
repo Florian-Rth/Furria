@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PrintLogoGroupSchema, PrintLogoSchema } from '@/features/print-logos/schemas';
 import { PictureSchema } from '@/lib/api/schemas';
 import {
   ClothingArticleKindSchema,
@@ -81,6 +82,8 @@ export const ClothingShopArticleSchema = z.object({
   batch: ClothingShopBatchSchema.nullable(),
   printAreas: z.array(PrintAreaSchema),
   templates: z.array(ClothingShopTemplateSchema),
+  fixedLogos: z.array(PrintLogoSchema),
+  ownGroups: z.array(PrintLogoGroupSchema),
   foils: z.array(ClothingShopFoilSchema),
   plotFonts: z.array(PlotFontSchema),
 });

@@ -13,12 +13,14 @@ export const LOGO_UPLOAD_LABEL = 'Eigenes Logo';
 export const LOGO_UPLOADING_LABEL = 'Lädt hoch …';
 export const LOGO_PENDING_LABEL = 'wird verarbeitet';
 export const LOGO_UNREADABLE_LABEL = 'nicht verfügbar';
-export const LOGO_UPLOAD_HINT = 'SVG wird geplottet, PNG, JPEG und WebP werden gedruckt.';
 export const NO_LOGOS_TEXT = 'Noch kein Logo – lade eins hoch.';
 export const FOIL_LABEL = 'Folie';
 export const foilHeading = (foilName: string): string => `Folie: ${foilName}`;
 export const STAGE_LABEL = 'Vorschau';
 export const FILL_SLOTS_CONTEXT = 'Vorlage ausfüllen';
+export const NO_GROUP_CONTEXT = 'Nur für Gruppenmitglieder';
+export const GROUP_NAME_LABEL = 'Gruppenname';
+export const NO_GROUP_TEXT = 'Du bist in keiner Gruppe. Wähle eine andere Vorlage.';
 export const PICK_SIZE_CONTEXT = 'Größe wählen';
 export const QUOTING_CONTEXT = 'Preis wird berechnet …';
 export const QUOTE_FAILED_CONTEXT = 'Preis nicht verfügbar';
@@ -44,8 +46,7 @@ export const SLOT_ELEMENT_LABELS: Record<PrintElement, string> = {
   number: 'Nummer',
 };
 
-export const slotHeading = (element: PrintElement, areaName: string): string =>
-  `${SLOT_ELEMENT_LABELS[element]} · ${areaName}`;
+export const slotHeading = (label: string, areaName: string): string => `${label} · ${areaName}`;
 export const logoRemoveLabelOf = (logoName: string): string => `${logoName} entfernen`;
 export const LOGO_HIDE_EYEBROW = 'Eigenes Logo';
 export const LOGO_HIDE_QUESTION = 'Logo entfernen?';

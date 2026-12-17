@@ -7,7 +7,6 @@ import { useFreeDesignActions, useFreeDesignPanels } from '../free-design-contex
 import { AREA_FULL_TEXT } from '../free-design-copy';
 import {
   LOGO_LABEL,
-  LOGO_UPLOAD_HINT,
   LOGO_UPLOAD_LABEL,
   LOGO_UPLOADING_LABEL,
   NO_LOGOS_TEXT,
@@ -52,9 +51,6 @@ export const ClothingFreeDesignLogoPanel: FC = () => {
         />
       </KkLogoPicker>
       {rejection}
-      <KkText variant="caption" tone="secondary">
-        {LOGO_UPLOAD_HINT}
-      </KkText>
     </Stack>
   );
 };

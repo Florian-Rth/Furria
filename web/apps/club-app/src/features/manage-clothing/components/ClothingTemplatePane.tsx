@@ -1,6 +1,5 @@
 import { KkText } from '@furria/ui/KkText';
 import type { FC } from 'react';
-import { usePlotFonts } from '@/features/clothing/hooks/use-plot-fonts';
 import { useClothingHubContext } from '../clothing-hub-context';
 import { usePlotFoilsQuery, usePrintTemplatesQuery } from '../print-api';
 import { NEW_TEMPLATE, TEMPLATE_GONE, TEMPLATE_PANE_TITLE } from '../print-copy';
@@ -13,7 +12,6 @@ interface ClothingTemplatePaneProps {
 }
 
 export const ClothingTemplatePane: FC<ClothingTemplatePaneProps> = ({ printTemplateId }) => {
-  usePlotFonts();
   const hub = useClothingHubContext();
   const templates = usePrintTemplatesQuery(hub.allowed);
   const foils = usePlotFoilsQuery(hub.allowed);
@@ -49,14 +47,17 @@ export const ClothingTemplatePane: FC<ClothingTemplatePaneProps> = ({ printTempl
     );
   }
 
+  const formKey = printTemplateId ?? 'new';
+  const inputs = {
+    template,
+    foils: foils.data.foils,
+    referenceAreas: templates.data.referenceAreas,
+    nextSortOrder,
+  };
+
   return (
     <ClothingPaneFrame icon="shapes" title={template?.name ?? title}>
-      <ClothingTemplateForm
-        key={JSON.stringify(template)}
-        template={template}
-        foils={foils.data.foils}
-        nextSortOrder={nextSortOrder}
-      />
+      <ClothingTemplateForm key={formKey} inputs={inputs} />
     </ClothingPaneFrame>
   );
 };

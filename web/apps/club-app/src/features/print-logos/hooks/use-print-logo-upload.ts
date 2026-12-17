@@ -17,7 +17,7 @@ export interface PrintLogoDraft {
 export interface PrintLogoUploadTarget {
   create: (draft: PrintLogoDraft) => Promise<CreatedPrintLogo>;
   discard: (printLogoId: number) => Promise<void>;
-  onAdded?: (printLogoId: number) => void;
+  onAdded?: ((printLogoId: number) => void) | undefined;
 }
 
 export interface PrintLogoUpload {

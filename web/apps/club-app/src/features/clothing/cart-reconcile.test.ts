@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { FreshArticle } from './cart-reconcile';
 import { reconcileCart } from './cart-reconcile';
 import type { CartLine } from './cart-schemas';
-import type { ClothingDesignLayer, ClothingShopTemplateSlot } from './design-schemas';
-import type { PrintArea } from './print-schemas';
+import type { ClothingDesignLayer } from './design-schemas';
+import type { PrintArea, PrintTemplateSlot } from './print-schemas';
 import type { ClothingShopArticle } from './schemas';
 
 const hoodieLine = (clothingVariantId: number, quantity: number): CartLine => ({
@@ -38,6 +38,8 @@ const hoodie = (
   batch: null,
   printAreas: [],
   templates: [],
+  fixedLogos: [],
+  ownGroups: [],
   foils: [],
   plotFonts: [],
   variants: variantPrices.map(([clothingVariantId, priceCents]) => ({
@@ -285,13 +287,19 @@ describe('reconcileCart asking for a new design', () => {
     maxHeightMm: 100,
   };
 
-  const slot: ClothingShopTemplateSlot = {
+  const slot: PrintTemplateSlot = {
     placement: 'backTop',
     element: 'text',
     maxChars: 12,
     fontKey: 'block',
     plotFoilId: 3,
-    textHeightMm: 60,
+    fill: 'member',
+    fixedText: null,
+    fixedLogoId: null,
+    boxLeft: 0,
+    boxTop: 0,
+    boxWidth: 1,
+    boxHeight: 1,
   };
 
   const shop = (overrides: Partial<ClothingShopArticle>): FreshArticle =>
@@ -330,6 +338,55 @@ describe('reconcileCart asking for a new design', () => {
           { printTemplateId: 2, name: 'Name', slots: [{ ...slot, fontKey: 'clear' as const }] },
         ],
       },
+      layer: {},
+      standing: 'redesign',
+    },
+    {
+      name: 'asks again when the fixed text of its template was changed',
+      overrides: {
+        templates: [
+          {
+            printTemplateId: 2,
+            name: 'Name',
+            slots: [{ ...slot, fill: 'fixed' as const, fixedText: 'FCC', maxChars: null }],
+          },
+        ],
+      },
+      layer: { text: 'FCC 1960' },
+      standing: 'redesign',
+    },
+    {
+      name: 'keeps the group name while the member belongs to the group',
+      overrides: {
+        ownGroups: [{ groupId: 7, name: 'Blaue Garde' }],
+        templates: [
+          {
+            printTemplateId: 2,
+            name: 'Name',
+            slots: [{ ...slot, fill: 'groupName' as const, maxChars: null }],
+          },
+        ],
+      },
+      layer: { text: 'Blaue Garde' },
+      standing: 'kept',
+    },
+    {
+      name: 'asks again when the member has left the group it names',
+      overrides: {
+        templates: [
+          {
+            printTemplateId: 2,
+            name: 'Name',
+            slots: [{ ...slot, fill: 'groupName' as const, maxChars: null }],
+          },
+        ],
+      },
+      layer: { text: 'Blaue Garde' },
+      standing: 'redesign',
+    },
+    {
+      name: 'asks again when its template gained a second part on the same area',
+      overrides: { templates: [{ printTemplateId: 2, name: 'Name', slots: [slot, slot] }] },
       layer: {},
       standing: 'redesign',
     },

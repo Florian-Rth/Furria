@@ -1,10 +1,9 @@
 import type { JsonBody } from '@furria/api-client';
 import type {
   PlotFoilMaterial,
-  PlotFont,
-  PrintElement,
   PrintPlacement,
   PrintSide,
+  PrintTemplateSlot,
 } from '@/features/clothing/print-schemas';
 import { apiFetch } from '@/lib/api/api-fetch';
 import { NoContentSchema } from '@/lib/api/schemas';
@@ -88,20 +87,11 @@ export const requestPlotFoilRestore = (plotFoilId: number, accessToken: string):
     accessToken,
   });
 
-export interface PrintTemplateSlotFields {
-  placement: PrintPlacement;
-  element: PrintElement;
-  maxChars: number | null;
-  fontKey: PlotFont | null;
-  plotFoilId: number;
-  textHeightMm: number | null;
-}
-
 export interface PrintTemplateFields {
   name: string;
   sortOrder: number;
   isActive: boolean;
-  slots: readonly PrintTemplateSlotFields[];
+  slots: readonly PrintTemplateSlot[];
 }
 
 export interface PrintTemplateChange {

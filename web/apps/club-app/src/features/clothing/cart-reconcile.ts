@@ -1,13 +1,10 @@
 import type { Cart } from './cart';
 import { lineKeyOf } from './cart';
 import type { CartLine } from './cart-schemas';
-import type {
-  ClothingDesignData,
-  ClothingDesignLayer,
-  ClothingShopTemplateSlot,
-} from './design-schemas';
+import type { ClothingDesignData, ClothingDesignLayer } from './design-schemas';
+import type { PrintTemplateSlot } from './print-schemas';
 import type { ClothingShopArticle } from './schemas';
-import { slotPlansOf } from './template-design';
+import { plansByAreaOf, slotPlansOf } from './template-design';
 
 export type FreshArticle =
   | { state: 'unknown' }
@@ -45,9 +42,18 @@ const LOAN_QUANTITY = 1;
 const layersOf = (data: ClothingDesignData): ClothingDesignLayer[] =>
   data.areas.flatMap((area) => area.layers);
 
-const holdsLogos = (data: ClothingDesignData, logoIds: ReadonlySet<number> | null): boolean =>
+const holdsLogos = (
+  data: ClothingDesignData,
+  article: ClothingShopArticle,
+  logoIds: ReadonlySet<number> | null,
+): boolean =>
   logoIds === null ||
-  layersOf(data).every((layer) => layer.printLogoId === null || logoIds.has(layer.printLogoId));
+  layersOf(data).every(
+    ({ printLogoId }) =>
+      printLogoId === null ||
+      logoIds.has(printLogoId) ||
+      article.fixedLogos.some((logo) => logo.printLogoId === printLogoId),
+  );
 
 const holdsFoils = (data: ClothingDesignData, article: ClothingShopArticle): boolean =>
   layersOf(data).every(
@@ -61,16 +67,32 @@ const holdsAreas = (data: ClothingDesignData, article: ClothingShopArticle): boo
     article.printAreas.some((printArea) => printArea.printAreaId === area.printAreaId),
   );
 
-const fillsSlot = (layer: ClothingDesignLayer, slot: ClothingShopTemplateSlot): boolean => {
-  if (slot.element === 'logo') {
-    return layer.kind === 'logo';
+const fillsFixedSlot = (layer: ClothingDesignLayer, slot: PrintTemplateSlot): boolean =>
+  (layer.plotFoilId === null || layer.plotFoilId === slot.plotFoilId) &&
+  (slot.element === 'logo'
+    ? layer.printLogoId === slot.fixedLogoId
+    : layer.text === slot.fixedText);
+
+const fillsSlot = (
+  layer: ClothingDesignLayer,
+  slot: PrintTemplateSlot,
+  article: ClothingShopArticle,
+): boolean => {
+  if (
+    layer.kind !== (slot.element === 'logo' ? 'logo' : 'text') ||
+    layer.fontKey !== slot.fontKey
+  ) {
+    return false;
   }
 
-  return (
-    layer.kind === 'text' &&
-    layer.fontKey === slot.fontKey &&
-    (slot.maxChars === null || Array.from(layer.text ?? '').length <= slot.maxChars)
-  );
+  switch (slot.fill) {
+    case 'fixed':
+      return fillsFixedSlot(layer, slot);
+    case 'groupName':
+      return article.ownGroups.some((group) => group.name === layer.text);
+    case 'member':
+      return slot.maxChars === null || Array.from(layer.text ?? '').length <= slot.maxChars;
+  }
 };
 
 const fitsTemplate = (data: ClothingDesignData, offered: OfferedArticle): boolean => {
@@ -82,20 +104,25 @@ const fitsTemplate = (data: ClothingDesignData, offered: OfferedArticle): boolea
     ? article.templates.find((entry) => entry.printTemplateId === data.printTemplateId)
     : undefined;
   const plans = template === undefined ? [] : slotPlansOf(template, article.printAreas);
+  const byArea = plansByAreaOf(plans);
   if (
     template === undefined ||
     plans.length !== template.slots.length ||
-    plans.length !== data.areas.length
+    byArea.size !== data.areas.length
   ) {
     return false;
   }
 
   return data.areas.every((area) => {
-    const plan = plans.find((entry) => entry.area.printAreaId === area.printAreaId);
-    const [layer, ...extra] = area.layers;
+    const areaPlans = byArea.get(area.printAreaId) ?? [];
 
     return (
-      plan !== undefined && layer !== undefined && extra.length === 0 && fillsSlot(layer, plan.slot)
+      areaPlans.length === area.layers.length &&
+      area.layers.every((layer, index) => {
+        const plan = areaPlans[index];
+
+        return plan !== undefined && fillsSlot(layer, plan.slot, article);
+      })
     );
   });
 };
@@ -105,7 +132,7 @@ const designFits = (
   offered: OfferedArticle,
   logoIds: ReadonlySet<number> | null,
 ): boolean =>
-  holdsLogos(data, logoIds) &&
+  holdsLogos(data, offered.article, logoIds) &&
   holdsFoils(data, offered.article) &&
   holdsAreas(data, offered.article) &&
   fitsTemplate(data, offered);

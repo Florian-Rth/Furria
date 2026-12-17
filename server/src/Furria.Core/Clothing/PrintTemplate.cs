@@ -6,7 +6,7 @@ public sealed class PrintTemplate : ITimestamped
 {
     public const int NameLength = 60;
     public const int MaxSortOrder = 10_000;
-    public const int MaxSlots = 8;
+    public const int MaxSlots = 12;
 
     public int Id { get; set; }
 

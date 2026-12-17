@@ -68,6 +68,11 @@ const PRESETS: Record<PrintPlacement, PlacementPreset> = {
   },
 };
 
+export const presetPrintBoxOf = (placement: PrintPlacement): KkPrintBox => ({
+  maxWidthMm: PRESETS[placement].widthMm,
+  maxHeightMm: PRESETS[placement].heightMm,
+});
+
 export const areaDraftOf = (area: PrintArea, key: number): PrintAreaDraft => ({
   key,
   name: area.name,

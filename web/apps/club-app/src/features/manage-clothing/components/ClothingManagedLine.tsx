@@ -35,14 +35,14 @@ export const ClothingManagedLine: FC<ClothingManagedLineProps> = ({
   const tickable = canHandOut(line);
   const tickLabel = tickLabelOf(line.articleName, line.colourName, line.size);
   const tick =
-    ticked !== null && line.state === 'open' ? (
+    ticked === null ? null : (
       <KkTickBox
         label={tickLabel}
-        checked={tickable && ticked.has(line.clothingOrderLineId)}
+        checked={line.state === 'handedOut' || (tickable && ticked.has(line.clothingOrderLineId))}
         onChange={toggle}
         disabled={!tickable}
       />
-    ) : null;
+    );
   const cancel = canCancel(line) ? (
     <ClothingLineCancel clothingOrderLineId={line.clothingOrderLineId} />
   ) : null;

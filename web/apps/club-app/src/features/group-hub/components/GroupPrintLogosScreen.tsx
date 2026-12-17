@@ -32,6 +32,8 @@ export const GroupPrintLogosScreen: FC = () => {
     );
   }
 
+  const owner = { kind: 'group', groupId: hub.data.groupId } as const;
+
   return (
     <KkScreen
       kind="detail"
@@ -39,7 +41,7 @@ export const GroupPrintLogosScreen: FC = () => {
       origin={toHubEditorOrigin(hub.data)}
       help={toScreenHelp(<GroupPrintLogosHelp />)}
     >
-      <PrintLogoKeeper groupId={hub.data.groupId} />
+      <PrintLogoKeeper owner={owner} />
     </KkScreen>
   );
 };

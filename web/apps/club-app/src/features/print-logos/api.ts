@@ -7,12 +7,12 @@ import type { DomainChange } from '@/lib/query/reads';
 import { queryKeys } from '@/lib/query/reads';
 import { toWriteErrorMessage } from '@/lib/write-error';
 import { LOGO_HIDDEN_NOTICE } from './print-logo-copy';
-import type { GroupPrintLogoBody, GroupPrintLogoRef } from './requests';
+import type { PrintLogoBody, PrintLogoOwner, PrintLogoRef } from './requests';
 import {
   requestGroupPrintLogoCounts,
-  requestGroupPrintLogoCreation,
-  requestGroupPrintLogoHiding,
-  requestGroupPrintLogos,
+  requestPrintLogoCreation,
+  requestPrintLogoHiding,
+  requestPrintLogos,
 } from './requests';
 import type { CreatedPrintLogo, GroupPrintLogoCounts, PrintLogos } from './schemas';
 
@@ -23,14 +23,14 @@ const failureNoticeOf = (error: Error): string | null =>
 
 const FAILURE = { failure: failureNoticeOf };
 
-export const useGroupPrintLogosQuery = (
-  groupId: number | null,
+export const usePrintLogosQuery = (
+  owner: PrintLogoOwner,
   enabled: boolean,
 ): UseQueryResult<PrintLogos, Error> =>
   useQuery({
-    queryKey: queryKeys.groupPrintLogos(groupId),
-    queryFn: () =>
-      withFreshAccessToken((accessToken) => requestGroupPrintLogos(groupId, accessToken)),
+    queryKey:
+      owner.kind === 'club' ? queryKeys.clubPrintLogos : queryKeys.groupPrintLogos(owner.groupId),
+    queryFn: () => withFreshAccessToken((accessToken) => requestPrintLogos(owner, accessToken)),
     enabled,
   });
 
@@ -43,20 +43,16 @@ export const useGroupPrintLogoCountsQuery = (
     enabled,
   });
 
-export const useGroupPrintLogoCreation = (): UseMutationResult<
-  CreatedPrintLogo,
-  Error,
-  GroupPrintLogoBody
-> =>
+export const usePrintLogoCreation = (): UseMutationResult<CreatedPrintLogo, Error, PrintLogoBody> =>
   useApiMutation({
-    request: requestGroupPrintLogoCreation,
+    request: requestPrintLogoCreation,
     changes: PRINT_LOGO_CHANGES,
     notice: FAILURE,
   });
 
-export const useGroupPrintLogoHiding = (): UseMutationResult<void, Error, GroupPrintLogoRef> =>
+export const usePrintLogoHiding = (): UseMutationResult<void, Error, PrintLogoRef> =>
   useApiMutation({
-    request: requestGroupPrintLogoHiding,
+    request: requestPrintLogoHiding,
     changes: PRINT_LOGO_CHANGES,
     notice: { ...FAILURE, success: () => LOGO_HIDDEN_NOTICE },
   });

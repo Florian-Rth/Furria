@@ -23,9 +23,15 @@ public sealed class PrintTemplateService
                 {
                     Placement = slot.Placement,
                     Element = slot.Element,
+                    Fill = slot.Fill,
+                    FixedText = slot.FixedText,
+                    FixedLogoId = slot.FixedLogoId,
                     MaxChars = slot.MaxChars,
                     FontKey = slot.FontKey,
-                    TextHeightMm = slot.TextHeightMm,
+                    BoxLeft = slot.BoxLeft,
+                    BoxTop = slot.BoxTop,
+                    BoxWidth = slot.BoxWidth,
+                    BoxHeight = slot.BoxHeight,
                     PlotFoilId = slot.PlotFoilId,
                 })
                 .ToList(),
@@ -49,12 +55,40 @@ public sealed class PrintTemplateService
             .Select(SummaryOf)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<PrintReferenceAreaSummary>> ReferenceAreasAsync(
+        CancellationToken ct
+    )
+    {
+        var areas = await _dbContext
+            .PrintAreas.AsNoTracking()
+            .Where(area => area.Article!.ArchivedAt == null && area.Article.IsPersonalisable)
+            .OrderBy(area => area.Article!.SortOrder)
+            .ThenBy(area => area.ClothingArticleId)
+            .Select(area => new PrintReferenceAreaSummary(
+                area.Placement,
+                area.Article!.Name,
+                area.Article.Variants.Where(variant => variant.IsActive)
+                    .OrderBy(variant => variant.SortOrder)
+                    .ThenBy(variant => variant.Id)
+                    .Select(variant => variant.ColourHex)
+                    .FirstOrDefault(),
+                area.MaxWidthMm,
+                area.MaxHeightMm
+            ))
+            .ToListAsync(ct);
+        return [.. areas.DistinctBy(area => area.Placement)];
+    }
+
     public async Task<Result<int>> CreateAsync(PrintTemplateSettings settings, CancellationToken ct)
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(ct);
         var foils = await FoilsCheckAsync(settings.Slots, [], ct);
         if (!foils.IsSuccess)
             return Result<int>.Carrying(foils);
+
+        var logos = await FixedLogosCheckAsync(settings.Slots, ct);
+        if (!logos.IsSuccess)
+            return Result<int>.Carrying(logos);
 
         var template = new PrintTemplate();
         Apply(template, settings);
@@ -75,6 +109,10 @@ public sealed class PrintTemplateService
         var foils = await FoilsCheckAsync(command.Settings.Slots, heldFoilIds, ct);
         if (!foils.IsSuccess)
             return foils;
+
+        var logos = await FixedLogosCheckAsync(command.Settings.Slots, ct);
+        if (!logos.IsSuccess)
+            return logos;
 
         Apply(template, command.Settings);
         await _dbContext.SaveChangesAsync(ct);
@@ -144,42 +182,67 @@ public sealed class PrintTemplateService
             : Result.Success();
     }
 
+    private async Task<Result> FixedLogosCheckAsync(
+        IReadOnlyList<PrintTemplateSlotSettings> slots,
+        CancellationToken ct
+    )
+    {
+        var wanted = slots
+            .Select(slot => slot.FixedLogoId)
+            .OfType<int>()
+            .Distinct()
+            .Order()
+            .ToArray();
+        if (wanted.Length == 0)
+            return Result.Success();
+
+        var usable = await _dbContext
+            .PrintLogos.FromSql(
+                $"SELECT * FROM print_logo WHERE id = ANY({wanted}) ORDER BY id FOR SHARE"
+            )
+            .AsNoTracking()
+            .CountAsync(
+                logo =>
+                    logo.OwnerGroupId == null
+                    && logo.OwnerPersonId == null
+                    && logo.HiddenAt == null
+                    && (logo.Kind == PrintLogoKind.Vector || logo.ImageId != null),
+                ct
+            );
+        return usable == wanted.Length
+            ? Result.Success()
+            : Result.NotFound(PrintMessages.UnknownTemplateLogo);
+    }
+
     private void Apply(PrintTemplate template, PrintTemplateSettings settings)
     {
         template.Name = settings.Name;
         template.SortOrder = settings.SortOrder;
         template.IsActive = settings.IsActive;
 
-        var kept = settings.Slots.Select(slot => slot.Placement).ToHashSet();
-        _dbContext.PrintTemplateSlots.RemoveRange(
-            template.Slots.Where(slot => !kept.Contains(slot.Placement)).ToList()
-        );
-        for (var index = 0; index < settings.Slots.Count; index++)
-            Place(template, settings.Slots[index], index + 1);
-    }
-
-    private static void Place(
-        PrintTemplate template,
-        PrintTemplateSlotSettings settings,
-        int sortOrder
-    )
-    {
-        var slot = SlotAt(template, settings.Placement);
-        if (slot is null)
-        {
-            slot = new PrintTemplateSlot { Placement = settings.Placement };
-            template.Slots.Add(slot);
-        }
-
-        slot.Element = settings.Element;
-        slot.MaxChars = settings.MaxChars;
-        slot.FontKey = settings.FontKey;
-        slot.TextHeightMm = settings.TextHeightMm;
-        slot.PlotFoilId = settings.PlotFoilId;
-        slot.SortOrder = sortOrder;
+        _dbContext.PrintTemplateSlots.RemoveRange(template.Slots);
+        template.Slots =
+        [
+            .. settings.Slots.Select((slot, index) => SlotOf(slot, sortOrder: index + 1)),
+        ];
     }
 
     [Pure]
-    private static PrintTemplateSlot? SlotAt(PrintTemplate template, PrintPlacement placement) =>
-        template.Slots.SingleOrDefault(slot => slot.Placement == placement);
+    private static PrintTemplateSlot SlotOf(PrintTemplateSlotSettings settings, int sortOrder) =>
+        new()
+        {
+            SortOrder = sortOrder,
+            Placement = settings.Placement,
+            Element = settings.Element,
+            Fill = settings.Fill,
+            FixedText = settings.FixedText,
+            FixedLogoId = settings.FixedLogoId,
+            MaxChars = settings.MaxChars,
+            FontKey = settings.FontKey,
+            BoxLeft = settings.BoxLeft,
+            BoxTop = settings.BoxTop,
+            BoxWidth = settings.BoxWidth,
+            BoxHeight = settings.BoxHeight,
+            PlotFoilId = settings.PlotFoilId,
+        };
 }
