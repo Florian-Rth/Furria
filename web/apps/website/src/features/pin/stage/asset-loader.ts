@@ -1,4 +1,3 @@
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { PinModelId } from '../pin-assets';
@@ -65,7 +64,31 @@ const readBody = async (
 };
 
 const createAssetLoader = (): AssetLoader => {
-  const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltfLoader = new GLTFLoader();
+  let decoder: Promise<void> | null = null;
+
+  const decoderReady = (): Promise<void> => {
+    decoder ??= import('three/addons/libs/meshopt_decoder.module.js')
+      .then(({ MeshoptDecoder }) => {
+        gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+      })
+      .catch((error: Error) => {
+        decoder = null;
+        throw error;
+      });
+    return decoder;
+  };
+
+  const fetchBody = async (id: PinModelId, entry: ModelEntry): Promise<ArrayBuffer> => {
+    const response = await fetch(PIN_MODEL_URLS[id]);
+    if (!response.ok) {
+      throw new PinAssetError(id, `HTTP ${response.status}`);
+    }
+    return readBody(response, (loaded, total) => {
+      entry.loaded = loaded;
+      entry.total = total;
+    });
+  };
   const entries = new Map<PinModelId, ModelEntry>();
   let active = 0;
   let failure: Error | null = null;
@@ -98,14 +121,7 @@ const createAssetLoader = (): AssetLoader => {
 
   const load = async (id: PinModelId, entry: ModelEntry): Promise<void> => {
     try {
-      const response = await fetch(PIN_MODEL_URLS[id]);
-      if (!response.ok) {
-        throw new PinAssetError(id, `HTTP ${response.status}`);
-      }
-      const buffer = await readBody(response, (loaded, total) => {
-        entry.loaded = loaded;
-        entry.total = total;
-      });
+      const [buffer] = await Promise.all([fetchBody(id, entry), decoderReady()]);
       const gltf = await gltfLoader.parseAsync(buffer, '');
       entry.result = gltf;
       entry.resolve(gltf);

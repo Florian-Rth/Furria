@@ -4,11 +4,11 @@ import type { SceneChunkId } from '../scenes/scene-chunks';
 import { SCENE_CHUNK_LOADERS, SECTION_CHUNKS, SECTION_MODELS } from '../scenes/scene-chunks';
 import { PinAssetError, pinAssets } from '../stage/asset-loader';
 import { clamp01 } from './easing';
+import type { FilmSample } from './film/film-track';
 import type { IdleHandle } from './idle';
 import { onIdle } from './idle';
 import type { StagePose, Viewport, WeightedPose } from './pose';
 import { composePose, createPoseBlender, heroPose } from './pose';
-import type { ScrollSample } from './scroll-track';
 import type { SceneEdge, SceneFactory, SceneFrame, SceneKit, SectionScene } from './section-scene';
 import { BLEND_EDGES } from './section-scene';
 import type { PlayState } from './timed-play';
@@ -21,7 +21,7 @@ const MODEL_PRIORITY_BASE = 3;
 const FOCUS_PRIORITY = 0.5;
 
 export interface DirectorFrame {
-  sample: ScrollSample;
+  sample: FilmSample;
   viewport: Viewport;
   dt: number;
   time: number;

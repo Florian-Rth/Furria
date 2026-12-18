@@ -12,8 +12,9 @@ export const PinLine: FC<PinLineProps> = ({ sx, children }) => {
   return (
     <Typography
       variant="subtitle1"
+      component="p"
       sx={[
-        { color: 'text.secondary', textWrap: 'pretty', width: 'fit-content', maxWidth: '30rem' },
+        { color: 'text.primary', textWrap: 'pretty', width: 'fit-content', maxWidth: '30rem' },
         ...sxList,
       ]}
     >

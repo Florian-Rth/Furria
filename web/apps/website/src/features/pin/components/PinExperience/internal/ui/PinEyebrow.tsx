@@ -1,4 +1,3 @@
-import { kkTokens } from '@furria/ui/tokens';
 import type { SxProps, Theme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import type { FC, PropsWithChildren, Ref } from 'react';
@@ -14,9 +13,9 @@ export const PinEyebrow: FC<PinEyebrowProps> = ({ textRef, sx, children }) => {
   return (
     <Typography
       ref={textRef}
-      variant="overline"
+      variant="subtitle2"
       component="p"
-      sx={[{ ...kkTokens.eyebrow, color: 'text.secondary', width: 'fit-content' }, ...sxList]}
+      sx={[{ color: 'text.secondary', width: 'fit-content' }, ...sxList]}
     >
       {children}
     </Typography>

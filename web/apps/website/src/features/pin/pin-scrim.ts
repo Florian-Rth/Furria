@@ -52,4 +52,4 @@ export const scrimOpacityOf = (id: PinSectionId, progress: number): number => {
 };
 
 export const scrimLayoutOf = (id: PinSectionId, layout: PinCopyLayout): PinScrimLayout =>
-  id === 'opening' || layout === 'flow' ? 'none' : layout;
+  id === 'opening' ? 'none' : layout;

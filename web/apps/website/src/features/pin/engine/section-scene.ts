@@ -50,9 +50,9 @@ export interface SceneKit {
   scene: Scene;
   camera: PerspectiveCamera;
   revealSeconds: () => number;
-  trueScaleBeat: () => boolean;
   exploring: () => boolean;
   writeCounter: (id: PinCounterId, value: number) => void;
+  reportStreak: (lit: boolean) => void;
   warmUp: () => void;
   pixelRatio: () => number;
   renderer: () => WebGLRenderer | null;

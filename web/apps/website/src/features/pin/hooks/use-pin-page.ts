@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
+import { prefetchFilmPlayer } from '../components/PinPlayer/internal/logic/film-player-loaders';
 import { loadExploreView } from '../components/pin-explore-loader';
+import type { PinFilmSnapshot } from '../engine/film/film-store';
+import { useFilmSnapshot } from './use-film-snapshot';
 import type { PinEngineHandle } from './use-pin-engine';
 import { usePinEngine } from './use-pin-engine';
 
-export type PinPageMode = 'experience' | 'fallback';
-
 export interface PinPageState {
-  mode: PinPageMode;
+  stills: boolean;
   handle: PinEngineHandle;
+  film: PinFilmSnapshot;
+  revealed: boolean;
 }
 
 const supportsWebGl2 = (): boolean => {
@@ -19,12 +22,16 @@ const supportsWebGl2 = (): boolean => {
 export const usePinPage = (): PinPageState => {
   const [supported] = useState(supportsWebGl2);
   const handle = usePinEngine();
-  const mode = supported && handle.snapshot.phase !== 'failed' ? 'experience' : 'fallback';
+  const film = useFilmSnapshot(handle.engine);
+  const stills = !supported || handle.snapshot.phase === 'failed';
   const ready = handle.snapshot.phase === 'ready';
   useEffect(() => {
     if (ready) {
       void loadExploreView().catch(() => {});
     }
-  }, [ready]);
-  return { mode, handle };
+    if (ready || stills) {
+      prefetchFilmPlayer();
+    }
+  }, [ready, stills]);
+  return { stills, handle, film, revealed: stills || ready };
 };

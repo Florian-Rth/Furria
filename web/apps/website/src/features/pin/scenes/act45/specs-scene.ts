@@ -1,82 +1,111 @@
-import { clamp01, DEG, lerp, smoothstep } from '../../engine/easing';
-import type { StageRect } from '../../engine/pose';
-import { fitCamera, isDesktop } from '../../engine/pose';
-import type { SceneFactory } from '../../engine/section-scene';
-import type { Vec3 } from '../../engine/vec';
-import { lerp3 } from '../../engine/vec';
+import { Color } from 'three';
 import {
-  PIN_SPECS_DESKTOP_LEAD_SCREENS,
-  PIN_SPECS_LEAD_SCREENS,
-  PIN_SPECS_STAGE_WINDOW,
-  PIN_TRUE_SIZE_GLIDE,
-  PIN_TRUE_SIZE_LEAD_SCREENS,
-} from '../../pin-sections';
+  DEG,
+  easeInOutCubic,
+  easeInOutSine,
+  lerp,
+  progressIn,
+  smoothstep,
+} from '../../engine/easing';
+import type { StageRect } from '../../engine/pose';
+import { HERO_ROTATION, isDesktop, modelWeights } from '../../engine/pose';
+import {
+  cameraScratch,
+  lerpRect,
+  pinScratch,
+  rectScratch,
+  resetCamera,
+  setVec,
+} from '../../engine/pose-scratch';
+import type { SceneFactory } from '../../engine/section-scene';
+import { SURFACES } from '../../stage/surfaces';
+import { handoffRectOf } from './act45-handoff';
 
-const AMBIENT_YAW = 12 * DEG;
-const AMBIENT_PERIOD = 11;
-const BEAT_RECT: StageRect = { x: 0, y: 0, width: 1, height: 0.62 };
-const SHEET_PIN_WIDTH = 0.5;
-const DESKTOP_COLUMN = { x: 0.03, width: 0.47 };
-const DESKTOP_DOLLY = 1.3;
-const DESKTOP_RISE = 0.25;
-const FRONT_ON: Vec3 = [0, 0, 0];
-const SHEET_ROTATION: Vec3 = [8 * DEG, -10 * DEG, 18 * DEG];
+const ONLY_06 = modelWeights(['06']);
+const ARRIVE: readonly [number, number] = [0, 0.75];
+const SWEEP: readonly [number, number] = [0.24, 0.64];
+const DIM: readonly [number, number] = [0.02, 0.26];
+const LIFT: readonly [number, number] = [0.52, 0.9];
+const DIM_ENV = 0.3;
+const DIM_KEY = 0.45;
+const PEAK_RIM = 3.4;
+const LIT_ENV = 0.95;
+const LIT_KEY = 1.15;
+const LIT_RIM = 2.2;
+const START_DOLLY = 1.35;
+const PHONE_END_DOLLY = 1.06;
+const DESKTOP_END_DOLLY = 1.05;
+const START_ELEVATION = 10 * DEG;
+const END_ELEVATION = 3 * DEG;
+const START_AZIMUTH = 0;
+const END_AZIMUTH = -14 * DEG;
+const SPIN = 12 * DEG;
+const SWEEP_FROM_MM = -34;
+const SWEEP_TO_MM = 34;
+const SWEEP_WIDTH_MM = 7;
+const SWEEP_AMOUNT = 0.75;
+const SWEEP_COLOR = new Color(1, 0.84, 0.58);
+const PHONE_FINALE_RECT: StageRect = { x: 0.02, y: 0.07, width: 0.96, height: 0.56 };
+const DESKTOP_FINALE_RECT: StageRect = { x: 0.14, y: 0.02, width: 0.72, height: 0.66 };
 
-const leadScreensOf = (beat: boolean, desktop: boolean): number => {
-  if (beat) {
-    return PIN_TRUE_SIZE_LEAD_SCREENS;
-  }
-  return desktop ? PIN_SPECS_DESKTOP_LEAD_SCREENS : PIN_SPECS_LEAD_SCREENS;
+export const createSpecsScene: SceneFactory = (kit) => {
+  const camera = cameraScratch();
+  const pin = pinScratch();
+  const rect = rectScratch();
+
+  return {
+    id: 'specs',
+    requires: ['06'],
+    enter: () => {},
+    exit: () => {},
+    dispose: () => {},
+    update: (frame) => {
+      if (!frame.active) {
+        return;
+      }
+      const sweep = progressIn(frame.progress, SWEEP[0], SWEEP[1]);
+      const { uniforms } = kit.rig.surface;
+      uniforms.uSweepDir.value.set(1, 0, 0);
+      uniforms.uSweepPos.value = lerp(SWEEP_FROM_MM, SWEEP_TO_MM, easeInOutSine(sweep));
+      uniforms.uSweepWidth.value = SWEEP_WIDTH_MM;
+      uniforms.uSweepAmount.value = SWEEP_AMOUNT * Math.sin(Math.PI * sweep);
+      uniforms.uSweepColor.value.copy(SWEEP_COLOR);
+    },
+    pose: (frame) => {
+      const p = frame.progress;
+      const { viewport } = frame;
+      const desktop = isDesktop(viewport);
+      const arrive = easeInOutCubic(progressIn(p, ARRIVE[0], ARRIVE[1]));
+      const drift = easeInOutSine(p);
+      const dim = smoothstep(DIM[0], DIM[1], p);
+      const lift = smoothstep(LIFT[0], LIFT[1], p);
+      resetCamera(camera);
+      camera.dolly = lerp(START_DOLLY, desktop ? DESKTOP_END_DOLLY : PHONE_END_DOLLY, arrive);
+      camera.elevation = lerp(START_ELEVATION, END_ELEVATION, arrive);
+      camera.azimuth = lerp(START_AZIMUTH, END_AZIMUTH, drift);
+      setVec(pin.position, 0, 0, 0);
+      setVec(pin.rotation, HERO_ROTATION[0], HERO_ROTATION[1], HERO_ROTATION[2]);
+      setVec(pin.spin, 0, SPIN * drift, 0);
+      pin.scale = 1;
+      lerpRect(
+        rect,
+        handoffRectOf(viewport),
+        desktop ? DESKTOP_FINALE_RECT : PHONE_FINALE_RECT,
+        arrive,
+      );
+      return {
+        camera,
+        pin,
+        rect,
+        surface: SURFACES.goldHero,
+        models: ONLY_06,
+        enamel: { fill: 1, opacity: 1, lift: 0 },
+        envTurn: lerp(0.6, 1.3, drift),
+        envIntensity: lerp(lerp(1, DIM_ENV, dim), LIT_ENV, lift),
+        key: lerp(lerp(1.2, DIM_KEY, dim), LIT_KEY, lift),
+        rim: lerp(lerp(2.2, PEAK_RIM, dim), LIT_RIM, lift),
+        stageOpacity: 1,
+      };
+    },
+  };
 };
-
-export const createSpecsScene: SceneFactory = (kit) => ({
-  id: 'specs',
-  requires: ['06'],
-  enter: () => {},
-  exit: () => {},
-  update: () => {},
-  dispose: () => {},
-  pose: (frame) => {
-    const height = frame.viewport.height;
-    const desktop = isDesktop(frame.viewport);
-    const beat = kit.trueScaleBeat() && !desktop;
-    const lead = leadScreensOf(beat, desktop) * height;
-    const blockTop = (lead - frame.anchored) / height;
-    const toSheet = beat
-      ? smoothstep(PIN_TRUE_SIZE_GLIDE[0] * height, PIN_TRUE_SIZE_GLIDE[1] * height, frame.scrolled)
-      : 1;
-    const yaw = frame.ambient
-      ? AMBIENT_YAW * Math.sin((frame.time * 2 * Math.PI) / AMBIENT_PERIOD)
-      : 0;
-    const sheetRect: StageRect = desktop
-      ? {
-          x: DESKTOP_COLUMN.x,
-          y: DESKTOP_RISE * clamp01(blockTop),
-          width: DESKTOP_COLUMN.width,
-          height: 1,
-        }
-      : {
-          x: (1 - SHEET_PIN_WIDTH) / 2,
-          y: Math.min(0, blockTop),
-          width: SHEET_PIN_WIDTH,
-          height: PIN_SPECS_STAGE_WINDOW,
-        };
-
-    return {
-      camera: fitCamera({ dolly: desktop ? DESKTOP_DOLLY : 1, trueScale: 1 - toSheet }),
-      rect: {
-        x: lerp(BEAT_RECT.x, sheetRect.x, toSheet),
-        y: lerp(BEAT_RECT.y, sheetRect.y, toSheet),
-        width: lerp(BEAT_RECT.width, sheetRect.width, toSheet),
-        height: lerp(BEAT_RECT.height, sheetRect.height, toSheet),
-      },
-      pin: {
-        position: [0, 0, 0],
-        rotation: lerp3(FRONT_ON, SHEET_ROTATION, toSheet),
-        spin: [0, yaw * toSheet, 0],
-        scale: 1,
-      },
-      envTurn: 0.4,
-    };
-  },
-});

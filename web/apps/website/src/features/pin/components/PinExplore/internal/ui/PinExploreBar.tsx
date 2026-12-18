@@ -21,7 +21,10 @@ const ITEMS: readonly KkSegmentSwitchItem[] = [
   { id: 'parts', label: PIN_EXPLORE_COPY.views.parts, icon: 'split', count: null, countLabel: '' },
 ];
 
-const SWITCH_SX = { width: '100%' };
+const SWITCH_SX = {
+  width: '100%',
+  '&& [aria-checked="true"]::after': { backgroundColor: PIN_GOLD },
+};
 
 const SLIDER_SX = {
   color: PIN_GOLD,

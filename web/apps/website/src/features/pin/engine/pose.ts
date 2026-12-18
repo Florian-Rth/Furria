@@ -117,17 +117,13 @@ export const fitCamera = (change: Partial<CameraPose>): CameraPose => ({
 const PHONE_RECTS: Record<PinCopyLayout, StageRect> = {
   split: { x: 0, y: 0.08, width: 1, height: 0.64 },
   'lower-third': { x: 0, y: 0, width: 1, height: 1 },
-  top: { x: 0, y: 0.3, width: 1, height: 0.7 },
   under: { x: 0, y: 0, width: 1, height: 0.6 },
-  flow: { x: 0, y: 0, width: 1, height: 1 },
 };
 
 const DESKTOP_RECTS: Record<PinCopyLayout, StageRect> = {
   split: { x: 0.44, y: 0.04, width: 0.54, height: 0.92 },
   'lower-third': { x: 0, y: 0, width: 1, height: 1 },
-  top: { x: 0.44, y: 0.04, width: 0.54, height: 0.92 },
   under: { x: 0.15, y: 0, width: 0.7, height: 0.72 },
-  flow: { x: 0, y: 0, width: 1, height: 1 },
 };
 
 export const stageRectOf = (layout: PinCopyLayout, viewport: Viewport): StageRect =>
@@ -135,8 +131,6 @@ export const stageRectOf = (layout: PinCopyLayout, viewport: Viewport): StageRec
 
 export const modelWeights = (visible: readonly PinModelId[]): ModelWeights => ({
   '01': visible.includes('01') ? 1 : 0,
-  '02': visible.includes('02') ? 1 : 0,
-  '03': visible.includes('03') ? 1 : 0,
   '06': visible.includes('06') ? 1 : 0,
   '06-lod': visible.includes('06-lod') ? 1 : 0,
   '07': visible.includes('07') ? 1 : 0,
@@ -252,7 +246,7 @@ const emptyAccumulator = (): PoseAccumulator => ({
   surface: { color: [0, 0, 0], metalness: 0, roughness: 0, envIntensity: 0 },
   enamel: { fill: 0, opacity: 0, lift: 0 },
   explode: { amount: 0, knoll: 0, tease: 0 },
-  models: { '01': 0, '02': 0, '03': 0, '06': 0, '06-lod': 0, '07': 0, '08': 0 },
+  models: { '01': 0, '06': 0, '06-lod': 0, '07': 0, '08': 0 },
   envTurn: 0,
   envIntensity: 0,
   key: 0,

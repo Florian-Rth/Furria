@@ -1,18 +1,25 @@
 import { Color, Group, PlaneGeometry, Mesh as ThreeMesh, Vector3 } from 'three';
-import { DEG, easeInOutCubic, lerp, progressIn, smoothstep } from '../../engine/easing';
-import type { StageRect } from '../../engine/pose';
-import { HERO_ROTATION, isDesktop, modelWeights, stageRectOf } from '../../engine/pose';
-import { cameraScratch, pinScratch, resetCamera, setVec } from '../../engine/pose-scratch';
+import {
+  DEG,
+  easeInOutCubic,
+  easeInOutSine,
+  lerp,
+  progressIn,
+  smoothstep,
+} from '../../engine/easing';
+import { HERO_ROTATION, isDesktop, modelWeights } from '../../engine/pose';
+import type { CameraScratch } from '../../engine/pose-scratch';
+import { cameraScratch, pinScratch, setVec } from '../../engine/pose-scratch';
 import type { SceneFactory } from '../../engine/section-scene';
 import { CUT_EDGES } from '../../engine/section-scene';
 import type { TimedPlay } from '../../engine/timed-play';
 import type { Vec3 } from '../../engine/vec';
+import { FLARE_AT } from '../../pin-play-marks';
 import { createCutFace } from '../../stage/cut-face';
 import type { CutProfile, CutTable } from '../../stage/cut-section';
 import { CUT_BINS, measureCutTable, profileAt } from '../../stage/cut-section';
 import type { GlowMaterial } from '../../stage/glow-material';
 import { createGlowMaterial } from '../../stage/glow-material';
-import { createMonumentNumeral } from '../../stage/monument-numeral';
 import type { ParticleSystem } from '../../stage/particles';
 import { createFreeParticles, createGlintParticles } from '../../stage/particles';
 import { surfaceSamplesOf } from '../../stage/surface-samples';
@@ -20,8 +27,17 @@ import type { SurfaceLook } from '../../stage/surfaces';
 import { SURFACES } from '../../stage/surfaces';
 import { OPEN_MASK } from '../../stage/uber-chunk';
 import { createWordMark, WORD_ASPECT } from '../../stage/word-mark';
-import type { MonumentSpot } from '../act45/screen-anchor';
-import { fitMonumentSpot } from '../act45/screen-anchor';
+import {
+  COPPER_CRYSTAL,
+  COPPER_TINT,
+  HANG_DOWN,
+  METALS_ENV_START,
+  METALS_TURN_PER_METAL,
+  metalsRectOf,
+  swayOf,
+  writeKeyedCamera,
+  writeMetalsCamera,
+} from './bath-handoff';
 import {
   createRevealSpec,
   createSweepSpec,
@@ -29,12 +45,18 @@ import {
   writeReveal,
   writeSweep,
 } from './metal-reveal';
+import {
+  createMetalsLine,
+  GOLD_WINDOW,
+  LINE_CAMERA_KEYS,
+  lineHangOf,
+  lineHeightOf,
+  NICKEL_WINDOW,
+} from './metals-line';
 
 const ONLY_06 = modelWeights(['06']);
-const FLARE_AT = 0.58;
-const FLARE_SECONDS = 2.2;
-const TURN_PER_METAL = 0.8;
-const ENV_START = 2 * Math.PI - 1.2 - 3 * TURN_PER_METAL;
+const FLARE_SECONDS = 3.2;
+const STREAK_LIT = 0.3;
 const FLARE_TURN = 2 * Math.PI;
 const TIP_X = -21;
 const CUT_X = -8;
@@ -45,11 +67,6 @@ const CUT_BOX_CENTRE: Vec3 = [1.5, 0, 0];
 const CUT_BOX_HALF: Vec3 = [10.5, 8, 2.3];
 const GLINT_COUNT = 60;
 const DUST_COUNT = 300;
-const MONUMENT_MM = 10;
-const MONUMENT_BEHIND = 70;
-const PHONE_MONUMENT = { x: 0.5, y: 0.3, height: 0.3 } as const;
-const DESKTOP_MONUMENT = { x: 0.6, y: 0.4, height: 0.5 } as const;
-const DESKTOP_RECT: StageRect = { x: 0.2, y: 0.07, width: 0.6, height: 0.6 };
 const GOLD_F0 = new Color(1, 0.766, 0.336);
 const SWEEP_COPPER = new Color(1.12, 0.62, 0.36);
 const SWEEP_NICKEL = new Color(0.95, 0.97, 1.02);
@@ -58,6 +75,9 @@ const COPPER_BAND = new Color(1.6, 0.6, 0.28);
 const NICKEL_BAND = new Color(0.32, 0.34, 0.37);
 const GOLD_BAND = new Color(1.5, 1.05, 0.42);
 const FLARE_RIM = GOLD_F0.clone();
+const SILVER_RIM = new Color(0.92, 0.97, 1.08);
+const SILVER_HOLD: readonly [number, number, number, number] = [0.28, 0.3, 0.335, 0.355];
+const SILVER_RIM_AMOUNT = 0.32;
 const STREAK_WARM = new Color(1.9, 1.45, 0.85);
 const STREAK_COOL = new Color(0.55, 0.75, 1.25);
 const GLINT_WARM = new Color(1.6, 1.3, 0.85);
@@ -69,7 +89,6 @@ const WORD_TRAVEL_MM = 12;
 const WORD_DISTANCE_MM = 40;
 const HEAD_CENTRE: Vec3 = [13, 1, 2.3];
 const WORD_LIFT_MM = 5;
-const COPPER_TINT: Vec3 = [1, 0.9, 0.78];
 const NEUTRAL_TINT: Vec3 = [0.84, 0.94, 1.12];
 const WARM_TINT: Vec3 = [1, 0.95, 0.86];
 
@@ -83,30 +102,39 @@ interface MetalStep {
 
 const STEPS: readonly MetalStep[] = [
   {
-    from: SURFACES.copperPaint,
+    from: COPPER_CRYSTAL,
     to: SURFACES.shinyCopper,
-    window: [0.02, 0.14],
+    window: [0.02, 0.1],
     band: COPPER_BAND,
     sweep: SWEEP_COPPER,
   },
   {
     from: SURFACES.shinyCopper,
     to: SURFACES.nickel,
-    window: [0.22, 0.34],
+    window: NICKEL_WINDOW,
     band: NICKEL_BAND,
     sweep: SWEEP_NICKEL,
   },
   {
     from: SURFACES.nickel,
     to: SURFACES.goldHero,
-    window: [0.46, 0.54],
+    window: GOLD_WINDOW,
     band: GOLD_BAND,
     sweep: SWEEP_GOLD,
   },
 ];
 
 const GOLD_STEP = 2;
-const DOUBLE_SWEEP: readonly [number, number] = [0.54, 0.58];
+const SWEEP_AMOUNT = 1;
+const FLASH_RIM_AMOUNT = 0.3;
+const DOUBLE_SWEEP: readonly [number, number] = [0.59, 0.63];
+const HERO_HOLD: readonly [number, number, number, number] = [0.6, 0.66, 0.77, 0.81];
+const HERO_TURN = 24 * DEG;
+const STREAK_SHINE = new Color(1.9, 1.6, 1.1);
+const BLOOM_GOLD = new Color(0.3, 0.15, 0.03);
+
+const heroHoldOf = (p: number): number =>
+  smoothstep(HERO_HOLD[0], HERO_HOLD[1], p) * (1 - smoothstep(HERO_HOLD[2], HERO_HOLD[3], p));
 
 const bellOf = (t: number): number => Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
 
@@ -121,10 +149,16 @@ const stepIndexOf = (p: number): number => {
   return STEPS.length - 1;
 };
 
+const stepFlashOf = (p: number): number =>
+  STEPS.reduce(
+    (peak, step) => Math.max(peak, bellOf(progressIn(p, step.window[0], step.window[1]))),
+    0,
+  );
+
 const turnOf = (p: number): number => {
   let turn = 0;
   for (const step of STEPS) {
-    turn += TURN_PER_METAL * easeInOutCubic(progressIn(p, step.window[0], step.window[1]));
+    turn += METALS_TURN_PER_METAL * easeInOutCubic(progressIn(p, step.window[0], step.window[1]));
   }
   return turn;
 };
@@ -139,15 +173,6 @@ export const createMetalsScene: SceneFactory = (kit) => {
   kit.rig.root.add(cutFace.group);
   const profile: CutProfile = { centreY: 0, centreZ: 0, radii: new Float32Array(CUT_BINS) };
   let table: CutTable | null = null;
-  const monument = createMonumentNumeral({
-    height: MONUMENT_MM,
-    look: SURFACES.gold,
-    shared: kit.rig.shared,
-    clip: kit.rig.clip,
-  });
-  monument.setText('24');
-  monument.setFade(0);
-  props.add(monument.mesh);
   const streakGeometry = new PlaneGeometry(1, 1);
   const streak: GlowMaterial = createGlowMaterial('streak', STREAK_WARM.clone());
   const echo: GlowMaterial = createGlowMaterial('streak', STREAK_COOL.clone());
@@ -158,16 +183,22 @@ export const createMetalsScene: SceneFactory = (kit) => {
   streakMesh.renderOrder = 8;
   echoMesh.renderOrder = 8;
   props.add(streakMesh, echoMesh);
+  const bloomGlow: GlowMaterial = createGlowMaterial('radial', BLOOM_GOLD.clone());
+  const bloomMesh = new ThreeMesh(streakGeometry, bloomGlow.material);
+  bloomMesh.renderOrder = 0;
+  props.add(bloomMesh);
   const dust: ParticleSystem = createFreeParticles('dust', DUST_COUNT, 113);
   dust.uniforms.uColor.value.copy(DUST_GOLD);
   dust.uniforms.uSize.value = 0.55;
   props.add(dust.points);
   let glints: ParticleSystem | null = null;
-  const fitted: MonumentSpot = { x: 0, y: 0, height: 0 };
   let flare = 0;
   let viewHeight = 1;
   let dustTime = 0;
-  const reveal = createRevealSpec(SURFACES.copperPaint);
+  const line = createMetalsLine(kit);
+  kit.scene.add(line.group);
+  const boxed: CameraScratch = cameraScratch();
+  const reveal = createRevealSpec(COPPER_CRYSTAL);
   reveal.noise = 0.06;
   reveal.frequency = 0.8;
   reveal.bandWidth = 0.035;
@@ -231,8 +262,8 @@ export const createMetalsScene: SceneFactory = (kit) => {
   };
 
   const writeTint = (p: number): void => {
-    const neutral = smoothstep(0.15, 0.22, p);
-    const warm = smoothstep(0.46, 0.58, p);
+    const neutral = smoothstep(0.16, 0.22, p);
+    const warm = smoothstep(0.42, 0.56, p);
     const tint = kit.rig.shared.uEnvTint.value;
     for (let axis = 0; axis < 3; axis += 1) {
       const base = lerp(COPPER_TINT[axis] ?? 1, NEUTRAL_TINT[axis] ?? 1, neutral);
@@ -257,10 +288,20 @@ export const createMetalsScene: SceneFactory = (kit) => {
     const second = index === GOLD_STEP && doubleSweep > 0;
     const sweepQ = second ? doubleSweep : q;
     sweep.position = sweepPositionOf(lerp(-0.1, 1.1, sweepQ));
-    sweep.width = second ? 4 : 3;
-    sweep.amount = 0.75 * bellOf(sweepQ);
+    sweep.width = second ? 5 : 4;
+    sweep.amount = SWEEP_AMOUNT * bellOf(sweepQ);
     sweep.color = step.sweep;
+    const shineQ = progressIn(flare, 0.06, 0.72);
+    if (shineQ > 0 && shineQ < 1) {
+      sweep.position = sweepPositionOf(lerp(-0.15, 1.15, easeInOutSine(shineQ)));
+      sweep.width = 1.8;
+      sweep.amount = 2.4 * bellOf(shineQ);
+      sweep.color = STREAK_SHINE;
+    }
     writeSweep(surface, sweep);
+    if (index === GOLD_STEP) {
+      surface.uniforms.uRevealAxis.value.set(-1, 0, 0);
+    }
   };
 
   const writeWord = (): void => {
@@ -301,6 +342,7 @@ export const createMetalsScene: SceneFactory = (kit) => {
     const on = streakQ > 0 && streakQ < 1;
     streakMesh.visible = on;
     echoMesh.visible = on;
+    kit.reportStreak(streakQ >= STREAK_LIT);
     if (!on) {
       return;
     }
@@ -318,7 +360,7 @@ export const createMetalsScene: SceneFactory = (kit) => {
     echo.uniforms.uOpacity.value = 0.3 * bellOf(streakQ);
   };
 
-  const writeGlints = (p: number): void => {
+  const writeGlints = (p: number, time: number): void => {
     if (glints === null) {
       return;
     }
@@ -328,7 +370,11 @@ export const createMetalsScene: SceneFactory = (kit) => {
     const goldSweep = progressIn(p, STEPS[GOLD_STEP]?.window[0] ?? 0.46, FLARE_AT);
     const sweeping = flareSweep > 0 && flareSweep < 1;
     uniforms.uSweepPos.value = sweepPositionOf(lerp(-0.1, 1.1, sweeping ? flareSweep : goldSweep));
-    const amount = Math.max(bellOf(flareSweep) * 1.3, 0.5 * bellOf(goldSweep));
+    const hold = heroHoldOf(p) * (1 - bellOf(flareSweep));
+    if (!sweeping && hold > 0) {
+      uniforms.uSweepPos.value = sweepPositionOf(0.62 + 0.34 * Math.sin(time * 0.55));
+    }
+    const amount = Math.max(bellOf(flareSweep) * 1.3, 0.5 * bellOf(goldSweep), 0.6 * hold);
     uniforms.uOpacity.value = amount;
     uniforms.uTime.value = 0;
     uniforms.uViewHeight.value = viewHeight;
@@ -339,6 +385,20 @@ export const createMetalsScene: SceneFactory = (kit) => {
     light.copy(toward).multiplyScalar(0.8).addScaledVector(up, 0.5).addScaledVector(right, -0.3);
     uniforms.uLight.value.copy(light.normalize());
     glints.points.visible = amount > 0.002 && p < CUT_WINDOW[0];
+  };
+
+  const writeBloom = (p: number): void => {
+    const level = heroHoldOf(p) * (0.55 + 0.45 * bellOf(progressIn(flare, 0, 0.8)));
+    bloomMesh.visible = level > 0.002;
+    if (!bloomMesh.visible) {
+      return;
+    }
+    screen
+      .set(HEAD_CENTRE[0], HEAD_CENTRE[1], HEAD_CENTRE[2])
+      .applyMatrix4(kit.rig.root.matrixWorld)
+      .project(kit.camera);
+    placeOnScreen(bloomMesh, 0.5 + screen.x * 0.5, 0.5 - screen.y * 0.5, 110, 0.7, 0.7);
+    bloomGlow.uniforms.uOpacity.value = level;
   };
 
   const writeCut = (cutX: number): void => {
@@ -375,19 +435,20 @@ export const createMetalsScene: SceneFactory = (kit) => {
     enter: () => {},
     exit: () => {
       props.visible = false;
+      line.hide();
       cutFace.group.visible = false;
-      monument.setFade(0);
       clearWord();
     },
     dispose: () => {
       clearWord();
+      line.dispose();
       props.removeFromParent();
       cutFace.group.removeFromParent();
       cutFace.dispose();
-      monument.dispose();
       streakGeometry.dispose();
       streak.material.dispose();
       echo.material.dispose();
+      bloomGlow.material.dispose();
       dust.dispose();
       glints?.dispose();
       word.dispose();
@@ -397,36 +458,38 @@ export const createMetalsScene: SceneFactory = (kit) => {
       props.visible = frame.active;
       if (!frame.active) {
         cutFace.group.visible = false;
-        monument.setFade(0);
+        line.hide();
         return;
       }
       ensureProps();
       viewHeight = frame.viewport.height * kit.pixelRatio();
+      line.update(p, frame.ambient ? frame.time : dustTime, viewHeight, isDesktop(frame.viewport));
       centre.setFromMatrixPosition(kit.rig.root.matrixWorld);
       writeTint(p);
       writeSurface(p);
       const bell = bellOf(progressIn(flare, 0, 0.7));
       const rim = kit.rig.surface.uniforms;
-      rim.uRimAmount.value = Math.max(rim.uRimAmount.value, 0.35 * bell);
-      rim.uRimColor.value.copy(FLARE_RIM);
+      const silver =
+        smoothstep(SILVER_HOLD[0], SILVER_HOLD[1], p) *
+        (1 - smoothstep(SILVER_HOLD[2], SILVER_HOLD[3], p));
+      const flash = stepFlashOf(p) * (1 - 0.75 * lineHangOf(p));
+      const flashColor = STEPS[stepIndexOf(p)]?.sweep ?? FLARE_RIM;
+      rim.uRimAmount.value = Math.max(
+        rim.uRimAmount.value,
+        0.35 * bell,
+        SILVER_RIM_AMOUNT * silver,
+        FLASH_RIM_AMOUNT * flash,
+      );
+      rim.uRimColor.value.copy(flash > bell ? flashColor : FLARE_RIM).lerp(SILVER_RIM, silver);
       writeWord();
       writeStreak();
-      writeGlints(p);
-      const desktop = isDesktop(frame.viewport);
-      const spot = fitMonumentSpot(
-        desktop ? DESKTOP_MONUMENT : PHONE_MONUMENT,
-        monument.width(),
-        MONUMENT_MM,
-        kit.camera.aspect,
-        fitted,
+      writeGlints(p, dustTime);
+      writeBloom(p);
+      const bloom = 0.4 * smoothstep(0.52, 0.6, p);
+      const dustLevel = Math.max(
+        bloom,
+        smoothstep(0.1, 0.45, flare) * lerp(1, 0.45, smoothstep(0.6, 1, flare)),
       );
-      monument.setFade(smoothstep(0.61, 0.65, p) * (1 - smoothstep(0.78, 0.81, p)));
-      if (monument.mesh.visible) {
-        placeOnScreen(monument.mesh, spot.x, spot.y, MONUMENT_BEHIND, spot.height, spot.height);
-        monument.mesh.scale.multiplyScalar(1 / MONUMENT_MM);
-        monument.mesh.scale.z = 1;
-      }
-      const dustLevel = smoothstep(0.1, 0.45, flare) * lerp(1, 0.45, smoothstep(0.6, 1, flare));
       dustTime = frame.ambient ? frame.time : dustTime;
       dust.uniforms.uOpacity.value = dustLevel * (1 - smoothstep(0.78, 0.82, p));
       dust.uniforms.uTime.value = dustTime;
@@ -442,49 +505,68 @@ export const createMetalsScene: SceneFactory = (kit) => {
     pose: (frame) => {
       const p = frame.progress;
       const desktop = isDesktop(frame.viewport);
-      const flareTurn = FLARE_TURN * easeInOutCubic(flare);
+      const flareTurn = frame.ambient ? FLARE_TURN * easeInOutCubic(flare) : 0;
       const flareBell = bellOf(progressIn(flare, 0, 0.75));
-      const idle = frame.ambient
-        ? Math.sin(frame.time * 0.7) *
-          8 *
-          DEG *
-          smoothstep(0.66, 0.7, p) *
-          (1 - smoothstep(0.77, 0.8, p))
-        : 0;
       const toCut = easeInOutCubic(smoothstep(0.79, 0.87, p));
-      resetCamera(camera);
-      camera.box = smoothstep(0.8, 0.88, p);
-      setVec(camera.boxCentre, CUT_BOX_CENTRE[0], CUT_BOX_CENTRE[1], CUT_BOX_CENTRE[2]);
-      setVec(camera.boxHalf, CUT_BOX_HALF[0], CUT_BOX_HALF[1], CUT_BOX_HALF[2]);
-      camera.dolly = lerp(desktop ? 1.08 : 1.04, desktop ? 0.95 : 0.86, camera.box);
-      setVec(pin.position, 0, 0, 0);
+      const turn =
+        HERO_TURN * easeInOutSine(progressIn(p, HERO_HOLD[0], HERO_HOLD[3])) * (1 - toCut);
+      const hang = lineHangOf(p);
+      const cut = smoothstep(0.8, 0.88, p);
+      const hanging = hang > 0;
+      writeMetalsCamera(camera, p, desktop);
+      writeKeyedCamera(boxed, LINE_CAMERA_KEYS, p);
+      const boxSource = hanging ? boxed : null;
+      camera.boxWorld = hanging ? 1 : 0;
+      camera.box = hanging ? hang : cut;
+      setVec(
+        camera.boxCentre,
+        boxSource?.boxCentre[0] ?? CUT_BOX_CENTRE[0],
+        boxSource?.boxCentre[1] ?? CUT_BOX_CENTRE[1],
+        boxSource?.boxCentre[2] ?? CUT_BOX_CENTRE[2],
+      );
+      setVec(
+        camera.boxHalf,
+        boxSource?.boxHalf[0] ?? CUT_BOX_HALF[0],
+        boxSource?.boxHalf[1] ?? CUT_BOX_HALF[1],
+        boxSource?.boxHalf[2] ?? CUT_BOX_HALF[2],
+      );
+      camera.dolly = lerp(
+        lerp(camera.dolly * (1 - 0.05 * flareBell), 1, hang),
+        desktop ? 0.95 : 0.86,
+        cut,
+      );
+      camera.azimuth = lerp(lerp(camera.azimuth, boxed.azimuth, hang), 0, cut);
+      camera.elevation = lerp(lerp(camera.elevation, boxed.elevation, hang), 0, cut);
+      const sway = swayOf(frame.ambient, frame.time) * hang;
+      setVec(pin.position, 0, lineHeightOf(p), 0);
       setVec(
         pin.rotation,
-        lerp(HERO_ROTATION[0], CUT_ROTATION[0], toCut),
-        lerp(HERO_ROTATION[1], CUT_ROTATION[1], toCut),
-        lerp(HERO_ROTATION[2], CUT_ROTATION[2], toCut),
+        lerp(lerp(HERO_ROTATION[0], HANG_DOWN[0], hang), CUT_ROTATION[0], toCut),
+        lerp(lerp(HERO_ROTATION[1], HANG_DOWN[1] + sway, hang), CUT_ROTATION[1], toCut),
+        lerp(lerp(HERO_ROTATION[2], HANG_DOWN[2], hang), CUT_ROTATION[2], toCut),
       );
-      setVec(pin.spin, 0, idle, 0);
+      setVec(pin.spin, 0, turn, 0);
       pin.scale = 1;
-      const warm = easeInOutCubic(flare);
+      const gold = smoothstep(0.42, 0.56, p);
+      const warm = Math.max(easeInOutCubic(flare), 0.3 * gold);
       grade.cold = 1 - warm;
       grade.warm = warm;
-      const nickel = smoothstep(0.18, 0.24, p) * (1 - smoothstep(0.42, 0.5, p));
-      const gold = smoothstep(0.46, 0.58, p);
+      const nickel = smoothstep(0.2, 0.26, p) * (1 - smoothstep(0.38, 0.44, p));
+      const flash = stepFlashOf(p) * (1 - 0.75 * lineHangOf(p));
       return {
         camera,
         pin,
-        rect: desktop ? DESKTOP_RECT : stageRectOf('under', frame.viewport),
+        rect: metalsRectOf(frame.viewport),
         surface: SURFACES.goldHero,
         enamel: { fill: 0, opacity: 1, lift: 0 },
         models: ONLY_06,
-        envIntensity: 1 + 0.1 * nickel + 0.06 * flareBell,
-        envTurn: ENV_START + turnOf(p) + flareTurn,
-        key: lerp(1.2, 1.35, gold),
-        rim: 1.6 + 1.4 * flareBell,
+        envIntensity: (1 + 0.1 * nickel + 0.14 * flash + 0.06 * flareBell) * (1 - 0.22 * hang),
+        envTurn: METALS_ENV_START + turnOf(p) + flareTurn,
+        key: (lerp(1.2, 1.35, gold) + 0.2 * flash) * (1 - 0.15 * hang),
+        rim: 1.6 + 0.6 * flash + 1.4 * flareBell,
         grade,
-        stageLight: lerp(0.7, 0.95, warm),
-        stageOpacity: smoothstep(0, 0.03, p) * (1 - smoothstep(0.975, 1, p)),
+        stageLight: lerp(0.7, 0.95, warm) + 0.15 * flash,
+        stageOpacity: 1 - smoothstep(0.975, 1, p),
       };
     },
   };

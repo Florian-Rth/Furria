@@ -16,13 +16,12 @@ export interface HiddenPageInput extends PageHeadInput {
 export const HIDDEN_PAGES = {
   pin: {
     path: '/pin',
-    title: pageTitle('Der Besen'),
-    shareTitle: 'Der Besen.',
-    description:
-      '4,3 Zentimeter. 83 Teile. 24 Karat. Der Anstecker des FCC zur Session 2026/27 und wie er entstand.',
+    title: pageTitle('Dein Pin'),
+    shareTitle: 'Dein Pin.',
+    description: 'Der Pin des FCC zur Session 2026/27 und wie er entstanden ist.',
     shareImage: {
       path: '/pin-share-v1.jpg',
-      alt: 'Der Anstecker des FCC: ein goldener Besen mit roten und weißen Farbfeldern.',
+      alt: 'Der Pin des FCC: ein goldener Besen mit roten und weißen Farbfeldern.',
       width: 1200,
       height: 630,
     },

@@ -79,6 +79,7 @@ export interface UberUniforms {
   uTearFrom: IUniform<number>;
   uTearTo: IUniform<number>;
   uTearY: IUniform<number>;
+  uTearWidth: IUniform<number>;
   uTearColor: IUniform<Color>;
   uMask: IUniform<Texture>;
   uMaskOn: IUniform<number>;
@@ -171,6 +172,7 @@ export const createUberUniforms = (): UberUniforms => ({
   uTearFrom: { value: -21 },
   uTearTo: { value: -4 },
   uTearY: { value: 0 },
+  uTearWidth: { value: 0.38 },
   uTearColor: { value: new Color(0, 0, 0) },
   uMask: { value: OPEN_MASK },
   uMaskOn: { value: 0 },
@@ -268,6 +270,7 @@ const NUMBER_EFFECTS: readonly NumberEffectKey[] = [
   'uTearFrom',
   'uTearTo',
   'uTearY',
+  'uTearWidth',
   'uWordAmount',
   'uFlowOn',
   'uFlowRadius',
@@ -420,6 +423,7 @@ uniform float uTear;
 uniform float uTearFrom;
 uniform float uTearTo;
 uniform float uTearY;
+uniform float uTearWidth;
 uniform vec3 uTearColor;
 uniform sampler2D uMask;
 uniform float uMaskOn;
@@ -571,12 +575,12 @@ if (uTear > 0.0) {
   if (behind > 0.0 && along > 0.0) {
     float crackY = uTearY + (uberFbm(vec3(vPinPos.x * 0.32, 3.1, 0.0)) - 0.5) * 0.55
       + (uberNoise(vec3(vPinPos.x * 4.0, 7.7, 0.0)) - 0.5) * 0.07;
-    float width = 0.38 * clamp(behind * 4.0, 0.0, 1.0) * (0.45 + 0.55 * uTear);
+    float width = uTearWidth * clamp(behind * 4.0, 0.0, 1.0) * (0.45 + 0.55 * uTear);
     float gap = abs(vPinPos.y - crackY) - width;
     if (gap < 0.0) {
       discard;
     }
-    uberTearEdge = 1.0 - smoothstep(0.0, 0.1, gap);
+    uberTearEdge = 1.0 - smoothstep(0.0, 0.1 + 0.25 * uTearWidth, gap);
   }
 }
 uberFlowEdge = 0.0;

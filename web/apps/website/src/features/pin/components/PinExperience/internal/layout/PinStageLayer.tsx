@@ -11,14 +11,13 @@ export const PinStageLayer: FC = () => {
       ref={stageRef}
       aria-hidden
       sx={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100lvh',
+        position: 'absolute',
+        inset: 0,
         zIndex: PIN_LAYERS.stage,
         pointerEvents: 'none',
         bgcolor: 'common.black',
+        transition: 'filter 0.4s ease',
+        '[data-pin-film="paused"] > &': { filter: 'brightness(0.4)' },
       }}
     />
   );

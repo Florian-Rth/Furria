@@ -5,9 +5,11 @@ export const DARKROOM_BOOT_ID = 'darkroom-boot';
 export const DARKROOM_COLOR = '#000000';
 export const FIXED_THEME_COLOR_ATTRIBUTE = 'data-fixed-theme-color';
 export const DARKROOM_TRACK_WIDTH = { xs: '56vw', md: '28vw' } as const;
+export const DARKROOM_VIEWPORT = 'width=device-width, initial-scale=1.0, viewport-fit=cover';
 
 const THEME_COLOR_META = /<meta name="theme-color"[^>]*>/;
 const COLOR_SCHEME_META = /<meta name="color-scheme"[^>]*>/;
+const VIEWPORT_META = /<meta name="viewport"[^>]*>/;
 const IMAGE_PRELOAD = /\s*<link rel="preload" as="image"[^>]*>/g;
 const ROOT_DIV = '<div id="root"></div>';
 const HEAD_END = '</head>';
@@ -41,7 +43,12 @@ export const darkroomShellOf = (html: string): string => {
     COLOR_SCHEME_META,
     '<meta name="color-scheme" content="dark" />',
   );
-  const withoutPreloads = withScheme.replace(IMAGE_PRELOAD, '');
+  const withViewport = replaceOnce(
+    withScheme,
+    VIEWPORT_META,
+    `<meta name="viewport" content="${DARKROOM_VIEWPORT}" />`,
+  );
+  const withoutPreloads = withViewport.replace(IMAGE_PRELOAD, '');
   const withStyle = replaceOnce(
     withoutPreloads,
     HEAD_END,

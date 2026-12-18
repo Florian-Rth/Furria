@@ -1,0 +1,57 @@
+import type { PinShot } from './film-types';
+
+export const CHAPTER_3_SHOTS: readonly PinShot[] = [
+  { id: 'licht.walls', section: 'backbone', from: 0, to: 0.26, seconds: 6, kind: 'flow' },
+  { id: 'licht.backbone', section: 'backbone', from: 0.26, to: 1, seconds: 11, kind: 'flow' },
+  {
+    id: 'licht.printer',
+    section: 'print',
+    from: 0,
+    to: 0.2,
+    seconds: 8,
+    kind: 'flow',
+    ease: 'linear',
+  },
+  {
+    id: 'licht.print-in',
+    section: 'print',
+    from: 0.2,
+    to: 0.24,
+    seconds: 2.5,
+    kind: 'flow',
+    ease: 'linear',
+  },
+  {
+    id: 'licht.print',
+    section: 'print',
+    from: 0.24,
+    to: 0.62,
+    seconds: 7,
+    kind: 'gate',
+    ease: 'linear',
+    gate: {
+      kind: 'hold',
+      action: 'hold',
+      seconds: 7,
+      counter: { kind: 'plate-time', minutes: 240 },
+    },
+  },
+  {
+    id: 'licht.lift',
+    section: 'print',
+    from: 0.62,
+    to: 0.75,
+    seconds: 5.5,
+    kind: 'flow',
+    ease: 'linear',
+  },
+  {
+    id: 'licht.plate',
+    section: 'print',
+    from: 0.75,
+    to: 0.97,
+    seconds: 10,
+    kind: 'read',
+    ease: 'linear',
+  },
+];

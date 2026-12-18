@@ -8,11 +8,11 @@ import type { PinCopyLayout } from '../../../../pin-sections';
 
 interface PinCopySlotProps extends PropsWithChildren {
   layout: PinCopyLayout;
-  footer?: ReactNode;
+  overlay?: ReactNode;
 }
 
 const SAFE_TOP = 'env(safe-area-inset-top)';
-const SAFE_BOTTOM = 'env(safe-area-inset-bottom)';
+const DOCK = 'calc(var(--pin-dock-h, 0) * 1px)';
 
 const columnSx = {
   split: {
@@ -21,87 +21,94 @@ const columnSx = {
     '--copy-items': 'flex-start',
   },
   'lower-third': { justifyContent: 'flex-end', textAlign: 'center', '--copy-items': 'center' },
-  top: {
-    justifyContent: { xs: 'flex-start', md: 'center' },
-    textAlign: 'left',
-    '--copy-items': 'flex-start',
-  },
   under: { justifyContent: 'flex-end', textAlign: 'center', '--copy-items': 'center' },
-  flow: { justifyContent: 'flex-end', textAlign: 'left', '--copy-items': 'flex-start' },
 } as const;
 
 const beatAlignment = {
   split: { xs: 'end', md: 'center' },
   'lower-third': 'end',
-  top: { xs: 'start', md: 'center' },
   under: 'end',
-  flow: 'end',
 } as const;
 
 const columnSize = {
   split: { xs: 12, md: 4 },
   'lower-third': 12,
-  top: { xs: 12, md: 4 },
   under: 12,
-  flow: 12,
 } as const;
 
 const columnOffset = {
   split: { xs: 0, md: 1 },
   'lower-third': 0,
-  top: { xs: 0, md: 1 },
   under: 0,
-  flow: 0,
 } as const;
 
 const gutterOf = {
   split: { xs: kkTokens.layout.gutterX.xs, md: 0 },
   'lower-third': kkTokens.layout.gutterX,
-  top: { xs: kkTokens.layout.gutterX.xs, md: 0 },
   under: kkTokens.layout.gutterX,
-  flow: kkTokens.layout.gutterX,
 } as const;
 
-export const PinCopySlot: FC<PinCopySlotProps> = ({ layout, footer, children }) => (
-  <Box
-    sx={{
-      position: 'fixed',
-      inset: 0,
-      zIndex: PIN_LAYERS.copy,
-      pointerEvents: 'none',
-      '[data-present="false"] > &': { opacity: 0 },
-    }}
-  >
-    <Grid
-      container
-      sx={(theme) => ({
-        position: 'relative',
-        height: '100%',
-        px: gutterOf[layout],
-        pt: `calc(${theme.spacing(7)} + ${SAFE_TOP})`,
-        pb: `calc(${theme.spacing(5)} + ${SAFE_BOTTOM})`,
-        [theme.breakpoints.up('md')]: {
-          pt: `calc(${theme.spacing(10)} + ${SAFE_TOP})`,
-          pb: `calc(${theme.spacing(10)} + ${SAFE_BOTTOM})`,
-        },
-      })}
+export const PinCopySlot: FC<PinCopySlotProps> = ({ layout, overlay, children }) => {
+  const filmCopy = overlay === undefined || overlay === null ? 'off' : 'on';
+
+  return (
+    <Box
+      sx={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: PIN_LAYERS.copy,
+        pointerEvents: 'none',
+        transition: 'opacity 0.4s ease',
+        '[data-present="false"] > &': { opacity: 0 },
+        '[data-pin-film="ended"] &': { opacity: 0 },
+        '[data-pin-film="seeking"] &': { opacity: 0, transition: 'none' },
+      }}
     >
-      <Grid size={columnSize[layout]} offset={columnOffset[layout]} sx={{ height: '100%' }}>
-        <Stack sx={{ height: '100%', ...columnSx[layout] }}>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr)',
-              width: '100%',
-              alignItems: beatAlignment[layout],
-              '& > *': { gridArea: '1 / 1' },
-            }}
+      <Grid
+        container
+        sx={(theme) => ({
+          position: 'relative',
+          height: '100%',
+          px: gutterOf[layout],
+          pt: `calc(${theme.spacing(9)} + ${SAFE_TOP})`,
+          pb: `calc(${theme.spacing(1)} + ${DOCK})`,
+          [theme.breakpoints.up('md')]: {
+            pt: `calc(${theme.spacing(10)} + ${SAFE_TOP})`,
+            pb: `max(${theme.spacing(10)}, calc(${theme.spacing(2)} + ${DOCK}))`,
+          },
+        })}
+      >
+        <Grid size={columnSize[layout]} offset={columnOffset[layout]} sx={{ height: '100%' }}>
+          <Stack
+            sx={(theme) => ({
+              height: '100%',
+              ...columnSx[layout],
+              [theme.breakpoints.down('md')]: {
+                '[data-pin-film="ready"] &, [data-pin-section="opening"] &': {
+                  textAlign: 'center',
+                  '--copy-items': 'center',
+                },
+              },
+            })}
           >
-            {children}
-          </Box>
-          {footer}
-        </Stack>
+            <Box
+              data-film-copy={filmCopy}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'minmax(0, 1fr)',
+                width: '100%',
+                alignItems: beatAlignment[layout],
+                '& > *': { gridArea: '1 / 1' },
+                '& > [data-pin-beat]': { transition: 'opacity 0.4s ease' },
+                '&[data-film-copy="on"] > [data-pin-beat]': { opacity: 0 },
+              }}
+            >
+              {children}
+              {overlay}
+            </Box>
+          </Stack>
+        </Grid>
       </Grid>
-    </Grid>
-  </Box>
-);
+    </Box>
+  );
+};

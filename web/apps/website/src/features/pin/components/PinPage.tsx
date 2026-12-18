@@ -5,34 +5,34 @@ import type { PinSection } from '../pin-sections';
 import { PIN_SECTIONS } from '../pin-sections';
 import { PinExperience } from './PinExperience/PinExperience';
 import { PinExploreLazy } from './PinExploreLazy';
-import { PinFallbackStory } from './PinFallbackStory';
+import { PinFilmChrome } from './PinFilmChrome';
 import type { PinSectionCopyModel } from './PinSectionCopy';
 import { PinSectionCopy } from './PinSectionCopy';
-import { PinSpecsSection } from './PinSpecsSection';
 
 const toSectionCopy = (section: PinSection): PinSectionCopyModel => ({
   id: section.id,
-  lengthInScreens: section.lengthInScreens,
   layout: section.copyLayout,
   beats: PIN_COPY[section.id],
 });
 
-const sections = PIN_SECTIONS.filter((section) => section.copyLayout !== 'flow').map(toSectionCopy);
+const sections = PIN_SECTIONS.map(toSectionCopy);
 
 export const PinPage: FC = () => {
-  const { mode, handle } = usePinPage();
-  const ready = handle.snapshot.phase === 'ready';
-
-  if (mode === 'fallback') {
-    return <PinFallbackStory resumeAt={handle.snapshot.resumeAt} />;
-  }
+  const { stills, handle, film, revealed } = usePinPage();
+  const explore = stills ? null : <PinExploreLazy engine={handle.engine} />;
 
   return (
-    <PinExperience handle={handle} explore={<PinExploreLazy engine={handle.engine} />}>
+    <PinExperience handle={handle} explore={explore} stills={stills}>
       {sections.map((section) => (
-        <PinSectionCopy key={section.id} section={section} ready={ready} />
+        <PinSectionCopy key={section.id} section={section} film={film} />
       ))}
-      <PinSpecsSection engine={handle.engine} />
+      <PinFilmChrome
+        film={handle.engine.film}
+        snapshot={film}
+        revealed={revealed}
+        exploring={handle.snapshot.exploring}
+        stills={stills}
+      />
     </PinExperience>
   );
 };

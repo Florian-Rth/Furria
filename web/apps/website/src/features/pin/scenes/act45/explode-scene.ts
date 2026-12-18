@@ -21,11 +21,13 @@ import {
   resetCamera,
   setVec,
 } from '../../engine/pose-scratch';
+import { framedY } from '../../engine/screen-frame';
 import type { SceneFactory } from '../../engine/section-scene';
 import { CUT_EDGES } from '../../engine/section-scene';
 import type { TimedPlay } from '../../engine/timed-play';
 import type { PinPartLabelId } from '../../pin-content';
 import { PIN_PART_LABEL_ORDER } from '../../pin-content';
+import { SNAP_AT } from '../../pin-play-marks';
 import type { ExplodeState, PartPivot } from '../../stage/explode-rig';
 import {
   KNOLL_TILT,
@@ -55,7 +57,6 @@ const SWAP_AT = 0.2;
 const EXPLODE: readonly [number, number] = [0.2, 0.55];
 const FLAT: readonly [number, number] = [0.55, 0.68];
 const HOLD: readonly [number, number] = [0.68, 0.85];
-const SNAP_AT = 0.85;
 const SNAP_SECONDS = 1.2;
 const SHEET_DELAY = SNAP_LAST_DELAY;
 const LOCK_SECONDS = SHEET_DELAY + SNAP_PART_SECONDS;
@@ -74,6 +75,8 @@ const PHONE_VIEW = { azimuth: 32 * DEG, elevation: 20 * DEG } as const;
 const DESKTOP_VIEW = { azimuth: 35 * DEG, elevation: 20 * DEG } as const;
 const PHONE_WIDE: StageRect = { x: 0.02, y: 0.03, width: 0.96, height: 0.72 };
 const DESKTOP_WIDE: StageRect = { x: 0.3, y: 0.04, width: 0.68, height: 0.92 };
+const SHORT_PHONE_PX = 700;
+const SHORT_PHONE_FLAT: StageRect = { x: 0, y: 0.03, width: 1, height: 0.58 };
 const PHONE_AXIAL = 1;
 const DESKTOP_AXIAL = 0.55;
 const START_DOLLY = COLOUR_TO_EXPLODE_DOLLY;
@@ -106,6 +109,12 @@ const GOLD_LINE = new Color(0.95, 0.72, 0.36);
 const PULSE_COLOR = new Color(2.4, 1.9, 1.2);
 const FLASH_SWEEP = new Color(1, 0.74, 0.4);
 const HOLD_SWEEP = new Color(1, 0.82, 0.55);
+const APART_SWEEP = new Color(1, 0.86, 0.6);
+const APART_SWEEP_MM = 46;
+const APART_SWEEP_WIDTH = 9;
+const APART_SWEEP_AMOUNT = 0.6;
+const APART_GRAZE = 0.45;
+const APART_GRAZE_ELEVATION = 20 * DEG;
 const FORWARD = new Vector3(0, 0, 1);
 const X_AXIS = new Vector3(1, 0, 0);
 const IDENTITY = new Quaternion();
@@ -233,7 +242,10 @@ export const createExplodeScene: SceneFactory = (kit) => {
 
   const turnOf = (viewport: Viewport): number => (isDesktop(viewport) ? DESKTOP_TURN : PHONE_TURN);
 
-  const flatRectOf = (viewport: Viewport): StageRect => stageRectOf('split', viewport);
+  const flatRectOf = (viewport: Viewport): StageRect =>
+    !isDesktop(viewport) && viewport.height < SHORT_PHONE_PX
+      ? SHORT_PHONE_FLAT
+      : stageRectOf('split', viewport);
 
   const place = (
     id: PinPartLabelId,
@@ -591,7 +603,7 @@ export const createExplodeScene: SceneFactory = (kit) => {
       slot.y = slot.anchorY;
       visible.push(slot);
     }
-    settle(width, height * (desktop ? DESKTOP_LABEL_FLOOR : PHONE_LABEL_FLOOR));
+    settle(width, height * framedY(desktop ? DESKTOP_LABEL_FLOOR : PHONE_LABEL_FLOOR));
     for (const slot of slots) {
       if (slot.opacity <= 0.002 || !visible.includes(slot)) {
         leaders.hide(slot.order);
@@ -676,6 +688,15 @@ export const createExplodeScene: SceneFactory = (kit) => {
       uniforms.uSweepWidth.value = 7;
       uniforms.uSweepAmount.value = 0.55 * flashAmount;
       uniforms.uSweepColor.value.copy(FLASH_SWEEP);
+      return;
+    }
+    const apart = progressIn(p, EXPLODE[0], EXPLODE[1]);
+    if (apart > 0 && apart < 1) {
+      uniforms.uSweepDir.value.set(1, 0, 0);
+      uniforms.uSweepPos.value = lerp(-APART_SWEEP_MM, APART_SWEEP_MM, easeInOutCubic(apart));
+      uniforms.uSweepWidth.value = APART_SWEEP_WIDTH;
+      uniforms.uSweepAmount.value = APART_SWEEP_AMOUNT * bellOf(apart);
+      uniforms.uSweepColor.value.copy(APART_SWEEP);
       return;
     }
     if (holding > 0.01 && p >= HOLD[0]) {
@@ -877,7 +898,9 @@ export const createExplodeScene: SceneFactory = (kit) => {
         envTurn: 0.4 + 0.9 * swing + 0.15 * toFlat * (1 - snapTurn),
         envIntensity: 1,
         key: 1.2 + 0.15 * flashAmount,
-        rim: 1.6 + 0.4 * swing + 0.5 * flashAmount,
+        graze: APART_GRAZE * swing,
+        grazeElevation: APART_GRAZE_ELEVATION,
+        rim: 1.6 + 0.9 * swing + 0.8 * flashAmount,
         stageOpacity: 1,
       };
     },

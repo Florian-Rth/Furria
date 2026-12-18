@@ -1,31 +1,32 @@
 import type { FC } from 'react';
+import type { PinFilmSnapshot } from '../engine/film/film-store';
 import type { PinBeat } from '../pin-content';
+import { filmCopyOf } from '../pin-film-copy';
 import type { PinCopyLayout, PinSectionId } from '../pin-sections';
 import { PinBeatView } from './PinBeatView';
 import { PinExperience } from './PinExperience/PinExperience';
+import { PinPlayer } from './PinPlayer/PinPlayer';
 
 export interface PinSectionCopyModel {
   id: PinSectionId;
-  lengthInScreens: number;
   layout: PinCopyLayout;
   beats: readonly PinBeat[];
 }
 
-const SCROLL_CUE_SX = { mt: 4 };
-
 interface PinSectionCopyProps {
   section: PinSectionCopyModel;
-  ready: boolean;
+  film: PinFilmSnapshot;
 }
 
-export const PinSectionCopy: FC<PinSectionCopyProps> = ({ section, ready }) => {
+export const PinSectionCopy: FC<PinSectionCopyProps> = ({ section, film }) => {
   const beats = section.beats.map((beat, index) => ({ beat, key: `${section.id}-${index}` }));
-  const opening = section.id === 'opening';
-  const scrollCue = opening ? <PinExperience.ScrollCue ready={ready} sx={SCROLL_CUE_SX} /> : null;
+  const filmCopy = filmCopyOf(film, section.id);
+  const overlay =
+    filmCopy === null ? null : <PinPlayer.StoryCard key={filmCopy.key} card={filmCopy.card} />;
 
   return (
-    <PinExperience.Section id={section.id} lengthInScreens={section.lengthInScreens}>
-      <PinExperience.CopySlot layout={section.layout} footer={scrollCue}>
+    <PinExperience.Section id={section.id}>
+      <PinExperience.CopySlot layout={section.layout} overlay={overlay}>
         {beats.map((entry) => (
           <PinBeatView key={entry.key} beat={entry.beat} />
         ))}

@@ -1,15 +1,20 @@
 import type { Vector3 } from 'three';
-import { Color, Euler, Group, Vector3 as ThreeVector3 } from 'three';
-import { DEG, easeInOutCubic, lerp, progressIn, smoothstep } from '../../engine/easing';
-import type { StageRect } from '../../engine/pose';
-import { HERO_ROTATION, isDesktop, modelWeights, stageRectOf } from '../../engine/pose';
+import { Color, Euler, Quaternion, Vector3 as ThreeVector3 } from 'three';
+import {
+  DEG,
+  easeInOutCubic,
+  easeInOutSine,
+  lerp,
+  progressIn,
+  smoothstep,
+} from '../../engine/easing';
+import { modelWeights, stageRectOf } from '../../engine/pose';
+import type { MutableVec3 } from '../../engine/pose-scratch';
 import {
   cameraScratch,
   copyVec,
-  lerpRect,
   lerpVec,
   pinScratch,
-  rectScratch,
   resetCamera,
   setVec,
 } from '../../engine/pose-scratch';
@@ -19,72 +24,124 @@ import type { Vec3 } from '../../engine/vec';
 import type { PrintPlate } from '../../stage/print-plate';
 import {
   createPrintPlate,
+  PLATE_DEPTH,
+  PLATE_FRONT,
   PLATE_GAP,
-  PLATE_PITCH_Z,
   PLATE_THICKNESS,
   PLATE_WIDTH,
   setSlice,
 } from '../../stage/print-plate';
-import { SURFACES } from '../../stage/surfaces';
+import { createResinDrips } from '../../stage/resin-drips';
+import {
+  createResinPrinter,
+  RESIN_Y,
+  VAT_CENTRE_Z,
+  VAT_FLOOR_Y,
+  VAT_TOP_Y,
+} from '../../stage/resin-printer';
+import type { SurfaceLook } from '../../stage/surfaces';
 import type { UberUniforms } from '../../stage/uber-chunk';
-import type { PrintFailures } from './print-failures';
-import { createPrintFailures } from './print-failures';
 
-const NOTHING = modelWeights([]);
 const ONLY_06 = modelWeights(['06']);
-const FRONT: Vec3 = [0, 0, 0];
 const HANG: Vec3 = [-12 * DEG, 20 * DEG, 125 * DEG];
-const SETTING = 0.2;
-const CUT = 0.95;
-const SLICE: readonly [number, number] = [0.22, 0.6];
-const OVERVIEW: readonly [number, number] = [0.6, 0.74];
-const BLINK: readonly [number, number] = [0.75, 0.82];
-const FALL: readonly [number, number] = [0.82, 0.88];
-const WASH: readonly [number, number] = [0.88, 0.95];
-const LIFT_STEP = 0.2;
-const LIFT_EVERY = 0.04;
-const SLICE_LIGHT = new Color(1.6, 1.25, 2.6);
-const CAP_LIGHT = new Color(1.25, 1.02, 2);
-const WASH_VIOLET = new Color(0.5, 0.32, 1);
-const BROOM_RIM = new Color(0.7, 0.8, 1);
-const FAILURE_HALF: Vec3 = [23, 12, 6];
-const CLEAN_AT = 0.128;
-const STUCK_CENTRE_X = -12.9;
-const STUCK_UNTIL = 0.045;
-const STUCK_HALF: Vec3 = [13, 8, 6];
-const DESKTOP_PLATE_RECT: StageRect = { x: 0.36, y: 0.08, width: 0.62, height: 0.84 };
-const CLOSE_MARGIN_BELOW = 7;
-const CLOSE_MARGIN_SIDE = 5;
-const CLOSE_MIN_WIDTH = 18;
-const CLOSE_DEPTH = 9;
-const PLATE_SPAN = PLATE_GAP + PLATE_THICKNESS;
+const FADE_IN: readonly [number, number] = [0, 0.035];
+const ESTABLISH: readonly [number, number] = [0, 0.1];
+const HOOD: readonly [number, number] = [0.045, 0.14];
+const TO_VAT: readonly [number, number] = [0.07, 0.2];
+const DESCENT: readonly [number, number] = [0.085, 0.2];
+const TO_CLOSE: readonly [number, number] = [0.18, 0.24];
+const SCREEN_ON: readonly [number, number] = [0.19, 0.24];
+const PRINT: readonly [number, number] = [0.24, 0.6];
+const SCREEN_OFF: readonly [number, number] = [0.6, 0.635];
+const LIFT: readonly [number, number] = [0.62, 0.76];
+const TO_MEDIUM: readonly [number, number] = [0.62, 0.76];
+const DRIPS_IN: readonly [number, number] = [0.66, 0.72];
+const TO_PLATE: readonly [number, number] = [0.75, 0.9];
+const FADE_OUT: readonly [number, number] = [0.975, 1];
+const LAYERS = 40;
+const DESCENT_FROM = 170;
+const LIFT_CLEAR = 44;
+const TIP_SPREAD = 10;
+const TIP_BAND = 8;
+const WET_PRINT: SurfaceLook = {
+  color: [0.2, 0.212, 0.235],
+  metalness: 0,
+  roughness: 0.09,
+  envIntensity: 1.3,
+};
+const SLICE_LIGHT = new Color(1.4, 0.9, 2.6);
+const CAP_LIGHT = new Color(1.1, 0.75, 2.2);
+const UV_PULSE = new Color(0.4, 0.22, 1);
+const WET_RIM = new Color(1, 0.9, 0.78);
+const sliceLight = new Color();
+const capLight = new Color();
+
+interface FrameBox {
+  centre: MutableVec3;
+  half: MutableVec3;
+}
 
 interface HangExtent {
   top: number;
   bottom: number;
+  minX: number;
+  maxX: number;
   points: readonly Vector3[];
+  tips: readonly Vector3[];
 }
 
+const boxOf = (centre: Vec3, half: Vec3): FrameBox => ({
+  centre: [centre[0], centre[1], centre[2]],
+  half: [half[0], half[1], half[2]],
+});
+
+const WIDE = boxOf([0, 112, -30], [100, 116, 60]);
+const VAT = boxOf([0, 60, VAT_CENTRE_Z], [100, 80, 52]);
+
+const blendBox = (into: FrameBox, to: FrameBox, amount: number): void => {
+  lerpVec(into.centre, into.centre, to.centre, amount);
+  lerpVec(into.half, into.half, to.half, amount);
+};
+
+const tipsOf = (points: readonly Vector3[], bottom: number): Vector3[] => {
+  const low = points.filter((point) => point.y < bottom + TIP_BAND);
+  const first = low.reduce<Vector3 | null>(
+    (best, point) => (best === null || point.y < best.y ? point : best),
+    null,
+  );
+  if (first === null) {
+    return [];
+  }
+  const second = low
+    .filter((point) => Math.abs(point.x - first.x) > TIP_SPREAD)
+    .reduce<Vector3 | null>(
+      (best, point) => (best === null || point.y < best.y ? point : best),
+      null,
+    );
+  return second === null ? [first.clone()] : [first.clone(), second.clone()];
+};
+
 export const createPrintScene: SceneFactory = (kit) => {
-  const props = new Group();
-  props.name = 'print-props';
-  props.visible = false;
-  kit.rig.root.add(props);
   const plate: PrintPlate = createPrintPlate(kit.rig.shared, kit.rig.clip);
+  const printer = createResinPrinter(kit.rig.shared, kit.rig.clip);
+  const drips = createResinDrips(kit.rig.shared, kit.rig.clip);
   plate.group.visible = false;
-  kit.scene.add(plate.group);
-  let failures: PrintFailures | null = null;
+  printer.group.visible = false;
+  kit.scene.add(plate.group, printer.group, drips.group);
   let extent: HangExtent | null = null;
   let extentSource: readonly Vector3[] | null = null;
+  let warmed = false;
   const camera = cameraScratch();
-  const rect = rectScratch();
   const pin = pinScratch();
-  const closeCentre: [number, number, number] = [0, 0, 0];
-  const closeHalf: [number, number, number] = [0, 0, 0];
-  const plateCentre: [number, number, number] = [0, 0, 0];
-  const plateHalf: [number, number, number] = [0, 0, 0];
+  const box: FrameBox = boxOf([0, 0, 0], [1, 1, 1]);
+  const close: FrameBox = boxOf([0, 0, 0], [1, 1, 1]);
+  const medium: FrameBox = boxOf([0, 0, 0], [1, 1, 1]);
+  const overview: FrameBox = boxOf([0, 0, 0], [1, 1, 1]);
   const point = new ThreeVector3();
-  const sliceUniforms: UberUniforms[] = [
+  const layerAxis = new ThreeVector3(0, 1, 0).applyQuaternion(
+    new Quaternion().setFromEuler(new Euler(HANG[0], HANG[1], HANG[2])).invert(),
+  );
+  const printUniforms: UberUniforms[] = [
     kit.rig.surface.uniforms,
     plate.supportMaterial.uniforms,
     plate.broomMaterial.uniforms,
@@ -99,47 +156,67 @@ export const createPrintScene: SceneFactory = (kit) => {
     const points = outline.map((source) => source.clone().applyEuler(turn));
     let top = Number.NEGATIVE_INFINITY;
     let bottom = Number.POSITIVE_INFINITY;
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
     for (const turned of points) {
       top = Math.max(top, turned.y);
       bottom = Math.min(bottom, turned.y);
+      minX = Math.min(minX, turned.x);
+      maxX = Math.max(maxX, turned.x);
     }
-    extent = { top, bottom, points };
+    extent = { top, bottom, minX, maxX, points, tips: tipsOf(points, bottom) };
     extentSource = outline;
     return extent;
   };
 
-  const sliceOf = (p: number): number => easeInOutCubic(progressIn(p, SLICE[0], SLICE[1]));
+  const sliceOf = (p: number): number => progressIn(p, PRINT[0], PRINT[1]);
 
-  const planeOf = (hang: HangExtent, p: number): number =>
-    lerp(hang.top - 0.15, hang.bottom - 0.6, sliceOf(p));
+  const planeOf = (hang: HangExtent, s: number): number =>
+    lerp(hang.top + PLATE_GAP - 0.02, hang.bottom - 0.4, s);
 
-  const liftOf = (p: number): number =>
-    Math.floor(progressIn(p, SLICE[0], SLICE[1]) / LIFT_EVERY) * LIFT_STEP;
+  const liftOf = (hang: HangExtent): number =>
+    RESIN_Y + LIFT_CLEAR - (VAT_FLOOR_Y - planeOf(hang, 1) + hang.bottom);
 
-  const writeCloseBox = (hang: HangExtent, plane: number): void => {
-    let minX = Number.POSITIVE_INFINITY;
-    let maxX = Number.NEGATIVE_INFINITY;
-    for (const turned of hang.points) {
-      if (turned.y >= plane - 1) {
-        minX = Math.min(minX, turned.x);
-        maxX = Math.max(maxX, turned.x);
-      }
-    }
-    if (!Number.isFinite(minX)) {
-      minX = -CLOSE_MIN_WIDTH / 2;
-      maxX = CLOSE_MIN_WIDTH / 2;
-    }
-    const halfX = Math.max(CLOSE_MIN_WIDTH / 2, (maxX - minX) / 2 + CLOSE_MARGIN_SIDE);
-    const low = plane - CLOSE_MARGIN_BELOW;
-    const high = hang.top + PLATE_SPAN + 1.5;
-    setVec(closeCentre, (minX + maxX) / 2, (low + high) / 2, 0);
-    setVec(closeHalf, halfX, (high - low) / 2, CLOSE_DEPTH);
+  const pinYOf = (hang: HangExtent, p: number): number => {
+    const descent = easeInOutSine(progressIn(p, DESCENT[0], DESCENT[1]));
+    const high = DESCENT_FROM - hang.top - PLATE_GAP;
+    const rest = VAT_FLOOR_Y - planeOf(hang, sliceOf(p));
+    const lift = easeInOutCubic(progressIn(p, LIFT[0], LIFT[1]));
+    return lerp(high, rest, descent) + liftOf(hang) * lift;
   };
 
-  const writePlateBox = (hang: HangExtent): void => {
-    const high = hang.top + PLATE_SPAN;
-    setVec(plateCentre, 0, (hang.bottom + high) / 2, -PLATE_PITCH_Z / 2);
-    setVec(plateHalf, PLATE_WIDTH / 2, (high - hang.bottom) / 2 + 2, PLATE_PITCH_Z / 2 + 6);
+  const plateTopOf = (hang: HangExtent, pinY: number): number =>
+    pinY + hang.top + PLATE_GAP + PLATE_THICKNESS;
+
+  const flashOf = (p: number): number => {
+    const on = smoothstep(SCREEN_ON[0], SCREEN_ON[1], p) * (1 - smoothstep(...SCREEN_OFF, p));
+    const layer = (sliceOf(p) * LAYERS) % 1;
+    const exposure = smoothstep(0, 0.07, layer) * (1 - smoothstep(0.42, 0.52, layer));
+    const printing = p > PRINT[0] && p < PRINT[1] ? exposure : 0;
+    return on * (0.22 + 0.78 * printing);
+  };
+
+  const writeClose = (hang: HangExtent, pinY: number): void => {
+    const top = plateTopOf(hang, pinY) - PLATE_THICKNESS;
+    const low = RESIN_Y - 10;
+    const high = Math.max(low + 20, top + 2);
+    const halfX = (hang.maxX - hang.minX) / 2 + 7;
+    setVec(close.centre, (hang.minX + hang.maxX) / 2, (low + high) / 2, 0);
+    setVec(close.half, halfX, (high - low) / 2, 10);
+  };
+
+  const writeMedium = (hang: HangExtent, pinY: number): void => {
+    const top = plateTopOf(hang, pinY);
+    const low = RESIN_Y - 6;
+    setVec(medium.centre, (hang.minX + hang.maxX) / 2, (low + top + 6) / 2, -10);
+    setVec(medium.half, 84, (top + 6 - low) / 2, 24);
+  };
+
+  const writeOverview = (hang: HangExtent, pinY: number): void => {
+    const top = plateTopOf(hang, pinY) + 14;
+    const low = VAT_TOP_Y - 4;
+    setVec(overview.centre, 0, (low + top) / 2, PLATE_FRONT - PLATE_DEPTH / 2);
+    setVec(overview.half, PLATE_WIDTH / 2 - 12, (top - low) / 2, PLATE_DEPTH / 2);
   };
 
   const ensureProps = (): void => {
@@ -151,37 +228,21 @@ export const createPrintScene: SceneFactory = (kit) => {
     if (lod !== null) {
       plate.attachLod(lod.scene);
     }
-    if (failures === null) {
-      const model = kit.assets.model('02');
-      if (model !== null) {
-        failures = createPrintFailures(model.scene, kit.rig.shared, kit.rig.clip);
-        props.add(failures.group);
-        kit.warmUp();
-      }
+    const hang = hangExtent();
+    if (hang.tips.length > 0) {
+      drips.setTips(hang.tips);
     }
-  };
-
-  const updateFailures = (p: number): void => {
-    if (failures === null) {
-      return;
+    if (!warmed) {
+      warmed = true;
+      kit.warmUp();
     }
-    failures.group.visible = p < SETTING;
-    const clean = p >= CLEAN_AT;
-    for (const failed of failures.all) {
-      const flicker = p > failed.until - 0.014 && Math.sin(p * 900) > 0;
-      failed.holder.visible = !clean && p >= failed.from && p < failed.until && !flicker;
-    }
-    if (clean) {
-      failures.stuck.holder.visible = true;
-    }
-    failures.stuck.material.uniforms.uCutOn.value = clean ? 0 : 1;
   };
 
   const bloom = { x: 0, width: 0 };
 
   const writeBloom = (plane: number): void => {
     bloom.x = 0;
-    bloom.width = 0;
+    bloom.width = 10;
     let minX = Number.POSITIVE_INFINITY;
     let maxX = Number.NEGATIVE_INFINITY;
     for (const source of kit.rig.outline()) {
@@ -193,167 +254,139 @@ export const createPrintScene: SceneFactory = (kit) => {
     }
     if (Number.isFinite(minX)) {
       bloom.x = (minX + maxX) / 2;
-      bloom.width = Math.max(4, maxX - minX);
+      bloom.width = Math.max(8, maxX - minX);
     }
+  };
+
+  const hide = (): void => {
+    plate.group.visible = false;
+    printer.group.visible = false;
+    drips.group.visible = false;
   };
 
   return {
     id: 'print',
-    requires: ['02', '06', '06-lod'],
+    requires: ['06', '06-lod'],
     edges: CUT_EDGES,
     enter: () => {},
-    exit: () => {
-      props.visible = false;
-      plate.group.visible = false;
-    },
+    exit: hide,
     dispose: () => {
-      props.removeFromParent();
       plate.group.removeFromParent();
+      printer.group.removeFromParent();
+      drips.group.removeFromParent();
       plate.dispose();
-      failures?.dispose();
+      printer.dispose();
+      drips.dispose();
     },
     update: (frame) => {
-      const p = frame.progress;
-      props.visible = frame.active;
-      const setting = frame.active && p >= SETTING && p < CUT;
-      plate.group.visible = setting;
       if (!frame.active) {
+        hide();
         return;
       }
       ensureProps();
-      updateFailures(p);
-      if (!setting) {
-        return;
-      }
+      plate.group.visible = true;
+      printer.group.visible = true;
+      const p = frame.progress;
       const hang = hangExtent();
-      const lift = liftOf(p);
-      const plane = planeOf(hang, p);
-      const slice = sliceOf(p);
-      const slicing = slice < 1;
-      const overview = smoothstep(OVERVIEW[0], OVERVIEW[1], p);
-      const blinkPhase = progressIn(p, BLINK[0], BLINK[1]);
-      const blink =
-        blinkPhase > 0 && blinkPhase < 1 ? Math.max(0, Math.sin(blinkPhase * Math.PI * 6)) : 0;
-      const fall = progressIn(p, FALL[0], FALL[1]);
-      const wash = Math.sin(Math.PI * progressIn(p, WASH[0], WASH[1]));
-      if (slicing) {
-        kit.rig.clip.normal.set(0, 1, 0);
-        kit.rig.clip.constant = -plane;
-      }
-      for (const uniforms of sliceUniforms) {
-        if (slicing) {
-          setSlice(uniforms, plane, SLICE_LIGHT, CAP_LIGHT);
+      const s = sliceOf(p);
+      const pinY = pinYOf(hang, p);
+      const clipAt = pinY + planeOf(hang, s);
+      const flash = flashOf(p);
+      const printing = p > SCREEN_ON[0] && p < SCREEN_OFF[1];
+      const drip = smoothstep(DRIPS_IN[0], DRIPS_IN[1], p) * (1 - smoothstep(...FADE_OUT, p));
+      kit.rig.clip.normal.set(0, 1, 0);
+      kit.rig.clip.constant = -clipAt;
+      plate.broomMaterial.setLook(WET_PRINT, WET_PRINT, 0);
+      plate.supportMaterial.setLook(WET_PRINT, WET_PRINT, 0);
+      sliceLight.copy(SLICE_LIGHT).multiplyScalar(flash);
+      capLight.copy(CAP_LIGHT).multiplyScalar(0.3 + flash);
+      for (const uniforms of printUniforms) {
+        if (printing) {
+          setSlice(uniforms, clipAt, sliceLight, capLight);
         }
-        uniforms.uLayerAmp.value = 0.06;
-        uniforms.uLayerH.value = 0.22;
-        uniforms.uLayerAxis.value.set(1, 0, 0);
-        uniforms.uPulse.value = 0.3 * wash;
-        uniforms.uPulseColor.value.copy(WASH_VIOLET);
+        uniforms.uLayerAmp.value = 0.03;
+        uniforms.uLayerH.value = 0.3;
+        uniforms.uLayerAxis.value.copy(layerAxis);
+        uniforms.uPulse.value = 0.06 * flash;
+        uniforms.uPulseColor.value.copy(UV_PULSE);
+        uniforms.uRimAmount.value = 0.16;
+        uniforms.uRimColor.value.copy(WET_RIM);
       }
-      const broom = plate.broomMaterial.uniforms;
-      broom.uRimAmount.value = 0.55 * overview;
-      broom.uRimColor.value.copy(BROOM_RIM);
-      kit.rig.surface.uniforms.uRimAmount.value = 0.4 * overview;
-      kit.rig.surface.uniforms.uRimColor.value.copy(BROOM_RIM);
-      if (slicing) {
-        writeBloom(plane);
-      } else {
-        bloom.width = 0;
+      if (printing) {
+        writeBloom(clipAt);
       }
       plate.update({
         pinMatrix: kit.rig.root.matrixWorld,
-        top: hang.top + lift,
-        plane,
-        overview,
-        blink,
-        fall,
-        showSheet: slicing,
-        sheetGlow: slicing ? 1 - overview * 0.4 : 0,
-        bloomX: bloom.x,
-        bloomWidth: bloom.width,
+        top: hang.top + pinY,
+        glow: printing ? flash : 0,
+        glowY: RESIN_Y + 0.25,
+        glowX: bloom.x,
+        glowWidth: bloom.width,
       });
+      printer.update({
+        plateTop: plateTopOf(hang, pinY),
+        hood: easeInOutSine(progressIn(p, HOOD[0], HOOD[1])),
+        edge: lerp(0.4, 1, smoothstep(0, 0.08, p)) * lerp(1, 0.7, smoothstep(...TO_CLOSE, p)),
+        flash,
+        rim: 0.22,
+      });
+      drips.update({ time: frame.time, amount: drip, pinY, surfaceY: RESIN_Y });
     },
     pose: (frame) => {
       const p = frame.progress;
-      const desktop = isDesktop(frame.viewport);
-      resetCamera(camera);
-      if (p < SETTING) {
-        const clean = smoothstep(CLEAN_AT, CLEAN_AT + 0.012, p);
-        const turn = lerp(-14 * DEG, 14 * DEG, progressIn(p, CLEAN_AT, 0.2));
-        camera.box = 1 - clean;
-        const stuckFrame = p < STUCK_UNTIL;
-        copyVec(camera.boxHalf, stuckFrame ? STUCK_HALF : FAILURE_HALF);
-        setVec(camera.boxCentre, stuckFrame ? STUCK_CENTRE_X : 0, 0, 0);
-        camera.dolly = lerp(desktop ? 1.05 : 1.22, desktop ? 1.15 : 1.12, clean);
-        copyVec(pin.rotation, FRONT);
-        setVec(pin.position, 0, 0, 0);
-        setVec(pin.spin, 0, turn * clean, 0);
-        return {
-          camera,
-          pin,
-          enamel: { fill: 0, opacity: 1, lift: 0 },
-          models: NOTHING,
-          envIntensity: lerp(0.95, 1, clean),
-          envTurn: lerp(-0.2, 0.5, p / SETTING),
-          key: lerp(1.8, 1.6, clean),
-          rim: 1.5,
-          stageLight: lerp(0.6, 1.1, clean),
-          stageOpacity: smoothstep(0, 0.02, p) * (1 - smoothstep(SETTING - 0.012, SETTING, p)),
-        };
-      }
-      if (p >= CUT) {
-        copyVec(pin.rotation, HERO_ROTATION);
-        setVec(pin.position, 0, 0, 0);
-        setVec(pin.spin, 0, 0, 0);
-        return {
-          camera,
-          pin,
-          surface: SURFACES.printedGrey,
-          enamel: { fill: 0, opacity: 1, lift: 0 },
-          models: ONLY_06,
-          envIntensity: 0.9,
-          envTurn: 0.4,
-          key: 1.3,
-          rim: 1.4,
-          stageLight: 0.7,
-          stageOpacity: 1 - smoothstep(0.975, 1, p),
-        };
-      }
       const hang = hangExtent();
-      const overview = easeInOutCubic(smoothstep(OVERVIEW[0], OVERVIEW[1], p));
-      const lift = liftOf(p);
-      const wash = Math.sin(Math.PI * progressIn(p, WASH[0], WASH[1]));
-      writeCloseBox(hang, planeOf(hang, p));
-      writePlateBox(hang);
+      const pinY = pinYOf(hang, p);
+      writeClose(hang, pinY);
+      writeMedium(hang, pinY);
+      writeOverview(hang, pinY);
+      copyVec(box.centre, WIDE.centre);
+      copyVec(box.half, WIDE.half);
+      const toVat = easeInOutCubic(progressIn(p, TO_VAT[0], TO_VAT[1]));
+      const toClose = easeInOutCubic(progressIn(p, TO_CLOSE[0], TO_CLOSE[1]));
+      const toMedium = easeInOutCubic(progressIn(p, TO_MEDIUM[0], TO_MEDIUM[1]));
+      const toPlate = easeInOutCubic(progressIn(p, TO_PLATE[0], TO_PLATE[1]));
+      const drift = easeInOutSine(progressIn(p, TO_PLATE[1], 1));
+      const growth = sliceOf(p);
+      blendBox(box, VAT, toVat);
+      blendBox(box, close, toClose);
+      blendBox(box, medium, toMedium);
+      blendBox(box, overview, toPlate);
+      resetCamera(camera);
       camera.box = 1;
       camera.boxWorld = 1;
-      lerpVec(camera.boxCentre, closeCentre, plateCentre, overview);
-      lerpVec(camera.boxHalf, closeHalf, plateHalf, overview);
-      camera.dolly = lerp(1, desktop ? 0.9 : 0.84, overview);
-      camera.elevation = lerp(-17 * DEG, desktop ? -32 * DEG : -38 * DEG, overview);
-      camera.azimuth = lerp(16 * DEG, desktop ? 18 * DEG : 24 * DEG, overview);
-      lerpRect(
-        rect,
-        stageRectOf('top', frame.viewport),
-        desktop ? DESKTOP_PLATE_RECT : stageRectOf('top', frame.viewport),
-        overview,
-      );
+      copyVec(camera.boxCentre, box.centre);
+      copyVec(camera.boxHalf, box.half);
+      camera.dolly = lerp(1.1, 1, easeInOutSine(progressIn(p, ...ESTABLISH)));
+      let azimuth = lerp(34 * DEG, 28 * DEG, easeInOutSine(progressIn(p, ...ESTABLISH)));
+      azimuth = lerp(azimuth, 22 * DEG, toVat);
+      azimuth = lerp(azimuth, lerp(14 * DEG, 20 * DEG, growth), toClose);
+      azimuth = lerp(azimuth, 26 * DEG, toMedium);
+      azimuth = lerp(azimuth, lerp(32 * DEG, 38 * DEG, drift), toPlate);
+      let elevation = 9 * DEG;
+      elevation = lerp(elevation, 20 * DEG, toVat);
+      elevation = lerp(elevation, lerp(14 * DEG, 12 * DEG, growth), toClose);
+      elevation = lerp(elevation, 15 * DEG, toMedium);
+      elevation = lerp(elevation, lerp(11 * DEG, 9 * DEG, drift), toPlate);
+      camera.azimuth = azimuth;
+      camera.elevation = elevation;
       copyVec(pin.rotation, HANG);
-      setVec(pin.position, 0, lift, 0);
+      setVec(pin.position, 0, pinY, 0);
       setVec(pin.spin, 0, 0, 0);
+      pin.scale = 1;
+      const close01 = toClose * (1 - toPlate);
       return {
         camera,
         pin,
-        surface: SURFACES.printedGrey,
+        rect: stageRectOf('split', frame.viewport),
+        surface: WET_PRINT,
         enamel: { fill: 0, opacity: 1, lift: 0 },
-        rect,
         models: ONLY_06,
-        envIntensity: lerp(0.8, 0.35, wash) * lerp(1, 0.85, overview),
-        envTurn: lerp(0.1, 0.7, p),
-        key: lerp(1.4, 1.1, overview),
-        rim: lerp(1.3, 1.8, overview),
-        stageLight: lerp(0.5, 0.3, overview),
-        stageOpacity: smoothstep(SETTING, SETTING + 0.012, p),
+        envIntensity: lerp(0.3, 0.6, close01) + 0.35 * toPlate,
+        envTurn: lerp(-0.6, 1.4, p),
+        key: lerp(0.7, 1.3, smoothstep(...TO_VAT, p)) + 0.3 * toPlate,
+        rim: 1.4,
+        stageLight: lerp(0.15, 0.3, close01) + 0.25 * toPlate,
+        stageOpacity: smoothstep(...FADE_IN, p) * (1 - smoothstep(...FADE_OUT, p)),
       };
     },
   };

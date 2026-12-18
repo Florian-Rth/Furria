@@ -4,11 +4,10 @@ import { AdditiveBlending, type Color, DoubleSide, NormalBlending, ShaderMateria
 export const GLOW_SHAPES = {
   radial: 0,
   band: 1,
-  square: 2,
-  ring: 3,
-  flat: 4,
-  streak: 5,
-  star: 6,
+  ring: 2,
+  flat: 3,
+  streak: 4,
+  star: 5,
 } as const;
 
 export type GlowShape = keyof typeof GLOW_SHAPES;
@@ -53,19 +52,13 @@ void main() {
     float along = 1.0 - smoothstep(1.0 - uSoft, 1.0, abs(p.x));
     glow = across * across * along;
   } else if (uShape < 2.5) {
-    vec2 d = abs(p);
-    float edge = max(d.x, d.y);
-    float core = 1.0 - smoothstep(uSoft - 0.015, uSoft, edge);
-    float fall = 1.0 - smoothstep(uSoft, 1.0, edge);
-    glow = max(core, fall * fall * 0.45);
-  } else if (uShape < 3.5) {
     float r = length(p);
     float line = exp(-pow((r - 0.8) / max(uSoft, 0.002), 2.0));
     float inner = smoothstep(0.35, 0.8, r) * (1.0 - smoothstep(0.78, 0.8, r)) * 0.14;
     glow = (line + inner) * (1.0 - smoothstep(0.95, 1.0, r));
-  } else if (uShape < 4.5) {
+  } else if (uShape < 3.5) {
     glow = 1.0;
-  } else if (uShape > 5.5) {
+  } else if (uShape > 4.5) {
     float r = length(p);
     float spikes = exp(-p.y * p.y * 900.0) * exp(-abs(p.x) * 3.2) + exp(-p.x * p.x * 900.0) * exp(-abs(p.y) * 4.5) * 0.7;
     glow = (spikes + exp(-r * r * 60.0) * 1.2 + exp(-r * r * 9.0) * 0.12) * (1.0 - smoothstep(0.9, 1.0, r));

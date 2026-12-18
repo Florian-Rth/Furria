@@ -2,7 +2,7 @@ import type { CSSObject, Theme } from '@mui/material/styles';
 import type { PinWindow } from './pin-content';
 
 const MAX_FADE = 0.04;
-const EXIT_SHARE = 0.5;
+export const EXIT_SHARE = 0.5;
 const CUE_FADE_SECONDS = 0.6;
 const WIPE_SOFTNESS = '30%';
 

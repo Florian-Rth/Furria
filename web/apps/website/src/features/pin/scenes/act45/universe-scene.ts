@@ -12,6 +12,7 @@ import {
 } from '../../engine/pose-scratch';
 import type { SceneFactory } from '../../engine/section-scene';
 import type { TimedPlay } from '../../engine/timed-play';
+import { CONFETTI_AT } from '../../pin-play-marks';
 import type { ConfettiBurst } from '../../stage/confetti-burst';
 import { createConfettiBurst } from '../../stage/confetti-burst';
 import { SURFACES } from '../../stage/surfaces';
@@ -27,11 +28,13 @@ import {
 
 const ONLY_06 = modelWeights(['06']);
 const NOTHING = modelWeights([]);
-const PULL: readonly [number, number] = [0.02, 0.45];
-const PUSH: readonly [number, number] = [0.45, 0.72];
-const CLEAR: readonly [number, number] = [0.45, 0.6];
-const CONFETTI_AT = 0.74;
+const PULL: readonly [number, number] = [0.03, 0.44];
+const PUSH: readonly [number, number] = [0.5, 0.74];
+const CLEAR: readonly [number, number] = [0.5, 0.64];
+const GALAXY_IN: readonly [number, number] = [0.08, 0.26];
+const DRIFT_AZIMUTH = 10 * DEG;
 const CONFETTI_SECONDS = 4;
+const CONFETTI_STILL_SECONDS = 0.9;
 const PHONE_FAR_DOLLY = 15;
 const DESKTOP_FAR_DOLLY = 22;
 const RECEDE_MM = 1100;
@@ -123,7 +126,7 @@ export const createUniverseScene: SceneFactory = (kit) => {
       .add(centre);
     uniforms.uSpace.value.makeTranslation(behind.x, behind.y, behind.z);
     uniforms.uCentreSpace.value.makeTranslation(centre.x, centre.y, centre.z);
-    uniforms.uOpacity.value = smoothstep(0.15, 0.32, p) * lerp(1, 0.55, push);
+    uniforms.uOpacity.value = smoothstep(GALAXY_IN[0], GALAXY_IN[1], p) * lerp(1, 0.55, push);
     uniforms.uCentreOpacity.value = smoothstep(RAMP_FROM_DOLLY, SWITCH_DOLLY, dollyNow);
     const distance = Math.max(1, kit.camera.position.distanceTo(centre));
     const heroNdc = (PIN_LENGTH_MM * kit.camera.projectionMatrix.elements[5]) / distance;
@@ -139,7 +142,7 @@ export const createUniverseScene: SceneFactory = (kit) => {
     writeCopyMask(uniforms, viewport);
   };
 
-  const writeConfetti = (viewport: Viewport): void => {
+  const writeConfetti = (viewport: Viewport, ambient: boolean): void => {
     const confettiBurst = confetti > 0 ? ensureBurst() : null;
     if (confettiBurst === null) {
       ensureBurst();
@@ -149,8 +152,9 @@ export const createUniverseScene: SceneFactory = (kit) => {
     centre.setFromMatrixPosition(kit.rig.root.matrixWorld);
     const swarm = confettiBurst.swarm.uniforms;
     swarm.uSpace.value.makeTranslation(centre.x, centre.y, centre.z);
-    swarm.uTime.value = confetti * CONFETTI_SECONDS;
-    swarm.uOpacity.value = 1 - smoothstep(0.8, 1, confetti);
+    swarm.uTime.value = ambient ? confetti * CONFETTI_SECONDS : CONFETTI_STILL_SECONDS;
+    swarm.uOpacity.value =
+      (ambient ? 1 : smoothstep(0, 0.15, confetti)) * (1 - smoothstep(0.8, 1, confetti));
     swarm.uFall.value = 42;
     light.set(-0.45, 0.75, 0.55).transformDirection(kit.camera.matrixWorldInverse);
     swarm.uLight.value.copy(light);
@@ -202,7 +206,7 @@ export const createUniverseScene: SceneFactory = (kit) => {
       }
       writeGalaxy(p, frame.ambient, frame.time, frame.viewport);
       galaxy.mesh.visible = galaxy.captured() && frame.active;
-      writeConfetti(frame.viewport);
+      writeConfetti(frame.viewport, frame.ambient);
     },
     pose: (frame) => {
       const p = frame.progress;
@@ -217,7 +221,9 @@ export const createUniverseScene: SceneFactory = (kit) => {
       resetCamera(camera);
       camera.dolly = dolly;
       camera.elevation = GALAXY_FAR_ELEVATION * out + FINAL_ELEVATION * push;
-      camera.azimuth = GALAXY_FAR_AZIMUTH * out;
+      camera.azimuth =
+        GALAXY_FAR_AZIMUTH * out +
+        DRIFT_AZIMUTH * Math.sin(Math.PI * progressIn(p, PULL[0], PUSH[1]));
       const yaw = frame.ambient
         ? Math.sin(frame.time * 0.6) * IDLE_YAW * smoothstep(0.74, 0.8, p)
         : 0;

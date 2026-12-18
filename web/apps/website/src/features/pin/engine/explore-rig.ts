@@ -2,9 +2,9 @@ import { PerspectiveCamera, Spherical } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { PinSection, PinSectionId } from '../pin-sections';
 import { clamp01, DEG, easeInOutCubic, lerp } from './easing';
+import type { FilmSample } from './film/film-track';
 import type { CameraPose, PinPose, StagePose, StageRect, Viewport } from './pose';
 import { HERO_ROTATION, isDesktop } from './pose';
-import type { ScrollSample } from './scroll-track';
 
 export type PinExploreView = 'gold' | 'xray' | 'parts';
 
@@ -19,7 +19,7 @@ export interface ExploreRig {
   step: (dt: number, ambient: boolean) => boolean;
   turn: (azimuthStep: number, elevationStep: number) => void;
   labelFade: () => number;
-  sample: (real: ScrollSample, viewport: Viewport) => ScrollSample;
+  sample: (real: FilmSample, viewport: Viewport) => FilmSample;
   apply: (pose: StagePose, viewport: Viewport) => StagePose;
   moving: () => boolean;
   dispose: () => void;
@@ -80,9 +80,9 @@ export const createExploreRig = (
   const progress = new Map<PinSectionId, number>();
   const scrolled = new Map<PinSectionId, number>();
   const anchored = new Map<PinSectionId, number>();
-  const synthetic: ScrollSample = {
+  const synthetic: FilmSample = {
     y: 0,
-    settled: true,
+    moving: false,
     viewportHeight: 1,
     progress,
     scrolled,
@@ -232,7 +232,7 @@ export const createExploreRig = (
     zoom = nextZoom;
   };
 
-  const fillSample = (real: ScrollSample, viewport: Viewport, target: ExploreTarget): void => {
+  const fillSample = (real: FilmSample, viewport: Viewport, target: ExploreTarget): void => {
     synthetic.y = real.y;
     synthetic.viewportHeight = real.viewportHeight;
     const index = sections.findIndex((section) => section.id === target.section);

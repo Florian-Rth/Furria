@@ -6,15 +6,10 @@ import { usePinSection } from '../logic/use-pin-section';
 
 interface PinSectionProps extends PropsWithChildren {
   id: PinSectionId;
-  lengthInScreens?: number;
 }
 
-const heightOf = (lengthInScreens: number | undefined): string =>
-  lengthInScreens === undefined ? 'auto' : `${lengthInScreens * 100}lvh`;
-
-export const PinSection: FC<PinSectionProps> = ({ id, lengthInScreens, children }) => {
+export const PinSection: FC<PinSectionProps> = ({ id, children }) => {
   const sectionRef = usePinSection(id);
-  const height = heightOf(lengthInScreens);
 
   return (
     <Box
@@ -22,7 +17,7 @@ export const PinSection: FC<PinSectionProps> = ({ id, lengthInScreens, children 
       component="section"
       data-pin-section={id}
       data-present="false"
-      sx={{ position: 'relative', zIndex: PIN_LAYERS.content, height }}
+      sx={{ position: 'absolute', inset: 0, zIndex: PIN_LAYERS.content, pointerEvents: 'none' }}
     >
       {children}
     </Box>

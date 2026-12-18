@@ -29,11 +29,24 @@ const PLATE_LOOK: SurfaceLook = {
   envIntensity: 0.9,
   mottle: 0.12,
 };
-const PLATE_EDGE = new Color(1.5, 0.5, 0.16);
-const PLATE_INNER = new Color(0.5, 0.15, 0.04);
-const PLATE_HALO = new Color(0.26, 0.08, 0.025);
-const STREAM_COPPER = new Color(1, 0.48, 0.22).multiplyScalar(0.85);
-const STREAM_HOT = new Color(1.6, 0.95, 0.55);
+
+export interface BathTone {
+  plate: SurfaceLook;
+  edge: Color;
+  inner: Color;
+  halo: Color;
+  stream: Color;
+  hot: Color;
+}
+
+export const COPPER_TONE: BathTone = {
+  plate: PLATE_LOOK,
+  edge: new Color(1.5, 0.5, 0.16),
+  inner: new Color(0.5, 0.15, 0.04),
+  halo: new Color(0.26, 0.08, 0.025),
+  stream: new Color(1, 0.48, 0.22).multiplyScalar(0.85),
+  hot: new Color(1.6, 0.95, 0.55),
+};
 const BUBBLE_COOL = new Color(0.55, 0.66, 0.7).multiplyScalar(0.55);
 const STREAM_SIZE = 0.42;
 const BUBBLE_SIZE = 1.2;
@@ -57,16 +70,9 @@ export interface BathFrame {
   plate: BathPlate;
   stream: number;
   speed: number;
-  crowd: number;
-  crowdSlots: number;
-  murk: number;
-  settle: number;
   bubbles: number;
   centre: Vector3;
   spread: Vector3;
-  targets: readonly Vector3[];
-  alive: readonly number[];
-  targetCount: number;
 }
 
 export interface BathProps {
@@ -87,16 +93,9 @@ export const createBathFrame = (
   plate: { x: 0, y: 0, z: 0, width: 30, height: 50, yaw: 0, glow: 1 },
   stream: 0,
   speed: 0.12,
-  crowd: 0,
-  crowdSlots: 16,
-  murk: 0,
-  settle: 0,
   bubbles: 0,
   centre,
   spread,
-  targets: [],
-  alive: [],
-  targetCount: 1,
 });
 
 const smooth = (edge0: number, edge1: number, value: number): number => {
@@ -104,16 +103,20 @@ const smooth = (edge0: number, edge1: number, value: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-export const createBathProps = (shared: UberSharedUniforms, clip: Plane): BathProps => {
+export const createBathProps = (
+  shared: UberSharedUniforms,
+  clip: Plane,
+  tone: BathTone = COPPER_TONE,
+): BathProps => {
   const group = new Group();
   group.name = 'bath-props';
-  const slab: SurfaceMaterial = createSurfaceMaterial(shared, clip, PLATE_LOOK);
-  slab.uniforms.uRimColor.value.copy(PLATE_EDGE);
-  slab.uniforms.uPulseColor.value.copy(PLATE_INNER);
+  const slab: SurfaceMaterial = createSurfaceMaterial(shared, clip, tone.plate);
+  slab.uniforms.uRimColor.value.copy(tone.edge);
+  slab.uniforms.uPulseColor.value.copy(tone.inner);
   const slabGeometry = new BoxGeometry(1, 1, 1);
   const plate = new ThreeMesh(slabGeometry, slab.material);
   const haloGeometry = new PlaneGeometry(1, 1);
-  const halo: GlowMaterial = createGlowMaterial('radial', PLATE_HALO.clone());
+  const halo: GlowMaterial = createGlowMaterial('radial', tone.halo.clone());
   const plateHalo = new ThreeMesh(haloGeometry, halo.material);
   plateHalo.renderOrder = 2;
   const bubbles: ParticleSystem = createFreeParticles('bubbles', BUBBLE_COUNT, 71);
@@ -145,8 +148,8 @@ export const createBathProps = (shared: UberSharedUniforms, clip: Plane): BathPr
         tipsOf(outline, TIP_COUNT, TIP_SPACING),
         43,
       );
-      system.uniforms.uColor.value.copy(STREAM_COPPER);
-      system.uniforms.uHot.value.copy(STREAM_HOT);
+      system.uniforms.uColor.value.copy(tone.stream);
+      system.uniforms.uHot.value.copy(tone.hot);
       system.uniforms.uSize.value = STREAM_SIZE;
       group.add(system.points);
       stream = system;
@@ -165,7 +168,7 @@ export const createBathProps = (shared: UberSharedUniforms, clip: Plane): BathPr
       plateHalo.scale.set(haloSize, haloSize, 1);
       slab.uniforms.uRimAmount.value = 1.5 * glow;
       slab.uniforms.uPulse.value = 0.3 * glow;
-      slab.uniforms.uEnvScale.value = PLATE_LOOK.envIntensity * (0.4 + 0.6 * glow);
+      slab.uniforms.uEnvScale.value = tone.plate.envIntensity * (0.4 + 0.6 * glow);
       halo.uniforms.uOpacity.value = glow;
       plate.visible = glow > 0.002;
       plateHalo.visible = plate.visible;
@@ -184,16 +187,11 @@ export const createBathProps = (shared: UberSharedUniforms, clip: Plane): BathPr
       uniforms.uViewHeight.value = frame.viewHeight;
       uniforms.uOpacity.value = frame.stream * (0.3 + 0.7 * gate);
       uniforms.uSpeed.value = frame.speed;
-      uniforms.uCrowd.value = frame.crowd;
-      uniforms.uCrowdSlots.value = frame.crowdSlots;
-      uniforms.uMurk.value = frame.murk;
-      uniforms.uSettle.value = frame.settle;
       uniforms.uPinMatrix.value.copy(frame.pinMatrix);
       uniforms.uSource.value.set(spot.x, spot.y, spot.z);
       uniforms.uSourceSize.value.set(spot.width * 0.3, spot.height * 0.9, spot.width * 0.3);
       uniforms.uCentre.value.copy(frame.centre);
       uniforms.uSpread.value.copy(frame.spread);
-      stream.setTargets(frame.targets, frame.alive, frame.targetCount);
     },
     dispose: () => {
       slabGeometry.dispose();

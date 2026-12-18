@@ -1,6 +1,7 @@
 import type { Object3D, PerspectiveCamera } from 'three';
 import { Vector3 } from 'three';
 import { DEG } from '../../engine/easing';
+import { framedHeight, framedY } from '../../engine/screen-frame';
 
 const screen = new Vector3();
 const toward = new Vector3();
@@ -20,13 +21,14 @@ export const placeOnScreen = (
   height: number,
   units: number,
 ): void => {
-  screen.set(x * 2 - 1, 1 - y * 2, 0.5).unproject(camera);
+  screen.set(x * 2 - 1, 1 - framedY(y) * 2, 0.5).unproject(camera);
   toward.copy(screen).sub(camera.position).normalize();
   const depth = camera.position.distanceTo(centre) + behind;
   mesh.position.copy(camera.position).addScaledVector(toward, depth);
   mesh.quaternion.copy(camera.quaternion);
   const visible = 2 * depth * Math.tan((camera.fov * DEG) / 2);
-  mesh.scale.set((visible * height) / units, (visible * height) / units, 1);
+  const size = (visible * framedHeight(height)) / units;
+  mesh.scale.set(size, size, 1);
 };
 
 export const toScreen = (

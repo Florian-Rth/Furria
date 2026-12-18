@@ -24,3 +24,11 @@ export const easeOutBack = (t: number, overshoot = 1.70158): number => {
 };
 
 export const DEG = Math.PI / 180;
+
+export const easeInOutSine = (t: number): number => -(Math.cos(Math.PI * t) - 1) / 2;
+
+export const easeInSine = (t: number): number => 1 - Math.cos((t * Math.PI) / 2);
+
+export const easeOutSine = (t: number): number => Math.sin((t * Math.PI) / 2);
+
+export const easeInQuad = (t: number): number => t * t;

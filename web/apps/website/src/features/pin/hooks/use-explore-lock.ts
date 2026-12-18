@@ -2,7 +2,6 @@ import type { RefCallback } from 'react';
 import { useState } from 'react';
 import type { PinEngine } from '../engine/pin-engine';
 
-const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', ' ', 'ArrowUp', 'ArrowDown']);
 const TURN_STEP = Math.PI / 12;
 const TURN_KEYS: ReadonlyMap<string, readonly [number, number]> = new Map([
   ['ArrowLeft', [-TURN_STEP, 0]],
@@ -10,9 +9,6 @@ const TURN_KEYS: ReadonlyMap<string, readonly [number, number]> = new Map([
   ['ArrowUp', [0, TURN_STEP]],
   ['ArrowDown', [0, -TURN_STEP]],
 ]);
-
-const isPlainTarget = (target: EventTarget | null): boolean =>
-  target === document.body || target === document.documentElement;
 
 export const useExploreLock = (engine: PinEngine): RefCallback<HTMLDivElement> => {
   const [ref] = useState(
@@ -34,13 +30,6 @@ export const useExploreLock = (engine: PinEngine): RefCallback<HTMLDivElement> =
         if (turn !== undefined && event.target === element) {
           event.preventDefault();
           engine.turnExplore(turn[0], turn[1]);
-          return;
-        }
-        if (
-          SCROLL_KEYS.has(event.key) &&
-          (isPlainTarget(event.target) || event.target === element)
-        ) {
-          event.preventDefault();
         }
       };
       document.addEventListener('wheel', block, { passive: false });

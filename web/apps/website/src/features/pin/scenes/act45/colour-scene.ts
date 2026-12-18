@@ -18,6 +18,7 @@ import {
 } from '../../engine/pose-scratch';
 import type { SceneFactory } from '../../engine/section-scene';
 import { CUT_EDGES } from '../../engine/section-scene';
+import { ENAMEL_CLEARCOAT_ENV } from '../../stage/enamel';
 import { createMonumentNumeral } from '../../stage/monument-numeral';
 import type { Needle } from '../../stage/needle';
 import { createNeedle } from '../../stage/needle';
@@ -30,7 +31,8 @@ import { fitMonumentSpot, placeOnScreen } from './screen-anchor';
 const ONLY_06 = modelWeights(['06']);
 const FIELD_COUNT = 18;
 const BRISTLE_FIELDS = 10;
-const BRISTLE_WINDOW = 0.06;
+const BRISTLE_FROM = 0.05;
+const BRISTLE_WINDOW = 0.055;
 const HANDLE_START = 0.6;
 const HANDLE_WINDOW = 0.025;
 const APPROACH = 0.28;
@@ -42,7 +44,12 @@ const FLOW_OVERSHOOT = 1.22;
 const NEEDLE_LEAN = new Vector3(0.42, 0.5, 0.76).normalize();
 const NEEDLE_UP = new Vector3(0, 1, 0);
 const WET_SHARE = 0.4;
+const DRY_FROM = 0.7;
+const WET_CLEARCOAT = 1.4;
+const GRAZE_ELEVATION = 24 * DEG;
 const FREE_OUT: readonly [number, number] = [0.79, 0.86];
+const NEEDLE_FROM = 0.02;
+const NEEDLE_ENTRY = 0.045;
 const NEEDLE_GONE = 0.82;
 const NEEDLE_EXIT_MM = 40;
 const MONUMENT_MM = 10;
@@ -73,7 +80,7 @@ interface FieldShape {
 
 const timingOf = (index: number): FieldTiming => {
   if (index < BRISTLE_FIELDS) {
-    const start = index * BRISTLE_WINDOW;
+    const start = BRISTLE_FROM + index * BRISTLE_WINDOW;
     return { start, end: start + BRISTLE_WINDOW };
   }
   const start = HANDLE_START + (index - BRISTLE_FIELDS) * HANDLE_WINDOW;
@@ -82,6 +89,12 @@ const timingOf = (index: number): FieldTiming => {
 
 const TIMINGS: readonly FieldTiming[] = Array.from({ length: FIELD_COUNT }, (_, index) =>
   timingOf(index),
+);
+
+export const COLOUR_NEEDLE_READY = NEEDLE_ENTRY;
+
+export const COLOUR_POCKET_P: readonly number[] = TIMINGS.map(
+  (timing) => timing.start + (timing.end - timing.start) * FLOW_END,
 );
 
 const fieldIndexOf = (p: number): number => {
@@ -135,7 +148,6 @@ export const createColourScene: SceneFactory = (kit) => {
   const tipAt = new Vector3();
   const centre = new Vector3();
   const lean = new Quaternion().setFromUnitVectors(NEEDLE_UP, NEEDLE_LEAN);
-  let lastField = -1;
 
   const ensureShapes = (): boolean => {
     const pockets = kit.rig.pockets();
@@ -171,7 +183,7 @@ export const createColourScene: SceneFactory = (kit) => {
     const segments = BRISTLE_FIELDS + 1;
     let u: number;
     if (p < HANDLE_START) {
-      const position = Math.max(0, p / BRISTLE_WINDOW - 0.5);
+      const position = Math.max(0, (p - BRISTLE_FROM) / BRISTLE_WINDOW - 0.5);
       u = Math.min(position, bristleSpan) / segments;
     } else {
       const handle = smoothstep(HANDLE_START - 0.02, HANDLE_START + 0.03, p);
@@ -190,17 +202,23 @@ export const createColourScene: SceneFactory = (kit) => {
         return;
       }
       const q = progressIn(p, timing.start, timing.end);
-      const flowing = q >= CONTACT && q < FLOW_END;
+      const flowing = q >= CONTACT && q < 1;
       pocket.wrapper.visible = q >= CONTACT;
+      const uniforms = pocket.enamel.uniforms;
       if (!flowing) {
+        uniforms.uClearcoatEnv.value = ENAMEL_CLEARCOAT_ENV;
         return;
       }
-      const uniforms = pocket.enamel.uniforms;
       const spread = easeOutCubic(progressIn(q, CONTACT, FLOW_END));
       uniforms.uFlowOn.value = 1;
       uniforms.uFlowCentre.value.copy(shape.centre);
       uniforms.uFlowRadius.value = 0.05 + shape.reach * FLOW_OVERSHOOT * spread;
-      uniforms.uFlowWet.value = 1 - smoothstep(0.75, 1, spread);
+      uniforms.uFlowWet.value = 1 - smoothstep(DRY_FROM, 1, q);
+      uniforms.uClearcoatEnv.value = lerp(
+        WET_CLEARCOAT,
+        ENAMEL_CLEARCOAT_ENV,
+        smoothstep(DRY_FROM, 1, q),
+      );
       uniforms.uFlowColor.value.copy(uniforms.uFromColor.value).multiplyScalar(WET_SHARE);
     });
   };
@@ -220,7 +238,11 @@ export const createColourScene: SceneFactory = (kit) => {
     const hover = index === 0 && p < 0.001 ? 1 : 1 - down * (1 - up);
     tipAt.copy(previous.centre).lerp(shape.centre, index === 0 ? 1 : travel);
     tipAt.z =
-      shape.top + 0.05 + HOVER_MM * hover + NEEDLE_EXIT_MM * smoothstep(0.78, NEEDLE_GONE, p);
+      shape.top +
+      0.05 +
+      HOVER_MM * hover +
+      NEEDLE_EXIT_MM *
+        (smoothstep(0.78, NEEDLE_GONE, p) + 1 - smoothstep(NEEDLE_FROM, NEEDLE_ENTRY, p));
     needle.tip.position.copy(tipAt);
     needle.tip.quaternion.copy(lean);
     const loaded = smoothstep(0, 0.18, q) * (1 - smoothstep(CONTACT, CONTACT + 0.18, q));
@@ -228,22 +250,19 @@ export const createColourScene: SceneFactory = (kit) => {
       WHITE_FILL_ORDERS.has(index + 1),
       index === 0 ? Math.max(loaded, 1 - down) : loaded,
     );
-    if (index + 1 !== lastField) {
-      lastField = index + 1;
-      kit.writeCounter('colour-fields', lastField);
-    }
   };
 
   return {
     id: 'colour',
     requires: ['06'],
     edges: CUT_EDGES,
-    enter: () => {
-      lastField = -1;
-    },
+    enter: () => {},
     exit: () => {
       needle.group.visible = false;
       monument.setFade(0);
+      for (const pocket of kit.rig.pockets()) {
+        pocket.enamel.uniforms.uClearcoatEnv.value = ENAMEL_CLEARCOAT_ENV;
+      }
     },
     dispose: () => {
       needle.group.removeFromParent();
@@ -259,7 +278,7 @@ export const createColourScene: SceneFactory = (kit) => {
         return;
       }
       writeFields(p);
-      needle.group.visible = p < NEEDLE_GONE;
+      needle.group.visible = p > NEEDLE_FROM && p < NEEDLE_GONE;
       writeNeedle(p);
       monument.setFade(smoothstep(0.84, 0.9, p));
       if (monument.mesh.visible) {
@@ -322,9 +341,11 @@ export const createColourScene: SceneFactory = (kit) => {
         models: ONLY_06,
         enamel: { fill: 1, opacity: 1, lift: 0 },
         envTurn: 0.4 + 0.45 * Math.sin(p * Math.PI * 2) * (1 - finale),
-        envIntensity: 1,
-        key: 1.2,
-        rim: lerp(1.6, 2.4, smoothstep(0.82, 0.92, p) * (1 - smoothstep(0.95, 1, p))),
+        envIntensity: lerp(0.6, 1, finale),
+        key: lerp(1.6, 1.2, finale),
+        graze: 0.7 * (1 - finale),
+        grazeElevation: GRAZE_ELEVATION,
+        rim: lerp(2, 2.6, smoothstep(0.82, 0.92, p)),
         stageOpacity: smoothstep(0, 0.025, p),
       };
     },

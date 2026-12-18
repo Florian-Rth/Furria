@@ -76,7 +76,7 @@ const setViewDirection = (into: Vector3, azimuth: number, elevation: number): Ve
   );
 
 export const createCameraRig = (): CameraRig => {
-  const camera = new PerspectiveCamera(BASE_FOV, 1, 5, 1500);
+  const camera = new PerspectiveCamera(BASE_FOV, 1, 5, 6000);
   const springs: Record<Channel, Spring> = {
     azimuth: springOf(),
     elevation: springOf(),

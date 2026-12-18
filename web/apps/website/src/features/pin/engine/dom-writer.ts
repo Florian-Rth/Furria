@@ -3,11 +3,21 @@ import type { PinSectionId } from '../pin-sections';
 export type PinRootVariable =
   | '--pin-load'
   | '--pin-reveal'
-  | '--pin-page-p'
-  | '--pin-specs-screens'
+  | '--pin-dock-h'
+  | '--pin-top-h'
   | '--pin-scrim';
 
-export type PinRootData = 'pinScrim' | 'pinPrograms' | 'pinExploreTouched';
+export type PinConsumerVariable =
+  | '--pin-shot-p'
+  | '--pin-chapter-p'
+  | '--pin-veil'
+  | '--pin-gate-p'
+  | '--pin-auto'
+  | '--pin-gate-dim';
+
+export const PIN_GATE_COUNTER_KEY = 'gate-counter';
+
+export type PinRootData = 'pinScrim' | 'pinPrograms' | 'pinExploreTouched' | 'pinFilm';
 
 export type LabelAnchor = 'start' | 'end' | 'below';
 
@@ -29,6 +39,8 @@ export interface DomWriter {
   registerSection: (id: PinSectionId, element: HTMLElement) => () => void;
   registerText: (key: string, element: HTMLElement) => () => void;
   registerProgress: (element: HTMLElement) => () => void;
+  registerVar: (name: PinConsumerVariable, element: HTMLElement) => () => void;
+  setVar: (name: PinConsumerVariable, value: number) => void;
   setRoot: (name: PinRootVariable, value: number) => void;
   setRootData: (key: PinRootData, value: string) => void;
   setSection: (id: PinSectionId, progress: number, present: boolean) => void;
@@ -40,6 +52,8 @@ export interface DomWriter {
 }
 
 const PRECISION = 10000;
+
+const VAR_PRECISION = 1000;
 
 const rounded = (value: number): number => Math.round(value * PRECISION) / PRECISION;
 
@@ -55,6 +69,8 @@ export const createDomWriter = (): DomWriter => {
   const progressBars = new Set<HTMLElement>();
   const labels = new Map<string, LabelState>();
   let progressValue = -1;
+  const consumers = new Map<PinConsumerVariable, Set<HTMLElement>>();
+  const consumerValues = new Map<PinConsumerVariable, number>();
 
   const writeRoot = (element: HTMLElement, name: PinRootVariable, value: number): void => {
     element.style.setProperty(name, String(value));
@@ -112,6 +128,28 @@ export const createDomWriter = (): DomWriter => {
             bar.setAttribute('aria-valuenow', String(percent));
           }
         }
+      }
+    },
+    registerVar: (name, element) => {
+      const elements = consumers.get(name) ?? new Set<HTMLElement>();
+      consumers.set(name, elements);
+      elements.add(element);
+      const value = consumerValues.get(name);
+      if (value !== undefined) {
+        element.style.setProperty(name, String(value));
+      }
+      return () => {
+        elements.delete(element);
+      };
+    },
+    setVar: (name, value) => {
+      const next = Math.round(value * VAR_PRECISION) / VAR_PRECISION;
+      if (consumerValues.get(name) === next) {
+        return;
+      }
+      consumerValues.set(name, next);
+      for (const element of consumers.get(name) ?? []) {
+        element.style.setProperty(name, String(next));
       }
     },
     setRootData: (key, value) => {

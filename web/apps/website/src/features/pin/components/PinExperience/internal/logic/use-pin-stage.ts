@@ -1,8 +1,16 @@
 import type { RefCallback } from 'react';
-import { useEngineRef } from '../../../../hooks/use-engine-ref';
+import { useState } from 'react';
 import { usePinExperience } from './pin-experience-context';
 
 export const usePinStage = (): RefCallback<HTMLDivElement> => {
   const { engine } = usePinExperience();
-  return useEngineRef(engine);
+  const [ref] = useState(
+    (): RefCallback<HTMLDivElement> => (element) => {
+      if (element === null) {
+        return undefined;
+      }
+      return engine.mount(element);
+    },
+  );
+  return ref;
 };

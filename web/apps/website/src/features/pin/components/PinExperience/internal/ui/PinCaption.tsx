@@ -11,9 +11,10 @@ export const PinCaption: FC<PinCaptionProps> = ({ sx, children }) => {
 
   return (
     <Typography
-      variant="body2"
+      variant="body1"
+      component="p"
       sx={[
-        { color: 'text.secondary', textWrap: 'pretty', width: 'fit-content', maxWidth: '26rem' },
+        { color: 'text.primary', textWrap: 'pretty', width: 'fit-content', maxWidth: '28rem' },
         ...sxList,
       ]}
     >

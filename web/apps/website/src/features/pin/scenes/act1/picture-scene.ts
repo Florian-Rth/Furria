@@ -1,7 +1,21 @@
-import { Group, Vector3 } from 'three';
-import { DEG, easeInOutCubic, lerp, progressIn, smoothstep } from '../../engine/easing';
-import { HERO_ROTATION, isDesktop, modelWeights } from '../../engine/pose';
-import { cameraScratch, lerpVec, pinScratch, resetCamera, setVec } from '../../engine/pose-scratch';
+import { Color, Group, Vector3 } from 'three';
+import {
+  DEG,
+  easeInOutCubic,
+  easeInOutSine,
+  lerp,
+  progressIn,
+  smoothstep,
+} from '../../engine/easing';
+import { isDesktop, modelWeights } from '../../engine/pose';
+import {
+  cameraScratch,
+  copyVec,
+  lerpVec,
+  pinScratch,
+  resetCamera,
+  setVec,
+} from '../../engine/pose-scratch';
 import type { SceneFactory } from '../../engine/section-scene';
 import { CUT_EDGES } from '../../engine/section-scene';
 import type { Vec3 } from '../../engine/vec';
@@ -12,9 +26,15 @@ import { SURFACES } from '../../stage/surfaces';
 import type { Workbench } from '../../stage/workbench';
 import { createWorkbench } from '../../stage/workbench';
 
-const ONLY_06 = modelWeights(['06']);
 const NOTHING = modelWeights([]);
-const SILHOUETTE_YAW = 10 * DEG;
+const DARK_UNTIL = 0.12;
+const LIT_AT = 0.17;
+const VISION_PUSH: readonly [number, number] = [0.12, 0.46];
+const VISION_DOLLY = 1.14;
+const COMPLETE_SWEEP: readonly [number, number] = [0.88, 0.99];
+const SWEEP_WIDTH_MM = 6;
+const SWEEP_AMOUNT = 0.55;
+const SWEEP_COLOR = new Color(1, 0.86, 0.62);
 const PICTURE_TILT = -8 * DEG;
 const PARALLAX = 3 * DEG;
 const TABLE_TILT = -90 * DEG;
@@ -42,6 +62,9 @@ export const createPictureScene: SceneFactory = (kit) => {
   clay.uniforms.uCrease.value = 1;
   clay.uniforms.uRimAmount.value = 0.25;
   clay.uniforms.uRimColor.value.setRGB(1, 0.95, 0.88);
+  clay.uniforms.uSweepDir.value.set(1, 0, 0);
+  clay.uniforms.uSweepWidth.value = SWEEP_WIDTH_MM;
+  clay.uniforms.uSweepColor.value.copy(SWEEP_COLOR);
   props.add(picture.mesh, lines.mesh);
   kit.rig.root.add(props);
   let bench: Workbench | null = null;
@@ -103,7 +126,7 @@ export const createPictureScene: SceneFactory = (kit) => {
       const building = smoothstep(0.6, 0.72, p);
       picture.set({
         opacity:
-          smoothstep(0.13, 0.19, p) *
+          smoothstep(DARK_UNTIL, 0.2, p) *
           lerp(lerp(1, 0.55, flat), 0.14, building) *
           lerp(1, 0.4, smoothstep(0.82, 0.88, p)),
         saturation: lerp(0.7, 0, progressIn(p, 0.45, 0.56)),
@@ -115,7 +138,10 @@ export const createPictureScene: SceneFactory = (kit) => {
       lines.glow.uniforms.uOpacity.value = lerp(1, 0.16, building) * (1 - smoothstep(0.8, 0.86, p));
       lines.mesh.visible = p > 0.46 && p < 0.86;
       const finished = smoothstep(0.86, 0.96, p);
-      clay.uniforms.uRimAmount.value = lerp(0.25, 0.6, finished);
+      const sweep = progressIn(p, COMPLETE_SWEEP[0], COMPLETE_SWEEP[1]);
+      clay.uniforms.uSweepPos.value = lerp(-benchHalf[0], benchHalf[0], easeInOutSine(sweep));
+      clay.uniforms.uSweepAmount.value = SWEEP_AMOUNT * Math.sin(Math.PI * sweep);
+      clay.uniforms.uRimAmount.value = lerp(0.25, 0.7, finished);
       clay.uniforms.uRimColor.value.setRGB(
         1,
         lerp(0.95, 0.78, finished),
@@ -123,43 +149,46 @@ export const createPictureScene: SceneFactory = (kit) => {
       );
       if (bench !== null) {
         bench.group.visible = p > 0.6;
-        const landed = bench.setBuild(progressIn(p, 0.6, 0.88));
-        kit.writeCounter('rebuild-parts', landed);
+        bench.setBuild(progressIn(p, 0.6, 0.88));
       }
     },
     pose: (frame) => {
       const p = frame.progress;
-      const toPicture = smoothstep(0.155, 0.19, p);
-      const flat = smoothstep(0.45, 0.6, p);
-      const parallax = lerp(-PARALLAX, PARALLAX, progressIn(p, 0.15, 0.45)) * (1 - flat);
-      const silhouetteYaw = lerp(-SILHOUETTE_YAW, SILHOUETTE_YAW, progressIn(p, 0, 0.15));
+      const lit = smoothstep(DARK_UNTIL, LIT_AT, p);
+      const flat = easeInOutCubic(progressIn(p, 0.45, 0.6));
+      const parallax =
+        lerp(-PARALLAX, PARALLAX, easeInOutSine(progressIn(p, 0.12, 0.45))) * (1 - flat);
       setVec(parallaxRotation, lerp(PICTURE_TILT, TABLE_TILT, flat), parallax, 0);
-      lerpVec(pin.rotation, HERO_ROTATION, parallaxRotation, toPicture);
-      setVec(pin.spin, 0, silhouetteYaw * (1 - toPicture), 0);
+      copyVec(pin.rotation, parallaxRotation);
+      setVec(pin.spin, 0, 0, 0);
+      const push = easeInOutSine(progressIn(p, VISION_PUSH[0], VISION_PUSH[1]));
       const lookDown = smoothstep(0.47, 0.64, p);
-      const orbit = lerp(-ORBIT, ORBIT, progressIn(p, 0.55, 1)) * smoothstep(0.5, 0.62, p);
+      const orbit =
+        lerp(-ORBIT, ORBIT, easeInOutSine(progressIn(p, 0.55, 1))) * smoothstep(0.5, 0.62, p);
       const onBench = smoothstep(0.56, 0.66, p);
       const finished = easeInOutCubic(progressIn(p, 0.84, 1));
       resetCamera(camera);
       camera.elevation = lerp(TABLE_ELEVATION, FINISHED_ELEVATION, finished) * lookDown;
       camera.azimuth = orbit;
       camera.dolly =
-        lerp(1, isDesktop(frame.viewport) ? 1.06 : 0.98, onBench) * lerp(1, 0.9, finished);
-      camera.box = toPicture;
+        lerp(VISION_DOLLY, 1, push) *
+        lerp(1, isDesktop(frame.viewport) ? 1.06 : 1.02, onBench) *
+        lerp(1, 0.97, finished);
+      camera.box = 1;
       lerpVec(camera.boxCentre, [0, 0, 0], benchCentre, onBench);
       lerpVec(camera.boxHalf, PICTURE_HALF, benchHalf, onBench);
 
       return {
         camera,
         pin,
-        models: p < 0.17 ? ONLY_06 : NOTHING,
+        models: NOTHING,
         enamel: { fill: 1, opacity: 1, lift: 0 },
-        envIntensity: lerp(0.02, 0.85, toPicture),
-        envTurn: lerp(-0.6, 0.4, toPicture),
-        key: lerp(0, 1.2, toPicture),
-        rim: lerp(4.5 * (1 - smoothstep(0.11, 0.165, p)), 1.2, toPicture),
-        stageLight: lerp(0.35, 0.7, toPicture),
-        stageOpacity: smoothstep(0, 0.05, p),
+        envIntensity: lerp(0.55, 0.85, onBench) * lerp(1, 0.8, finished),
+        envTurn: lerp(0.4, 1.1, easeInOutSine(progressIn(p, 0.6, 1))),
+        key: lerp(1.2, 1.45, finished),
+        rim: lerp(1.2, 2.6, finished),
+        stageLight: lerp(0.35, 0.7, lit) * lerp(1, 1.2, finished),
+        stageOpacity: lit,
       };
     },
   };
