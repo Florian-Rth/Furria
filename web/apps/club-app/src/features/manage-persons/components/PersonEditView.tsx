@@ -14,6 +14,7 @@ import { PersonDeletionLine } from './PersonDeletionLine';
 import { PersonFeeReductionsPanel } from './PersonFeeReductionsPanel';
 import { PersonGapsLine } from './PersonGapsLine';
 import { PersonKeysPanel } from './PersonKeysPanel';
+import { PersonLoansPanel } from './PersonLoansPanel';
 import { PersonMasterDataPanel } from './PersonMasterDataPanel';
 import { PersonMembershipsPanel } from './PersonMembershipsPanel';
 import { PersonStateRail } from './PersonStateRail';
@@ -61,6 +62,11 @@ export const PersonEditView: FC<PersonEditViewProps> = ({ person }) => {
     />
   );
 
+  const loansPanel =
+    person.openClothingLoans.length === 0 ? null : (
+      <PersonLoansPanel loans={person.openClothingLoans} />
+    );
+
   return (
     <Grid container spacing={GRID_SPACING} sx={CELL_SX}>
       <Grid size={RAIL_SIZE} sx={CELL_SX}>
@@ -72,6 +78,7 @@ export const PersonEditView: FC<PersonEditViewProps> = ({ person }) => {
           {feeReductionsPanel}
           {tiesPanel}
           {keysPanel}
+          {loansPanel}
           <PersonGapsLine personId={person.personId} gaps={gaps} canAddFeeReduction={!isArchived} />
         </KkPanelStack>
       </Grid>

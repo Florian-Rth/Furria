@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Diagnostics.Contracts;
 using Furria.Application.Media;
 using Furria.Application.News;
 using Furria.Application.Results;
 using Furria.Application.Website;
+using Furria.Core.Clothing;
 using Furria.Core.Media;
 using Furria.Core.Website;
 using Furria.Infrastructure.Gallery;
@@ -100,6 +102,9 @@ public sealed class MediaStore
                     row.OwnerSessionId,
                     row.OwnerUploadLinkId,
                     row.OwnerIntakeId,
+                    row.OwnerClothingArticleId,
+                    row.OwnerClothingPhotoSide,
+                    row.OwnerPrintLogoId,
                     row.WebsitePicture == null
                         ? null
                         : new PictureSlotPosition(
@@ -254,6 +259,18 @@ public sealed class MediaStore
                     item.OwnerKind == MediaOwnerKind.Intake && item.OwnerIntakeId == owner.Id
                 )
                 .ToListAsync(ct),
+            MediaOwnerKind.ClothingArticle => await _dbContext
+                .MediaItems.Where(item =>
+                    item.OwnerKind == MediaOwnerKind.ClothingArticle
+                    && item.OwnerClothingArticleId == owner.Id
+                    && item.OwnerClothingPhotoSide == owner.PhotoSide
+                )
+                .ToListAsync(ct),
+            MediaOwnerKind.PrintLogo => await _dbContext
+                .MediaItems.Where(item =>
+                    item.OwnerKind == MediaOwnerKind.PrintLogo && item.OwnerPrintLogoId == owner.Id
+                )
+                .ToListAsync(ct),
             _ => [],
         };
 
@@ -286,6 +303,17 @@ public sealed class MediaStore
                 .Sessions.Where(session => session.Id == command.Owner.Id)
                 .ExecuteUpdateAsync(
                     setters => setters.SetProperty(session => session.LogoId, mediaItemId),
+                    ct
+                ),
+            MediaOwnerKind.ClothingArticle => LinkClothingPhotoAsync(
+                command.Owner,
+                mediaItemId,
+                ct
+            ),
+            MediaOwnerKind.PrintLogo => _dbContext
+                .PrintLogos.Where(logo => logo.Id == command.Owner.Id)
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(logo => logo.ImageId, mediaItemId),
                     ct
                 ),
             MediaOwnerKind.UploadLink => _dbContext
@@ -322,6 +350,26 @@ public sealed class MediaStore
             _ => Task.CompletedTask,
         };
 
+    private Task LinkClothingPhotoAsync(MediaOwner owner, int mediaItemId, CancellationToken ct)
+    {
+        var article = _dbContext.ClothingArticles.Where(row => row.Id == owner.Id);
+
+        return owner.PhotoSide switch
+        {
+            ClothingPhotoSide.Front => article.ExecuteUpdateAsync(
+                setters => setters.SetProperty(row => row.FrontPhotoId, mediaItemId),
+                ct
+            ),
+            ClothingPhotoSide.Back => article.ExecuteUpdateAsync(
+                setters => setters.SetProperty(row => row.BackPhotoId, mediaItemId),
+                ct
+            ),
+            _ => throw new UnreachableException(
+                $"A clothing article photo owner has no side: {owner}."
+            ),
+        };
+    }
+
     [Pure]
     private static MediaItem NewItem(
         AdoptUploadCommand command,
@@ -342,6 +390,11 @@ public sealed class MediaStore
             OwnerUploadLinkId =
                 command.Owner.Kind == MediaOwnerKind.UploadLink ? command.Owner.Id : null,
             OwnerIntakeId = command.Owner.Kind == MediaOwnerKind.Intake ? command.Owner.Id : null,
+            OwnerClothingArticleId =
+                command.Owner.Kind == MediaOwnerKind.ClothingArticle ? command.Owner.Id : null,
+            OwnerClothingPhotoSide = command.Owner.PhotoSide,
+            OwnerPrintLogoId =
+                command.Owner.Kind == MediaOwnerKind.PrintLogo ? command.Owner.Id : null,
             Kind = command.Format.Kind,
             State = MediaItemState.Processing,
             OriginalFileName = command.OriginalFileName,

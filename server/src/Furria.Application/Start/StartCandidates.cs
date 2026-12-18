@@ -22,6 +22,8 @@ public sealed record StartCandidates
 
     public required IReadOnlyList<StartBeerTabSummary> BeerTabs { get; init; }
 
+    public required StartClothingSummary? Clothing { get; init; }
+
     public static StartCandidates OnlyToDos(IReadOnlyList<ToDoSummary> toDos) =>
         new()
         {
@@ -34,5 +36,6 @@ public sealed record StartCandidates
             Albums = [],
             News = [],
             BeerTabs = [],
+            Clothing = null,
         };
 }

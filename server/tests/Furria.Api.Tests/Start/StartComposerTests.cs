@@ -43,6 +43,7 @@ public sealed class StartComposerTests
         Albums = [],
         News = [],
         BeerTabs = [],
+        Clothing = null,
     };
 
     private static readonly StartCandidates CappedCalendar = Nothing with

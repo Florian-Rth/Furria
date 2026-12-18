@@ -11,6 +11,7 @@ using Furria.Application.Registry;
 using Furria.Application.Start;
 using Furria.Application.WhatsApp;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
@@ -37,14 +38,16 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
     >
     {
         [typeof(ArchivedParentTieKind)] = "group role groupAdmin boardSeat",
-        [typeof(StartPanelKind)] = "calendar announcements mine groups toDos gallery news beerTab",
+        [typeof(StartPanelKind)] =
+            "calendar announcements mine groups toDos gallery news beerTab clothing",
         [typeof(StartMineKind)] =
             "newBoardSeat newGroupAdmin newGroupMembership newKey "
             + "contactChangedByOther membershipEnding membershipPaused milestone",
         [typeof(StartGroupMomentKind)] = "jubilee",
         [typeof(ToDoKind)] =
             "neverInvited reminderDue inPersonOnly birthDateUnknown keyToTakeBack "
-            + "clubRecordGap applicationWaiting groupMatcherStatementsOpen",
+            + "clubRecordGap applicationWaiting groupMatcherStatementsOpen loanToTakeBack "
+            + "clothingToHandOut",
         [typeof(ClubIcon)] =
             "crown euro bolt shield camera sparkle mic musicNote drum mask megaphone star "
             + "trophy flag key shirt pen wrench palette heart mug calendar whistle broom scepter "
@@ -72,7 +75,8 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(NewsPublicationRequirement)] = "category title teaser text",
         [typeof(MediaKind)] = "photo video audio",
         [typeof(MediaOwnerKind)] =
-            "person group gallery newsPost website event act session uploadLink intake",
+            "person group gallery newsPost website event act session uploadLink intake "
+            + "clothingArticle printLogo",
         [typeof(UploadLinkState)] = "open expired revoked",
         [typeof(IntakeState)] = "open expired needsReview completed discarded",
         [typeof(IntakeLinkState)] = "open expired used discarded",
@@ -89,7 +93,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "unconfirmedApplicationPurge signedOutMailRequestWorker "
             + "logEntryPurge mediaStorageSurvey actCastFreeze beerTabReminders beerStockWarnings "
             + "pushDispatcher intakeExpirySweep whatsAppInbox whatsAppDispatcher whatsAppReplies "
-            + "clubAssistantAnswers",
+            + "clubAssistantAnswers clothingBatchDeadlines printLogoSweep",
         [typeof(LogSource)] = "api mediaWorker",
         [typeof(LogEntryLevel)] = "information warning error fatal",
         [typeof(GroupTool)] = "rehearsalRoom",
@@ -110,6 +114,28 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(KeyframeEasing)] = "linear easeIn easeOut easeInOut jump",
         [typeof(ChoreographyVersionKind)] = "saved restored spotRemoved musicReplaced",
         [typeof(BeerStockMovementKind)] = "delivery correction handoverCarry handedOver",
+        [typeof(ClothingArticleKind)] = "sale loan",
+        [typeof(ClothingCategory)] = "tops jackets headwear accessories uniform",
+        [typeof(ClothingSilhouette)] =
+            "hoodie tShirt polo softshell jacket uniformJacket trousers beanie cap hat scarf",
+        [typeof(ClothingAudience)] = "allMembers groups",
+        [typeof(ClothingPhotoSide)] = "front back",
+        [typeof(ClothingSupply)] = "stock waiting batch",
+        [typeof(ClothingOrderLineState)] = "open handedOut cancelled",
+        [typeof(ClothingOrderStatus)] =
+            "ordered ready partlyPickedUp pickedUp cancelled partlyReady",
+        [typeof(ClothingAvailability)] = "inStock notInStock inBatch",
+        [typeof(ClothingBatchState)] = "open ordered arrived cancelled",
+        [typeof(ClothingOrderFilter)] = "open waiting ready handedOut cancelled toPrint",
+        [typeof(PrintSide)] = "front back",
+        [typeof(PrintPlacement)] =
+            "breastLeft breastRight frontCenter backTop backCenter backBottom sleeveLeft sleeveRight",
+        [typeof(PrintElement)] = "logo text number",
+        [typeof(PrintSlotFill)] = "member fixed groupName",
+        [typeof(PlotFont)] = "block clear classic script",
+        [typeof(PlotFoilMaterial)] = "flex flock glitter",
+        [typeof(PrintLogoKind)] = "vector raster",
+        [typeof(DesignLayerKind)] = "text logo shape",
         [typeof(InvitationChannel)] = "mail inPerson request claimWindow",
         [typeof(AccountEventKind)] =
             "invited reminded redeemed recovered disabled enabled deleted loginEmailChanged "
@@ -123,7 +149,8 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
             + "actCoEditor actMusic actChoreography actSteps actVideos runningOrder "
             + "beerListEnrollment beerPot beerStock beerCrate beerPayment pushDevice hall "
             + "tablePlan seating claimWindow calendarPollVote calendarSignUpLine groupMatcher intake whatsApp "
-            + "actKind liveEvening liveMonitor",
+            + "actKind liveEvening liveMonitor clothingCatalogue clothingStock clothingOrder clothingLoan "
+            + "clothingBatch clothingPersonalisation",
         [typeof(ChangeLineKind)] = "ready changes ping",
         [typeof(StancePosition)] = "yes neutral no",
         [typeof(AdmissionAgeBand)] =
@@ -131,7 +158,7 @@ public sealed class EnumWireNamesTests : IClassFixture<ApiTestFixture>
         [typeof(GroupStatementState)] = "answered open new changed",
         [typeof(PushTopic)] =
             "invitations changes reminders announcements beerTab beerStock intakes appearances "
-            + "liveEvenings",
+            + "liveEvenings clothingOrders clothingDesk",
         [typeof(WhatsAppConnectionState)] =
             "off unreachable stopped starting scanQrCode working failed",
     };

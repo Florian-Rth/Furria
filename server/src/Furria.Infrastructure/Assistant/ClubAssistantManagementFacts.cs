@@ -159,6 +159,8 @@ public static class ClubAssistantManagementFacts
             ToDoKind.ClubRecordGap => "Lücke in Vereinsdaten",
             ToDoKind.ApplicationWaiting => "Beitrittsantrag offen",
             ToDoKind.GroupMatcherStatementsOpen => "Jeck-Check: Aussagen ohne Haltung der Gruppe",
+            ToDoKind.LoanToTakeBack => "Leihgaben zurückholen",
+            ToDoKind.ClothingToHandOut => "Klamotten ausgeben",
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 }

@@ -1,6 +1,7 @@
 using System.Diagnostics.Contracts;
 using Furria.Core.Assistant;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Gallery;
 using Furria.Core.Groups;
@@ -62,6 +63,16 @@ public static class ReferencesToPerson
             OnAbsorption.BlocksIt,
             OnErasure.KeptNamingNobody
         ),
+        Reference<ClothingOrder>(
+            nameof(ClothingOrder.PersonId),
+            OnAbsorption.BlocksIt,
+            OnErasure.KeptNamingNobody
+        ),
+        Reference<ClothingLoan>(
+            nameof(ClothingLoan.PersonId),
+            OnAbsorption.BlocksIt,
+            OnErasure.KeptNamingNobody
+        ),
         Reference<NewsPost>(
             nameof(NewsPost.AuthorPersonId),
             OnAbsorption.BlocksIt,
@@ -102,6 +113,11 @@ public static class ReferencesToPerson
             OnAbsorption.MovesToKeeperUnlessSheHoldsOne,
             OnErasure.ErasedWithHer
         ),
+        Reference<PrintLogo>(
+            nameof(PrintLogo.OwnerPersonId),
+            OnAbsorption.MovesToKeeper,
+            OnErasure.ErasedWithHer
+        ),
         Reference<ClubAssistantQuestion>(
             nameof(ClubAssistantQuestion.PersonId),
             OnAbsorption.MovesToKeeper,
@@ -132,6 +148,15 @@ public static class ReferencesToPerson
         HerAct<BeerCrate>(nameof(BeerCrate.UndoneByPersonId)),
         HerAct<BeerPayment>(nameof(BeerPayment.BookedByPersonId)),
         HerAct<BeerPayment>(nameof(BeerPayment.UndoneByPersonId)),
+        HerAct<ClothingOrder>(nameof(ClothingOrder.PlacedByPersonId)),
+        HerAct<ClothingOrderLine>(nameof(ClothingOrderLine.CancelledByPersonId)),
+        HerAct<ClothingStockMovement>(nameof(ClothingStockMovement.ByPersonId)),
+        HerAct<ClothingOrderLine>(nameof(ClothingOrderLine.HandedOutByPersonId)),
+        HerAct<ClothingPayment>(nameof(ClothingPayment.BookedByPersonId)),
+        HerAct<ClothingPayment>(nameof(ClothingPayment.UndoneByPersonId)),
+        HerAct<ClothingLoan>(nameof(ClothingLoan.RecordedByPersonId)),
+        HerAct<ClothingLoan>(nameof(ClothingLoan.EndedByPersonId)),
+        HerAct<PrintLogo>(nameof(PrintLogo.CreatedByPersonId)),
     ];
 
     [Pure]

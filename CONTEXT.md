@@ -89,9 +89,19 @@ English rendering anywhere else, so two translations never drift apart.
 | attendance response | Zu-/Absage | `AttendanceResponse` |
 | venue / city / note | Ort / Stadt / Hinweis | `Venue` |
 | key holding | Schlüssel | `KeyHolding` |
-| wardrobe | Klamotten | — |
+| clothing (the club's store) | Klamotten | `Clothing…` |
+| clothing article: buy / loan | Artikel: Kaufen / Leihgabe | `ClothingArticle` (`Kind`: `Sale` / `Loan`) |
+| variant (colour × size) | Farbe, Größe | `ClothingVariant` |
+| clothing stock: on hand / reserved / free; stock movement | Bestand / reserviert / frei; Wareneingang, Bestand zählen, Ausmustern | `ClothingStockMovement` |
+| clothing order / order line | Bestellung | `ClothingOrder`, `ClothingOrderLine` |
+| clothing payment | Bar erhalten | `ClothingPayment` |
+| batch order | Sammelbestellung | `ClothingBatch` |
+| loan | Leihgabe | `ClothingLoan` |
+| print area / print template / plot foil / print logo | Brust links, … / Vorlage / Folie / Logo | `PrintArea`, `PrintTemplate`, `PlotFoil`, `PrintLogo` |
+| design / plot file | Personalisieren / Plotdatei | `ClothingDesign`, — |
+| Kleiderwart | Kleiderwart | `clothing.manage` |
 | ticket | Karte | `Ticket…` |
-| order | Bestellung | `Order` |
+| order (tickets) | Bestellung | `Order` |
 | online sales | Online-Kartenverkauf | — |
 | presale place / opening hours | Vorverkaufsstelle / Öffnungszeiten | `EventPresalePlace`, `VenueOpeningSlot` |
 | presale | Vorverkauf (VVK) | — |
@@ -638,8 +648,15 @@ group admin tenures, board seats, key holdings — ends on **one last day** the 
 open **membership pause** is cut at that day. What has **not yet begun** — a tie dated ahead, a
 membership pause in a later session — is **deleted**, the one place it never ran so no history
 is lost. Person management alone suffices for all of it, whatever key a tie otherwise needs;
-**fee reductions** are untouched, they expire on their own. The confirmation names everything it
-ends and everything it deletes, so nothing vanishes unseen. Restoring reopens none of it — a
+**fee reductions** are untouched, they expire on their own. The one person-linked fact archiving
+does **not** end is a clothing **loan**: the piece is still in her cupboard, so the loan stays
+open until it comes back or is retired; her clothing **order lines** not yet handed out are
+cancelled and their units freed — unless the cash already paid on an order would then exceed its
+remaining lines: those paid lines stay open and the Kleiderwart settles them. **Deletion** cancels
+every open line, paid or not; the cash stays recorded on the order (ruled 2026-12-15,
+[ADR-0053](docs/adr/0053-a-loan-ends-when-the-piece-comes-back-not-when-its-holder-is-archived.md)).
+The confirmation names everything it ends and everything it deletes, and lists her open loans,
+so nothing vanishes unseen. Restoring reopens none of it — a
 returning member gets new periods. She leaves the register's default view
 and every picker that opens a chain, but **admission** matching and the **adoption candidate**
 still find her — a former member who returns is exactly who they are for. Archived and running
@@ -746,7 +763,8 @@ Affiliated, or holding a running **group admin** tenure in a non-archived group,
 **board seat** in a non-archived office — derived, never stored. It differs from **affiliated**,
 which governs reading the club: *active* decides only Start's *nicht im Verein aktiv* state and
 whose keys must come back, so a trainer who is not a member keeps her Start and her hall key
-(ruled 2026-10-02, L2).
+(ruled 2026-10-02, L2) — and whose clothing **loans** must come back: an open loan of a holder
+who is not active, archived or not, is a loan to take back (ruled 2026-12-15, RFC 0020).
 _UI copy_: *nicht im Verein aktiv*
 _Avoid_: using it for permissions, storing it
 
@@ -1350,7 +1368,8 @@ places, **venue** as the name of an address's city field (that is **city**)
 One drawn room of a **venue** — walls, doors and exits, areas (stage, bar, …), pillars, marker
 lines and labels, in centimetres. A venue has none or several (*Turnhalle ganz / halb*); every
 event there reuses them. A hall used by a **table plan** cannot be deleted (added 2026-11-04,
-plan/club-app/hall-planner.md).
+plan/club-app/hall-planner.md). Its area kind `Wardrobe` is the coat check (*Garderobe*), never
+the club's **clothing** (2026-12-15).
 _UI copy_: Saal; Saal zeichnen
 _Avoid_: room, floor plan (alone), *Raum*
 
@@ -1480,13 +1499,6 @@ Probelauf too (ruled 2026-12-09,
 _UI copy_: Monitor; *Monitor verbinden*; *Monitor verbunden*; *Bühne frei*
 _Avoid_: display, screen (as the term); signing a person's account in on it
 
-**Wardrobe**:
-Club clothing the club orders and hands out — guard uniforms, softshell jackets, and the like:
-what exists, who ordered what, and who currently holds it. Confirmed as a real club domain
-2026-09-08 (app-shell design handoff).
-_UI copy_: Klamotten
-_Avoid_: clothing (too broad), merch (that is sold, this is issued), uniform (only one kind)
-
 **Ticket**:
 The unit the club sells for an **event** — one admission for one person. Price is flat within an
 evening and differs between evenings. The word in every UI surface is **Karte**; the English
@@ -1501,8 +1513,11 @@ One purchase of one or more tickets by one buyer — the unit the checkout produ
 confirmation mail refers to. A public buyer needs no account (guest checkout); an order is
 retrieved via an unguessable token link (`orderCode`) sent by mail, never by a guessable number;
 self-registering an account to keep orders is optional. Pinned 2026-08-18 (order-flow shaping).
+Not a **clothing order**: that is a member's order in the club's store, with its own lines,
+cart and cash payment — the two never share a model or a screen (2026-12-15).
 _UI copy_: Bestellung
-_Avoid_: "Order" (in German copy), cart (there is no persistent cart), booking
+_Avoid_: "Order" (in German copy), cart (there is no persistent cart — the clothing store's
+device cart is the store's own), booking
 
 **Online sales**:
 Whether an **event**'s tickets can be bought on the website — a channel, chosen per event, never a
@@ -1685,7 +1700,9 @@ Its add-ons are of two sorts, in one order its author sets:
   ones: an answer given there is an answer on the entry, and the entry decides who may answer, who
   manages it and when it closes. Only an entry every member can see (audience club or groups) can
   lend its add-ons; when the entry or the add-on goes, it silently leaves the announcement. On
-  Start it is listed once, under its entry. Taking one over pushes nobody.
+  Start it is listed once, under its entry. Taking one over pushes nobody. Code calls such a
+  borrowed add-on a "loan" (`AnnouncementBorrowedAddOn`); in the language a **loan** is only a
+  clothing *Leihgabe* (2026-12-15).
 
 Reactions, a news category, pinning and a **read receipt**
 ("read by 87") were each weighed and rejected: a notice board that scores its notices is a feed,
@@ -1903,6 +1920,197 @@ _UI copy_: Veranstaltungsbild
 _Avoid_: poster, flyer (a poster is advertising material, not the event's picture), key visual,
 cover, event photo (photos *of* the evening belong in its album)
 
+### Clothing
+
+**Clothing** (*Klamotten*):
+The club's store for its clothing — guard uniforms, softshell jackets, hoodies, caps. Members use
+it like any ordinary webshop: a grid of **clothing articles**, an article page, a cart,
+*Bestellen*, and *Mein Konto* with their **clothing orders** and the pieces they have borrowed
+(**loans**). It shows no club process: no forms, no codes. Everyone **affiliated** with the club
+shops; ordering for children or family waits for a household model. Members get pushes only, never
+mails — one when a line is *Abholbereit*. Two **push topics** carry the store (ruled 2026-12-15):
+*Klamotten* (`ClothingOrders`, members — a line of theirs is *Abholbereit*) and
+*Klamotten-Bestellungen* (`ClothingDesk`, the **Kleiderwart** — a new order). Like the **beer list**, the store knows no **session**
+boundary. The **Kleiderwart** runs all of it from one hub. Confirmed as a club domain 2026-09-08
+(as *Wardrobe*, app-shell handoff); made a store 2026-12-15 (Florian, RFC 0020), which retires the
+old entry's *Avoid* of "clothing" and "merch": the store now sells as well as lends.
+_UI copy_: Klamotten; *Mein Konto*; *Warenkorb*; *Bestellen*; *Klamotten* / *Klamotten-Bestellungen*
+(push topics)
+_Avoid_: wardrobe (in code that is the hall's coat check, *Garderobe* — `HallAreaKind.Wardrobe`),
+merch, shop (as the term), uniform (only one kind)
+
+**Clothing article** (`ClothingArticle`):
+One piece of clothing the store offers. Its **kind** is either *Kaufen* (`Sale`, bought for a
+price) or a *Leihgabe* (`Loan`, lent free, price 0). Both use the same card, article page, cart and
+order and sit in the same categories; a Leihgabe differs only by its *Leihgabe* badge. Its
+**category** is one of a short fixed list — *Oberteile*, *Jacken*, *Kopfbedeckung*, *Accessoires*,
+*Uniform* — chosen by the Kleiderwart. It is shown to every member or only to members of chosen
+**groups**; members filter by category and, when they have group-only articles, by *Für
+<Gruppe>*. It shows a front and a back photo, or else a built-in **silhouette** (hoodie, T-shirt,
+cap, …) in the variant's colour, and may be **personalisable**. An article with open order lines
+cannot be archived until they are done or cancelled (ruled 2026-12-15).
+_UI copy_: Artikel; *Kaufen*; *Leihgabe*; *Für <Gruppe>*
+_Avoid_: product, item, merch, *Drink* (the beer list's)
+
+**Variant** (`ClothingVariant`):
+One **colour × size** of a clothing article — the unit that is stocked, ordered and handed out.
+Unique per article; a colour name has one colour value per article; it may carry a surcharge
+(*XXL +3 €*). A variant with open order lines cannot
+be switched off until they are done or cancelled (ruled 2026-12-15).
+_UI copy_: Farbe, Größe
+_Avoid_: SKU, option
+
+**Clothing stock**:
+The club's pieces on the shelf, per **variant**, **derived from stock movements**, never a stored
+count (ruled 2026-12-15, [ADR-0052](docs/adr/0052-clothing-is-served-from-stock-unless-the-kleiderwart-opens-a-batch-order.md)).
+A **stock movement** is one signed booking: *Receipt* (*Wareneingang*) and *Return* add,
+*HandOut* and *WriteOff* (*Ausmustern*) take away, a *Correction* goes either way, and each names
+who booked it and when. **On hand** is the sum of a variant's movements; **reserved** is the
+order lines that hold a unit and are not yet handed out; **free** = on hand − reserved, never
+below 0. A count is never typed over: *Bestand zählen* books the difference between counted and on
+hand as a Correction. **Allocation**: on *Bestellen* a line holds a unit if one is free
+(*reserviert*), else it **waits** and the member reads *Nicht vorrätig – kann etwas dauern*.
+Whenever free stock rises — a receipt, a cancel, a return, a positive correction, a batch's
+surplus — the oldest waiting lines of that variant are served first, in the same act. Everything
+goes through stock unless a **Sammelbestellung** is open for the article.
+_UI copy_: Bestand; *vorrätig* / *nicht vorrätig*; *Wareneingang*; *Bestand zählen*;
+*Ausmustern*; *Nicht vorrätig – kann etwas dauern*
+_Avoid_: inventory, Lager (that is the storeroom), the beer list's **stock** (crates of the
+drinks warden's private pot, corrected by hand)
+
+**Clothing order** (`ClothingOrder`) and **order line** (`ClothingOrderLine`):
+A member's order in the store, placed from the cart (kept on her device). Each unit becomes **one
+order line**: a quantity of 3 is three lines, and each line reserves, waits, gets ready, is handed
+out and is paid as one piece; the app groups equal lines back together. A line freezes its unit
+price and, if personalised, its print price. A Leihgabe line is never more than 1; while the
+member holds an open loan of that article the article page says *Du hast schon eine* (the
+Kleiderwart may still hand out more). A line is **ready** (*abholbereit*) when it holds a unit and,
+if personalised, is marked *bedruckt* — one rule for every path, and the member gets a push, except
+for lines already ready when she places the order (she sees that at once; ruled 2026-12-15). An
+order outside a batch is an ordinary order: with no stock its lines wait until a receipt or the
+next batch. *Ausgeben* lets the Kleiderwart hand pieces to a person on the spot (at training, say):
+it records an order whose lines are handed out at once, plus the cash taken; a size swap is a
+return plus a new hand-out. **Cancelling**: the member may cancel a line until it is ready, until
+its batch closes, or — personalised — until the plot has started; its unit is freed. A garment
+already pressed is written off, never returned to stock. The Kleiderwart may cancel any line not
+handed out. No cancel may leave the order's live **clothing payments** above the price of its
+remaining lines: the Kleiderwart undoes the payment first (ruled 2026-12-15). The member reads one
+word per order: *Bestellt*, *Abholbereit*, *Abgeholt* or *Storniert*, and in between *Teilweise
+abholbereit* (`PartlyReady`: some live lines ready, none handed out yet) or *Teilweise abgeholt*
+(ruled 2026-12-15).
+_UI copy_: Bestellung; *Bestellen*; *reserviert*; *wartet*; *Abholbereit*; *Abgeholt*;
+*Storniert*; *Teilweise abholbereit*; *Teilweise abgeholt*; *Du hast schon eine*; *Ausgeben*;
+*Stornieren*
+_Avoid_: the ticket **order** (a guest's ticket purchase — a different model), quantity on a line,
+booking
+
+**Clothing payment** (`ClothingPayment`):
+Cash the Kleiderwart takes at hand-out, booked as amount, when and by whom — **cash only**, no
+PayPal or online payment (ruled 2026-12-15). It is undone like a beer-list payment, never deleted;
+what an order still owes is derived. Clothing payments are club money: they are the store's
+entries for the **ledger**, which adopts them when it is built.
+_UI copy_: *Bar erhalten*; *Bar bei Abholung* (cart, only when the total is above 0, else *Ausgabe
+bei Abholung*)
+_Avoid_: PayPal, invoice, balance
+
+**Sammelbestellung** (batch order, `ClothingBatch`):
+The Kleiderwart's collected order to the supplier, opened for **selected articles** with a
+*Bestellschluss*. While it is open, new lines of those articles join the batch instead of stock and
+their waiting lines join when it opens; other articles keep the stock flow. The Kleiderwart may add
+**stock quantities** per variant for the shelf. At the Bestellschluss it counts as **closed** —
+time decides, not a job — and yields the **supplier list** (count per variant) and the **plot
+files**. Then *Bestellt* (sent to the supplier), then *Eingetroffen*: the received counts are
+booked as receipts, serve the batch's lines oldest first, the surplus goes to the shelf, and lines
+left unserved turn *wartet*. Until ordered it may be *abgebrochen*, which sends its lines back to
+the stock flow — as does taking one article out of an open batch. **At most one** batch is open at
+a time. Members see it only as a fact line: *Bestellschluss 12.01. · Lieferung ca. Mitte Februar*
+(ruled 2026-12-15,
+[ADR-0052](docs/adr/0052-clothing-is-served-from-stock-unless-the-kleiderwart-opens-a-batch-order.md)).
+_UI copy_: Sammelbestellung; *Bestellschluss*; *Bestellt*; *Eingetroffen*; *Abgebrochen*;
+*in Sammelbestellung*
+_Avoid_: pre-order, group order (*Gruppe* is a club group), several open batches
+
+**Loan** (*Leihgabe*, `ClothingLoan`):
+A piece of club clothing a person holds without owning it — person, variant, since. Handing out a
+Leihgabe line opens one; *Leihgabe eintragen* records a piece already out before the app, with no
+stock movement. A loan ends **only when the piece comes back** (*Zurückgenommen*, a *Return*
+movement) or is *ausgemustert* (no movement). It is the one person-linked fact **archiving does not
+end**: the archive confirmation lists open loans, and archiving cancels her lines not yet handed out
+unless the cash already paid would then exceed the remaining lines (those stay open, the
+Kleiderwart settles them); **deletion** cancels all of them and leaves her loans open without a
+person — its confirmation lists them (ruled 2026-12-15).
+A **loan to take back** (*Leihgabe zurückholen*) is an open loan whose holder is not **active in
+the club** (archived or not), or of a group-only article whose holder is no longer in one of its
+groups (ruled 2026-12-15,
+[ADR-0053](docs/adr/0053-a-loan-ends-when-the-piece-comes-back-not-when-its-holder-is-archived.md)).
+_UI copy_: Leihgabe; *Meine Leihgaben*; *Leihgabe eintragen*; *Zurückgenommen*; *Ausgemustert*;
+*Leihgaben zurückholen*
+_Avoid_: a taken-over add-on on an **announcement** (code calls it a borrowed add-on — not a
+loan), rental, issue
+
+**Print area** (`PrintArea`):
+A named place on a personalisable article where something may be pressed — *Brust links*, *Rücken
+oben*, … — on the front or back mockup, with its rectangle on the picture and a maximum width ×
+height in mm. **Personalisation is priced by size**: a club-wide **print rate** in cents per cm of
+height applies per print area — price = rate × design height there, rounded up to whole cm,
+computed by the server and frozen on the line (ruled 2026-12-15,
+[ADR-0054](docs/adr/0054-a-personalised-line-carries-an-outlined-design-priced-by-height-per-print-area.md)).
+_UI copy_: *Brust links*, *Rücken oben*, …
+_Avoid_: zone, flat price per print
+
+**Print template** (`PrintTemplate`):
+A club-wide preset for personalising, made of **parts**, each in its own box inside a print area; one
+area can hold several. A part is **fixed** (club text or club logo, changed by nobody), the **group
+name** (taken from the member's own group) or a **member field** (*Logo*, *Name*, *Nummer*). An article
+offers a template when it has every print area the template uses (ruled 2026-12-15, parts 2026-12-17).
+_UI copy_: Vorlage
+_Avoid_: preset, layout
+
+**Plot foil** (`PlotFoil`):
+A plot colour the Kleiderwart keeps: name, colour, material (*Flex*, *Flock*, *Glitter*) and
+whether it is *vorrätig*. Members pick only foils that are vorrätig (ruled 2026-12-15).
+_UI copy_: Folie; *vorrätig*
+_Avoid_: ink, colour (alone — that is a variant's)
+
+**Print logo** (`PrintLogo`):
+A logo to press. A **club logo** is kept by the Kleiderwart for the fixed parts of templates. A **group logo** is kept per group by the Kleiderwart or the group's admin; a
+member may **upload her own** — SVG is sanitised and stored as data
+([ADR-0012](docs/adr/0012-the-motto-stage-is-code-the-session-logo-is-data.md)), PNG/JPEG/WebP goes through
+the media pipeline. Deleting a logo only hides it from pickers; designs that use it keep it. A
+raster logo cannot be cut: it is marked *Druck* in plot files and never auto-traced (ruled
+2026-12-15).
+_UI copy_: Logo; Gruppenlogo; *Eigenes Logo hochladen*
+_Avoid_: icon, emblem, the **session logo** (the session's artwork)
+
+**Design** (`ClothingDesign`):
+What a member puts on one personalised order line: per print area, its layers — text in a **plot
+font**, logos, simple shapes — placed in mm, on the front and the back. From a **print template**
+she only fills its slots; in the **free plot designer** she moves, scales and rotates layers inside
+the print areas. The plot fonts are a fixed code list of OFL fonts: *Block* (Anton), *Klar* (Archivo
+Black), *Klassik* (Bitter Bold), *Schrift* (Pacifico). Saving outlines the text with its font, so
+a design carries cut paths, not font names to render; the server measures each area's height from
+those paths and prices it (ruled 2026-12-15,
+[ADR-0054](docs/adr/0054-a-personalised-line-carries-an-outlined-design-priced-by-height-per-print-area.md)).
+_UI copy_: *Personalisieren*; Schrift: *Block*, *Klar*, *Klassik*, *Schrift*
+_Avoid_: mockup (that is the article's picture), artwork, print job
+
+**Plot file**:
+The cut file for one order line and print area: an SVG in real mm, made by the server, with one
+group per **plot foil**. It downloads per line, per order, or for a Sammelbestellung as a ZIP. The
+Kleiderwart marks a line *Plot begonnen* when she starts cutting and *bedruckt* when it is pressed
+(ruled 2026-12-15).
+_UI copy_: Plotdatei; *Plot begonnen*; *bedruckt*
+_Avoid_: print file, export
+
+**Kleiderwart**:
+Whoever runs the store — holds `clothing.manage`: articles, stock, orders and hand-out,
+Sammelbestellungen, loans, templates and foils, in one working hub (`/manage/clothing`), phone
+first. A permission like any other, granted through a **role**; *Kleiderwart* is the club's word
+for the job, not a fixed role. Holders get a push per new order and when a batch reaches its
+Bestellschluss (ruled 2026-12-15).
+_UI copy_: Kleiderwart
+_Avoid_: shop admin, storekeeper, the **drinks warden** (beer list)
+
 ### Money
 
 **Fee**:
@@ -1914,9 +2122,11 @@ _UI copy_: Beitrag
 _Avoid_: dues, subscription fee, contribution
 
 **Ledger**:
-The single source of truth for all of the club's money movements (fees, shop, tickets). Payment
+The single source of truth for all of the club's money movements (fees, clothing, tickets). Payment
 providers (Stripe, PayPal, cash) are pluggable ways to settle ledger entries, never a parallel
-truth. The **beer list** is not club money and never enters it (decided 2026-11-04).
+truth. The **beer list** is not club money and never enters it (decided 2026-11-04). The
+**clothing** store's **clothing payments** are the store's entries for the ledger:
+when the ledger is built it adopts them rather than duplicating them (ruled 2026-12-15, RFC 0020).
 _Avoid_: balance table, payments table (as source of truth)
 
 **Beer list**:
@@ -1988,7 +2198,8 @@ crates, no reason (the app only offers taking crates out; decided 2026-11-05), a
 owner's. Stock never goes
 below zero. The app forecasts per drink from that drink's recent pace when it will be empty and
 warns the operators when that day comes close; there is no fixed threshold (decided 2026-11-04,
-per drink 2026-11-15).
+per drink 2026-11-15). Not **clothing stock**, which is the club's, is derived from movements and
+is never typed over (2026-12-15).
 _UI copy_: Bestand
 _Avoid_: inventory, Lager (that is the storeroom)
 

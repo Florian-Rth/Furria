@@ -38,6 +38,26 @@ const chipStyles = (theme: Theme): CSSObject => ({
   },
 });
 
+const HALF = 2;
+
+const revealSelectedChip = (strip: HTMLElement | null): void => {
+  const scroller = strip?.parentElement ?? null;
+  const chip = strip?.querySelector(SELECTED_CHIP) ?? null;
+
+  if (scroller === null || chip === null) {
+    return;
+  }
+
+  const view = scroller.getBoundingClientRect();
+  const place = chip.getBoundingClientRect();
+
+  if (place.left >= view.left && place.right <= view.right) {
+    return;
+  }
+
+  scroller.scrollLeft += place.left + place.width / HALF - (view.left + view.width / HALF);
+};
+
 interface KkFilterChipsProps {
   label: string;
   options: readonly KkFilterOption[];
@@ -60,6 +80,9 @@ export const KkFilterChips: FC<KkFilterChipsProps> = ({
   const ids = entries.map((entry) => entry.id);
   const tabbableId = entries.find((entry) => entry.selected)?.id ?? ids[0];
   const shownValue = useRef(value);
+  useEffect(() => {
+    revealSelectedChip(stripRef.current);
+  }, []);
   useEffect(() => {
     if (shownValue.current === value) {
       return;

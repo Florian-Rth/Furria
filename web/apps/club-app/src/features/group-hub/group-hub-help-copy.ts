@@ -44,3 +44,18 @@ export const HUB_HELP_COPY = {
     text: 'Ganz unten steht, wer früher in der Gruppe war und wer sie geleitet hat.',
   },
 } as const;
+
+export const GROUP_PRINT_LOGOS_HELP: readonly { title: string; text: string }[] = [
+  {
+    title: 'Drucklogos',
+    text: 'Die Logos deiner Gruppe für Klamotten. Mitglieder der Gruppe wählen sie beim Personalisieren.',
+  },
+  {
+    title: 'Hochladen',
+    text: 'SVG wird als Folie geplottet. PNG, JPEG oder WebP kommen als Druck. Ohne Namen gilt der Dateiname.',
+  },
+  {
+    title: 'Ausblenden',
+    text: 'Ausgeblendete Logos stehen nicht mehr zur Wahl. Bestehende Bestellungen behalten sie.',
+  },
+];

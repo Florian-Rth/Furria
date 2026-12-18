@@ -8,6 +8,7 @@ public static class ResultResponseExtensions
 {
     private const string ConflictField = "conflict";
     private const string ValidationField = "request";
+    private const int NotFoundStatusCode = 404;
     private const int ConflictStatusCode = 409;
     private const int ValidationStatusCode = 422;
 
@@ -18,17 +19,24 @@ public static class ResultResponseExtensions
     ) =>
         error.Kind switch
         {
+            ResultErrorKind.NotFound when error.Field is { } field => SendSingleFailureAsync(
+                response,
+                field,
+                error.Message,
+                NotFoundStatusCode,
+                ct
+            ),
             ResultErrorKind.NotFound => response.SendNotFoundAsync(ct),
             ResultErrorKind.Conflict => SendSingleFailureAsync(
                 response,
-                ConflictField,
+                error.Field ?? ConflictField,
                 error.Message,
                 ConflictStatusCode,
                 ct
             ),
             ResultErrorKind.Validation => SendSingleFailureAsync(
                 response,
-                ValidationField,
+                error.Field ?? ValidationField,
                 error.Message,
                 ValidationStatusCode,
                 ct

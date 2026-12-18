@@ -13,6 +13,7 @@ export type {
 export {
   buildApiUrl,
   createApiClient,
+  failureOfResponse,
   reportMismatchToConsole,
   takeLines,
 } from './api-client';

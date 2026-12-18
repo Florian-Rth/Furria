@@ -60,6 +60,10 @@ export const START_HELP_COPY = {
     title: 'Deine Kisten',
     text: 'Die Kachel „Deine Kisten“ zeigt, welche Kisten von der Bierliste du noch bezahlen musst.',
   },
+  clothing: {
+    title: 'Deine Klamotten',
+    text: 'Die Kachel „Deine Klamotten“ zeigt, was du abholen kannst und wie viele Bestellungen und Leihgaben bei dir offen sind. Tippe sie an, um zu „Mein Konto“ zu kommen.',
+  },
   beerDesk: {
     title: 'Bierliste',
     text: 'Mit „Kisten eintragen“ trägst du ein, wer wie viele Kisten genommen hat.',

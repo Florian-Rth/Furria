@@ -11,6 +11,7 @@ using Furria.Core.MembershipApplications;
 using Furria.Core.Text;
 using Furria.Core.Ties;
 using Furria.Infrastructure.Authorization;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Identity;
 using Furria.Infrastructure.Media;
 using Furria.Infrastructure.Persistence;
@@ -230,18 +231,21 @@ public sealed class PersonService
     private readonly AppDbContext _dbContext;
     private readonly PermissionAuthorizer _authorizer;
     private readonly PictureLookup _pictures;
+    private readonly ClothingPersonFacts _clothingFacts;
     private readonly TimeProvider _timeProvider;
 
     public PersonService(
         AppDbContext dbContext,
         PermissionAuthorizer authorizer,
         PictureLookup pictures,
+        ClothingPersonFacts clothingFacts,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _authorizer = authorizer;
         _pictures = pictures;
+        _clothingFacts = clothingFacts;
         _timeProvider = timeProvider;
     }
 
@@ -342,7 +346,9 @@ public sealed class PersonService
         if (row is null)
             return Result<ManagedPersonDetails>.NotFound(UnknownPersonMessage);
 
-        return Result<ManagedPersonDetails>.Success(ToDetails(row, today));
+        return Result<ManagedPersonDetails>.Success(
+            ToDetails(row, await _clothingFacts.OfAsync(personId, ct), today)
+        );
     }
 
     public async Task<Result<MemberDetails>> GetMemberAsync(
@@ -784,7 +790,11 @@ public sealed class PersonService
         };
     }
 
-    private static ManagedPersonDetails ToDetails(PersonDetailsRow row, DateOnly today)
+    private static ManagedPersonDetails ToDetails(
+        PersonDetailsRow row,
+        PersonClothing clothing,
+        DateOnly today
+    )
     {
         var chain = MembershipPeriodRow.ChainOf(row.Memberships, today);
 
@@ -814,6 +824,8 @@ public sealed class PersonService
             UnendedBoardSeats = row.UnendedTies.BoardSeats,
             UnendedKeyHoldings = row.UnendedTies.KeyHoldings,
             UnendedTiesUnderArchivedParents = row.UnendedTies.UnderArchivedParents,
+            OpenClothingLoans = clothing.OpenLoans,
+            OpenClothingLines = clothing.OpenLines,
         };
     }
 

@@ -1,5 +1,6 @@
 using Furria.Core.Assistant;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
@@ -266,6 +267,48 @@ public sealed class AppDbContext : IdentityUserContext<Account, int>, IDataProte
     public DbSet<BeerDrink> BeerDrinks => Set<BeerDrink>();
 
     public DbSet<BeerPotDrink> BeerPotDrinks => Set<BeerPotDrink>();
+
+    public DbSet<ClothingArticle> ClothingArticles => Set<ClothingArticle>();
+
+    public DbSet<ClothingArticleGroup> ClothingArticleGroups => Set<ClothingArticleGroup>();
+
+    public DbSet<ClothingVariant> ClothingVariants => Set<ClothingVariant>();
+
+    public DbSet<ClothingStockMovement> ClothingStockMovements => Set<ClothingStockMovement>();
+
+    public DbSet<ClothingOrder> ClothingOrders => Set<ClothingOrder>();
+
+    public DbSet<ClothingOrderLine> ClothingOrderLines => Set<ClothingOrderLine>();
+
+    public DbSet<ClothingPayment> ClothingPayments => Set<ClothingPayment>();
+
+    public DbSet<ClothingLoan> ClothingLoans => Set<ClothingLoan>();
+
+    public DbSet<ClothingBatch> ClothingBatches => Set<ClothingBatch>();
+
+    public DbSet<ClothingBatchArticle> ClothingBatchArticles => Set<ClothingBatchArticle>();
+
+    public DbSet<ClothingBatchStockQuantity> ClothingBatchStockQuantities =>
+        Set<ClothingBatchStockQuantity>();
+
+    public DbSet<ClothingBatchVariantOrder> ClothingBatchVariantOrders =>
+        Set<ClothingBatchVariantOrder>();
+
+    public DbSet<ClothingSettings> ClothingSettings => Set<ClothingSettings>();
+
+    public DbSet<PrintArea> PrintAreas => Set<PrintArea>();
+
+    public DbSet<PrintTemplate> PrintTemplates => Set<PrintTemplate>();
+
+    public DbSet<PrintTemplateSlot> PrintTemplateSlots => Set<PrintTemplateSlot>();
+
+    public DbSet<PlotFoil> PlotFoils => Set<PlotFoil>();
+
+    public DbSet<PrintLogo> PrintLogos => Set<PrintLogo>();
+
+    public DbSet<ClothingDesign> ClothingDesigns => Set<ClothingDesign>();
+
+    public DbSet<ClothingDesignFoil> ClothingDesignFoils => Set<ClothingDesignFoil>();
 
     public DbSet<TableType> TableTypes => Set<TableType>();
 

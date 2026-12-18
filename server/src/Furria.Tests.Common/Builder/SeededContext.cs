@@ -22,6 +22,8 @@ public sealed class SeededContext
 
     public TestIntakes Intakes { get; }
 
+    public TestClothing Clothing { get; }
+
     public Expected Expected { get; }
 
     internal SeededContext(
@@ -34,6 +36,7 @@ public sealed class SeededContext
         TestBeerList beerList,
         TestGroupMatcher groupMatcher,
         TestIntakes intakes,
+        TestClothing clothing,
         Expected expected
     )
     {
@@ -46,6 +49,7 @@ public sealed class SeededContext
         BeerList = beerList;
         GroupMatcher = groupMatcher;
         Intakes = intakes;
+        Clothing = clothing;
         Expected = expected;
     }
 }

@@ -81,6 +81,9 @@ export const panelSizeOf = (panel: StartPanel): number => {
   if (panel.kind === 'beerTab') {
     return panel.beerTabs.length;
   }
+  if (panel.kind === 'clothing') {
+    return panel.clothing.readyOrders.length + 1;
+  }
 
   return panel.toDos.length;
 };

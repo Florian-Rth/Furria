@@ -59,6 +59,14 @@ export const PUSH_TOPIC_COPY: Record<PushTopic, PushTopicCopy> = {
     label: 'Live',
     description: 'Wenn eine Veranstaltung live geht und du den Ablauf verfolgen kannst',
   },
+  clothingOrders: {
+    label: 'Klamotten',
+    description: 'Wenn deine Bestellung zur Abholung bereitliegt',
+  },
+  clothingDesk: {
+    label: 'Klamotten-Bestellungen',
+    description: 'Wenn jemand neue Klamotten bestellt',
+  },
 };
 
 export const PUSH_TOPICS_LABEL = 'Themen';

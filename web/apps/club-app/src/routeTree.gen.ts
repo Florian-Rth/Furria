@@ -29,6 +29,7 @@ import { Route as AppGroupsRouteImport } from './routes/_app/groups'
 import { Route as AppGalleryRouteImport } from './routes/_app/gallery'
 import { Route as AppEventsRouteImport } from './routes/_app/events'
 import { Route as AppClubRouteImport } from './routes/_app/club'
+import { Route as AppClothingRouteImport } from './routes/_app/clothing'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppBeerListRouteImport } from './routes/_app/beer-list'
 import { Route as AppAnnouncementsRouteImport } from './routes/_app/announcements'
@@ -56,6 +57,7 @@ import { Route as AppManageKeysRouteImport } from './routes/_app/manage.keys'
 import { Route as AppManageGroupsRouteImport } from './routes/_app/manage.groups'
 import { Route as AppManageGroupMatcherRouteImport } from './routes/_app/manage.group-matcher'
 import { Route as AppManageClubRecordRouteImport } from './routes/_app/manage.club-record'
+import { Route as AppManageClothingRouteImport } from './routes/_app/manage.clothing'
 import { Route as AppManageBoardRouteImport } from './routes/_app/manage.board'
 import { Route as AppManageApplicationsRouteImport } from './routes/_app/manage.applications'
 import { Route as AppLiveDirectionQrCodeRouteImport } from './routes/_app/live-direction_.qr-code'
@@ -74,6 +76,8 @@ import { Route as AppEventsNewRouteImport } from './routes/_app/events_.new'
 import { Route as AppEventsActsRouteImport } from './routes/_app/events_.acts'
 import { Route as AppEventsEventIdRouteImport } from './routes/_app/events_.$eventId'
 import { Route as AppClubNewsRouteImport } from './routes/_app/club_.news'
+import { Route as AppClothingOrdersRouteImport } from './routes/_app/clothing_.orders'
+import { Route as AppClothingCartRouteImport } from './routes/_app/clothing_.cart'
 import { Route as AppCalendarNewRouteImport } from './routes/_app/calendar_.new'
 import { Route as AppCalendarCalendarEntryIdRouteImport } from './routes/_app/calendar_.$calendarEntryId'
 import { Route as AppBeerListManageRouteImport } from './routes/_app/beer-list_.manage'
@@ -83,6 +87,7 @@ import { Route as AppActsActIdRouteImport } from './routes/_app/acts_.$actId'
 import { Route as AppPersonalProfileRouteImport } from './routes/_app/_personal.profile'
 import { Route as AppAffiliatedMembersRouteImport } from './routes/_app/_affiliated.members'
 import { Route as AppManageGroupMatcherIndexRouteImport } from './routes/_app/manage.group-matcher.index'
+import { Route as AppManageClothingIndexRouteImport } from './routes/_app/manage.clothing.index'
 import { Route as AppEventsActsIndexRouteImport } from './routes/_app/events_.acts.index'
 import { Route as AppBeerListManageIndexRouteImport } from './routes/_app/beer-list_.manage.index'
 import { Route as AppManageVenuesNewRouteImport } from './routes/_app/manage.venues_.new'
@@ -98,6 +103,11 @@ import { Route as AppManageClubRecordStageRouteImport } from './routes/_app/mana
 import { Route as AppManageClubRecordIdentityRouteImport } from './routes/_app/manage.club-record_.identity'
 import { Route as AppManageClubRecordContactRouteImport } from './routes/_app/manage.club-record_.contact'
 import { Route as AppManageClubRecordAccessRouteImport } from './routes/_app/manage.club-record_.access'
+import { Route as AppManageClothingPrintRouteImport } from './routes/_app/manage.clothing.print'
+import { Route as AppManageClothingLoansRouteImport } from './routes/_app/manage.clothing.loans'
+import { Route as AppManageClothingHandOutRouteImport } from './routes/_app/manage.clothing.hand-out'
+import { Route as AppManageClothingBatchesRouteImport } from './routes/_app/manage.clothing.batches'
+import { Route as AppManageClothingArticlesRouteImport } from './routes/_app/manage.clothing.articles'
 import { Route as AppManageBoardNewRouteImport } from './routes/_app/manage.board_.new'
 import { Route as AppManageBoardBoardOfficeIdRouteImport } from './routes/_app/manage.board_.$boardOfficeId'
 import { Route as AppManageApplicationsMembershipApplicationIdRouteImport } from './routes/_app/manage.applications_.$membershipApplicationId'
@@ -105,6 +115,7 @@ import { Route as AppLiveDirectionEventIdMonitorsRouteImport } from './routes/_a
 import { Route as AppLiveDirectionEventIdAddRouteImport } from './routes/_app/live-direction_.$eventId_.add'
 import { Route as AppLabWelcomeCaseRouteImport } from './routes/_app/lab_.welcome.$case'
 import { Route as AppGroupsGroupIdSettingsRouteImport } from './routes/_app/groups_.$groupId_.settings'
+import { Route as AppGroupsGroupIdPrintLogosRouteImport } from './routes/_app/groups_.$groupId_.print-logos'
 import { Route as AppGroupsGroupIdGroupMatcherRouteImport } from './routes/_app/groups_.$groupId_.group-matcher'
 import { Route as AppGalleryAlbumIdSelectionRouteImport } from './routes/_app/gallery_.$albumId_.selection'
 import { Route as AppGalleryAlbumIdEditRouteImport } from './routes/_app/gallery_.$albumId_.edit'
@@ -116,6 +127,8 @@ import { Route as AppEventsEventIdRunningOrderRouteImport } from './routes/_app/
 import { Route as AppEventsEventIdManageRouteImport } from './routes/_app/events_.$eventId_.manage'
 import { Route as AppEventsEventIdEditRouteImport } from './routes/_app/events_.$eventId_.edit'
 import { Route as AppClubNewsSlugRouteImport } from './routes/_app/club_.news_.$slug'
+import { Route as AppClothingOrdersOrderIdRouteImport } from './routes/_app/clothing_.orders_.$orderId'
+import { Route as AppClothingArticlesArticleIdRouteImport } from './routes/_app/clothing_.articles.$articleId'
 import { Route as AppBeerListManageStockRouteImport } from './routes/_app/beer-list_.manage.stock'
 import { Route as AppBeerListManageSettingsRouteImport } from './routes/_app/beer-list_.manage.settings'
 import { Route as AppBeerListManagePotsRouteImport } from './routes/_app/beer-list_.manage.pots'
@@ -143,6 +156,13 @@ import { Route as AppManageKeysHoldingsKeyHoldingIdRouteImport } from './routes/
 import { Route as AppManageGroupsKindsNewRouteImport } from './routes/_app/manage.groups_.kinds.new'
 import { Route as AppManageGroupsKindsGroupKindIdRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId'
 import { Route as AppManageGroupMatcherStatementsStatementIdRouteImport } from './routes/_app/manage.group-matcher.statements.$statementId'
+import { Route as AppManageClothingPrintRateRouteImport } from './routes/_app/manage.clothing.print_.rate'
+import { Route as AppManageClothingOrdersOrderIdRouteImport } from './routes/_app/manage.clothing.orders.$orderId'
+import { Route as AppManageClothingLoansNewRouteImport } from './routes/_app/manage.clothing.loans_.new'
+import { Route as AppManageClothingBatchesNewRouteImport } from './routes/_app/manage.clothing.batches_.new'
+import { Route as AppManageClothingBatchesBatchIdRouteImport } from './routes/_app/manage.clothing.batches_.$batchId'
+import { Route as AppManageClothingArticlesNewRouteImport } from './routes/_app/manage.clothing.articles_.new'
+import { Route as AppManageClothingArticlesArticleIdRouteImport } from './routes/_app/manage.clothing.articles_.$articleId'
 import { Route as AppManageBoardBoardOfficeIdEditRouteImport } from './routes/_app/manage.board_.$boardOfficeId_.edit'
 import { Route as AppManageApplicationsMembershipApplicationIdAdmissionRouteImport } from './routes/_app/manage.applications_.$membershipApplicationId_.admission'
 import { Route as AppGroupsGroupIdUsualTrainingTimesNewRouteImport } from './routes/_app/groups_.$groupId_.usual-training-times.new'
@@ -154,6 +174,8 @@ import { Route as AppGroupsGroupIdAdminsNewRouteImport } from './routes/_app/gro
 import { Route as AppGroupsGroupIdAdminsAdminIdRouteImport } from './routes/_app/groups_.$groupId_.admins.$adminId'
 import { Route as AppEventsActsKindsNewRouteImport } from './routes/_app/events_.acts_.kinds_.new'
 import { Route as AppEventsActsKindsActKindIdRouteImport } from './routes/_app/events_.acts_.kinds_.$actKindId'
+import { Route as AppClothingArticlesArticleIdTemplateRouteImport } from './routes/_app/clothing_.articles.$articleId_.template'
+import { Route as AppClothingArticlesArticleIdDesignRouteImport } from './routes/_app/clothing_.articles.$articleId_.design'
 import { Route as AppBeerListManagePotsBeerPotIdRouteImport } from './routes/_app/beer-list_.manage.pots_.$beerPotId'
 import { Route as AppBeerListManagePersonsPersonIdRouteImport } from './routes/_app/beer-list_.manage.persons.$personId'
 import { Route as AppBeerListManageDrinksBeerDrinkIdRouteImport } from './routes/_app/beer-list_.manage.drinks_.$beerDrinkId'
@@ -177,6 +199,17 @@ import { Route as AppManagePersonsPersonIdFeeReductionsNewRouteImport } from './
 import { Route as AppManagePersonsPersonIdFeeReductionsFeeReductionIdRouteImport } from './routes/_app/manage.persons_.$personId_.fee-reductions.$feeReductionId'
 import { Route as AppManageKeysVenueIdHoldingsNewRouteImport } from './routes/_app/manage.keys_.$venueId_.holdings.new'
 import { Route as AppManageGroupsKindsGroupKindIdEditRouteImport } from './routes/_app/manage.groups_.kinds.$groupKindId_.edit'
+import { Route as AppManageClothingPrintTemplatesNewRouteImport } from './routes/_app/manage.clothing.print_.templates.new'
+import { Route as AppManageClothingPrintTemplatesTemplateIdRouteImport } from './routes/_app/manage.clothing.print_.templates.$templateId'
+import { Route as AppManageClothingPrintLogosClubRouteImport } from './routes/_app/manage.clothing.print_.logos.club'
+import { Route as AppManageClothingPrintLogosGroupIdRouteImport } from './routes/_app/manage.clothing.print_.logos.$groupId'
+import { Route as AppManageClothingPrintFoilsNewRouteImport } from './routes/_app/manage.clothing.print_.foils.new'
+import { Route as AppManageClothingPrintFoilsFoilIdRouteImport } from './routes/_app/manage.clothing.print_.foils.$foilId'
+import { Route as AppManageClothingBatchesBatchIdSupplierListRouteImport } from './routes/_app/manage.clothing.batches_.$batchId_.supplier-list'
+import { Route as AppManageClothingBatchesBatchIdEditRouteImport } from './routes/_app/manage.clothing.batches_.$batchId_.edit'
+import { Route as AppManageClothingBatchesBatchIdArrivalRouteImport } from './routes/_app/manage.clothing.batches_.$batchId_.arrival'
+import { Route as AppManageClothingArticlesArticleIdStockRouteImport } from './routes/_app/manage.clothing.articles_.$articleId_.stock'
+import { Route as AppManageClothingArticlesArticleIdPrintAreasRouteImport } from './routes/_app/manage.clothing.articles_.$articleId_.print-areas'
 import { Route as AppActsActIdEditStepsNewRouteImport } from './routes/_app/acts_.$actId_.edit.steps.new'
 import { Route as AppActsActIdEditEndWayRouteImport } from './routes/_app/acts_.$actId_.edit.end_.way'
 import { Route as AppActsActIdEditEndWalkRouteImport } from './routes/_app/acts_.$actId_.edit.end_.walk'
@@ -286,6 +319,11 @@ const AppEventsRoute = AppEventsRouteImport.update({
 const AppClubRoute = AppClubRouteImport.update({
   id: '/club',
   path: '/club',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClothingRoute = AppClothingRouteImport.update({
+  id: '/clothing',
+  path: '/clothing',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCalendarRoute = AppCalendarRouteImport.update({
@@ -421,6 +459,11 @@ const AppManageClubRecordRoute = AppManageClubRecordRouteImport.update({
   path: '/manage/club-record',
   getParentRoute: () => AppRoute,
 } as any)
+const AppManageClothingRoute = AppManageClothingRouteImport.update({
+  id: '/manage/clothing',
+  path: '/manage/clothing',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppManageBoardRoute = AppManageBoardRouteImport.update({
   id: '/manage/board',
   path: '/manage/board',
@@ -511,6 +554,16 @@ const AppClubNewsRoute = AppClubNewsRouteImport.update({
   path: '/club/news',
   getParentRoute: () => AppRoute,
 } as any)
+const AppClothingOrdersRoute = AppClothingOrdersRouteImport.update({
+  id: '/clothing_/orders',
+  path: '/clothing/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClothingCartRoute = AppClothingCartRouteImport.update({
+  id: '/clothing_/cart',
+  path: '/clothing/cart',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCalendarNewRoute = AppCalendarNewRouteImport.update({
   id: '/calendar_/new',
   path: '/calendar/new',
@@ -559,6 +612,11 @@ const AppManageGroupMatcherIndexRoute =
     path: '/',
     getParentRoute: () => AppManageGroupMatcherRoute,
   } as any)
+const AppManageClothingIndexRoute = AppManageClothingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppManageClothingRoute,
+} as any)
 const AppEventsActsIndexRoute = AppEventsActsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -639,6 +697,34 @@ const AppManageClubRecordAccessRoute =
     path: '/manage/club-record/access',
     getParentRoute: () => AppRoute,
   } as any)
+const AppManageClothingPrintRoute = AppManageClothingPrintRouteImport.update({
+  id: '/print',
+  path: '/print',
+  getParentRoute: () => AppManageClothingRoute,
+} as any)
+const AppManageClothingLoansRoute = AppManageClothingLoansRouteImport.update({
+  id: '/loans',
+  path: '/loans',
+  getParentRoute: () => AppManageClothingRoute,
+} as any)
+const AppManageClothingHandOutRoute =
+  AppManageClothingHandOutRouteImport.update({
+    id: '/hand-out',
+    path: '/hand-out',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingBatchesRoute =
+  AppManageClothingBatchesRouteImport.update({
+    id: '/batches',
+    path: '/batches',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingArticlesRoute =
+  AppManageClothingArticlesRouteImport.update({
+    id: '/articles',
+    path: '/articles',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
 const AppManageBoardNewRoute = AppManageBoardNewRouteImport.update({
   id: '/manage/board_/new',
   path: '/manage/board/new',
@@ -677,6 +763,12 @@ const AppGroupsGroupIdSettingsRoute =
   AppGroupsGroupIdSettingsRouteImport.update({
     id: '/groups_/$groupId_/settings',
     path: '/groups/$groupId/settings',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppGroupsGroupIdPrintLogosRoute =
+  AppGroupsGroupIdPrintLogosRouteImport.update({
+    id: '/groups_/$groupId_/print-logos',
+    path: '/groups/$groupId/print-logos',
     getParentRoute: () => AppRoute,
   } as any)
 const AppGroupsGroupIdGroupMatcherRoute =
@@ -738,6 +830,18 @@ const AppClubNewsSlugRoute = AppClubNewsSlugRouteImport.update({
   path: '/club/news/$slug',
   getParentRoute: () => AppRoute,
 } as any)
+const AppClothingOrdersOrderIdRoute =
+  AppClothingOrdersOrderIdRouteImport.update({
+    id: '/clothing_/orders_/$orderId',
+    path: '/clothing/orders/$orderId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppClothingArticlesArticleIdRoute =
+  AppClothingArticlesArticleIdRouteImport.update({
+    id: '/clothing_/articles/$articleId',
+    path: '/clothing/articles/$articleId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppBeerListManageStockRoute = AppBeerListManageStockRouteImport.update({
   id: '/stock',
   path: '/stock',
@@ -890,6 +994,48 @@ const AppManageGroupMatcherStatementsStatementIdRoute =
     path: '/statements/$statementId',
     getParentRoute: () => AppManageGroupMatcherRoute,
   } as any)
+const AppManageClothingPrintRateRoute =
+  AppManageClothingPrintRateRouteImport.update({
+    id: '/print_/rate',
+    path: '/print/rate',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingOrdersOrderIdRoute =
+  AppManageClothingOrdersOrderIdRouteImport.update({
+    id: '/orders/$orderId',
+    path: '/orders/$orderId',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingLoansNewRoute =
+  AppManageClothingLoansNewRouteImport.update({
+    id: '/loans_/new',
+    path: '/loans/new',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingBatchesNewRoute =
+  AppManageClothingBatchesNewRouteImport.update({
+    id: '/batches_/new',
+    path: '/batches/new',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingBatchesBatchIdRoute =
+  AppManageClothingBatchesBatchIdRouteImport.update({
+    id: '/batches_/$batchId',
+    path: '/batches/$batchId',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingArticlesNewRoute =
+  AppManageClothingArticlesNewRouteImport.update({
+    id: '/articles_/new',
+    path: '/articles/new',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingArticlesArticleIdRoute =
+  AppManageClothingArticlesArticleIdRouteImport.update({
+    id: '/articles_/$articleId',
+    path: '/articles/$articleId',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
 const AppManageBoardBoardOfficeIdEditRoute =
   AppManageBoardBoardOfficeIdEditRouteImport.update({
     id: '/manage/board_/$boardOfficeId_/edit',
@@ -953,6 +1099,18 @@ const AppEventsActsKindsActKindIdRoute =
   AppEventsActsKindsActKindIdRouteImport.update({
     id: '/events_/acts_/kinds_/$actKindId',
     path: '/events/acts/kinds/$actKindId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppClothingArticlesArticleIdTemplateRoute =
+  AppClothingArticlesArticleIdTemplateRouteImport.update({
+    id: '/clothing_/articles/$articleId_/template',
+    path: '/clothing/articles/$articleId/template',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppClothingArticlesArticleIdDesignRoute =
+  AppClothingArticlesArticleIdDesignRouteImport.update({
+    id: '/clothing_/articles/$articleId_/design',
+    path: '/clothing/articles/$articleId/design',
     getParentRoute: () => AppRoute,
   } as any)
 const AppBeerListManagePotsBeerPotIdRoute =
@@ -1088,6 +1246,72 @@ const AppManageGroupsKindsGroupKindIdEditRoute =
     path: '/manage/groups/kinds/$groupKindId/edit',
     getParentRoute: () => AppRoute,
   } as any)
+const AppManageClothingPrintTemplatesNewRoute =
+  AppManageClothingPrintTemplatesNewRouteImport.update({
+    id: '/print_/templates/new',
+    path: '/print/templates/new',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingPrintTemplatesTemplateIdRoute =
+  AppManageClothingPrintTemplatesTemplateIdRouteImport.update({
+    id: '/print_/templates/$templateId',
+    path: '/print/templates/$templateId',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingPrintLogosClubRoute =
+  AppManageClothingPrintLogosClubRouteImport.update({
+    id: '/print_/logos/club',
+    path: '/print/logos/club',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingPrintLogosGroupIdRoute =
+  AppManageClothingPrintLogosGroupIdRouteImport.update({
+    id: '/print_/logos/$groupId',
+    path: '/print/logos/$groupId',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingPrintFoilsNewRoute =
+  AppManageClothingPrintFoilsNewRouteImport.update({
+    id: '/print_/foils/new',
+    path: '/print/foils/new',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingPrintFoilsFoilIdRoute =
+  AppManageClothingPrintFoilsFoilIdRouteImport.update({
+    id: '/print_/foils/$foilId',
+    path: '/print/foils/$foilId',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingBatchesBatchIdSupplierListRoute =
+  AppManageClothingBatchesBatchIdSupplierListRouteImport.update({
+    id: '/batches_/$batchId_/supplier-list',
+    path: '/batches/$batchId/supplier-list',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingBatchesBatchIdEditRoute =
+  AppManageClothingBatchesBatchIdEditRouteImport.update({
+    id: '/batches_/$batchId_/edit',
+    path: '/batches/$batchId/edit',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingBatchesBatchIdArrivalRoute =
+  AppManageClothingBatchesBatchIdArrivalRouteImport.update({
+    id: '/batches_/$batchId_/arrival',
+    path: '/batches/$batchId/arrival',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingArticlesArticleIdStockRoute =
+  AppManageClothingArticlesArticleIdStockRouteImport.update({
+    id: '/articles_/$articleId_/stock',
+    path: '/articles/$articleId/stock',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
+const AppManageClothingArticlesArticleIdPrintAreasRoute =
+  AppManageClothingArticlesArticleIdPrintAreasRouteImport.update({
+    id: '/articles_/$articleId_/print-areas',
+    path: '/articles/$articleId/print-areas',
+    getParentRoute: () => AppManageClothingRoute,
+  } as any)
 const AppActsActIdEditStepsNewRoute =
   AppActsActIdEditStepsNewRouteImport.update({
     id: '/steps/new',
@@ -1168,6 +1392,7 @@ export interface FileRoutesByFullPath {
   '/announcements': typeof AppAnnouncementsRoute
   '/beer-list': typeof AppBeerListRoute
   '/calendar': typeof AppCalendarRoute
+  '/clothing': typeof AppClothingRoute
   '/club': typeof AppClubRoute
   '/events': typeof AppEventsRoute
   '/gallery': typeof AppGalleryRoute
@@ -1185,6 +1410,8 @@ export interface FileRoutesByFullPath {
   '/beer-list/manage': typeof AppBeerListManageRouteWithChildren
   '/calendar/$calendarEntryId': typeof AppCalendarCalendarEntryIdRoute
   '/calendar/new': typeof AppCalendarNewRoute
+  '/clothing/cart': typeof AppClothingCartRoute
+  '/clothing/orders': typeof AppClothingOrdersRoute
   '/club/news': typeof AppClubNewsRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/events/acts': typeof AppEventsActsRouteWithChildren
@@ -1203,6 +1430,7 @@ export interface FileRoutesByFullPath {
   '/live-direction/qr-code': typeof AppLiveDirectionQrCodeRoute
   '/manage/applications': typeof AppManageApplicationsRoute
   '/manage/board': typeof AppManageBoardRoute
+  '/manage/clothing': typeof AppManageClothingRouteWithChildren
   '/manage/club-record': typeof AppManageClubRecordRoute
   '/manage/group-matcher': typeof AppManageGroupMatcherRouteWithChildren
   '/manage/groups': typeof AppManageGroupsRoute
@@ -1240,6 +1468,8 @@ export interface FileRoutesByFullPath {
   '/beer-list/manage/pots': typeof AppBeerListManagePotsRoute
   '/beer-list/manage/settings': typeof AppBeerListManageSettingsRoute
   '/beer-list/manage/stock': typeof AppBeerListManageStockRoute
+  '/clothing/articles/$articleId': typeof AppClothingArticlesArticleIdRoute
+  '/clothing/orders/$orderId': typeof AppClothingOrdersOrderIdRoute
   '/club/news/$slug': typeof AppClubNewsSlugRoute
   '/events/$eventId/edit': typeof AppEventsEventIdEditRoute
   '/events/$eventId/manage': typeof AppEventsEventIdManageRoute
@@ -1251,6 +1481,7 @@ export interface FileRoutesByFullPath {
   '/gallery/$albumId/edit': typeof AppGalleryAlbumIdEditRoute
   '/gallery/$albumId/selection': typeof AppGalleryAlbumIdSelectionRoute
   '/groups/$groupId/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
+  '/groups/$groupId/print-logos': typeof AppGroupsGroupIdPrintLogosRoute
   '/groups/$groupId/settings': typeof AppGroupsGroupIdSettingsRoute
   '/lab/welcome/$case': typeof AppLabWelcomeCaseRoute
   '/live-direction/$eventId/add': typeof AppLiveDirectionEventIdAddRoute
@@ -1258,6 +1489,11 @@ export interface FileRoutesByFullPath {
   '/manage/applications/$membershipApplicationId': typeof AppManageApplicationsMembershipApplicationIdRoute
   '/manage/board/$boardOfficeId': typeof AppManageBoardBoardOfficeIdRoute
   '/manage/board/new': typeof AppManageBoardNewRoute
+  '/manage/clothing/articles': typeof AppManageClothingArticlesRoute
+  '/manage/clothing/batches': typeof AppManageClothingBatchesRoute
+  '/manage/clothing/hand-out': typeof AppManageClothingHandOutRoute
+  '/manage/clothing/loans': typeof AppManageClothingLoansRoute
+  '/manage/clothing/print': typeof AppManageClothingPrintRoute
   '/manage/club-record/access': typeof AppManageClubRecordAccessRoute
   '/manage/club-record/contact': typeof AppManageClubRecordContactRoute
   '/manage/club-record/identity': typeof AppManageClubRecordIdentityRoute
@@ -1273,6 +1509,7 @@ export interface FileRoutesByFullPath {
   '/manage/venues/new': typeof AppManageVenuesNewRoute
   '/beer-list/manage/': typeof AppBeerListManageIndexRoute
   '/events/acts/': typeof AppEventsActsIndexRoute
+  '/manage/clothing/': typeof AppManageClothingIndexRoute
   '/manage/group-matcher/': typeof AppManageGroupMatcherIndexRoute
   '/profile/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
@@ -1285,6 +1522,8 @@ export interface FileRoutesByFullPath {
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/beer-list/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
   '/beer-list/manage/pots/$beerPotId': typeof AppBeerListManagePotsBeerPotIdRoute
+  '/clothing/articles/$articleId/design': typeof AppClothingArticlesArticleIdDesignRoute
+  '/clothing/articles/$articleId/template': typeof AppClothingArticlesArticleIdTemplateRoute
   '/events/acts/kinds/$actKindId': typeof AppEventsActsKindsActKindIdRoute
   '/events/acts/kinds/new': typeof AppEventsActsKindsNewRoute
   '/groups/$groupId/admins/$adminId': typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -1296,6 +1535,13 @@ export interface FileRoutesByFullPath {
   '/groups/$groupId/usual-training-times/new': typeof AppGroupsGroupIdUsualTrainingTimesNewRoute
   '/manage/applications/$membershipApplicationId/admission': typeof AppManageApplicationsMembershipApplicationIdAdmissionRoute
   '/manage/board/$boardOfficeId/edit': typeof AppManageBoardBoardOfficeIdEditRoute
+  '/manage/clothing/articles/$articleId': typeof AppManageClothingArticlesArticleIdRoute
+  '/manage/clothing/articles/new': typeof AppManageClothingArticlesNewRoute
+  '/manage/clothing/batches/$batchId': typeof AppManageClothingBatchesBatchIdRoute
+  '/manage/clothing/batches/new': typeof AppManageClothingBatchesNewRoute
+  '/manage/clothing/loans/new': typeof AppManageClothingLoansNewRoute
+  '/manage/clothing/orders/$orderId': typeof AppManageClothingOrdersOrderIdRoute
+  '/manage/clothing/print/rate': typeof AppManageClothingPrintRateRoute
   '/manage/group-matcher/statements/$statementId': typeof AppManageGroupMatcherStatementsStatementIdRoute
   '/manage/groups/kinds/$groupKindId': typeof AppManageGroupsKindsGroupKindIdRoute
   '/manage/groups/kinds/new': typeof AppManageGroupsKindsNewRoute
@@ -1311,6 +1557,17 @@ export interface FileRoutesByFullPath {
   '/acts/$actId/edit/end/walk': typeof AppActsActIdEditEndWalkRoute
   '/acts/$actId/edit/end/way': typeof AppActsActIdEditEndWayRoute
   '/acts/$actId/edit/steps/new': typeof AppActsActIdEditStepsNewRoute
+  '/manage/clothing/articles/$articleId/print-areas': typeof AppManageClothingArticlesArticleIdPrintAreasRoute
+  '/manage/clothing/articles/$articleId/stock': typeof AppManageClothingArticlesArticleIdStockRoute
+  '/manage/clothing/batches/$batchId/arrival': typeof AppManageClothingBatchesBatchIdArrivalRoute
+  '/manage/clothing/batches/$batchId/edit': typeof AppManageClothingBatchesBatchIdEditRoute
+  '/manage/clothing/batches/$batchId/supplier-list': typeof AppManageClothingBatchesBatchIdSupplierListRoute
+  '/manage/clothing/print/foils/$foilId': typeof AppManageClothingPrintFoilsFoilIdRoute
+  '/manage/clothing/print/foils/new': typeof AppManageClothingPrintFoilsNewRoute
+  '/manage/clothing/print/logos/$groupId': typeof AppManageClothingPrintLogosGroupIdRoute
+  '/manage/clothing/print/logos/club': typeof AppManageClothingPrintLogosClubRoute
+  '/manage/clothing/print/templates/$templateId': typeof AppManageClothingPrintTemplatesTemplateIdRoute
+  '/manage/clothing/print/templates/new': typeof AppManageClothingPrintTemplatesNewRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/manage/keys/$venueId/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
   '/manage/persons/$personId/fee-reductions/$feeReductionId': typeof AppManagePersonsPersonIdFeeReductionsFeeReductionIdRoute
@@ -1346,6 +1603,7 @@ export interface FileRoutesByTo {
   '/announcements': typeof AppAnnouncementsRoute
   '/beer-list': typeof AppBeerListRoute
   '/calendar': typeof AppCalendarRoute
+  '/clothing': typeof AppClothingRoute
   '/club': typeof AppClubRoute
   '/events': typeof AppEventsRoute
   '/gallery': typeof AppGalleryRoute
@@ -1362,6 +1620,8 @@ export interface FileRoutesByTo {
   '/announcements/new': typeof AppAnnouncementsNewRoute
   '/calendar/$calendarEntryId': typeof AppCalendarCalendarEntryIdRoute
   '/calendar/new': typeof AppCalendarNewRoute
+  '/clothing/cart': typeof AppClothingCartRoute
+  '/clothing/orders': typeof AppClothingOrdersRoute
   '/club/news': typeof AppClubNewsRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/events/new': typeof AppEventsNewRoute
@@ -1415,6 +1675,8 @@ export interface FileRoutesByTo {
   '/beer-list/manage/pots': typeof AppBeerListManagePotsRoute
   '/beer-list/manage/settings': typeof AppBeerListManageSettingsRoute
   '/beer-list/manage/stock': typeof AppBeerListManageStockRoute
+  '/clothing/articles/$articleId': typeof AppClothingArticlesArticleIdRoute
+  '/clothing/orders/$orderId': typeof AppClothingOrdersOrderIdRoute
   '/club/news/$slug': typeof AppClubNewsSlugRoute
   '/events/$eventId/edit': typeof AppEventsEventIdEditRoute
   '/events/$eventId/manage': typeof AppEventsEventIdManageRoute
@@ -1426,6 +1688,7 @@ export interface FileRoutesByTo {
   '/gallery/$albumId/edit': typeof AppGalleryAlbumIdEditRoute
   '/gallery/$albumId/selection': typeof AppGalleryAlbumIdSelectionRoute
   '/groups/$groupId/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
+  '/groups/$groupId/print-logos': typeof AppGroupsGroupIdPrintLogosRoute
   '/groups/$groupId/settings': typeof AppGroupsGroupIdSettingsRoute
   '/lab/welcome/$case': typeof AppLabWelcomeCaseRoute
   '/live-direction/$eventId/add': typeof AppLiveDirectionEventIdAddRoute
@@ -1433,6 +1696,11 @@ export interface FileRoutesByTo {
   '/manage/applications/$membershipApplicationId': typeof AppManageApplicationsMembershipApplicationIdRoute
   '/manage/board/$boardOfficeId': typeof AppManageBoardBoardOfficeIdRoute
   '/manage/board/new': typeof AppManageBoardNewRoute
+  '/manage/clothing/articles': typeof AppManageClothingArticlesRoute
+  '/manage/clothing/batches': typeof AppManageClothingBatchesRoute
+  '/manage/clothing/hand-out': typeof AppManageClothingHandOutRoute
+  '/manage/clothing/loans': typeof AppManageClothingLoansRoute
+  '/manage/clothing/print': typeof AppManageClothingPrintRoute
   '/manage/club-record/access': typeof AppManageClubRecordAccessRoute
   '/manage/club-record/contact': typeof AppManageClubRecordContactRoute
   '/manage/club-record/identity': typeof AppManageClubRecordIdentityRoute
@@ -1448,6 +1716,7 @@ export interface FileRoutesByTo {
   '/manage/venues/new': typeof AppManageVenuesNewRoute
   '/beer-list/manage': typeof AppBeerListManageIndexRoute
   '/events/acts': typeof AppEventsActsIndexRoute
+  '/manage/clothing': typeof AppManageClothingIndexRoute
   '/manage/group-matcher': typeof AppManageGroupMatcherIndexRoute
   '/profile/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/profile/security/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
@@ -1460,6 +1729,8 @@ export interface FileRoutesByTo {
   '/beer-list/manage/drinks/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/beer-list/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
   '/beer-list/manage/pots/$beerPotId': typeof AppBeerListManagePotsBeerPotIdRoute
+  '/clothing/articles/$articleId/design': typeof AppClothingArticlesArticleIdDesignRoute
+  '/clothing/articles/$articleId/template': typeof AppClothingArticlesArticleIdTemplateRoute
   '/events/acts/kinds/$actKindId': typeof AppEventsActsKindsActKindIdRoute
   '/events/acts/kinds/new': typeof AppEventsActsKindsNewRoute
   '/groups/$groupId/admins/$adminId': typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -1471,6 +1742,13 @@ export interface FileRoutesByTo {
   '/groups/$groupId/usual-training-times/new': typeof AppGroupsGroupIdUsualTrainingTimesNewRoute
   '/manage/applications/$membershipApplicationId/admission': typeof AppManageApplicationsMembershipApplicationIdAdmissionRoute
   '/manage/board/$boardOfficeId/edit': typeof AppManageBoardBoardOfficeIdEditRoute
+  '/manage/clothing/articles/$articleId': typeof AppManageClothingArticlesArticleIdRoute
+  '/manage/clothing/articles/new': typeof AppManageClothingArticlesNewRoute
+  '/manage/clothing/batches/$batchId': typeof AppManageClothingBatchesBatchIdRoute
+  '/manage/clothing/batches/new': typeof AppManageClothingBatchesNewRoute
+  '/manage/clothing/loans/new': typeof AppManageClothingLoansNewRoute
+  '/manage/clothing/orders/$orderId': typeof AppManageClothingOrdersOrderIdRoute
+  '/manage/clothing/print/rate': typeof AppManageClothingPrintRateRoute
   '/manage/group-matcher/statements/$statementId': typeof AppManageGroupMatcherStatementsStatementIdRoute
   '/manage/groups/kinds/$groupKindId': typeof AppManageGroupsKindsGroupKindIdRoute
   '/manage/groups/kinds/new': typeof AppManageGroupsKindsNewRoute
@@ -1486,6 +1764,17 @@ export interface FileRoutesByTo {
   '/acts/$actId/edit/end/walk': typeof AppActsActIdEditEndWalkRoute
   '/acts/$actId/edit/end/way': typeof AppActsActIdEditEndWayRoute
   '/acts/$actId/edit/steps/new': typeof AppActsActIdEditStepsNewRoute
+  '/manage/clothing/articles/$articleId/print-areas': typeof AppManageClothingArticlesArticleIdPrintAreasRoute
+  '/manage/clothing/articles/$articleId/stock': typeof AppManageClothingArticlesArticleIdStockRoute
+  '/manage/clothing/batches/$batchId/arrival': typeof AppManageClothingBatchesBatchIdArrivalRoute
+  '/manage/clothing/batches/$batchId/edit': typeof AppManageClothingBatchesBatchIdEditRoute
+  '/manage/clothing/batches/$batchId/supplier-list': typeof AppManageClothingBatchesBatchIdSupplierListRoute
+  '/manage/clothing/print/foils/$foilId': typeof AppManageClothingPrintFoilsFoilIdRoute
+  '/manage/clothing/print/foils/new': typeof AppManageClothingPrintFoilsNewRoute
+  '/manage/clothing/print/logos/$groupId': typeof AppManageClothingPrintLogosGroupIdRoute
+  '/manage/clothing/print/logos/club': typeof AppManageClothingPrintLogosClubRoute
+  '/manage/clothing/print/templates/$templateId': typeof AppManageClothingPrintTemplatesTemplateIdRoute
+  '/manage/clothing/print/templates/new': typeof AppManageClothingPrintTemplatesNewRoute
   '/manage/groups/kinds/$groupKindId/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/manage/keys/$venueId/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
   '/manage/persons/$personId/fee-reductions/$feeReductionId': typeof AppManagePersonsPersonIdFeeReductionsFeeReductionIdRoute
@@ -1524,6 +1813,7 @@ export interface FileRoutesById {
   '/_app/announcements': typeof AppAnnouncementsRoute
   '/_app/beer-list': typeof AppBeerListRoute
   '/_app/calendar': typeof AppCalendarRoute
+  '/_app/clothing': typeof AppClothingRoute
   '/_app/club': typeof AppClubRoute
   '/_app/events': typeof AppEventsRoute
   '/_app/gallery': typeof AppGalleryRoute
@@ -1542,6 +1832,8 @@ export interface FileRoutesById {
   '/_app/beer-list_/manage': typeof AppBeerListManageRouteWithChildren
   '/_app/calendar_/$calendarEntryId': typeof AppCalendarCalendarEntryIdRoute
   '/_app/calendar_/new': typeof AppCalendarNewRoute
+  '/_app/clothing_/cart': typeof AppClothingCartRoute
+  '/_app/clothing_/orders': typeof AppClothingOrdersRoute
   '/_app/club_/news': typeof AppClubNewsRoute
   '/_app/events_/$eventId': typeof AppEventsEventIdRoute
   '/_app/events_/acts': typeof AppEventsActsRouteWithChildren
@@ -1560,6 +1852,7 @@ export interface FileRoutesById {
   '/_app/live-direction_/qr-code': typeof AppLiveDirectionQrCodeRoute
   '/_app/manage/applications': typeof AppManageApplicationsRoute
   '/_app/manage/board': typeof AppManageBoardRoute
+  '/_app/manage/clothing': typeof AppManageClothingRouteWithChildren
   '/_app/manage/club-record': typeof AppManageClubRecordRoute
   '/_app/manage/group-matcher': typeof AppManageGroupMatcherRouteWithChildren
   '/_app/manage/groups': typeof AppManageGroupsRoute
@@ -1597,6 +1890,8 @@ export interface FileRoutesById {
   '/_app/beer-list_/manage/pots': typeof AppBeerListManagePotsRoute
   '/_app/beer-list_/manage/settings': typeof AppBeerListManageSettingsRoute
   '/_app/beer-list_/manage/stock': typeof AppBeerListManageStockRoute
+  '/_app/clothing_/articles/$articleId': typeof AppClothingArticlesArticleIdRoute
+  '/_app/clothing_/orders_/$orderId': typeof AppClothingOrdersOrderIdRoute
   '/_app/club_/news_/$slug': typeof AppClubNewsSlugRoute
   '/_app/events_/$eventId_/edit': typeof AppEventsEventIdEditRoute
   '/_app/events_/$eventId_/manage': typeof AppEventsEventIdManageRoute
@@ -1608,6 +1903,7 @@ export interface FileRoutesById {
   '/_app/gallery_/$albumId_/edit': typeof AppGalleryAlbumIdEditRoute
   '/_app/gallery_/$albumId_/selection': typeof AppGalleryAlbumIdSelectionRoute
   '/_app/groups_/$groupId_/group-matcher': typeof AppGroupsGroupIdGroupMatcherRoute
+  '/_app/groups_/$groupId_/print-logos': typeof AppGroupsGroupIdPrintLogosRoute
   '/_app/groups_/$groupId_/settings': typeof AppGroupsGroupIdSettingsRoute
   '/_app/lab_/welcome/$case': typeof AppLabWelcomeCaseRoute
   '/_app/live-direction_/$eventId_/add': typeof AppLiveDirectionEventIdAddRoute
@@ -1615,6 +1911,11 @@ export interface FileRoutesById {
   '/_app/manage/applications_/$membershipApplicationId': typeof AppManageApplicationsMembershipApplicationIdRoute
   '/_app/manage/board_/$boardOfficeId': typeof AppManageBoardBoardOfficeIdRoute
   '/_app/manage/board_/new': typeof AppManageBoardNewRoute
+  '/_app/manage/clothing/articles': typeof AppManageClothingArticlesRoute
+  '/_app/manage/clothing/batches': typeof AppManageClothingBatchesRoute
+  '/_app/manage/clothing/hand-out': typeof AppManageClothingHandOutRoute
+  '/_app/manage/clothing/loans': typeof AppManageClothingLoansRoute
+  '/_app/manage/clothing/print': typeof AppManageClothingPrintRoute
   '/_app/manage/club-record_/access': typeof AppManageClubRecordAccessRoute
   '/_app/manage/club-record_/contact': typeof AppManageClubRecordContactRoute
   '/_app/manage/club-record_/identity': typeof AppManageClubRecordIdentityRoute
@@ -1630,6 +1931,7 @@ export interface FileRoutesById {
   '/_app/manage/venues_/new': typeof AppManageVenuesNewRoute
   '/_app/beer-list_/manage/': typeof AppBeerListManageIndexRoute
   '/_app/events_/acts/': typeof AppEventsActsIndexRoute
+  '/_app/manage/clothing/': typeof AppManageClothingIndexRoute
   '/_app/manage/group-matcher/': typeof AppManageGroupMatcherIndexRoute
   '/_app/_personal/profile_/contact/edit': typeof AppPersonalProfileContactEditRoute
   '/_app/_personal/profile_/security_/login-email': typeof AppPersonalProfileSecurityLoginEmailRoute
@@ -1642,6 +1944,8 @@ export interface FileRoutesById {
   '/_app/beer-list_/manage/drinks_/$beerDrinkId': typeof AppBeerListManageDrinksBeerDrinkIdRoute
   '/_app/beer-list_/manage/persons/$personId': typeof AppBeerListManagePersonsPersonIdRoute
   '/_app/beer-list_/manage/pots_/$beerPotId': typeof AppBeerListManagePotsBeerPotIdRoute
+  '/_app/clothing_/articles/$articleId_/design': typeof AppClothingArticlesArticleIdDesignRoute
+  '/_app/clothing_/articles/$articleId_/template': typeof AppClothingArticlesArticleIdTemplateRoute
   '/_app/events_/acts_/kinds_/$actKindId': typeof AppEventsActsKindsActKindIdRoute
   '/_app/events_/acts_/kinds_/new': typeof AppEventsActsKindsNewRoute
   '/_app/groups_/$groupId_/admins/$adminId': typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -1653,6 +1957,13 @@ export interface FileRoutesById {
   '/_app/groups_/$groupId_/usual-training-times/new': typeof AppGroupsGroupIdUsualTrainingTimesNewRoute
   '/_app/manage/applications_/$membershipApplicationId_/admission': typeof AppManageApplicationsMembershipApplicationIdAdmissionRoute
   '/_app/manage/board_/$boardOfficeId_/edit': typeof AppManageBoardBoardOfficeIdEditRoute
+  '/_app/manage/clothing/articles_/$articleId': typeof AppManageClothingArticlesArticleIdRoute
+  '/_app/manage/clothing/articles_/new': typeof AppManageClothingArticlesNewRoute
+  '/_app/manage/clothing/batches_/$batchId': typeof AppManageClothingBatchesBatchIdRoute
+  '/_app/manage/clothing/batches_/new': typeof AppManageClothingBatchesNewRoute
+  '/_app/manage/clothing/loans_/new': typeof AppManageClothingLoansNewRoute
+  '/_app/manage/clothing/orders/$orderId': typeof AppManageClothingOrdersOrderIdRoute
+  '/_app/manage/clothing/print_/rate': typeof AppManageClothingPrintRateRoute
   '/_app/manage/group-matcher/statements/$statementId': typeof AppManageGroupMatcherStatementsStatementIdRoute
   '/_app/manage/groups_/kinds/$groupKindId': typeof AppManageGroupsKindsGroupKindIdRoute
   '/_app/manage/groups_/kinds/new': typeof AppManageGroupsKindsNewRoute
@@ -1668,6 +1979,17 @@ export interface FileRoutesById {
   '/_app/acts_/$actId_/edit/end_/walk': typeof AppActsActIdEditEndWalkRoute
   '/_app/acts_/$actId_/edit/end_/way': typeof AppActsActIdEditEndWayRoute
   '/_app/acts_/$actId_/edit/steps/new': typeof AppActsActIdEditStepsNewRoute
+  '/_app/manage/clothing/articles_/$articleId_/print-areas': typeof AppManageClothingArticlesArticleIdPrintAreasRoute
+  '/_app/manage/clothing/articles_/$articleId_/stock': typeof AppManageClothingArticlesArticleIdStockRoute
+  '/_app/manage/clothing/batches_/$batchId_/arrival': typeof AppManageClothingBatchesBatchIdArrivalRoute
+  '/_app/manage/clothing/batches_/$batchId_/edit': typeof AppManageClothingBatchesBatchIdEditRoute
+  '/_app/manage/clothing/batches_/$batchId_/supplier-list': typeof AppManageClothingBatchesBatchIdSupplierListRoute
+  '/_app/manage/clothing/print_/foils/$foilId': typeof AppManageClothingPrintFoilsFoilIdRoute
+  '/_app/manage/clothing/print_/foils/new': typeof AppManageClothingPrintFoilsNewRoute
+  '/_app/manage/clothing/print_/logos/$groupId': typeof AppManageClothingPrintLogosGroupIdRoute
+  '/_app/manage/clothing/print_/logos/club': typeof AppManageClothingPrintLogosClubRoute
+  '/_app/manage/clothing/print_/templates/$templateId': typeof AppManageClothingPrintTemplatesTemplateIdRoute
+  '/_app/manage/clothing/print_/templates/new': typeof AppManageClothingPrintTemplatesNewRoute
   '/_app/manage/groups_/kinds/$groupKindId_/edit': typeof AppManageGroupsKindsGroupKindIdEditRoute
   '/_app/manage/keys_/$venueId_/holdings/new': typeof AppManageKeysVenueIdHoldingsNewRoute
   '/_app/manage/persons_/$personId_/fee-reductions/$feeReductionId': typeof AppManagePersonsPersonIdFeeReductionsFeeReductionIdRoute
@@ -1705,6 +2027,7 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/beer-list'
     | '/calendar'
+    | '/clothing'
     | '/club'
     | '/events'
     | '/gallery'
@@ -1722,6 +2045,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage'
     | '/calendar/$calendarEntryId'
     | '/calendar/new'
+    | '/clothing/cart'
+    | '/clothing/orders'
     | '/club/news'
     | '/events/$eventId'
     | '/events/acts'
@@ -1740,6 +2065,7 @@ export interface FileRouteTypes {
     | '/live-direction/qr-code'
     | '/manage/applications'
     | '/manage/board'
+    | '/manage/clothing'
     | '/manage/club-record'
     | '/manage/group-matcher'
     | '/manage/groups'
@@ -1777,6 +2103,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage/pots'
     | '/beer-list/manage/settings'
     | '/beer-list/manage/stock'
+    | '/clothing/articles/$articleId'
+    | '/clothing/orders/$orderId'
     | '/club/news/$slug'
     | '/events/$eventId/edit'
     | '/events/$eventId/manage'
@@ -1788,6 +2116,7 @@ export interface FileRouteTypes {
     | '/gallery/$albumId/edit'
     | '/gallery/$albumId/selection'
     | '/groups/$groupId/group-matcher'
+    | '/groups/$groupId/print-logos'
     | '/groups/$groupId/settings'
     | '/lab/welcome/$case'
     | '/live-direction/$eventId/add'
@@ -1795,6 +2124,11 @@ export interface FileRouteTypes {
     | '/manage/applications/$membershipApplicationId'
     | '/manage/board/$boardOfficeId'
     | '/manage/board/new'
+    | '/manage/clothing/articles'
+    | '/manage/clothing/batches'
+    | '/manage/clothing/hand-out'
+    | '/manage/clothing/loans'
+    | '/manage/clothing/print'
     | '/manage/club-record/access'
     | '/manage/club-record/contact'
     | '/manage/club-record/identity'
@@ -1810,6 +2144,7 @@ export interface FileRouteTypes {
     | '/manage/venues/new'
     | '/beer-list/manage/'
     | '/events/acts/'
+    | '/manage/clothing/'
     | '/manage/group-matcher/'
     | '/profile/contact/edit'
     | '/profile/security/login-email'
@@ -1822,6 +2157,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage/drinks/$beerDrinkId'
     | '/beer-list/manage/persons/$personId'
     | '/beer-list/manage/pots/$beerPotId'
+    | '/clothing/articles/$articleId/design'
+    | '/clothing/articles/$articleId/template'
     | '/events/acts/kinds/$actKindId'
     | '/events/acts/kinds/new'
     | '/groups/$groupId/admins/$adminId'
@@ -1833,6 +2170,13 @@ export interface FileRouteTypes {
     | '/groups/$groupId/usual-training-times/new'
     | '/manage/applications/$membershipApplicationId/admission'
     | '/manage/board/$boardOfficeId/edit'
+    | '/manage/clothing/articles/$articleId'
+    | '/manage/clothing/articles/new'
+    | '/manage/clothing/batches/$batchId'
+    | '/manage/clothing/batches/new'
+    | '/manage/clothing/loans/new'
+    | '/manage/clothing/orders/$orderId'
+    | '/manage/clothing/print/rate'
     | '/manage/group-matcher/statements/$statementId'
     | '/manage/groups/kinds/$groupKindId'
     | '/manage/groups/kinds/new'
@@ -1848,6 +2192,17 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/end/walk'
     | '/acts/$actId/edit/end/way'
     | '/acts/$actId/edit/steps/new'
+    | '/manage/clothing/articles/$articleId/print-areas'
+    | '/manage/clothing/articles/$articleId/stock'
+    | '/manage/clothing/batches/$batchId/arrival'
+    | '/manage/clothing/batches/$batchId/edit'
+    | '/manage/clothing/batches/$batchId/supplier-list'
+    | '/manage/clothing/print/foils/$foilId'
+    | '/manage/clothing/print/foils/new'
+    | '/manage/clothing/print/logos/$groupId'
+    | '/manage/clothing/print/logos/club'
+    | '/manage/clothing/print/templates/$templateId'
+    | '/manage/clothing/print/templates/new'
     | '/manage/groups/kinds/$groupKindId/edit'
     | '/manage/keys/$venueId/holdings/new'
     | '/manage/persons/$personId/fee-reductions/$feeReductionId'
@@ -1883,6 +2238,7 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/beer-list'
     | '/calendar'
+    | '/clothing'
     | '/club'
     | '/events'
     | '/gallery'
@@ -1899,6 +2255,8 @@ export interface FileRouteTypes {
     | '/announcements/new'
     | '/calendar/$calendarEntryId'
     | '/calendar/new'
+    | '/clothing/cart'
+    | '/clothing/orders'
     | '/club/news'
     | '/events/$eventId'
     | '/events/new'
@@ -1952,6 +2310,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage/pots'
     | '/beer-list/manage/settings'
     | '/beer-list/manage/stock'
+    | '/clothing/articles/$articleId'
+    | '/clothing/orders/$orderId'
     | '/club/news/$slug'
     | '/events/$eventId/edit'
     | '/events/$eventId/manage'
@@ -1963,6 +2323,7 @@ export interface FileRouteTypes {
     | '/gallery/$albumId/edit'
     | '/gallery/$albumId/selection'
     | '/groups/$groupId/group-matcher'
+    | '/groups/$groupId/print-logos'
     | '/groups/$groupId/settings'
     | '/lab/welcome/$case'
     | '/live-direction/$eventId/add'
@@ -1970,6 +2331,11 @@ export interface FileRouteTypes {
     | '/manage/applications/$membershipApplicationId'
     | '/manage/board/$boardOfficeId'
     | '/manage/board/new'
+    | '/manage/clothing/articles'
+    | '/manage/clothing/batches'
+    | '/manage/clothing/hand-out'
+    | '/manage/clothing/loans'
+    | '/manage/clothing/print'
     | '/manage/club-record/access'
     | '/manage/club-record/contact'
     | '/manage/club-record/identity'
@@ -1985,6 +2351,7 @@ export interface FileRouteTypes {
     | '/manage/venues/new'
     | '/beer-list/manage'
     | '/events/acts'
+    | '/manage/clothing'
     | '/manage/group-matcher'
     | '/profile/contact/edit'
     | '/profile/security/login-email'
@@ -1997,6 +2364,8 @@ export interface FileRouteTypes {
     | '/beer-list/manage/drinks/$beerDrinkId'
     | '/beer-list/manage/persons/$personId'
     | '/beer-list/manage/pots/$beerPotId'
+    | '/clothing/articles/$articleId/design'
+    | '/clothing/articles/$articleId/template'
     | '/events/acts/kinds/$actKindId'
     | '/events/acts/kinds/new'
     | '/groups/$groupId/admins/$adminId'
@@ -2008,6 +2377,13 @@ export interface FileRouteTypes {
     | '/groups/$groupId/usual-training-times/new'
     | '/manage/applications/$membershipApplicationId/admission'
     | '/manage/board/$boardOfficeId/edit'
+    | '/manage/clothing/articles/$articleId'
+    | '/manage/clothing/articles/new'
+    | '/manage/clothing/batches/$batchId'
+    | '/manage/clothing/batches/new'
+    | '/manage/clothing/loans/new'
+    | '/manage/clothing/orders/$orderId'
+    | '/manage/clothing/print/rate'
     | '/manage/group-matcher/statements/$statementId'
     | '/manage/groups/kinds/$groupKindId'
     | '/manage/groups/kinds/new'
@@ -2023,6 +2399,17 @@ export interface FileRouteTypes {
     | '/acts/$actId/edit/end/walk'
     | '/acts/$actId/edit/end/way'
     | '/acts/$actId/edit/steps/new'
+    | '/manage/clothing/articles/$articleId/print-areas'
+    | '/manage/clothing/articles/$articleId/stock'
+    | '/manage/clothing/batches/$batchId/arrival'
+    | '/manage/clothing/batches/$batchId/edit'
+    | '/manage/clothing/batches/$batchId/supplier-list'
+    | '/manage/clothing/print/foils/$foilId'
+    | '/manage/clothing/print/foils/new'
+    | '/manage/clothing/print/logos/$groupId'
+    | '/manage/clothing/print/logos/club'
+    | '/manage/clothing/print/templates/$templateId'
+    | '/manage/clothing/print/templates/new'
     | '/manage/groups/kinds/$groupKindId/edit'
     | '/manage/keys/$venueId/holdings/new'
     | '/manage/persons/$personId/fee-reductions/$feeReductionId'
@@ -2060,6 +2447,7 @@ export interface FileRouteTypes {
     | '/_app/announcements'
     | '/_app/beer-list'
     | '/_app/calendar'
+    | '/_app/clothing'
     | '/_app/club'
     | '/_app/events'
     | '/_app/gallery'
@@ -2078,6 +2466,8 @@ export interface FileRouteTypes {
     | '/_app/beer-list_/manage'
     | '/_app/calendar_/$calendarEntryId'
     | '/_app/calendar_/new'
+    | '/_app/clothing_/cart'
+    | '/_app/clothing_/orders'
     | '/_app/club_/news'
     | '/_app/events_/$eventId'
     | '/_app/events_/acts'
@@ -2096,6 +2486,7 @@ export interface FileRouteTypes {
     | '/_app/live-direction_/qr-code'
     | '/_app/manage/applications'
     | '/_app/manage/board'
+    | '/_app/manage/clothing'
     | '/_app/manage/club-record'
     | '/_app/manage/group-matcher'
     | '/_app/manage/groups'
@@ -2133,6 +2524,8 @@ export interface FileRouteTypes {
     | '/_app/beer-list_/manage/pots'
     | '/_app/beer-list_/manage/settings'
     | '/_app/beer-list_/manage/stock'
+    | '/_app/clothing_/articles/$articleId'
+    | '/_app/clothing_/orders_/$orderId'
     | '/_app/club_/news_/$slug'
     | '/_app/events_/$eventId_/edit'
     | '/_app/events_/$eventId_/manage'
@@ -2144,6 +2537,7 @@ export interface FileRouteTypes {
     | '/_app/gallery_/$albumId_/edit'
     | '/_app/gallery_/$albumId_/selection'
     | '/_app/groups_/$groupId_/group-matcher'
+    | '/_app/groups_/$groupId_/print-logos'
     | '/_app/groups_/$groupId_/settings'
     | '/_app/lab_/welcome/$case'
     | '/_app/live-direction_/$eventId_/add'
@@ -2151,6 +2545,11 @@ export interface FileRouteTypes {
     | '/_app/manage/applications_/$membershipApplicationId'
     | '/_app/manage/board_/$boardOfficeId'
     | '/_app/manage/board_/new'
+    | '/_app/manage/clothing/articles'
+    | '/_app/manage/clothing/batches'
+    | '/_app/manage/clothing/hand-out'
+    | '/_app/manage/clothing/loans'
+    | '/_app/manage/clothing/print'
     | '/_app/manage/club-record_/access'
     | '/_app/manage/club-record_/contact'
     | '/_app/manage/club-record_/identity'
@@ -2166,6 +2565,7 @@ export interface FileRouteTypes {
     | '/_app/manage/venues_/new'
     | '/_app/beer-list_/manage/'
     | '/_app/events_/acts/'
+    | '/_app/manage/clothing/'
     | '/_app/manage/group-matcher/'
     | '/_app/_personal/profile_/contact/edit'
     | '/_app/_personal/profile_/security_/login-email'
@@ -2178,6 +2578,8 @@ export interface FileRouteTypes {
     | '/_app/beer-list_/manage/drinks_/$beerDrinkId'
     | '/_app/beer-list_/manage/persons/$personId'
     | '/_app/beer-list_/manage/pots_/$beerPotId'
+    | '/_app/clothing_/articles/$articleId_/design'
+    | '/_app/clothing_/articles/$articleId_/template'
     | '/_app/events_/acts_/kinds_/$actKindId'
     | '/_app/events_/acts_/kinds_/new'
     | '/_app/groups_/$groupId_/admins/$adminId'
@@ -2189,6 +2591,13 @@ export interface FileRouteTypes {
     | '/_app/groups_/$groupId_/usual-training-times/new'
     | '/_app/manage/applications_/$membershipApplicationId_/admission'
     | '/_app/manage/board_/$boardOfficeId_/edit'
+    | '/_app/manage/clothing/articles_/$articleId'
+    | '/_app/manage/clothing/articles_/new'
+    | '/_app/manage/clothing/batches_/$batchId'
+    | '/_app/manage/clothing/batches_/new'
+    | '/_app/manage/clothing/loans_/new'
+    | '/_app/manage/clothing/orders/$orderId'
+    | '/_app/manage/clothing/print_/rate'
     | '/_app/manage/group-matcher/statements/$statementId'
     | '/_app/manage/groups_/kinds/$groupKindId'
     | '/_app/manage/groups_/kinds/new'
@@ -2204,6 +2613,17 @@ export interface FileRouteTypes {
     | '/_app/acts_/$actId_/edit/end_/walk'
     | '/_app/acts_/$actId_/edit/end_/way'
     | '/_app/acts_/$actId_/edit/steps/new'
+    | '/_app/manage/clothing/articles_/$articleId_/print-areas'
+    | '/_app/manage/clothing/articles_/$articleId_/stock'
+    | '/_app/manage/clothing/batches_/$batchId_/arrival'
+    | '/_app/manage/clothing/batches_/$batchId_/edit'
+    | '/_app/manage/clothing/batches_/$batchId_/supplier-list'
+    | '/_app/manage/clothing/print_/foils/$foilId'
+    | '/_app/manage/clothing/print_/foils/new'
+    | '/_app/manage/clothing/print_/logos/$groupId'
+    | '/_app/manage/clothing/print_/logos/club'
+    | '/_app/manage/clothing/print_/templates/$templateId'
+    | '/_app/manage/clothing/print_/templates/new'
     | '/_app/manage/groups_/kinds/$groupKindId_/edit'
     | '/_app/manage/keys_/$venueId_/holdings/new'
     | '/_app/manage/persons_/$personId_/fee-reductions/$feeReductionId'
@@ -2380,6 +2800,13 @@ declare module '@tanstack/react-router' {
       path: '/club'
       fullPath: '/club'
       preLoaderRoute: typeof AppClubRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing': {
+      id: '/_app/clothing'
+      path: '/clothing'
+      fullPath: '/clothing'
+      preLoaderRoute: typeof AppClothingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/calendar': {
@@ -2571,6 +2998,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppManageClubRecordRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/manage/clothing': {
+      id: '/_app/manage/clothing'
+      path: '/manage/clothing'
+      fullPath: '/manage/clothing'
+      preLoaderRoute: typeof AppManageClothingRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/manage/board': {
       id: '/_app/manage/board'
       path: '/manage/board'
@@ -2697,6 +3131,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClubNewsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/clothing_/orders': {
+      id: '/_app/clothing_/orders'
+      path: '/clothing/orders'
+      fullPath: '/clothing/orders'
+      preLoaderRoute: typeof AppClothingOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/cart': {
+      id: '/_app/clothing_/cart'
+      path: '/clothing/cart'
+      fullPath: '/clothing/cart'
+      preLoaderRoute: typeof AppClothingCartRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/calendar_/new': {
       id: '/_app/calendar_/new'
       path: '/calendar/new'
@@ -2759,6 +3207,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/manage/group-matcher/'
       preLoaderRoute: typeof AppManageGroupMatcherIndexRouteImport
       parentRoute: typeof AppManageGroupMatcherRoute
+    }
+    '/_app/manage/clothing/': {
+      id: '/_app/manage/clothing/'
+      path: '/'
+      fullPath: '/manage/clothing/'
+      preLoaderRoute: typeof AppManageClothingIndexRouteImport
+      parentRoute: typeof AppManageClothingRoute
     }
     '/_app/events_/acts/': {
       id: '/_app/events_/acts/'
@@ -2865,6 +3320,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppManageClubRecordAccessRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/manage/clothing/print': {
+      id: '/_app/manage/clothing/print'
+      path: '/print'
+      fullPath: '/manage/clothing/print'
+      preLoaderRoute: typeof AppManageClothingPrintRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/loans': {
+      id: '/_app/manage/clothing/loans'
+      path: '/loans'
+      fullPath: '/manage/clothing/loans'
+      preLoaderRoute: typeof AppManageClothingLoansRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/hand-out': {
+      id: '/_app/manage/clothing/hand-out'
+      path: '/hand-out'
+      fullPath: '/manage/clothing/hand-out'
+      preLoaderRoute: typeof AppManageClothingHandOutRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/batches': {
+      id: '/_app/manage/clothing/batches'
+      path: '/batches'
+      fullPath: '/manage/clothing/batches'
+      preLoaderRoute: typeof AppManageClothingBatchesRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/articles': {
+      id: '/_app/manage/clothing/articles'
+      path: '/articles'
+      fullPath: '/manage/clothing/articles'
+      preLoaderRoute: typeof AppManageClothingArticlesRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
     '/_app/manage/board_/new': {
       id: '/_app/manage/board_/new'
       path: '/manage/board/new'
@@ -2912,6 +3402,13 @@ declare module '@tanstack/react-router' {
       path: '/groups/$groupId/settings'
       fullPath: '/groups/$groupId/settings'
       preLoaderRoute: typeof AppGroupsGroupIdSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/groups_/$groupId_/print-logos': {
+      id: '/_app/groups_/$groupId_/print-logos'
+      path: '/groups/$groupId/print-logos'
+      fullPath: '/groups/$groupId/print-logos'
+      preLoaderRoute: typeof AppGroupsGroupIdPrintLogosRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/groups_/$groupId_/group-matcher': {
@@ -2989,6 +3486,20 @@ declare module '@tanstack/react-router' {
       path: '/club/news/$slug'
       fullPath: '/club/news/$slug'
       preLoaderRoute: typeof AppClubNewsSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/orders_/$orderId': {
+      id: '/_app/clothing_/orders_/$orderId'
+      path: '/clothing/orders/$orderId'
+      fullPath: '/clothing/orders/$orderId'
+      preLoaderRoute: typeof AppClothingOrdersOrderIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/articles/$articleId': {
+      id: '/_app/clothing_/articles/$articleId'
+      path: '/clothing/articles/$articleId'
+      fullPath: '/clothing/articles/$articleId'
+      preLoaderRoute: typeof AppClothingArticlesArticleIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/beer-list_/manage/stock': {
@@ -3180,6 +3691,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppManageGroupMatcherStatementsStatementIdRouteImport
       parentRoute: typeof AppManageGroupMatcherRoute
     }
+    '/_app/manage/clothing/print_/rate': {
+      id: '/_app/manage/clothing/print_/rate'
+      path: '/print/rate'
+      fullPath: '/manage/clothing/print/rate'
+      preLoaderRoute: typeof AppManageClothingPrintRateRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/orders/$orderId': {
+      id: '/_app/manage/clothing/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/manage/clothing/orders/$orderId'
+      preLoaderRoute: typeof AppManageClothingOrdersOrderIdRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/loans_/new': {
+      id: '/_app/manage/clothing/loans_/new'
+      path: '/loans/new'
+      fullPath: '/manage/clothing/loans/new'
+      preLoaderRoute: typeof AppManageClothingLoansNewRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/batches_/new': {
+      id: '/_app/manage/clothing/batches_/new'
+      path: '/batches/new'
+      fullPath: '/manage/clothing/batches/new'
+      preLoaderRoute: typeof AppManageClothingBatchesNewRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/batches_/$batchId': {
+      id: '/_app/manage/clothing/batches_/$batchId'
+      path: '/batches/$batchId'
+      fullPath: '/manage/clothing/batches/$batchId'
+      preLoaderRoute: typeof AppManageClothingBatchesBatchIdRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/articles_/new': {
+      id: '/_app/manage/clothing/articles_/new'
+      path: '/articles/new'
+      fullPath: '/manage/clothing/articles/new'
+      preLoaderRoute: typeof AppManageClothingArticlesNewRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/articles_/$articleId': {
+      id: '/_app/manage/clothing/articles_/$articleId'
+      path: '/articles/$articleId'
+      fullPath: '/manage/clothing/articles/$articleId'
+      preLoaderRoute: typeof AppManageClothingArticlesArticleIdRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
     '/_app/manage/board_/$boardOfficeId_/edit': {
       id: '/_app/manage/board_/$boardOfficeId_/edit'
       path: '/manage/board/$boardOfficeId/edit'
@@ -3255,6 +3815,20 @@ declare module '@tanstack/react-router' {
       path: '/events/acts/kinds/$actKindId'
       fullPath: '/events/acts/kinds/$actKindId'
       preLoaderRoute: typeof AppEventsActsKindsActKindIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/articles/$articleId_/template': {
+      id: '/_app/clothing_/articles/$articleId_/template'
+      path: '/clothing/articles/$articleId/template'
+      fullPath: '/clothing/articles/$articleId/template'
+      preLoaderRoute: typeof AppClothingArticlesArticleIdTemplateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clothing_/articles/$articleId_/design': {
+      id: '/_app/clothing_/articles/$articleId_/design'
+      path: '/clothing/articles/$articleId/design'
+      fullPath: '/clothing/articles/$articleId/design'
+      preLoaderRoute: typeof AppClothingArticlesArticleIdDesignRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/beer-list_/manage/pots_/$beerPotId': {
@@ -3417,6 +3991,83 @@ declare module '@tanstack/react-router' {
       fullPath: '/manage/groups/kinds/$groupKindId/edit'
       preLoaderRoute: typeof AppManageGroupsKindsGroupKindIdEditRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/manage/clothing/print_/templates/new': {
+      id: '/_app/manage/clothing/print_/templates/new'
+      path: '/print/templates/new'
+      fullPath: '/manage/clothing/print/templates/new'
+      preLoaderRoute: typeof AppManageClothingPrintTemplatesNewRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/print_/templates/$templateId': {
+      id: '/_app/manage/clothing/print_/templates/$templateId'
+      path: '/print/templates/$templateId'
+      fullPath: '/manage/clothing/print/templates/$templateId'
+      preLoaderRoute: typeof AppManageClothingPrintTemplatesTemplateIdRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/print_/logos/club': {
+      id: '/_app/manage/clothing/print_/logos/club'
+      path: '/print/logos/club'
+      fullPath: '/manage/clothing/print/logos/club'
+      preLoaderRoute: typeof AppManageClothingPrintLogosClubRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/print_/logos/$groupId': {
+      id: '/_app/manage/clothing/print_/logos/$groupId'
+      path: '/print/logos/$groupId'
+      fullPath: '/manage/clothing/print/logos/$groupId'
+      preLoaderRoute: typeof AppManageClothingPrintLogosGroupIdRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/print_/foils/new': {
+      id: '/_app/manage/clothing/print_/foils/new'
+      path: '/print/foils/new'
+      fullPath: '/manage/clothing/print/foils/new'
+      preLoaderRoute: typeof AppManageClothingPrintFoilsNewRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/print_/foils/$foilId': {
+      id: '/_app/manage/clothing/print_/foils/$foilId'
+      path: '/print/foils/$foilId'
+      fullPath: '/manage/clothing/print/foils/$foilId'
+      preLoaderRoute: typeof AppManageClothingPrintFoilsFoilIdRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/batches_/$batchId_/supplier-list': {
+      id: '/_app/manage/clothing/batches_/$batchId_/supplier-list'
+      path: '/batches/$batchId/supplier-list'
+      fullPath: '/manage/clothing/batches/$batchId/supplier-list'
+      preLoaderRoute: typeof AppManageClothingBatchesBatchIdSupplierListRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/batches_/$batchId_/edit': {
+      id: '/_app/manage/clothing/batches_/$batchId_/edit'
+      path: '/batches/$batchId/edit'
+      fullPath: '/manage/clothing/batches/$batchId/edit'
+      preLoaderRoute: typeof AppManageClothingBatchesBatchIdEditRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/batches_/$batchId_/arrival': {
+      id: '/_app/manage/clothing/batches_/$batchId_/arrival'
+      path: '/batches/$batchId/arrival'
+      fullPath: '/manage/clothing/batches/$batchId/arrival'
+      preLoaderRoute: typeof AppManageClothingBatchesBatchIdArrivalRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/articles_/$articleId_/stock': {
+      id: '/_app/manage/clothing/articles_/$articleId_/stock'
+      path: '/articles/$articleId/stock'
+      fullPath: '/manage/clothing/articles/$articleId/stock'
+      preLoaderRoute: typeof AppManageClothingArticlesArticleIdStockRouteImport
+      parentRoute: typeof AppManageClothingRoute
+    }
+    '/_app/manage/clothing/articles_/$articleId_/print-areas': {
+      id: '/_app/manage/clothing/articles_/$articleId_/print-areas'
+      path: '/articles/$articleId/print-areas'
+      fullPath: '/manage/clothing/articles/$articleId/print-areas'
+      preLoaderRoute: typeof AppManageClothingArticlesArticleIdPrintAreasRouteImport
+      parentRoute: typeof AppManageClothingRoute
     }
     '/_app/acts_/$actId_/edit/steps/new': {
       id: '/_app/acts_/$actId_/edit/steps/new'
@@ -3589,6 +4240,73 @@ const AppEventsActsRouteWithChildren = AppEventsActsRoute._addFileChildren(
   AppEventsActsRouteChildren,
 )
 
+interface AppManageClothingRouteChildren {
+  AppManageClothingArticlesRoute: typeof AppManageClothingArticlesRoute
+  AppManageClothingBatchesRoute: typeof AppManageClothingBatchesRoute
+  AppManageClothingHandOutRoute: typeof AppManageClothingHandOutRoute
+  AppManageClothingLoansRoute: typeof AppManageClothingLoansRoute
+  AppManageClothingPrintRoute: typeof AppManageClothingPrintRoute
+  AppManageClothingIndexRoute: typeof AppManageClothingIndexRoute
+  AppManageClothingArticlesArticleIdRoute: typeof AppManageClothingArticlesArticleIdRoute
+  AppManageClothingArticlesNewRoute: typeof AppManageClothingArticlesNewRoute
+  AppManageClothingBatchesBatchIdRoute: typeof AppManageClothingBatchesBatchIdRoute
+  AppManageClothingBatchesNewRoute: typeof AppManageClothingBatchesNewRoute
+  AppManageClothingLoansNewRoute: typeof AppManageClothingLoansNewRoute
+  AppManageClothingOrdersOrderIdRoute: typeof AppManageClothingOrdersOrderIdRoute
+  AppManageClothingPrintRateRoute: typeof AppManageClothingPrintRateRoute
+  AppManageClothingArticlesArticleIdPrintAreasRoute: typeof AppManageClothingArticlesArticleIdPrintAreasRoute
+  AppManageClothingArticlesArticleIdStockRoute: typeof AppManageClothingArticlesArticleIdStockRoute
+  AppManageClothingBatchesBatchIdArrivalRoute: typeof AppManageClothingBatchesBatchIdArrivalRoute
+  AppManageClothingBatchesBatchIdEditRoute: typeof AppManageClothingBatchesBatchIdEditRoute
+  AppManageClothingBatchesBatchIdSupplierListRoute: typeof AppManageClothingBatchesBatchIdSupplierListRoute
+  AppManageClothingPrintFoilsFoilIdRoute: typeof AppManageClothingPrintFoilsFoilIdRoute
+  AppManageClothingPrintFoilsNewRoute: typeof AppManageClothingPrintFoilsNewRoute
+  AppManageClothingPrintLogosGroupIdRoute: typeof AppManageClothingPrintLogosGroupIdRoute
+  AppManageClothingPrintLogosClubRoute: typeof AppManageClothingPrintLogosClubRoute
+  AppManageClothingPrintTemplatesTemplateIdRoute: typeof AppManageClothingPrintTemplatesTemplateIdRoute
+  AppManageClothingPrintTemplatesNewRoute: typeof AppManageClothingPrintTemplatesNewRoute
+}
+
+const AppManageClothingRouteChildren: AppManageClothingRouteChildren = {
+  AppManageClothingArticlesRoute: AppManageClothingArticlesRoute,
+  AppManageClothingBatchesRoute: AppManageClothingBatchesRoute,
+  AppManageClothingHandOutRoute: AppManageClothingHandOutRoute,
+  AppManageClothingLoansRoute: AppManageClothingLoansRoute,
+  AppManageClothingPrintRoute: AppManageClothingPrintRoute,
+  AppManageClothingIndexRoute: AppManageClothingIndexRoute,
+  AppManageClothingArticlesArticleIdRoute:
+    AppManageClothingArticlesArticleIdRoute,
+  AppManageClothingArticlesNewRoute: AppManageClothingArticlesNewRoute,
+  AppManageClothingBatchesBatchIdRoute: AppManageClothingBatchesBatchIdRoute,
+  AppManageClothingBatchesNewRoute: AppManageClothingBatchesNewRoute,
+  AppManageClothingLoansNewRoute: AppManageClothingLoansNewRoute,
+  AppManageClothingOrdersOrderIdRoute: AppManageClothingOrdersOrderIdRoute,
+  AppManageClothingPrintRateRoute: AppManageClothingPrintRateRoute,
+  AppManageClothingArticlesArticleIdPrintAreasRoute:
+    AppManageClothingArticlesArticleIdPrintAreasRoute,
+  AppManageClothingArticlesArticleIdStockRoute:
+    AppManageClothingArticlesArticleIdStockRoute,
+  AppManageClothingBatchesBatchIdArrivalRoute:
+    AppManageClothingBatchesBatchIdArrivalRoute,
+  AppManageClothingBatchesBatchIdEditRoute:
+    AppManageClothingBatchesBatchIdEditRoute,
+  AppManageClothingBatchesBatchIdSupplierListRoute:
+    AppManageClothingBatchesBatchIdSupplierListRoute,
+  AppManageClothingPrintFoilsFoilIdRoute:
+    AppManageClothingPrintFoilsFoilIdRoute,
+  AppManageClothingPrintFoilsNewRoute: AppManageClothingPrintFoilsNewRoute,
+  AppManageClothingPrintLogosGroupIdRoute:
+    AppManageClothingPrintLogosGroupIdRoute,
+  AppManageClothingPrintLogosClubRoute: AppManageClothingPrintLogosClubRoute,
+  AppManageClothingPrintTemplatesTemplateIdRoute:
+    AppManageClothingPrintTemplatesTemplateIdRoute,
+  AppManageClothingPrintTemplatesNewRoute:
+    AppManageClothingPrintTemplatesNewRoute,
+}
+
+const AppManageClothingRouteWithChildren =
+  AppManageClothingRoute._addFileChildren(AppManageClothingRouteChildren)
+
 interface AppManageGroupMatcherRouteChildren {
   AppManageGroupMatcherIndexRoute: typeof AppManageGroupMatcherIndexRoute
   AppManageGroupMatcherStatementsStatementIdRoute: typeof AppManageGroupMatcherStatementsStatementIdRoute
@@ -3662,6 +4380,7 @@ interface AppRouteChildren {
   AppAnnouncementsRoute: typeof AppAnnouncementsRoute
   AppBeerListRoute: typeof AppBeerListRoute
   AppCalendarRoute: typeof AppCalendarRoute
+  AppClothingRoute: typeof AppClothingRoute
   AppClubRoute: typeof AppClubRoute
   AppEventsRoute: typeof AppEventsRoute
   AppGalleryRoute: typeof AppGalleryRoute
@@ -3676,6 +4395,8 @@ interface AppRouteChildren {
   AppBeerListManageRoute: typeof AppBeerListManageRouteWithChildren
   AppCalendarCalendarEntryIdRoute: typeof AppCalendarCalendarEntryIdRoute
   AppCalendarNewRoute: typeof AppCalendarNewRoute
+  AppClothingCartRoute: typeof AppClothingCartRoute
+  AppClothingOrdersRoute: typeof AppClothingOrdersRoute
   AppClubNewsRoute: typeof AppClubNewsRoute
   AppEventsEventIdRoute: typeof AppEventsEventIdRoute
   AppEventsActsRoute: typeof AppEventsActsRouteWithChildren
@@ -3694,6 +4415,7 @@ interface AppRouteChildren {
   AppLiveDirectionQrCodeRoute: typeof AppLiveDirectionQrCodeRoute
   AppManageApplicationsRoute: typeof AppManageApplicationsRoute
   AppManageBoardRoute: typeof AppManageBoardRoute
+  AppManageClothingRoute: typeof AppManageClothingRouteWithChildren
   AppManageClubRecordRoute: typeof AppManageClubRecordRoute
   AppManageGroupMatcherRoute: typeof AppManageGroupMatcherRouteWithChildren
   AppManageGroupsRoute: typeof AppManageGroupsRoute
@@ -3720,6 +4442,8 @@ interface AppRouteChildren {
   AppActsActIdSettingsRoute: typeof AppActsActIdSettingsRoute
   AppActsActIdStepsRoute: typeof AppActsActIdStepsRouteWithChildren
   AppAnnouncementsAnnouncementIdEditRoute: typeof AppAnnouncementsAnnouncementIdEditRoute
+  AppClothingArticlesArticleIdRoute: typeof AppClothingArticlesArticleIdRoute
+  AppClothingOrdersOrderIdRoute: typeof AppClothingOrdersOrderIdRoute
   AppClubNewsSlugRoute: typeof AppClubNewsSlugRoute
   AppEventsEventIdEditRoute: typeof AppEventsEventIdEditRoute
   AppEventsEventIdManageRoute: typeof AppEventsEventIdManageRoute
@@ -3729,6 +4453,7 @@ interface AppRouteChildren {
   AppGalleryAlbumIdEditRoute: typeof AppGalleryAlbumIdEditRoute
   AppGalleryAlbumIdSelectionRoute: typeof AppGalleryAlbumIdSelectionRoute
   AppGroupsGroupIdGroupMatcherRoute: typeof AppGroupsGroupIdGroupMatcherRoute
+  AppGroupsGroupIdPrintLogosRoute: typeof AppGroupsGroupIdPrintLogosRoute
   AppGroupsGroupIdSettingsRoute: typeof AppGroupsGroupIdSettingsRoute
   AppLabWelcomeCaseRoute: typeof AppLabWelcomeCaseRoute
   AppLiveDirectionEventIdAddRoute: typeof AppLiveDirectionEventIdAddRoute
@@ -3749,6 +4474,8 @@ interface AppRouteChildren {
   AppManageSessionsNewRoute: typeof AppManageSessionsNewRoute
   AppManageVenuesVenueIdRoute: typeof AppManageVenuesVenueIdRoute
   AppManageVenuesNewRoute: typeof AppManageVenuesNewRoute
+  AppClothingArticlesArticleIdDesignRoute: typeof AppClothingArticlesArticleIdDesignRoute
+  AppClothingArticlesArticleIdTemplateRoute: typeof AppClothingArticlesArticleIdTemplateRoute
   AppEventsActsKindsActKindIdRoute: typeof AppEventsActsKindsActKindIdRoute
   AppEventsActsKindsNewRoute: typeof AppEventsActsKindsNewRoute
   AppGroupsGroupIdAdminsAdminIdRoute: typeof AppGroupsGroupIdAdminsAdminIdRoute
@@ -3791,6 +4518,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAnnouncementsRoute: AppAnnouncementsRoute,
   AppBeerListRoute: AppBeerListRoute,
   AppCalendarRoute: AppCalendarRoute,
+  AppClothingRoute: AppClothingRoute,
   AppClubRoute: AppClubRoute,
   AppEventsRoute: AppEventsRoute,
   AppGalleryRoute: AppGalleryRoute,
@@ -3805,6 +4533,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppBeerListManageRoute: AppBeerListManageRouteWithChildren,
   AppCalendarCalendarEntryIdRoute: AppCalendarCalendarEntryIdRoute,
   AppCalendarNewRoute: AppCalendarNewRoute,
+  AppClothingCartRoute: AppClothingCartRoute,
+  AppClothingOrdersRoute: AppClothingOrdersRoute,
   AppClubNewsRoute: AppClubNewsRoute,
   AppEventsEventIdRoute: AppEventsEventIdRoute,
   AppEventsActsRoute: AppEventsActsRouteWithChildren,
@@ -3823,6 +4553,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLiveDirectionQrCodeRoute: AppLiveDirectionQrCodeRoute,
   AppManageApplicationsRoute: AppManageApplicationsRoute,
   AppManageBoardRoute: AppManageBoardRoute,
+  AppManageClothingRoute: AppManageClothingRouteWithChildren,
   AppManageClubRecordRoute: AppManageClubRecordRoute,
   AppManageGroupMatcherRoute: AppManageGroupMatcherRouteWithChildren,
   AppManageGroupsRoute: AppManageGroupsRoute,
@@ -3850,6 +4581,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppActsActIdStepsRoute: AppActsActIdStepsRouteWithChildren,
   AppAnnouncementsAnnouncementIdEditRoute:
     AppAnnouncementsAnnouncementIdEditRoute,
+  AppClothingArticlesArticleIdRoute: AppClothingArticlesArticleIdRoute,
+  AppClothingOrdersOrderIdRoute: AppClothingOrdersOrderIdRoute,
   AppClubNewsSlugRoute: AppClubNewsSlugRoute,
   AppEventsEventIdEditRoute: AppEventsEventIdEditRoute,
   AppEventsEventIdManageRoute: AppEventsEventIdManageRoute,
@@ -3859,6 +4592,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGalleryAlbumIdEditRoute: AppGalleryAlbumIdEditRoute,
   AppGalleryAlbumIdSelectionRoute: AppGalleryAlbumIdSelectionRoute,
   AppGroupsGroupIdGroupMatcherRoute: AppGroupsGroupIdGroupMatcherRoute,
+  AppGroupsGroupIdPrintLogosRoute: AppGroupsGroupIdPrintLogosRoute,
   AppGroupsGroupIdSettingsRoute: AppGroupsGroupIdSettingsRoute,
   AppLabWelcomeCaseRoute: AppLabWelcomeCaseRoute,
   AppLiveDirectionEventIdAddRoute: AppLiveDirectionEventIdAddRoute,
@@ -3880,6 +4614,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppManageSessionsNewRoute: AppManageSessionsNewRoute,
   AppManageVenuesVenueIdRoute: AppManageVenuesVenueIdRoute,
   AppManageVenuesNewRoute: AppManageVenuesNewRoute,
+  AppClothingArticlesArticleIdDesignRoute:
+    AppClothingArticlesArticleIdDesignRoute,
+  AppClothingArticlesArticleIdTemplateRoute:
+    AppClothingArticlesArticleIdTemplateRoute,
   AppEventsActsKindsActKindIdRoute: AppEventsActsKindsActKindIdRoute,
   AppEventsActsKindsNewRoute: AppEventsActsKindsNewRoute,
   AppGroupsGroupIdAdminsAdminIdRoute: AppGroupsGroupIdAdminsAdminIdRoute,

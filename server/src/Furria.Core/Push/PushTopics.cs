@@ -21,6 +21,8 @@ public static class PushTopics
             PushTopic.LiveEvenings,
             listener => listener.IsCalendarAudience || listener.RunsLiveDirection
         ),
+        (PushTopic.ClothingOrders, listener => listener.ShopsClothing),
+        (PushTopic.ClothingDesk, listener => listener.ManagesClothing),
     ];
 
     [Pure]

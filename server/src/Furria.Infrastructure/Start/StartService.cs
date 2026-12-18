@@ -83,6 +83,7 @@ public sealed partial class StartService
                 Albums = await NewInGalleryAsync(viewer, ct),
                 News = await FreshNewsAsync(viewer, ct),
                 BeerTabs = await OpenBeerTabsAsync(viewer.PersonId, ct),
+                Clothing = await ClothingOfAsync(viewer.PersonId, ct),
             },
             moment
         );

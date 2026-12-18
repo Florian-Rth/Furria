@@ -107,6 +107,10 @@ const PERMISSION_COPY: Record<PermissionKey, RolePermissionCopy> = {
     title: 'Kisten von der Bierliste nehmen',
     line: 'Ergibt sich aus der eigenen Teilnahme an der Bierliste, nicht aus einer Rolle.',
   },
+  [PERMISSION_KEYS.clothingManage]: {
+    title: 'Die Klamotten führen',
+    line: 'Artikel, Varianten und Fotos pflegen, Bestellungen ausgeben, Bargeld annehmen, Bestand, Sammelbestellungen und Leihgaben führen.',
+  },
   [PERMISSION_KEYS.systemView]: {
     title: 'System einsehen',
     line: 'Zustand von Datenbank, Medienverarbeitung, Speicher und Protokoll sehen.',

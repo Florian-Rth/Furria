@@ -5,7 +5,7 @@ export interface ApiFieldFailure {
   message: string;
 }
 
-export type RefusalStatus = 400 | 409 | 422;
+export type RefusalStatus = 400 | 404 | 409 | 422;
 
 export interface Refusal {
   kind: 'refused';
@@ -42,7 +42,7 @@ export class ApiError extends Error {
 
 const UNAUTHORIZED_STATUS = 401;
 const TOO_MANY_REQUESTS_STATUS = 429;
-const REFUSAL_STATUSES: readonly number[] = [400, 409, 422];
+const REFUSAL_STATUSES: readonly number[] = [400, 404, 409, 422];
 
 export const isUnauthorizedStatus = (status: number): boolean => status === UNAUTHORIZED_STATUS;
 

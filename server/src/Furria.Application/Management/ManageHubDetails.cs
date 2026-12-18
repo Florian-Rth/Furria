@@ -25,4 +25,6 @@ public sealed record ManageHubDetails
     public required ManageHubGroupMatcher? GroupMatcher { get; init; }
 
     public required ManageHubIntakes? Intakes { get; init; }
+
+    public required ManageHubClothing? Clothing { get; init; }
 }

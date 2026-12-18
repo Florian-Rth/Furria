@@ -3,6 +3,7 @@ import { toMembershipStateLabel } from '@/lib/membership-labels';
 import { toPersonName } from './manage-persons-labels';
 import type { RunningTie } from './person-archive';
 import { toRunningTiesList } from './person-archive';
+import { toLoanTitle } from './person-loans';
 import type { PersonDetails } from './schemas';
 
 type AccountState = PersonDetails['access']['state'];
@@ -36,9 +37,24 @@ const SELF_QUESTION = 'Dich selbst endgültig löschen?';
 export const toDeletionQuestion = (person: PersonDetails, isSelf: boolean): string =>
   isSelf ? SELF_QUESTION : `${toPersonName(person)} endgültig löschen?`;
 
+const LOANS_FACT_LABEL = 'Leihgaben';
+const LOAN_SEPARATOR = ', ';
+const LOANS_STAY_OPEN = 'Leihgaben bleiben ohne Person offen.';
+
+const toLoansFacts = (person: PersonDetails): KkConfirmFact[] =>
+  person.openClothingLoans.length === 0
+    ? []
+    : [
+        {
+          label: LOANS_FACT_LABEL,
+          value: person.openClothingLoans.map(toLoanTitle).join(LOAN_SEPARATOR),
+        },
+      ];
+
 export const toDeletionFacts = (person: PersonDetails): KkConfirmFact[] => [
   { label: 'Person', value: toPersonName(person) },
   { label: 'Mitgliedschaft', value: toMembershipStateLabel(person.membershipState) },
+  ...toLoansFacts(person),
 ];
 
 const ERASED_FOR_GOOD = 'Alles wird endgültig gelöscht.';
@@ -57,11 +73,12 @@ const toNoticeSentence = (notice: ErasureNotice, firstName: string): string => {
 export const toDeletionConsequence = (
   ties: readonly RunningTie[],
   notice: ErasureNotice,
-  firstName: string,
+  person: PersonDetails,
 ): string => {
   const running = ties.length > 0 ? `Läuft noch: ${toRunningTiesList(ties)}. ` : '';
+  const loans = person.openClothingLoans.length > 0 ? ` ${LOANS_STAY_OPEN}` : '';
 
-  return `${running}${ERASED_FOR_GOOD} ${toNoticeSentence(notice, firstName)}`;
+  return `${running}${ERASED_FOR_GOOD}${loans} ${toNoticeSentence(notice, person.firstName)}`;
 };
 
 export const toPersonErasedMessage = (personName: string): string => `${personName} ist gelöscht.`;

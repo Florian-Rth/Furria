@@ -1,6 +1,7 @@
 using System.Net;
 using FastEndpoints;
 using Furria.Api.Endpoints.Push;
+using Furria.Api.Tests.Clothing;
 using Furria.Application.Authorization;
 using Furria.Core.Push;
 using Furria.Tests.Common.Builder;
@@ -32,7 +33,7 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
     }
 
     [Fact]
-    public async Task Should_OfferOnlyTheCalendarAndLiveTopics_When_ThePersonOnlyBelongsToAGroup()
+    public async Task Should_OfferOnlyTheCalendarLiveAndClothingTopics_When_ThePersonOnlyBelongsToAGroup()
     {
         var ct = TestContext.Current.CancellationToken;
         var ctx = await BuildAsync(ct);
@@ -40,7 +41,13 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
         var topics = await TopicsOfAsync(ctx, GroupOnly, ct);
 
         Assert.Equal(
-            [PushTopic.Invitations, PushTopic.Changes, PushTopic.Reminders, PushTopic.LiveEvenings],
+            [
+                PushTopic.Invitations,
+                PushTopic.Changes,
+                PushTopic.Reminders,
+                PushTopic.LiveEvenings,
+                PushTopic.ClothingOrders,
+            ],
             [.. topics.Select(setting => setting.Topic)]
         );
     }
@@ -54,7 +61,7 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
         var topics = await TopicsOfAsync(ctx, Reader, ct);
 
         Assert.Equal(
-            [PushTopic.Reminders, PushTopic.Announcements],
+            [PushTopic.Reminders, PushTopic.Announcements, PushTopic.ClothingOrders],
             [.. topics.Select(setting => setting.Topic)]
         );
     }
@@ -96,7 +103,7 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
         var topics = await TopicsOfAsync(ctx, Regie, ct);
 
         Assert.Equal(
-            [PushTopic.Appearances, PushTopic.LiveEvenings],
+            [PushTopic.Appearances, PushTopic.LiveEvenings, PushTopic.ClothingOrders],
             [.. topics.Select(setting => setting.Topic)]
         );
     }
@@ -112,7 +119,23 @@ public sealed class GetMyPushTopicsTests : IClassFixture<ApiTestFixture>
 
         Assert.Empty(result.Topics);
         Assert.Equal(
-            [PushTopic.Appearances, PushTopic.LiveEvenings],
+            [PushTopic.Appearances, PushTopic.LiveEvenings, PushTopic.ClothingOrders],
+            [.. result.NewerTopics.Select(setting => setting.Topic)]
+        );
+    }
+
+    [Fact]
+    public async Task Should_OfferTheClothingDeskOnlyToNewerBuilds_When_TheAccountKeepsTheClothingStore()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var ctx = await _fixture.BuildAsync(builder => ClothingCast.WardenAndMember(builder), ct);
+        var client = await ctx.Identity.ClientForAsync(ClothingCast.Warden, ct);
+
+        var (_, result) = await client.GETAsync<GetMyPushTopics, GetMyPushTopicsResponse>();
+
+        Assert.Empty(result.Topics);
+        Assert.Equal(
+            [PushTopic.ClothingOrders, PushTopic.ClothingDesk],
             [.. result.NewerTopics.Select(setting => setting.Topic)]
         );
     }

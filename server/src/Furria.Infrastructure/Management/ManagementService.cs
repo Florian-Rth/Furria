@@ -5,6 +5,7 @@ using Furria.Core.Club;
 using Furria.Core.MembershipApplications;
 using Furria.Core.Ties;
 using Furria.Infrastructure.Authorization;
+using Furria.Infrastructure.Clothing;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.GroupMatcher;
 using Furria.Infrastructure.Identity;
@@ -22,13 +23,15 @@ public sealed class ManagementService
     private readonly TimeProvider _timeProvider;
     private readonly ClubRecordService _clubRecordService;
     private readonly StatementPoolService _statementPoolService;
+    private readonly ClothingDesk _clothingDesk;
 
     public ManagementService(
         AppDbContext dbContext,
         PermissionAuthorizer authorizer,
         TimeProvider timeProvider,
         ClubRecordService clubRecordService,
-        StatementPoolService statementPoolService
+        StatementPoolService statementPoolService,
+        ClothingDesk clothingDesk
     )
     {
         _dbContext = dbContext;
@@ -36,6 +39,7 @@ public sealed class ManagementService
         _timeProvider = timeProvider;
         _clubRecordService = clubRecordService;
         _statementPoolService = statementPoolService;
+        _clothingDesk = clothingDesk;
     }
 
     public async Task<ManageHubDetails> HubAsync(int accountId, CancellationToken ct)
@@ -77,6 +81,9 @@ public sealed class ManagementService
                 ? await GroupMatcherAsync(ct)
                 : null,
             Intakes = managesPersons ? await IntakesAsync(ct) : null,
+            Clothing = granted.Contains(FurriaPermissions.ClothingManage)
+                ? await _clothingDesk.SummaryAsync(ct)
+                : null,
         };
     }
 

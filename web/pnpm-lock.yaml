@@ -212,6 +212,15 @@ catalogs:
     '@fontsource/archivo':
       specifier: 5.2.8
       version: 5.2.8
+    '@fontsource/archivo-black':
+      specifier: 5.3.1
+      version: 5.3.1
+    '@fontsource/bitter':
+      specifier: 5.3.1
+      version: 5.3.1
+    '@fontsource/pacifico':
+      specifier: 5.3.1
+      version: 5.3.1
     '@hookform/resolvers':
       specifier: 5.4.0
       version: 5.4.0
@@ -242,6 +251,9 @@ catalogs:
     '@types/node':
       specifier: 26.1.1
       version: 26.1.1
+    '@types/opentype.js':
+      specifier: 1.3.10
+      version: 1.3.10
     '@types/react':
       specifier: 19.2.17
       version: 19.2.17
@@ -269,6 +281,9 @@ catalogs:
     motion:
       specifier: 12.42.2
       version: 12.42.2
+    opentype.js:
+      specifier: 1.3.5
+      version: 1.3.5
     playwright:
       specifier: 1.63.0
       version: 1.63.0
@@ -385,6 +400,18 @@ importers:
       '@emotion/styled':
         specifier: 'catalog:'
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.2.17)(react@19.2.7))(@types/react@19.2.17)(react@19.2.7)
+      '@fontsource/anton':
+        specifier: 'catalog:'
+        version: 5.2.7
+      '@fontsource/archivo-black':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/bitter':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/pacifico':
+        specifier: 'catalog:'
+        version: 5.3.1
       '@furria/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
@@ -415,6 +442,9 @@ importers:
       motion:
         specifier: 'catalog:'
         version: 12.42.2(@emotion/is-prop-valid@1.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      opentype.js:
+        specifier: 'catalog:'
+        version: 1.3.5
       polyclip-ts:
         specifier: 'catalog:'
         version: 0.16.8
@@ -482,6 +512,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.1.1
+      '@types/opentype.js':
+        specifier: 'catalog:'
+        version: 1.3.10
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.17
@@ -1508,8 +1541,17 @@ packages:
   '@fontsource/anton@5.2.7':
     resolution: {integrity: sha512-fiPl7Kx0HC50Ws2uRkNC+QLVK8xPFUB9E+IxFdSA6tbNTZWe7HOq8IxYqkERIzsIBvYj6nrU+7uNMUM9vNLxig==}
 
+  '@fontsource/archivo-black@5.3.1':
+    resolution: {integrity: sha512-SdfQ0o8JjtIANNWe9IO360wqAGlCBvNuEiQaUhL+N/34YqmEeh1jOdCkdS/Q5JGOVo7uyeRzj2Qc3j2jh6X5aA==}
+
   '@fontsource/archivo@5.2.8':
     resolution: {integrity: sha512-Fc4yuMt85MmcYooUVpYHAJRJTymPv2+J9HsMP2f5mxR/0pIWgE2V5XfgNTavPpklX2rJFprdT36iE6Rr8ds9MA==}
+
+  '@fontsource/bitter@5.3.1':
+    resolution: {integrity: sha512-1W3jWjjZ/fELGhwpdgWOfjqe58svSqs+H8uLsXplknoYbJgEsixlgLgQ0d7kcBnBJtZhEYKoiuzboTs4tcMn8w==}
+
+  '@fontsource/pacifico@5.3.1':
+    resolution: {integrity: sha512-t6Eh849ji8bdklgZONk3s2ycykL5cBwzFInPBtAgoEOBZDwzRxj44xw93nP8FfORqc5k3GNIJe/8N1rMNVKPuQ==}
 
   '@hookform/resolvers@5.4.0':
     resolution: {integrity: sha512-EIsqr/t/qbinPIhGjMdtvutIN1Kk4uwbROE9/UQ93CAVGR7GkA7Y92+fX80OzXi/OB67jVFYwKGO1WzkxmkFZw==}
@@ -2328,6 +2370,9 @@ packages:
 
   '@types/node@26.1.1':
     resolution: {integrity: sha512-nxAkRSVkN1Y0JC1W8ky/fTfkGsMmcrRsbx+3XoZE+rMOX71kLYTV7fLXpqud1GpbpP5TuffXFqfX7fH2GgZREw==}
+
+  '@types/opentype.js@1.3.10':
+    resolution: {integrity: sha512-F67EFyk6j02okHz5JCgata3ZRAcZi9GLnzmkHw/rzJq3OCc8/ZVdoKrxMTYjcQP6IYHGBz2cav1cpzkOkPiPCQ==}
 
   '@types/parse-json@4.0.2':
     resolution: {integrity: sha512-dISoDXWWQwUquiKsyZ4Ng+HX2KsPL7LyHKHQwgGFEA3IaKac4Obd+h2a/a6waisAoepJlBcx9paWqjA8/HVjCw==}
@@ -3743,6 +3788,11 @@ packages:
   open@8.4.2:
     resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
+
+  opentype.js@1.3.5:
+    resolution: {integrity: sha512-thKDiELidAApOvXlncrpwDZKJCa9fXLEKM4+FoEWI+qTLDeNb+h7EkN+8a7KQODsB1GZ+Exz9KknkoPrEdXZDw==}
+    deprecated: This version should be ignored, it was meant to be published as 2.0.0 but got published as 1.3.5 by mistake. As of May 6th 2026 the latest v1 release is v1.3.4
+    hasBin: true
 
   orderedmap@2.1.1:
     resolution: {integrity: sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g==}
@@ -5699,7 +5749,13 @@ snapshots:
 
   '@fontsource/anton@5.2.7': {}
 
+  '@fontsource/archivo-black@5.3.1': {}
+
   '@fontsource/archivo@5.2.8': {}
+
+  '@fontsource/bitter@5.3.1': {}
+
+  '@fontsource/pacifico@5.3.1': {}
 
   '@hookform/resolvers@5.4.0(react-hook-form@7.81.0(react@19.2.7))':
     dependencies:
@@ -6446,6 +6502,8 @@ snapshots:
   '@types/node@26.1.1':
     dependencies:
       undici-types: 8.3.0
+
+  '@types/opentype.js@1.3.10': {}
 
   '@types/parse-json@4.0.2': {}
 
@@ -7770,6 +7828,8 @@ snapshots:
       define-lazy-prop: 2.0.0
       is-docker: 2.2.1
       is-wsl: 2.2.0
+
+  opentype.js@1.3.5: {}
 
   orderedmap@2.1.1: {}
 

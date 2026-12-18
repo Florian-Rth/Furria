@@ -4,6 +4,7 @@ export const MANAGE_HELP_SPOTS: Record<ManageBankId, string> = {
   belonging: 'help-manage-belonging',
   rights: 'help-manage-rights',
   record: 'help-manage-record',
+  goods: 'help-manage-goods',
 };
 
 export const MANAGE_HELP_OVERVIEW = {
@@ -26,4 +27,6 @@ export const MANAGE_HELP_PANELS: Record<ManagePanelId, string> = {
   keys: '„Schlüssel“: wer für welchen Ort einen Schlüssel hat.',
   groupMatcher:
     '„Jeck‑Check“: die Aussagen, mit denen Besucher der Website die passende Gruppe finden.',
+  clothing:
+    '„Kleiderwart“: Bestellungen ausgeben, Artikel und Bestand pflegen, Leihgaben zurückholen. Rechts steht, was zur Abholung bereitliegt und welche Leihgaben zurückmüssen.',
 };

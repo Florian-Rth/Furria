@@ -3,6 +3,7 @@ using System.Diagnostics.Contracts;
 using Furria.Application.Changes;
 using Furria.Core.Assistant;
 using Furria.Core.BeerList;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
@@ -80,6 +81,38 @@ public static class ChangedTables
         [typeof(Venue)] = [DomainChange.Venue],
         [typeof(VenueOpeningSlot)] = [DomainChange.Venue],
         [typeof(KeyHolding)] = [DomainChange.KeyHolding],
+        [typeof(ClothingArticle)] = [DomainChange.ClothingCatalogue],
+        [typeof(ClothingArticleGroup)] = [DomainChange.ClothingCatalogue],
+        [typeof(ClothingVariant)] = [DomainChange.ClothingCatalogue, DomainChange.ClothingStock],
+        [typeof(ClothingStockMovement)] = [DomainChange.ClothingStock],
+        [typeof(ClothingOrder)] = [DomainChange.ClothingOrder],
+        [typeof(ClothingOrderLine)] = [DomainChange.ClothingOrder, DomainChange.ClothingStock],
+        [typeof(ClothingPayment)] = [DomainChange.ClothingOrder],
+        [typeof(ClothingLoan)] = [DomainChange.ClothingLoan],
+        [typeof(ClothingBatch)] = [DomainChange.ClothingBatch],
+        [typeof(ClothingBatchArticle)] = [DomainChange.ClothingBatch],
+        [typeof(ClothingBatchStockQuantity)] = [DomainChange.ClothingBatch],
+        [typeof(ClothingBatchVariantOrder)] = [DomainChange.ClothingBatch],
+        [typeof(ClothingSettings)] = [DomainChange.ClothingPersonalisation],
+        [typeof(PrintArea)] =
+        [
+            DomainChange.ClothingPersonalisation,
+            DomainChange.ClothingCatalogue,
+        ],
+        [typeof(PrintTemplate)] =
+        [
+            DomainChange.ClothingPersonalisation,
+            DomainChange.ClothingCatalogue,
+        ],
+        [typeof(PrintTemplateSlot)] =
+        [
+            DomainChange.ClothingPersonalisation,
+            DomainChange.ClothingCatalogue,
+        ],
+        [typeof(PlotFoil)] = [DomainChange.ClothingPersonalisation, DomainChange.ClothingCatalogue],
+        [typeof(PrintLogo)] = [DomainChange.ClothingPersonalisation],
+        [typeof(ClothingDesign)] = [DomainChange.ClothingOrder],
+        [typeof(ClothingDesignFoil)] = [DomainChange.ClothingOrder],
         [typeof(ClubRecord)] = [DomainChange.ClubRecord],
         [typeof(Announcement)] = [DomainChange.Announcement],
         [typeof(AnnouncementMention)] = [DomainChange.Announcement],

@@ -28,6 +28,7 @@ export const NEWS_PATH = '/news';
 export const CLUB_NEWS_PATH = '/club/news';
 export const ACTS_PATH = '/events/acts';
 export const SYSTEM_PATH = '/system';
+export const CLOTHING_HUB_PATH = '/manage/clothing';
 export const BEER_LIST_PATH = '/beer-list';
 export const LIVE_DIRECTION_PATH = '/live-direction';
 
@@ -45,6 +46,7 @@ export const PROFILE_TITLE = 'Profil';
 export const EVENTS_TITLE = 'Veranstaltungen';
 export const GALLERY_TITLE = 'Galerie';
 export const NEWS_TITLE = 'Aktuelles';
+export const CLOTHING_HUB_TITLE = 'Kleiderwart';
 export const SYSTEM_TITLE = 'System';
 export const LIVE_DIRECTION_TITLE = 'Live-Regie';
 
@@ -91,6 +93,7 @@ export const MANAGE_KEYS: readonly PermissionKey[] = [
   PERMISSION_KEYS.accountsManage,
   PERMISSION_KEYS.personsDelete,
   PERMISSION_KEYS.membershipApplicationsDecide,
+  PERMISSION_KEYS.clothingManage,
 ];
 
 export const EVENTS_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [
@@ -114,6 +117,10 @@ export const LIVE_DIRECTION_KEYS: readonly [PermissionKey, ...PermissionKey[]] =
 ];
 
 export const NEWS_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [PERMISSION_KEYS.newsManage];
+
+export const CLOTHING_HUB_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [
+  PERMISSION_KEYS.clothingManage,
+];
 
 export const SYSTEM_KEYS: readonly [PermissionKey, ...PermissionKey[]] = [
   PERMISSION_KEYS.systemView,
@@ -226,6 +233,13 @@ export const MANAGE_SECTIONS: AppSection[] = [
     icon: 'news',
     to: NEWS_PATH,
     permissionKeys: NEWS_KEYS,
+  },
+  {
+    id: 'clothing-hub',
+    label: CLOTHING_HUB_TITLE,
+    icon: 'wardrobe',
+    to: CLOTHING_HUB_PATH,
+    permissionKeys: CLOTHING_HUB_KEYS,
   },
   {
     id: 'system',

@@ -92,6 +92,15 @@ internal static class SeedMaterializer
             ct
         );
 
+        var clothing = await ClothingSeedMaterializer.InsertAsync(
+            dbContext,
+            recorded.RecordedClothing,
+            groups.GroupIds,
+            identity.PersonIds,
+            scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow(),
+            ct
+        );
+
         return new SeededRegistry(
             identity,
             groups,
@@ -101,7 +110,8 @@ internal static class SeedMaterializer
             news,
             beerList,
             groupMatcher,
-            intakes
+            intakes,
+            clothing
         );
     }
 }

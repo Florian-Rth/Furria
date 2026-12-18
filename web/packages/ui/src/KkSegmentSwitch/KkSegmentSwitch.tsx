@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import type { CSSObject, Theme } from '@mui/material/styles';
 import type { FC, KeyboardEvent, MouseEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { focusRing } from '../internal/focus-ring';
 import { redInk } from '../internal/red-ink';
 import { nextRovingId } from '../internal/roving-focus';
@@ -33,6 +34,26 @@ const FRAME: CSSObject = {
   minWidth: 0,
   containerType: 'inline-size',
   containerName: SWITCH_CONTAINER,
+};
+
+const SCROLLING_FRAME: CSSObject = {
+  overflowX: 'auto',
+  overscrollBehaviorX: 'contain',
+  scrollbarWidth: 'none',
+  '&::-webkit-scrollbar': { display: 'none' },
+  py: 0.5,
+  my: -0.5,
+};
+
+const horizontalRevealOf = (frame: HTMLElement, segment: HTMLElement): number => {
+  const frameBox = frame.getBoundingClientRect();
+  const segmentBox = segment.getBoundingClientRect();
+
+  if (segmentBox.left < frameBox.left) {
+    return segmentBox.left - frameBox.left;
+  }
+
+  return Math.max(0, segmentBox.right - frameBox.right);
 };
 
 const ROW: CSSObject = {
@@ -101,6 +122,7 @@ interface KkSegmentSwitchProps {
   value: string;
   onChange: (id: string) => void;
   landing?: string;
+  scrollable?: boolean;
   sx?: KkSx;
 }
 
@@ -110,9 +132,24 @@ export const KkSegmentSwitch: FC<KkSegmentSwitchProps> = ({
   value,
   onChange,
   landing,
+  scrollable = false,
   sx,
 }) => {
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const ids = items.map((item) => item.id);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!scrollable || frame === null) {
+      return;
+    }
+    const segment = Array.from(frame.querySelectorAll<HTMLElement>(`[${SEGMENT_ATTRIBUTE}]`)).find(
+      (candidate) => candidate.dataset.kkSegment === value,
+    );
+    if (segment !== undefined) {
+      frame.scrollBy({ left: horizontalRevealOf(frame, segment) });
+    }
+  }, [scrollable, value]);
   const choose = (event: MouseEvent<HTMLButtonElement>): void => {
     const id = event.currentTarget.dataset.kkSegment;
 
@@ -168,7 +205,11 @@ export const KkSegmentSwitch: FC<KkSegmentSwitchProps> = ({
   });
 
   return (
-    <Box data-kk-landing={landing} sx={[FRAME, ...(Array.isArray(sx) ? sx : [sx])]}>
+    <Box
+      ref={frameRef}
+      data-kk-landing={landing}
+      sx={[FRAME, scrollable ? SCROLLING_FRAME : {}, ...(Array.isArray(sx) ? sx : [sx])]}
+    >
       <Box role="radiogroup" aria-label={label} onKeyDown={move} data-kk-segment-switch sx={ROW}>
         {segments}
       </Box>

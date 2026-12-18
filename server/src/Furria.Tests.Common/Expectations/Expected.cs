@@ -151,6 +151,32 @@ public sealed class Expected
     public WebsitePictureExpectations WebsitePicture(string slotKey, int position) =>
         new(this, slotKey, position);
 
+    public ClothingArticleExpectations ClothingArticle(int clothingArticleId) =>
+        new(this, clothingArticleId);
+
+    public ClothingVariantExpectations ClothingVariant(int clothingVariantId) =>
+        new(this, clothingVariantId);
+
+    public ClothingOrderLineExpectations ClothingOrderLine(int clothingOrderLineId) =>
+        new(this, clothingOrderLineId);
+
+    public ClothingLoanExpectations ClothingLoan(int clothingLoanId) => new(this, clothingLoanId);
+
+    public ClothingBatchExpectations ClothingBatch(int clothingBatchId) =>
+        new(this, clothingBatchId);
+
+    public ClothingSettingsExpectations ClothingSettings() => new(this);
+
+    public PlotFoilExpectations PlotFoil(int plotFoilId) => new(this, plotFoilId);
+
+    public PrintTemplateExpectations PrintTemplate(int printTemplateId) =>
+        new(this, printTemplateId);
+
+    public PrintAreaSetExpectations PrintAreasOf(int clothingArticleId) =>
+        new(this, clothingArticleId);
+
+    public PrintLogoExpectations PrintLogo(int printLogoId) => new(this, printLogoId);
+
     public BeerPotExpectations BeerPot(int beerPotId) => new(this, beerPotId);
 
     public BeerPotSetExpectations BeerPots() => new(this);

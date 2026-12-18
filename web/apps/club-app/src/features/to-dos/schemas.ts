@@ -7,5 +7,7 @@ export const TO_DO_KINDS = [
   'clubRecordGap',
   'applicationWaiting',
   'groupMatcherStatementsOpen',
+  'loanToTakeBack',
+  'clothingToHandOut',
 ] as const;
 export type ToDoKind = (typeof TO_DO_KINDS)[number];

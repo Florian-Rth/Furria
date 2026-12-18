@@ -24,6 +24,9 @@ public readonly record struct Result<TValue>
     public override string ToString() =>
         IsSuccess ? $"Success({typeof(TValue).Name})" : $"{Error.Kind}({Error.Message})";
 
+    public Result<TValue> UnderField(string field) =>
+        IsSuccess ? this : new(default, Error with { Field = Error.Field ?? field });
+
     public static Result<TValue> Success(TValue value) => new(value, null);
 
     public static Result<TValue> NotFound(string message) =>
@@ -31,6 +34,17 @@ public readonly record struct Result<TValue>
 
     public static Result<TValue> Conflict(string message) =>
         Failed(ResultErrorKind.Conflict, message);
+
+    public static Result<TValue> Conflict(string message, string field) =>
+        new(
+            default,
+            new ResultError
+            {
+                Kind = ResultErrorKind.Conflict,
+                Message = message,
+                Field = field,
+            }
+        );
 
     public static Result<TValue> Validation(string message) =>
         Failed(ResultErrorKind.Validation, message);

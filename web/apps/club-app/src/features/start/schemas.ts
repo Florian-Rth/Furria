@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { MyActSchema } from '@/features/acts/schemas';
 import { AttendanceAnswerSchema } from '@/features/attendance/schemas';
 import { CalendarEntryAudienceSchema } from '@/features/calendar/schemas';
+import { ClothingOrderStatusSchema } from '@/features/clothing/clothing-enums';
 import { NewsCategorySchema } from '@/features/news/schemas';
 import { MentionTargetsSchema } from '@/features/rich-text/schemas';
 import { TO_DO_KINDS } from '@/features/to-dos/schemas';
@@ -221,6 +222,22 @@ export const StartBeerTabSchema = z.object({
 });
 export type StartBeerTab = z.infer<typeof StartBeerTabSchema>;
 
+export const StartClothingOrderSchema = z.object({
+  clothingOrderId: z.int().positive(),
+  placedAt: z.iso.datetime({ offset: true }),
+  status: ClothingOrderStatusSchema,
+  readyLineCount: z.int().positive(),
+  owedCents: z.int().nonnegative(),
+});
+export type StartClothingOrder = z.infer<typeof StartClothingOrderSchema>;
+
+export const StartClothingSchema = z.object({
+  readyOrders: z.array(StartClothingOrderSchema),
+  openOrderCount: z.int().nonnegative(),
+  openLoanCount: z.int().nonnegative(),
+});
+export type StartClothing = z.infer<typeof StartClothingSchema>;
+
 export const START_PANEL_KINDS = [
   'calendar',
   'announcements',
@@ -230,6 +247,7 @@ export const START_PANEL_KINDS = [
   'gallery',
   'news',
   'beerTab',
+  'clothing',
 ] as const;
 
 const Base = { shownCount: z.int().nonnegative() };
@@ -264,6 +282,7 @@ export const StartPanelSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('gallery'), ...Base, albums: z.array(StartAlbumSchema) }),
   z.object({ kind: z.literal('news'), ...Base, news: z.array(StartNewsSchema) }),
   z.object({ kind: z.literal('beerTab'), ...Base, beerTabs: z.array(StartBeerTabSchema) }),
+  z.object({ kind: z.literal('clothing'), ...Base, clothing: StartClothingSchema }),
 ]);
 export type StartPanel = z.infer<typeof StartPanelSchema>;
 export type StartPanelKind = StartPanel['kind'];

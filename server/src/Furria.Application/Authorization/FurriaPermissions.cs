@@ -27,6 +27,7 @@ public static class FurriaPermissions
     public const string ClaimWindowManage = "claim_window.manage";
     public const string GroupMatcherManage = "group_matcher.manage";
     public const string ActsEditDances = "acts.edit_dances";
+    public const string ClothingManage = "clothing.manage";
     public const string ClubRead = "club.read";
     public const string BeerListTake = "beer_list.take";
 
@@ -57,6 +58,7 @@ public static class FurriaPermissions
         ClaimWindowManage,
         GroupMatcherManage,
         ActsEditDances,
+        ClothingManage,
     ];
 
     public static readonly IReadOnlyList<string> ImpliedByRelationship = [ClubRead, BeerListTake];

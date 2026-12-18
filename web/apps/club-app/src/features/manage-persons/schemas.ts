@@ -134,6 +134,24 @@ export const PersonArchivedParentTieSchema = z.object({
 });
 export type PersonArchivedParentTie = z.infer<typeof PersonArchivedParentTieSchema>;
 
+export const PersonClothingLoanSchema = z.object({
+  clothingLoanId: z.number().int(),
+  articleName: z.string(),
+  colourName: z.string(),
+  size: z.string(),
+  sinceOn: z.iso.date(),
+});
+export type PersonClothingLoan = z.infer<typeof PersonClothingLoanSchema>;
+
+export const PersonClothingLineSchema = z.object({
+  clothingOrderLineId: z.number().int(),
+  articleName: z.string(),
+  colourName: z.string(),
+  size: z.string(),
+  isCancelledOnArchive: z.boolean(),
+});
+export type PersonClothingLine = z.infer<typeof PersonClothingLineSchema>;
+
 export const PersonArchiveSchema = z.object({
   archivedOn: z.iso.date(),
   archivedBy: PersonRefSchema.nullable(),
@@ -161,6 +179,8 @@ export const PersonDetailsSchema = z
     archive: PersonArchiveSchema.nullable(),
     honours: HonoursSchema,
     clubGroupConsent: z.boolean(),
+    openClothingLoans: z.array(PersonClothingLoanSchema).default([]),
+    openClothingLines: z.array(PersonClothingLineSchema).default([]),
   })
   .extend(PersonContactSchema.shape);
 export type PersonDetails = z.infer<typeof PersonDetailsSchema>;

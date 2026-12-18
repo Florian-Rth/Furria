@@ -11,4 +11,6 @@ public enum PushTopic
     Intakes = 7,
     Appearances = 8,
     LiveEvenings = 9,
+    ClothingOrders = 10,
+    ClothingDesk = 11,
 }

@@ -30,7 +30,7 @@ export const PersonDeletionLine: FC<PersonDeletionLineProps> = ({ person }) => {
   const question = toDeletionQuestion(person, isSelf);
   const explanation = toDeletionExplanation(proof.offersPasskey);
   const facts = toDeletionFacts(person);
-  const consequence = toDeletionConsequence(runningTies, notice, person.firstName);
+  const consequence = toDeletionConsequence(runningTies, notice, person);
   const rejection = proof.rejection ?? undefined;
 
   return (

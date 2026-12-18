@@ -110,6 +110,9 @@ public sealed class EndpointGateTests : IClassFixture<ApiTestFixture>
         "/api/intakes/{intakeId}/renew",
         "/api/intakes/{intakeId}/discard",
         "/api/intakes/{intakeId}/resolve",
+        "/api/manage/clothing/group-logos",
+        "/api/groups/{groupId}/print-logos",
+        "/api/groups/{groupId}/print-logos/{printLogoId}",
     ];
 
     private static readonly string[] InHandlerGatedProbes =

@@ -5,7 +5,11 @@ import type { KkPlanView, KkPlanViewportSize } from '../../floor-plan-view';
 import { planViewBox } from '../../floor-plan-view';
 import { planPalette } from '../floor-plan-paint';
 import { FloorPlanContext } from '../logic/floor-plan-context';
-import type { KkFloorPlanHandle, KkPlanPointerEvent } from '../logic/use-floor-plan-viewport';
+import type {
+  KkFloorPlanHandle,
+  KkPlanPinchEvent,
+  KkPlanPointerEvent,
+} from '../logic/use-floor-plan-viewport';
 import { useFloorPlanViewport } from '../logic/use-floor-plan-viewport';
 import { KkFloorPlanGrid } from '../ui/KkFloorPlanGrid';
 
@@ -25,6 +29,9 @@ interface KkFloorPlanRootProps extends PropsWithChildren {
   onPlanPointerUp?: (event: KkPlanPointerEvent) => void;
   onPlanPointerCancel?: (event: KkPlanPointerEvent) => void;
   onPlanDoubleClick?: (event: KkPlanPointerEvent) => void;
+  onPlanPinchStart?: (event: KkPlanPinchEvent) => boolean;
+  onPlanPinchMove?: (event: KkPlanPinchEvent) => void;
+  onPlanPinchEnd?: () => void;
   onViewportResize?: (size: KkPlanViewportSize) => void;
   ref?: Ref<KkFloorPlanHandle>;
   sx?: KkSx;
@@ -47,6 +54,9 @@ export const KkFloorPlanRoot: FC<KkFloorPlanRootProps> = ({
   onPlanPointerUp,
   onPlanPointerCancel,
   onPlanDoubleClick,
+  onPlanPinchStart,
+  onPlanPinchMove,
+  onPlanPinchEnd,
   onViewportResize,
   ref,
   sx,
@@ -62,6 +72,9 @@ export const KkFloorPlanRoot: FC<KkFloorPlanRootProps> = ({
     onPlanPointerUp,
     onPlanPointerCancel,
     onPlanDoubleClick,
+    onPlanPinchStart,
+    onPlanPinchMove,
+    onPlanPinchEnd,
     onViewportResize,
     handle: ref,
   });

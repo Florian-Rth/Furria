@@ -171,6 +171,7 @@ export const PERMISSION_KEYS = {
   claimWindowManage: 'claim_window.manage',
   groupMatcherManage: 'group_matcher.manage',
   actsEditDances: 'acts.edit_dances',
+  clothingManage: 'clothing.manage',
 } as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[keyof typeof PERMISSION_KEYS];

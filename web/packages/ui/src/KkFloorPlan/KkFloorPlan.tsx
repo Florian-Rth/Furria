@@ -31,6 +31,7 @@ export type {
 export type { KkPlanCursor } from './internal/layout/KkFloorPlanRoot';
 export type {
   KkFloorPlanHandle,
+  KkPlanPinchEvent,
   KkPlanPointerEvent,
 } from './internal/logic/use-floor-plan-viewport';
 export type { KkPlanHandleShape } from './internal/ui/KkFloorPlanHandle';

@@ -83,7 +83,7 @@ const readRefusal = async (response: Response): Promise<RefusalReading | null> =
   }
 };
 
-const failureOfResponse = async (response: Response): Promise<ApiFailure> =>
+export const failureOfResponse = async (response: Response): Promise<ApiFailure> =>
   failureOfStatus(
     response.status,
     isRefusalStatus(response.status) ? await readRefusal(response) : null,

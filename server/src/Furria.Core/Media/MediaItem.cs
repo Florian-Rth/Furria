@@ -1,3 +1,4 @@
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Events;
 using Furria.Core.Gallery;
@@ -40,6 +41,12 @@ public sealed class MediaItem : ITimestamped
     public int? OwnerUploadLinkId { get; set; }
 
     public int? OwnerIntakeId { get; set; }
+
+    public int? OwnerClothingArticleId { get; set; }
+
+    public ClothingPhotoSide? OwnerClothingPhotoSide { get; set; }
+
+    public int? OwnerPrintLogoId { get; set; }
 
     public MediaKind Kind { get; set; }
 
@@ -104,6 +111,10 @@ public sealed class MediaItem : ITimestamped
     public UploadLink? OwnerUploadLink { get; set; }
 
     public Intake? OwnerIntake { get; set; }
+
+    public ClothingArticle? OwnerClothingArticle { get; set; }
+
+    public PrintLogo? OwnerPrintLogo { get; set; }
 
     public Person? UploadedBy { get; set; }
 

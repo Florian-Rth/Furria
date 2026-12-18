@@ -1,4 +1,5 @@
-import type { FC, MouseEvent } from 'react';
+import Badge from '@mui/material/Badge';
+import type { FC, MouseEvent, ReactNode } from 'react';
 import { KkIconButton } from '../../../KkIconButton';
 import type { KkSx } from '../../../kk-sx';
 import type { KkScreenAction } from '../../screen-declaration';
@@ -30,9 +31,35 @@ const loudPaint: KkSx = [
   },
 ];
 
+const NO_COUNT = 0;
+
+const countPaint: KkSx = {
+  '& .MuiBadge-badge': {
+    top: `calc(${barMarkInset} + 0.125rem)`,
+    right: `calc(${barMarkInset} + 0.125rem)`,
+    fontWeight: 800,
+    pointerEvents: 'none',
+  },
+};
+
 interface KkShellBarActionProps {
   action: KkScreenAction;
 }
+
+const withCount = (count: number | undefined, button: ReactNode): ReactNode =>
+  count === undefined ? (
+    button
+  ) : (
+    <Badge
+      badgeContent={count}
+      invisible={count === NO_COUNT}
+      color="primary"
+      overlap="circular"
+      sx={countPaint}
+    >
+      {button}
+    </Badge>
+  );
 
 export const KkShellBarAction: FC<KkShellBarActionProps> = ({ action }) => {
   const { link } = useKkShell();
@@ -42,14 +69,15 @@ export const KkShellBarAction: FC<KkShellBarActionProps> = ({ action }) => {
   const target = action.link;
 
   if (target === undefined) {
-    return (
+    return withCount(
+      action.count,
       <KkIconButton
         label={action.label}
         icon={action.icon}
         size={iconSize}
         onClick={action.onSelect}
         sx={paint}
-      />
+      />,
     );
   }
 
@@ -61,7 +89,8 @@ export const KkShellBarAction: FC<KkShellBarActionProps> = ({ action }) => {
     action.onSelect();
   };
 
-  return (
+  return withCount(
+    action.count,
     <KkIconButton
       label={action.label}
       icon={action.icon}
@@ -72,6 +101,6 @@ export const KkShellBarAction: FC<KkShellBarActionProps> = ({ action }) => {
       search={target.search}
       onClick={follow}
       sx={paint}
-    />
+    />,
   );
 };

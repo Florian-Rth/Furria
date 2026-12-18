@@ -4,7 +4,14 @@ import { sessionAt } from '@/lib/club';
 import { fromIsoDay, shiftDay } from '@/lib/day';
 import { formatIsoDay, formatSessionSpan, toMembershipStateLabel } from '@/lib/membership-labels';
 import { toPersonName } from './manage-persons-labels';
-import type { PersonArchive, PersonDetails, PersonMembership, PersonPause } from './schemas';
+import type {
+  PersonArchive,
+  PersonClothingLine,
+  PersonClothingLoan,
+  PersonDetails,
+  PersonMembership,
+  PersonPause,
+} from './schemas';
 
 export type RunningTie =
   | { kind: 'membership' }
@@ -343,8 +350,10 @@ const NOTHING_REOPENS = 'Wiederherstellen öffnet nichts davon wieder.';
 const toEndsFactLabel = (lastDay: string | null): string =>
   lastDay === null ? 'Endet' : `Endet am ${formatIsoDay(lastDay)}`;
 
-const hasArchiveEffects = (plan: ArchivePlan): boolean =>
-  plan.ends.length > 0 || plan.deletes.length > 0;
+const hasArchiveEffects = (person: PersonDetails, plan: ArchivePlan): boolean =>
+  plan.ends.length > 0 ||
+  plan.deletes.length > 0 ||
+  person.openClothingLines.some((line) => line.isCancelledOnArchive);
 
 export const toArchiveConsequence = (
   person: PersonDetails,
@@ -353,7 +362,51 @@ export const toArchiveConsequence = (
 ): string => {
   const archived = `Ab dem ${todayLabel} ist ${person.firstName} archiviert.`;
 
-  return hasArchiveEffects(plan) ? `${archived} ${NOTHING_REOPENS}` : archived;
+  return hasArchiveEffects(person, plan) ? `${archived} ${NOTHING_REOPENS}` : archived;
+};
+
+const CANCELS_FACT_LABEL = 'Wird storniert';
+const STAYS_OPEN_FACT_LABEL = 'Bleibt offen';
+const LOAN_SUFFIX = '(Leihgabe)';
+const PAID_SUFFIX = '(bezahlt)';
+const PIECE_SEPARATOR = ', ';
+
+const pieceLabelOf = (piece: PersonClothingLine | PersonClothingLoan): string =>
+  `${piece.articleName} ${piece.colourName} ${piece.size}`;
+
+const countedPiecesOf = (labels: readonly string[]): string[] => {
+  const counts = new Map<string, number>();
+  for (const label of labels) {
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+
+  return [...counts].map(([label, count]) => (count === 1 ? label : `${count}× ${label}`));
+};
+
+const toClothingFacts = (person: PersonDetails): KkConfirmFact[] => {
+  const cancelled = person.openClothingLines.filter((line) => line.isCancelledOnArchive);
+  const staying = [
+    ...person.openClothingLoans.map((loan) => `${pieceLabelOf(loan)} ${LOAN_SUFFIX}`),
+    ...person.openClothingLines
+      .filter((line) => !line.isCancelledOnArchive)
+      .map((line) => `${pieceLabelOf(line)} ${PAID_SUFFIX}`),
+  ];
+  const facts: KkConfirmFact[] = [];
+
+  if (cancelled.length > 0) {
+    facts.push({
+      label: CANCELS_FACT_LABEL,
+      value: countedPiecesOf(cancelled.map(pieceLabelOf)).join(PIECE_SEPARATOR),
+    });
+  }
+  if (staying.length > 0) {
+    facts.push({
+      label: STAYS_OPEN_FACT_LABEL,
+      value: countedPiecesOf(staying).join(PIECE_SEPARATOR),
+    });
+  }
+
+  return facts;
 };
 
 export const toArchiveFacts = (
@@ -373,7 +426,7 @@ export const toArchiveFacts = (
     facts.push({ label: DELETES_FACT_LABEL, value: toArchiveDeletesLine(plan) });
   }
 
-  return facts;
+  return [...facts, ...toClothingFacts(person)];
 };
 
 export const RESTORE_PERSON_LABEL = 'Wiederherstellen';

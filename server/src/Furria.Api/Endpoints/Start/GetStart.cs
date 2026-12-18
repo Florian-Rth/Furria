@@ -5,6 +5,7 @@ using Furria.Api.Media;
 using Furria.Api.Mentions;
 using Furria.Application.Management;
 using Furria.Application.Start;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Groups;
 using Furria.Core.Media;
@@ -83,6 +84,25 @@ public sealed class GetStart : EndpointWithoutRequest<GetStartResponse>
             Albums = panel.Albums?.Select(ToDto).ToList(),
             News = panel.News?.Select(ToDto).ToList(),
             BeerTabs = panel.BeerTabs?.Select(ToDto).ToList(),
+            Clothing = panel.Clothing is { } clothing ? ToDto(clothing) : null,
+        };
+
+    private static StartClothingDto ToDto(StartClothingSummary clothing) =>
+        new()
+        {
+            ReadyOrders = [.. clothing.ReadyOrders.Select(ToDto)],
+            OpenOrderCount = clothing.OpenOrderCount,
+            OpenLoanCount = clothing.OpenLoanCount,
+        };
+
+    private static StartClothingOrderDto ToDto(StartClothingOrderSummary order) =>
+        new()
+        {
+            ClothingOrderId = order.ClothingOrderId,
+            PlacedAt = order.PlacedAt,
+            Status = order.Status,
+            ReadyLineCount = order.ReadyLineCount,
+            OwedCents = order.OwedCents,
         };
 
     private StartAlbumDto ToDto(StartAlbumSummary album) =>
@@ -349,6 +369,30 @@ public sealed record StartPanelDto
     public required IReadOnlyList<StartNewsDto>? News { get; init; }
 
     public required IReadOnlyList<StartBeerTabDto>? BeerTabs { get; init; }
+
+    public required StartClothingDto? Clothing { get; init; }
+}
+
+public sealed record StartClothingDto
+{
+    public required IReadOnlyList<StartClothingOrderDto> ReadyOrders { get; init; }
+
+    public required int OpenOrderCount { get; init; }
+
+    public required int OpenLoanCount { get; init; }
+}
+
+public sealed record StartClothingOrderDto
+{
+    public required int ClothingOrderId { get; init; }
+
+    public required DateTimeOffset PlacedAt { get; init; }
+
+    public required ClothingOrderStatus Status { get; init; }
+
+    public required int ReadyLineCount { get; init; }
+
+    public required int OwedCents { get; init; }
 }
 
 public sealed record StartBeerTabDto

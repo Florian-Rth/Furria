@@ -53,6 +53,7 @@ public static class StartComposer
                     MinePanelOf(candidates.Mine, moment),
                     AnnouncementsPanelOf(candidates.Announcements),
                     BeerTabPanelOf(candidates.BeerTabs),
+                    ClothingPanelOf(candidates.Clothing),
                     ToDosPanelOf(candidates.ToDos),
                     GroupsPanelOf(candidates.GroupMoments),
                     NewsPanelOf(candidates.News),
@@ -171,10 +172,11 @@ public static class StartComposer
             StartPanelKind.Announcements => 2,
             StartPanelKind.News => 3,
             StartPanelKind.BeerTab => 4,
-            StartPanelKind.ToDos => 5,
-            StartPanelKind.Groups => 6,
-            StartPanelKind.Gallery => 7,
-            _ => 8,
+            StartPanelKind.Clothing => 5,
+            StartPanelKind.ToDos => 6,
+            StartPanelKind.Groups => 7,
+            StartPanelKind.Gallery => 8,
+            _ => 9,
         };
 
     [Pure]
@@ -284,6 +286,22 @@ public static class StartComposer
                 },
                 StartBand.Work
             );
+
+    [Pure]
+    private static BandedPanel? ClothingPanelOf(StartClothingSummary? clothing) =>
+        clothing is null || IsQuiet(clothing)
+            ? null
+            : new BandedPanel(
+                PanelOf(StartPanelKind.Clothing, clothing.ReadyOrders.Count + 1) with
+                {
+                    Clothing = clothing,
+                },
+                clothing.ReadyOrders.Count > 0 ? StartBand.Work : StartBand.Later
+            );
+
+    [Pure]
+    private static bool IsQuiet(StartClothingSummary clothing) =>
+        clothing.OpenOrderCount == 0 && clothing.OpenLoanCount == 0;
 
     [Pure]
     private static BandedPanel? ToDosPanelOf(IReadOnlyList<ToDoSummary> toDos)
@@ -402,6 +420,7 @@ public static class StartComposer
             Albums = null,
             News = null,
             BeerTabs = null,
+            Clothing = null,
         };
 
     private sealed record BandedPanel(StartPanel Panel, StartBand Band);

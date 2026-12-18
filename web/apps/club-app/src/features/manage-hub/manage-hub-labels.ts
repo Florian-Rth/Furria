@@ -1,9 +1,11 @@
 import type { KkIconName } from '@furria/ui/KkIcon';
 import { STATEMENT_LIMIT } from '@/features/manage-group-matcher/schemas';
+import { formatEuroCents } from '@/lib/money';
 import type { ManageBankId, ManagePanelDefinition, ManagePanelId } from './manage-hub-panels';
 import { MANAGE_BANKS, MANAGE_PANELS } from './manage-hub-panels';
 import type {
   ManageAccountsPanel,
+  ManageClothingPanel,
   ManageHub,
   ManageIntakesPanel,
   ManagePersonsPanel,
@@ -139,6 +141,31 @@ const toPersonsFacts = (
   };
 };
 
+const toLoansToTakeBack = (count: number): string =>
+  toCount(count, 'Leihgabe zurückholen', 'Leihgaben zurückholen');
+
+const hasBothClothingCalls = (clothing: ManageClothingPanel): boolean =>
+  clothing.toHandOutCount > 0 && clothing.loansToTakeBackCount > 0;
+
+const toClothingParts = (clothing: ManageClothingPanel): string[] => [
+  toCount(clothing.openOrderCount, 'Bestellung offen', 'Bestellungen offen'),
+  ...(clothing.waitingCount > 0 ? [`${clothing.waitingCount} wartend`] : []),
+  ...(clothing.inBatchCount > 0 ? [`${clothing.inBatchCount} in Sammelbestellung`] : []),
+  ...(clothing.owedCents > 0 ? [`${formatEuroCents(clothing.owedCents)} offen`] : []),
+  ...(hasBothClothingCalls(clothing) ? [toLoansToTakeBack(clothing.loansToTakeBackCount)] : []),
+];
+
+const toClothingAttention = (clothing: ManageClothingPanel): string | null => {
+  if (clothing.toHandOutCount > 0) {
+    return `${clothing.toHandOutCount} abholbereit`;
+  }
+  if (clothing.loansToTakeBackCount > 0) {
+    return toLoansToTakeBack(clothing.loansToTakeBackCount);
+  }
+
+  return null;
+};
+
 const PANEL_FACTS: Record<ManagePanelId, ManageFactReader> = {
   persons: ({ hub }) => toPersonsFacts(hub.persons, hub.accounts, hub.intakes),
   applications: ({ hub }) =>
@@ -224,6 +251,14 @@ const PANEL_FACTS: Record<ManagePanelId, ManageFactReader> = {
           isEmpty: hub.groupMatcher.statementCount === 0,
           summaryParts: [`${hub.groupMatcher.statementCount} / ${STATEMENT_LIMIT} Aussagen`],
           attention: null,
+        },
+  clothing: ({ hub }) =>
+    hub.clothing === null
+      ? null
+      : {
+          isEmpty: false,
+          summaryParts: toClothingParts(hub.clothing),
+          attention: toClothingAttention(hub.clothing),
         },
 };
 

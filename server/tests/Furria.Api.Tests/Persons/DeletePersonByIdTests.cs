@@ -5,6 +5,7 @@ using Furria.Api.Endpoints.Auth;
 using Furria.Api.Endpoints.Persons;
 using Furria.Api.Tests.Auth;
 using Furria.Application.Authorization;
+using Furria.Core.Clothing;
 using Furria.Core.Club;
 using Furria.Core.Identity;
 using Furria.Core.Media;
@@ -95,6 +96,95 @@ public sealed class DeletePersonByIdTests : IClassFixture<ApiTestFixture>
             .ToBePlacedIn(ctx.Gallery.Albums.IdOf("gala"), _fixture.TimeProvider.GetUtcNow())
             .MediaItem(ctx.Gallery.Items.IdOf("paula-placed"))
             .ToBeUploadedAs(null, "paula-placed.jpg", 4096)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_CancelHerOpenClothingLinesAndServeTheNextInLine_When_SheIsErased()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var placedAt = _fixture.TimeProvider.GetUtcNow().AddDays(-3);
+        var ctx = await ArrangePaulaAndIlkaAsync(
+            ct,
+            builder =>
+                builder.Clothing(clothing =>
+                    clothing
+                        .AddClothingArticle("hoodie", "Vereinshoodie")
+                        .AddClothingVariant("hoodie-m", "hoodie", "Schwarz", "M")
+                        .AddClothingReceipt("hoodie-m", 1)
+                        .AddClothingOrder("paula-order", "paula", placedAt)
+                        .AddClothingOrderLine("paula-held", "paula-order", "hoodie-m")
+                        .AddClothingOrder("ilka-order", "ilka", placedAt.AddHours(1))
+                        .AddClothingOrderLine(
+                            "ilka-waiting",
+                            "ilka-order",
+                            "hoodie-m",
+                            supply: ClothingSupply.Waiting
+                        )
+                )
+        );
+        var ilka = await ctx.Identity.ClientForAsync("ilka", ct);
+
+        var response = await DeleteWithPasswordAsync(
+            ilka,
+            ctx.Identity.People.IdOf("paula"),
+            ApiTestFixture.SeededAccountPassword
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var now = _fixture.TimeProvider.GetUtcNow();
+        await ctx
+            .Expected.ClothingOrderLine(ctx.Clothing.Lines.IdOf("paula-held"))
+            .ToBeCancelledBy(ctx.Identity.People.IdOf("ilka"), now)
+            .ClothingOrderLine(ctx.Clothing.Lines.IdOf("ilka-waiting"))
+            .ToBe(ClothingSupply.Stock, true, ClothingOrderLineState.Open, now)
+            .AssertAsync(ct);
+    }
+
+    [Fact]
+    public async Task Should_CancelHerPaidOpenLineAndServeTheNextInLine_When_SheIsErased()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var placedAt = _fixture.TimeProvider.GetUtcNow().AddDays(-3);
+        var ctx = await ArrangePaulaAndIlkaAsync(
+            ct,
+            builder =>
+                builder.Clothing(clothing =>
+                    clothing
+                        .AddClothingArticle("hoodie", "Vereinshoodie")
+                        .AddClothingVariant("hoodie-m", "hoodie", "Schwarz", "M")
+                        .AddClothingReceipt("hoodie-m", 1)
+                        .AddClothingOrder("paula-order", "paula", placedAt)
+                        .AddClothingOrderLine("paula-paid", "paula-order", "hoodie-m")
+                        .AddClothingPayment(
+                            "paula-cash",
+                            "paula-order",
+                            ClothingSeedBuilder.DefaultBasePriceCents
+                        )
+                        .AddClothingOrder("ilka-order", "ilka", placedAt.AddHours(1))
+                        .AddClothingOrderLine(
+                            "ilka-waiting",
+                            "ilka-order",
+                            "hoodie-m",
+                            supply: ClothingSupply.Waiting
+                        )
+                )
+        );
+        var ilka = await ctx.Identity.ClientForAsync("ilka", ct);
+
+        var response = await DeleteWithPasswordAsync(
+            ilka,
+            ctx.Identity.People.IdOf("paula"),
+            ApiTestFixture.SeededAccountPassword
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var now = _fixture.TimeProvider.GetUtcNow();
+        await ctx
+            .Expected.ClothingOrderLine(ctx.Clothing.Lines.IdOf("paula-paid"))
+            .ToBeCancelledBy(ctx.Identity.People.IdOf("ilka"), now)
+            .ClothingOrderLine(ctx.Clothing.Lines.IdOf("ilka-waiting"))
+            .ToBe(ClothingSupply.Stock, true, ClothingOrderLineState.Open, now)
             .AssertAsync(ct);
     }
 
