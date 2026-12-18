@@ -1,4 +1,5 @@
 import { HELP_SHEET_ID } from '@furria/ui/help-sheet-id';
+import { LIVE_SHEET_ID } from '@/features/live-follow/live-follow-copy';
 import { toPeekedId } from '@/lib/peek';
 import type {
   Start,
@@ -30,6 +31,7 @@ export type StartSheet =
   | { kind: 'practice' }
   | { kind: 'beerCrates' }
   | { kind: 'help' }
+  | { kind: 'live' }
   | { kind: 'foreign' };
 
 const FIXED_SHEETS: Readonly<Record<string, StartSheet>> = {
@@ -41,6 +43,7 @@ const FIXED_SHEETS: Readonly<Record<string, StartSheet>> = {
   [START_PRACTICE_SHEET]: { kind: 'practice' },
   [START_BEER_CRATES_SHEET]: { kind: 'beerCrates' },
   [HELP_SHEET_ID]: { kind: 'help' },
+  [LIVE_SHEET_ID]: { kind: 'live' },
 };
 
 const FOREIGN: StartSheet = { kind: 'foreign' };
@@ -120,7 +123,12 @@ const opensOn = (sheet: StartSheet, start: Start): boolean => {
   if (sheet.kind === 'groups') {
     return groupMomentsOf(start).length > 0;
   }
-  if (sheet.kind === 'practice' || sheet.kind === 'beerCrates' || sheet.kind === 'help') {
+  if (
+    sheet.kind === 'practice' ||
+    sheet.kind === 'beerCrates' ||
+    sheet.kind === 'help' ||
+    sheet.kind === 'live'
+  ) {
     return true;
   }
 

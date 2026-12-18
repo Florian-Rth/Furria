@@ -5,6 +5,9 @@ import { KkShell } from '@furria/ui/KkShell';
 import type { ParsedLocation } from '@tanstack/react-router';
 import { Link, useLocation } from '@tanstack/react-router';
 import type { FC, PropsWithChildren } from 'react';
+import { LiveBar } from '@/features/live-follow/components/LiveBar';
+import { LiveSheet } from '@/features/live-follow/components/LiveSheet';
+import { useLiveBar } from '@/features/live-follow/hooks/use-live-bar';
 import { useAppDestinations } from '../hooks/use-app-destinations';
 import { useOriginReturn } from '../hooks/use-origin-return';
 import { useScreenTrail } from '../hooks/use-screen-trail';
@@ -34,6 +37,8 @@ export const AppShell: FC<PropsWithChildren> = ({ children }) => {
   const systemNotice = useSystemNotice();
   const destinations = useAppDestinations();
   const profile = useShellProfile();
+  const liveBar = useLiveBar(sheets.onOpen);
+  const live = liveBar.view === null ? null : <LiveBar view={liveBar.view} onOpen={liveBar.open} />;
 
   return (
     <KkNoticeProvider labels={NOTICE_LABELS} systemNotice={systemNotice} screen={screen}>
@@ -49,8 +54,12 @@ export const AppShell: FC<PropsWithChildren> = ({ children }) => {
           profile={profile}
           path={journey.path}
           move={journey.move}
+          live={live}
         >
-          <RequireMe>{children}</RequireMe>
+          <RequireMe>
+            {children}
+            <LiveSheet />
+          </RequireMe>
         </KkShell>
       </KkSheetProvider>
     </KkNoticeProvider>

@@ -11,4 +11,8 @@ public sealed record PushListener
     public required bool ManagesBeerList { get; init; }
 
     public required bool RunsIntakes { get; init; }
+
+    public required bool PerformsInActs { get; init; }
+
+    public required bool RunsLiveDirection { get; init; }
 }

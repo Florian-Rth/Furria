@@ -261,7 +261,6 @@ export const LATER_EYEBROW = 'Kommt noch';
 export const LATER_ITEMS: readonly KkStepLaterItem[] = [
   { icon: 'stage', label: 'Besetzung' },
   { icon: 'campaign', label: 'Werbung' },
-  { icon: 'live', label: 'Live-Regie' },
 ];
 export const DRESS_REHEARSAL_LATER_ITEMS: readonly KkStepLaterItem[] = [
   { icon: 'stage', label: 'Besetzung' },

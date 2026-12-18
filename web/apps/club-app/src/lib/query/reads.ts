@@ -50,6 +50,8 @@ export const DOMAIN_CHANGES = [
   'intake',
   'whatsApp',
   'actKind',
+  'liveEvening',
+  'liveMonitor',
 ] as const;
 export type DomainChange = (typeof DOMAIN_CHANGES)[number];
 
@@ -148,6 +150,10 @@ export const READ_NAMES = [
   'whatsAppReach',
   'whatsAppQrCode',
   'clubAssistant',
+  'liveDirectionEvents',
+  'liveDirectionEvent',
+  'memberLiveEvening',
+  'currentLive',
 ] as const;
 export type ReadName = (typeof READ_NAMES)[number];
 
@@ -246,6 +252,10 @@ const READ_ROOTS: Record<ReadName, QueryKey> = {
   whatsAppReach: ['whatsapp', 'reach'],
   whatsAppQrCode: ['whatsapp', 'qr-code'],
   clubAssistant: ['whatsapp', 'assistant'],
+  liveDirectionEvents: ['live-direction', 'events'],
+  liveDirectionEvent: ['live-direction', 'event'],
+  memberLiveEvening: ['live', 'evening'],
+  currentLive: ['live', 'current'],
 };
 
 const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
@@ -599,6 +609,51 @@ const READ_SHOWS: Record<ReadName, readonly DomainChange[]> = {
   whatsAppReach: ['whatsApp'],
   whatsAppQrCode: [],
   clubAssistant: ['whatsApp'],
+  liveDirectionEvents: ['liveEvening', 'runningOrder', 'event', 'calendarEntry'],
+  liveDirectionEvent: [
+    'liveEvening',
+    'liveMonitor',
+    'runningOrder',
+    'act',
+    'actKind',
+    'group',
+    'groupMembership',
+    'person',
+    'picture',
+    'attendanceResponse',
+    'event',
+    'calendarEntry',
+  ],
+  memberLiveEvening: [
+    'liveEvening',
+    'membership',
+    'groupAdmin',
+    'role',
+    'roleHolding',
+    'runningOrder',
+    'act',
+    'actKind',
+    'group',
+    'groupMembership',
+    'person',
+    'picture',
+    'event',
+    'calendarEntry',
+  ],
+  currentLive: [
+    'liveEvening',
+    'membership',
+    'groupAdmin',
+    'role',
+    'roleHolding',
+    'runningOrder',
+    'act',
+    'group',
+    'groupMembership',
+    'person',
+    'event',
+    'calendarEntry',
+  ],
 };
 
 export const staleReadsAfter = (changes: readonly DomainChange[]): ReadName[] =>
@@ -726,4 +781,9 @@ export const queryKeys = {
   whatsAppReach: READ_ROOTS.whatsAppReach,
   whatsAppQrCode: READ_ROOTS.whatsAppQrCode,
   clubAssistant: READ_ROOTS.clubAssistant,
+  liveDirectionEvents: READ_ROOTS.liveDirectionEvents,
+  liveDirectionEvent: (eventId: number | null): QueryKey => keyOf('liveDirectionEvent', eventId),
+  memberLiveEvening: (calendarEntryId: number | null): QueryKey =>
+    keyOf('memberLiveEvening', calendarEntryId),
+  currentLive: READ_ROOTS.currentLive,
 } as const;

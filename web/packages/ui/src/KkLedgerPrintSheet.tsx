@@ -31,6 +31,7 @@ interface KkLedgerPrintSheetProps {
   qrLabel: string;
   eyebrow: string;
   title: string;
+  caption?: string;
   sx?: KkSx;
 }
 
@@ -39,8 +40,16 @@ export const KkLedgerPrintSheet: FC<KkLedgerPrintSheetProps> = ({
   qrLabel,
   eyebrow,
   title,
+  caption,
   sx,
 }) => {
+  const captionLine =
+    caption === undefined ? null : (
+      <Box component="span" sx={{ typography: 'subtitle1', fontWeight: 800 }}>
+        {caption}
+      </Box>
+    );
+
   return (
     <Stack
       {...{ [PRINT_ATTRIBUTE]: true }}
@@ -67,6 +76,7 @@ export const KkLedgerPrintSheet: FC<KkLedgerPrintSheetProps> = ({
         {title}
       </Box>
       <KkQrCode value={value} label={qrLabel} sx={{ width: '11rem', maxWidth: '100%' }} />
+      {captionLine}
     </Stack>
   );
 };

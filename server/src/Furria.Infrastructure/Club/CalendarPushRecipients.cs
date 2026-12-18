@@ -1,5 +1,6 @@
 using Furria.Application.Authorization;
 using Furria.Core.Club;
+using Furria.Core.Push;
 using Furria.Infrastructure.Authorization;
 using Furria.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,44 @@ public sealed class CalendarPushRecipients
         }
 
         return reached;
+    }
+
+    public async Task<IReadOnlyList<int>> SeersAsync(
+        int calendarEntryId,
+        PushTopic topic,
+        DateOnly today,
+        CancellationToken ct
+    )
+    {
+        var row = await _dbContext
+            .CalendarEntries.AsNoTracking()
+            .Where(entry => entry.Id == calendarEntryId)
+            .Select(EntryFactsRows.Projection)
+            .SingleOrDefaultAsync(ct);
+        if (row is null)
+            return [];
+
+        var entry = row.ToFacts();
+        var candidates = await _dbContext
+            .PushableAccounts(topic)
+            .OrderBy(account => account.Id)
+            .Select(account => new CalendarPushRecipient(account.Id, account.PersonId!.Value))
+            .ToListAsync(ct);
+        var tiesByPerson = await _dbContext.CalendarTiesOfManyAsync(
+            [.. candidates.Select(candidate => candidate.PersonId)],
+            today,
+            ct
+        );
+
+        var seers = new List<int>();
+        foreach (var candidate in candidates)
+            if (
+                tiesByPerson[candidate.PersonId]
+                    .Sees(entry, await RightsOfAsync(candidate.AccountId, ct))
+            )
+                seers.Add(candidate.AccountId);
+
+        return seers;
     }
 
     private Task<List<CalendarPushRecipient>> CandidatesAsync(

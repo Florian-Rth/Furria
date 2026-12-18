@@ -28,6 +28,7 @@ export type ApiFetch = <TResponse>(
 export interface ApiStreamRequest<TLine> extends ApiRequest<TLine> {
   signal: AbortSignal;
   onLine: (line: TLine) => void;
+  headers?: Record<string, string>;
 }
 
 export type ApiStream = <TLine>(path: string, request: ApiStreamRequest<TLine>) => Promise<void>;
@@ -166,8 +167,9 @@ const toRequestInit = (
   body: JsonBody | undefined,
   accessToken: string | undefined,
   timeoutMs: number,
+  extraHeaders: Record<string, string> = {},
 ): RequestInit => {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...extraHeaders };
   const init: RequestInit = { method, signal: AbortSignal.timeout(timeoutMs) };
 
   if (body !== undefined) {
@@ -248,9 +250,9 @@ export const createApiClient = ({
 
   const apiStream: ApiStream = async (
     path,
-    { schema, method = 'GET', body, accessToken, signal, onLine },
+    { schema, method = 'GET', body, accessToken, signal, onLine, headers },
   ) => {
-    const init = { ...toRequestInit(method, body, accessToken, timeoutMs), signal };
+    const init = { ...toRequestInit(method, body, accessToken, timeoutMs, headers), signal };
     const response = await sendOrFail(apiUrlOf(path), init);
 
     if (!response.ok) {

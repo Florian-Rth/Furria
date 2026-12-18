@@ -1,0 +1,18 @@
+import { KkLiveDesk } from '@furria/ui/KkLiveDesk';
+import type { FC } from 'react';
+import type { DeskNowView } from '../live-desk-view';
+
+interface LiveDirectionNowProps {
+  now: DeskNowView;
+}
+
+export const LiveDirectionNow: FC<LiveDirectionNowProps> = ({ now }) => (
+  <KkLiveDesk.Now
+    mode={now.mode}
+    eyebrow={now.eyebrow}
+    title={now.title}
+    meta={now.meta}
+    quiet={now.quiet}
+    call={now.call}
+  />
+);

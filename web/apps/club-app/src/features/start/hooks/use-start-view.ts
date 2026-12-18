@@ -3,12 +3,14 @@ import type { MyAct } from '@/features/acts/schemas';
 import { usePendingAnswers } from '@/features/attendance/hooks/use-pending-answers';
 import { useSettledAnswers } from '@/features/attendance/hooks/use-settled-answers';
 import { useOpenBeerPotQuery } from '@/features/beer-list/api';
+import { useCurrentLiveQuery } from '@/features/live-follow/api';
 import { useMeQuery } from '@/features/session/api';
 import { usePermissions } from '@/features/session/hooks/use-permissions';
 import { PERMISSION_KEYS } from '@/lib/api/schemas';
 import { useMinuteNow } from '@/lib/use-minute-now';
 import { useStartQuery } from '../api';
 import { withBeerDesk } from '../beer-desk-tile';
+import { showsDirectionTile } from '../direction-tile';
 import { boardPanelsOf, practisableActsOf } from '../practice-tile';
 import type { BoardPanel, Start } from '../schemas';
 import { toHeldAnswers, withPendingAnswers } from '../start-answer';
@@ -53,6 +55,7 @@ export const useStartView = (): StartView => {
   const operates = permissions.has(PERMISSION_KEYS.beerListManage);
   const openBeerPotId = useOpenBeerPotQuery(operates).data?.pot?.beerPotId ?? null;
   const deskPotId = operates ? openBeerPotId : null;
+  const followsLive = showsDirectionTile(useCurrentLiveQuery().data);
   const ready = visit !== null && me.data !== undefined;
   const errorMessage = visit === null ? toStartErrorMessage(query.error) : null;
   const skeletonDue = useSkeletonDelay(!ready && errorMessage === null);
@@ -69,7 +72,7 @@ export const useStartView = (): StartView => {
 
   const screen = startScreenOf({
     start,
-    ownPanels: practised.length > 0 || deskPotId !== null,
+    ownPanels: practised.length > 0 || deskPotId !== null || followsLive,
     failed: errorMessage !== null,
     skeletonDue,
   });

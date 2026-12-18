@@ -1,12 +1,15 @@
-using System.Data;
 using System.Diagnostics.Contracts;
+using Furria.Application.LiveDirection;
 using Furria.Application.Results;
 using Furria.Application.RunningOrders;
 using Furria.Core.Club;
+using Furria.Core.LiveDirection;
 using Furria.Core.RunningOrders;
 using Furria.Infrastructure.Club;
 using Furria.Infrastructure.Groups;
+using Furria.Infrastructure.LiveDirection;
 using Furria.Infrastructure.Persistence;
+using Furria.Infrastructure.Push;
 using Microsoft.EntityFrameworkCore;
 
 namespace Furria.Infrastructure.RunningOrders;
@@ -21,6 +24,8 @@ public sealed class RunningOrderService
         "Ein archivierter Auftritt lässt sich nicht neu einplanen.";
     private const string UnknownWishMessage =
         "Dieser Wunsch gehört zu keinem Auftritt in diesem Ablauf.";
+    private const string LiveMessage =
+        "Der Abend ist gerade live, sein Ablauf lässt sich nicht löschen.";
     private const string UnknownGroupMessage = "Diese Gruppe gibt es nicht mehr im Verzeichnis.";
     private const string ArchivedGroupMessage =
         "Eine archivierte Gruppe lässt sich nicht einplanen.";
@@ -46,7 +51,7 @@ public sealed class RunningOrderService
     private static readonly IReadOnlyDictionary<RunningOrderShapeProblem, string> ShapeMessages =
         new Dictionary<RunningOrderShapeProblem, string>
         {
-            [RunningOrderShapeProblem.DuplicateAct] = "Jeder Auftritt steht nur einmal im Ablauf.",
+            [RunningOrderShapeProblem.DuplicateAct] = RunningOrderMessages.DuplicateAct,
             [RunningOrderShapeProblem.PositionsNotDense] =
                 "Die Reihenfolge hat Lücken oder doppelte Plätze.",
             [RunningOrderShapeProblem.PinnedLineUnplaced] =
@@ -62,18 +67,24 @@ public sealed class RunningOrderService
 
     private readonly AppDbContext _dbContext;
     private readonly ActCatalogue _catalogue;
+    private readonly LivePushStaging _livePushes;
+    private readonly PushOutboxSignal _pushSignal;
     private readonly ActKindService _actKinds;
     private readonly TimeProvider _timeProvider;
 
     public RunningOrderService(
         AppDbContext dbContext,
         ActCatalogue catalogue,
+        LivePushStaging livePushes,
+        PushOutboxSignal pushSignal,
         ActKindService actKinds,
         TimeProvider timeProvider
     )
     {
         _dbContext = dbContext;
         _catalogue = catalogue;
+        _livePushes = livePushes;
+        _pushSignal = pushSignal;
         _actKinds = actKinds;
         _timeProvider = timeProvider;
     }
@@ -151,27 +162,46 @@ public sealed class RunningOrderService
             : InOrder(await AppearancesOfAsync(eventId, ct, tracked: false))
                 .Where(line => line.Position is not null)
                 .ToList();
-        var acts = await ActsOnEveningAsync(eventId, KeysOf(placed), ct);
-        var viewerGroupIds = await _dbContext
-            .TiedGroupIds(viewerPersonId, ClubClock.Today(_timeProvider))
-            .ToHashSetAsync(ct);
 
         return new EveningRunningOrderDetails
         {
             EventId = eventId,
             IsConfirmed = order is { ConfirmedAt: not null, ChangedSinceConfirmed: false },
-            Lines =
-            [
-                .. placed.Select(
-                    (line, index) =>
-                        EveningLineOf(
-                            acts[KeyOf(line)],
-                            index,
-                            IsOwn(acts[KeyOf(line)], viewerPersonId, viewerGroupIds)
-                        )
-                ),
-            ],
+            Lines = await EveningLinesOfAsync(
+                new EveningLinesQuery
+                {
+                    EventId = eventId,
+                    Order = ActIdsOf(placed),
+                    ViewerPersonId = viewerPersonId,
+                },
+                ct
+            ),
         };
+    }
+
+    public async Task<IReadOnlyList<EveningRunningOrderLineDetails>> EveningLinesOfAsync(
+        EveningLinesQuery query,
+        CancellationToken ct
+    )
+    {
+        var acts = await ActsByIdOnEveningAsync(query.EventId, query.Order, ct);
+        var viewerGroupIds = query.ViewerPersonId is { } personId
+            ? await _dbContext
+                .TiedGroupIds(personId, ClubClock.Today(_timeProvider))
+                .ToHashSetAsync(ct)
+            : [];
+
+        return
+        [
+            .. query.Order.Select(
+                (actId, index) =>
+                    EveningLineOf(
+                        acts[actId],
+                        index,
+                        IsOwn(acts[actId], query.ViewerPersonId, viewerGroupIds)
+                    )
+            ),
+        ];
     }
 
     public async Task<IReadOnlySet<int>> SettledEventIdsAsync(
@@ -215,16 +245,27 @@ public sealed class RunningOrderService
         CancellationToken ct
     )
     {
+        var result = await _dbContext.UnderLiveDirectionLockAsync(
+            () => SaveLockedAsync(command, ct),
+            ct
+        );
+        if (result.IsSuccess)
+            _pushSignal.Ring();
+
+        return result;
+    }
+
+    private async Task<Result<RunningOrderDetails>> SaveLockedAsync(
+        SaveRunningOrderCommand command,
+        CancellationToken ct
+    )
+    {
         if (!await IsEventAsync(command.EventId, ct))
             return Result<RunningOrderDetails>.NotFound(UnknownEventMessage);
 
         if (RunningOrderShape.ProblemOf(command.State.Lines, command.State.Rules) is { } problem)
             return Result<RunningOrderDetails>.Validation(ShapeMessages[problem]);
 
-        await using var transaction = await _dbContext.Database.BeginTransactionAsync(
-            IsolationLevel.ReadCommitted,
-            ct
-        );
         await LockEveningAsync(command.EventId, ct);
         var order = await LoadAsync(command.EventId, ct, tracked: true);
         if (order?.Version != command.Version)
@@ -243,11 +284,28 @@ public sealed class RunningOrderService
             return Result<RunningOrderDetails>.Validation(refused);
         }
 
+        var liveEvening = await RealLiveEveningOfAsync(command.EventId, ct);
+        if (liveEvening is not null)
+        {
+            if (!KeepsPlayedActs(liveEvening, appearances, state.Lines))
+            {
+                _dbContext.ChangeTracker.Clear();
+                return Result<RunningOrderDetails>.Validation(RunningOrderMessages.Played);
+            }
+
+            liveEvening.Version++;
+        }
+
+        var placedBefore = PlacedActIdsOf(appearances);
         order ??= Created(command.EventId);
         Apply(order, state, KeptApartIdsOf(await SpreadKindsAsync(ct)));
         var kept = SyncAppearances(command.EventId, appearances, state.Lines);
         await _dbContext.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+        if (liveEvening is not null)
+            await _livePushes.StageAsync(
+                LiveStageOf(liveEvening, placedBefore, PlacedActIdsOf(state.Lines)),
+                ct
+            );
 
         return Result<RunningOrderDetails>.Success(await DetailsOfAsync(order, kept, ct));
     }
@@ -279,6 +337,9 @@ public sealed class RunningOrderService
         );
         if (order is null)
             return Result.NotFound(NoRunningOrderMessage);
+
+        if (await RealLiveEveningOfAsync(eventId, ct) is not null)
+            return Result.Conflict(LiveMessage);
 
         _dbContext.Appearances.RemoveRange(await AppearancesOfAsync(eventId, ct, tracked: true));
         _dbContext.RunningOrders.Remove(order);
@@ -372,6 +433,18 @@ public sealed class RunningOrderService
         CancellationToken ct
     )
     {
+        var result = await _dbContext.UnderLiveDirectionLockAsync(
+            () => WithdrawLockedAsync(actId, ct),
+            ct
+        );
+        if (result.IsSuccess)
+            _pushSignal.Ring();
+
+        return result;
+    }
+
+    private async Task<Result> WithdrawLockedAsync(int actId, CancellationToken ct)
+    {
         if (!await _dbContext.Acts.AnyAsync(act => act.Id == actId, ct))
             return Result.NotFound(UnknownActMessage);
 
@@ -389,16 +462,132 @@ public sealed class RunningOrderService
             .Select(wish => wish.Id)
             .ToListAsync(ct);
 
+        var liveStages = new List<LivePushStage>();
         foreach (
             var evening in evenings.Where(evening => ClubClock.DayOf(evening.StartsAt) >= today)
         )
-            await WithdrawAsync(evening.CalendarEntryId, actId, wishIds, ct);
+        {
+            if (await WithdrawAsync(evening.CalendarEntryId, actId, wishIds, ct) is { } liveStage)
+                liveStages.Add(liveStage);
+        }
+
         await _dbContext.SaveChangesAsync(ct);
+        foreach (var liveStage in liveStages)
+            await _livePushes.StageAsync(liveStage, ct);
 
         return Result.Success();
     }
 
-    private async Task WithdrawAsync(
+    public async Task<string?> LiveAddRefusalOfAsync(
+        int eventId,
+        IReadOnlyCollection<int> actIds,
+        CancellationToken ct
+    ) =>
+        await ActsRefusalOfAsync(
+            eventId,
+            actIds.ToHashSet(),
+            await AppearingActIdsAsync(eventId, ct),
+            ct
+        );
+
+    public async Task PlaceLiveOrderAsync(
+        int eventId,
+        IReadOnlyList<int> order,
+        CancellationToken ct
+    )
+    {
+        var appearances = await AppearancesOfAsync(eventId, ct, tracked: true);
+        var layout = LiveUpcomingOrder.LayoutOf(DraftsOf(InOrder(appearances)), order);
+        SyncAppearances(eventId, appearances, layout);
+        if (await LoadAsync(eventId, ct, tracked: true) is { } runningOrder)
+            MarkChanged(runningOrder);
+
+        await _dbContext.SaveChangesAsync(ct);
+    }
+
+    public async Task<LiveOrderDetails> ReadLiveOrderAsync(
+        int eventId,
+        IReadOnlyList<int> order,
+        CancellationToken ct
+    )
+    {
+        var runningOrder = await LoadAsync(eventId, ct, tracked: false);
+        var eveningDay = await EveningDayOfAsync(eventId, ct);
+        var addableIds = await AddableActIdsAsync(eventId, eveningDay, order, ct);
+        var acts = await ActsByIdOnEveningAsync(eventId, [.. order, .. addableIds], ct);
+        var orderActs = order.ToDictionary(actId => actId, actId => acts[actId]);
+        var rules = runningOrder?.Rules.OrderBy(rule => rule.Id).ToList() ?? [];
+        var suspended = runningOrder is null ? new HashSet<int>() : SuspendedOf(runningOrder);
+        var paused = runningOrder is null ? new HashSet<int>() : PausedOf(runningOrder);
+        var spreadKinds = await SpreadKindsAsync(ct);
+        var input = ReviewInputOf(
+            orderActs.ToDictionary(pair => LineKey.OfAct(pair.Key), pair => pair.Value),
+            LiveLinesOf(order),
+            rules,
+            suspended,
+            SpreadKindsOf(spreadKinds, paused)
+        );
+
+        return new LiveOrderDetails
+        {
+            Acts = orderActs,
+            AddableActs = [.. addableIds.Select(actId => acts[actId])],
+            Review = new LiveDirectionReviewDetails
+            {
+                Rules = [.. rules.Select(RuleDetailsOf)],
+                ActWishes = ActWishDetailsOf(acts.Values, suspended),
+                SpreadKinds = SpreadKindDetailsOf(spreadKinds, paused),
+                Findings = [.. RunningOrderReview.FindingsOf(input).Select(LiveFindingDetailsOf)],
+            },
+        };
+    }
+
+    private async Task<IReadOnlyList<int>> AddableActIdsAsync(
+        int eventId,
+        DateOnly eveningDay,
+        IReadOnlyList<int> order,
+        CancellationToken ct
+    )
+    {
+        var inOrder = order.ToArray();
+        var appearing = (await AppearingActIdsAsync(eventId, ct)).ToArray();
+        var eveningSession = ClubSession.RelevantYearOf(eveningDay);
+        var candidates = await _dbContext
+            .Acts.AsNoTracking()
+            .Where(act =>
+                !inOrder.Contains(act.Id)
+                && (
+                    appearing.Contains(act.Id)
+                    || (
+                        act.ArchivedAt == null
+                        && (act.SessionYear == null || act.SessionYear == eveningSession)
+                    )
+                )
+            )
+            .OrderBy(act => EF.Functions.Collate(act.Name, GermanCollation.Name))
+            .ThenBy(act => act.Id)
+            .Select(act => new { act.Id, act.SessionYear })
+            .ToListAsync(ct);
+        var today = ClubClock.Today(_timeProvider);
+
+        return
+        [
+            .. candidates
+                .Where(act =>
+                    appearing.Contains(act.Id)
+                    || ActSession.AppearanceProblemOf(act.SessionYear, eveningDay, today) is null
+                )
+                .Select(act => act.Id),
+        ];
+    }
+
+    private async Task<IReadOnlySet<int>> AppearingActIdsAsync(int eventId, CancellationToken ct) =>
+        await _dbContext
+            .Appearances.Where(appearance => appearance.CalendarEntryId == eventId)
+            .Select(appearance => appearance.ActId)
+            .ToHashSetAsync(ct);
+
+    private async Task<LivePushStage?> WithdrawAsync(
         int eventId,
         int actId,
         IReadOnlyList<int> wishIds,
@@ -406,12 +595,29 @@ public sealed class RunningOrderService
     )
     {
         var appearances = await AppearancesOfAsync(eventId, ct, tracked: true);
+        var liveEvening = await RealLiveEveningOfAsync(eventId, ct);
+        if (liveEvening is not null)
+        {
+            if (PlayedActIdsOf(liveEvening, appearances).Contains(actId))
+                return null;
+
+            liveEvening.Version++;
+        }
+
+        var placedBefore = PlacedActIdsOf(appearances);
+        var liveStage = liveEvening is null
+            ? null
+            : LiveStageOf(
+                liveEvening,
+                placedBefore,
+                [.. placedBefore.Where(placedActId => placedActId != actId)]
+            );
         var leaving = appearances.Single(appearance => appearance.ActId == actId);
         _dbContext.Appearances.Remove(leaving);
         CloseGap([.. appearances.Where(appearance => appearance != leaving)], leaving);
 
         if (await LoadAsync(eventId, ct, tracked: true) is not { } order)
-            return;
+            return liveStage;
 
         MarkChanged(order);
         foreach (var rule in order.Rules.Where(rule => Names(rule, actId)).ToList())
@@ -422,6 +628,8 @@ public sealed class RunningOrderService
                 .ToList()
         )
             order.SuspendedWishes.Remove(suspended);
+
+        return liveStage;
     }
 
     private static void CloseGap(IReadOnlyList<Appearance> remaining, Appearance leaving)
@@ -438,6 +646,73 @@ public sealed class RunningOrderService
         var blockLeft = remaining.Where(appearance => appearance.BlockKey == blockKey).ToList();
         if (blockLeft.Count == 1)
             blockLeft[0].BlockKey = null;
+    }
+
+    private Task<LiveEvening?> RealLiveEveningOfAsync(int eventId, CancellationToken ct) =>
+        _dbContext.LiveEvenings.SingleOrDefaultAsync(
+            evening =>
+                evening.CalendarEntryId == eventId && !evening.IsTrial && evening.EndedAt == null,
+            ct
+        );
+
+    [Pure]
+    private static IReadOnlyList<int> PlayedActIdsOf(
+        LiveEvening liveEvening,
+        IReadOnlyList<Appearance> appearances
+    ) =>
+        LiveStateMachine.PlayedOf(
+            new LiveState(liveEvening.Phase, liveEvening.StageActId),
+            PlacedActIdsOf(appearances)
+        );
+
+    [Pure]
+    private static IReadOnlyList<int> PlacedActIdsOf(IReadOnlyList<Appearance> appearances) =>
+        [
+            .. InOrder(appearances)
+                .Where(line => line.Position is not null)
+                .Select(line => line.ActId),
+        ];
+
+    [Pure]
+    private static IReadOnlyList<int> PlacedActIdsOf(IReadOnlyList<RunningOrderLineDraft> drafts) =>
+        [
+            .. drafts
+                .Where(draft => draft.Position is not null)
+                .OrderBy(draft => draft.Position)
+                .Select(draft => draft.Key.ActId!.Value),
+        ];
+
+    [Pure]
+    private static LivePushStage LiveStageOf(
+        LiveEvening liveEvening,
+        IReadOnlyList<int> before,
+        IReadOnlyList<int> after
+    ) =>
+        new()
+        {
+            LiveEveningId = liveEvening.Id,
+            CalledActId = LivePushes.CalledActOf(
+                new LiveState(liveEvening.Phase, liveEvening.StageActId),
+                after
+            ),
+            NumberChanges = LivePushes.NumberChangesOf(before, after),
+        };
+
+    [Pure]
+    private static bool KeepsPlayedActs(
+        LiveEvening liveEvening,
+        IReadOnlyList<Appearance> appearances,
+        IReadOnlyList<RunningOrderLineDraft> drafts
+    )
+    {
+        var played = PlayedActIdsOf(liveEvening, appearances);
+
+        return drafts
+            .Where(draft => draft.Position is not null)
+            .OrderBy(draft => draft.Position)
+            .Select(draft => draft.Key.ActId!.Value)
+            .Take(played.Count)
+            .SequenceEqual(played);
     }
 
     [Pure]
@@ -483,6 +758,30 @@ public sealed class RunningOrderService
             return ShapeMessages[problem];
 
         var actIds = ActIdsOf(state.Lines);
+        var appearingBefore = existing.Select(appearance => appearance.ActId).ToHashSet();
+        if (await ActsRefusalOfAsync(eventId, actIds, appearingBefore, ct) is { } refusedAct)
+            return refusedAct;
+
+        var pausedIds = state.PausedActKindIds.ToHashSet();
+        if (pausedIds.Count > 0 && await CountActKindsAsync(pausedIds, ct) != pausedIds.Count)
+            return UnknownActKindMessage;
+
+        var suspendedIds = state.SuspendedActWishIds.ToHashSet();
+        var knownWishes = await _dbContext.ActWishes.CountAsync(
+            wish => suspendedIds.Contains(wish.Id) && actIds.Contains(wish.ActId),
+            ct
+        );
+
+        return knownWishes == suspendedIds.Count ? null : UnknownWishMessage;
+    }
+
+    private async Task<string?> ActsRefusalOfAsync(
+        int eventId,
+        IReadOnlySet<int> actIds,
+        IReadOnlySet<int> appearingBefore,
+        CancellationToken ct
+    )
+    {
         var acts = await _dbContext
             .Acts.AsNoTracking()
             .Where(act => actIds.Contains(act.Id))
@@ -497,7 +796,6 @@ public sealed class RunningOrderService
         if (acts.Count != actIds.Count)
             return UnknownActMessage;
 
-        var appearingBefore = existing.Select(appearance => appearance.ActId).ToHashSet();
         var newcomers = acts.Where(act => !appearingBefore.Contains(act.Id)).ToList();
         if (newcomers.Any(act => act.IsArchived))
             return ArchivedActMessage;
@@ -505,20 +803,8 @@ public sealed class RunningOrderService
             return ManagementGroupMessage;
 
         var newcomerSessions = newcomers.Select(act => act.SessionYear).ToList();
-        if (await SessionRefusalOfAsync(eventId, newcomerSessions, ct) is { } refusedSession)
-            return refusedSession;
 
-        var pausedIds = state.PausedActKindIds.ToHashSet();
-        if (pausedIds.Count > 0 && await CountActKindsAsync(pausedIds, ct) != pausedIds.Count)
-            return UnknownActKindMessage;
-
-        var suspendedIds = state.SuspendedActWishIds.ToHashSet();
-        var knownWishes = await _dbContext.ActWishes.CountAsync(
-            wish => suspendedIds.Contains(wish.Id) && actIds.Contains(wish.ActId),
-            ct
-        );
-
-        return knownWishes == suspendedIds.Count ? null : UnknownWishMessage;
+        return await SessionRefusalOfAsync(eventId, newcomerSessions, ct);
     }
 
     private async Task<Result<IReadOnlyDictionary<int, int>>> ActsOfPlacedGroupsAsync(
@@ -813,17 +1099,7 @@ public sealed class RunningOrderService
             ChangedSinceConfirmed = order.ChangedSinceConfirmed,
             Lines = [.. lines.Select(line => LineDetailsOf(line, acts))],
             Rules = [.. order.Rules.OrderBy(rule => rule.Id).Select(RuleDetailsOf)],
-            ActWishes =
-            [
-                .. acts
-                    .Values.SelectMany(act => act.Wishes)
-                    .OrderBy(wish => wish.ActWishId)
-                    .Select(wish => new RunningOrderActWishDetails
-                    {
-                        Wish = wish,
-                        IsSuspended = suspended.Contains(wish.ActWishId),
-                    }),
-            ],
+            ActWishes = ActWishDetailsOf(acts.Values, suspended),
             SpreadKinds = SpreadKindDetailsOf(spreadKinds, paused),
             Findings =
             [
@@ -832,6 +1108,17 @@ public sealed class RunningOrderService
                     .Select(finding => FindingDetailsOf(finding, lineIds)),
             ],
         };
+    }
+
+    private async Task<IReadOnlyDictionary<int, ActSummary>> ActsByIdOnEveningAsync(
+        int eventId,
+        IReadOnlyCollection<int> actIds,
+        CancellationToken ct
+    )
+    {
+        var acts = await ActsOnEveningAsync(eventId, [.. actIds.Select(LineKey.OfAct)], ct);
+
+        return acts.ToDictionary(pair => pair.Key.ActId!.Value, pair => pair.Value);
     }
 
     private async Task<IReadOnlyDictionary<LineKey, ActSummary>> ActsOnEveningAsync(
@@ -1106,11 +1393,11 @@ public sealed class RunningOrderService
     [Pure]
     private static bool IsOwn(
         ActSummary act,
-        int viewerPersonId,
+        int? viewerPersonId,
         IReadOnlySet<int> viewerGroupIds
     ) =>
         act.Group is { } group && viewerGroupIds.Contains(group.GroupId)
-        || act.Cast.Any(member => member.PersonId == viewerPersonId);
+        || viewerPersonId is not null && act.Cast.Any(member => member.PersonId == viewerPersonId);
 
     [Pure]
     private static RunningOrderActDetails ActDetailsOf(ActSummary act) =>
@@ -1144,6 +1431,58 @@ public sealed class RunningOrderService
             Kind = finding.Kind,
             Severity = finding.Severity,
             LineIds = [.. finding.Lines.Select(key => lineIds[key])],
+            PersonIds = finding.PersonIds,
+            RuleId = finding.RuleId,
+            ActWishId = finding.ActWishId,
+            ActKindId = finding.ActKindId,
+        };
+
+    [Pure]
+    private static IReadOnlyList<int> ActIdsOf(IReadOnlyList<Appearance> lines) =>
+        [.. lines.Select(line => line.ActId)];
+
+    [Pure]
+    private static IReadOnlyList<RunningOrderLineDraft> LiveLinesOf(IReadOnlyList<int> order) =>
+        [
+            .. order.Select(
+                (actId, position) =>
+                    new RunningOrderLineDraft
+                    {
+                        Key = LineKey.OfAct(actId),
+                        Position = position,
+                        IsPinned = false,
+                        BlockKey = null,
+                    }
+            ),
+        ];
+
+    [Pure]
+    private static IReadOnlyList<RunningOrderActWishDetails> ActWishDetailsOf(
+        IEnumerable<ActSummary> acts,
+        IReadOnlySet<int> suspended
+    ) =>
+        [
+            .. acts.SelectMany(act => act.Wishes)
+                .OrderBy(wish => wish.ActWishId)
+                .Select(wish => new RunningOrderActWishDetails
+                {
+                    Wish = wish,
+                    IsSuspended = suspended.Contains(wish.ActWishId),
+                }),
+        ];
+
+    [Pure]
+    private static LiveDirectionFindingDetails LiveFindingDetailsOf(RunningOrderFinding finding) =>
+        new()
+        {
+            Kind = finding.Kind,
+            Severity = finding.Severity,
+            ActIds =
+            [
+                .. finding
+                    .Lines.Where(key => key.ActId is not null)
+                    .Select(key => key.ActId!.Value),
+            ],
             PersonIds = finding.PersonIds,
             RuleId = finding.RuleId,
             ActWishId = finding.ActWishId,

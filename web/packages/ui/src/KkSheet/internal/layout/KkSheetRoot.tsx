@@ -16,6 +16,11 @@ const SHEET_FOOT = 20;
 const SCRIM_BLUR = 'blur(1.5px)';
 const TITLE_SUFFIX = '-title';
 
+const steadyStyles: CSSObject = {
+  height: SHEET_MAX_HEIGHT,
+  '& [data-kk-sheet-body]': { flexGrow: 1 },
+};
+
 const scrim = (amount: string): string =>
   `color-mix(in srgb, ${kkTokens.overlay.scrimInk} ${amount}, transparent)`;
 
@@ -43,11 +48,19 @@ interface KkSheetRootProps extends PropsWithChildren {
   id: string;
   title: string;
   closeLabel: string;
+  steady?: boolean;
 }
 
-export const KkSheetRoot: FC<KkSheetRootProps> = ({ id, title, closeLabel, children }) => {
+export const KkSheetRoot: FC<KkSheetRootProps> = ({
+  id,
+  title,
+  closeLabel,
+  steady = false,
+  children,
+}) => {
   const sheet = useKkSheet();
   const titleId = `${id}${TITLE_SUFFIX}`;
+  const paperSx = steady ? [paperStyles, steadyStyles] : paperStyles;
 
   return (
     <Dialog
@@ -60,7 +73,7 @@ export const KkSheetRoot: FC<KkSheetRootProps> = ({ id, title, closeLabel, child
       slotProps={{
         container: { sx: { alignItems: 'flex-end' } },
         backdrop: { sx: backdropStyles },
-        paper: { sx: paperStyles },
+        paper: { sx: paperSx },
       }}
     >
       <KkSheetHandle label={closeLabel} onSelect={sheet.close} />

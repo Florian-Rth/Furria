@@ -12,10 +12,15 @@ internal static class CalendarReminderRecords
     internal static IQueryable<Account> PushableAccounts(
         this AppDbContext dbContext,
         PushTopic topic
+    ) => dbContext.PushableLogins(topic).Where(account => account.PersonId != null);
+
+    internal static IQueryable<Account> PushableLogins(
+        this AppDbContext dbContext,
+        PushTopic topic
     ) =>
         dbContext
             .Users.AsNoTracking()
-            .Where(account => !account.IsDisabled && account.PersonId != null)
+            .Where(account => !account.IsDisabled)
             .Where(account =>
                 dbContext.PushSubscriptions.Any(device => device.AccountId == account.Id)
             )
