@@ -1,0 +1,58 @@
+import type { PinShot } from './film-types';
+
+export const CHAPTER_6_SHOTS: readonly PinShot[] = [
+  {
+    id: 'stueck.question',
+    section: 'explode',
+    from: 0,
+    to: 0.2,
+    seconds: 5.5,
+    kind: 'flow',
+  },
+  {
+    id: 'stueck.apart',
+    section: 'explode',
+    from: 0.2,
+    to: 0.55,
+    seconds: 9,
+    kind: 'flow',
+  },
+  {
+    id: 'stueck.lay',
+    section: 'explode',
+    from: 0.55,
+    to: 0.85,
+    seconds: 5,
+    kind: 'flow',
+    hold: true,
+  },
+  {
+    id: 'stueck.snap',
+    section: 'explode',
+    from: 0.85,
+    to: 1,
+    seconds: 4.5,
+    kind: 'flow',
+    ease: 'linear',
+    waitForPlays: true,
+  },
+  {
+    id: 'stueck.universe',
+    section: 'universe',
+    from: 0,
+    to: 1,
+    seconds: 21,
+    kind: 'flow',
+    waitForPlays: true,
+  },
+  {
+    id: 'stueck.final',
+    section: 'specs',
+    from: 0,
+    to: 1,
+    seconds: 8,
+    kind: 'read',
+    hold: true,
+    ease: 'inOutSine',
+  },
+];

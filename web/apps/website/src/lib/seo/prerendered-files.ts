@@ -1,5 +1,7 @@
 import { siteShareImageMeta } from '../website-pictures/share-image-meta';
+import { darkroomShellOf } from './darkroom-shell';
 import { renderHeadHtml } from './head-html';
+import { HIDDEN_PAGES, hiddenPageHead } from './hidden-pages';
 import type { PageHeadInput, RouteHead } from './route-head';
 import {
   absoluteUrlOf,
@@ -95,12 +97,17 @@ const renderRobots = (sitemapUrl: string): string =>
 
 export const prerenderedFiles = (template: string): PrerenderedFile[] => {
   const pages: PageHeadInput[] = Object.values(STATIC_PAGES);
+  const hiddenPages = Object.values(HIDDEN_PAGES);
   const sitemapIndexUrl = absoluteUrlOf('/sitemap.xml');
 
   return [
     ...pages.map((page) => ({
       fileName: pageFileNameOf(page.path),
       source: fillTemplate(template, renderHeadHtml(withSiteMeta(page))),
+    })),
+    ...hiddenPages.map((page) => ({
+      fileName: pageFileNameOf(page.path),
+      source: darkroomShellOf(fillTemplate(template, renderHeadHtml(hiddenPageHead(page)))),
     })),
     { fileName: APP_SHELL_FILE, source: fillTemplate(template, renderHeadHtml(APP_SHELL_HEAD)) },
     {

@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PinRouteImport } from './routes/pin'
 import { Route as SiteRouteImport } from './routes/_site'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as LiveMonitorRouteImport } from './routes/live.monitor'
@@ -26,6 +27,11 @@ import { Route as SiteJoinApplyRouteImport } from './routes/_site/join_.apply'
 import { Route as SiteGalleryAlbumSlugRouteImport } from './routes/_site/gallery_.$albumSlug'
 import { Route as SiteEventsEventSlugRouteImport } from './routes/_site/events_.$eventSlug'
 
+const PinRoute = PinRouteImport.update({
+  id: '/pin',
+  path: '/pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
   getParentRoute: () => rootRouteImport,
@@ -108,6 +114,7 @@ const SiteEventsEventSlugRoute = SiteEventsEventSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
+  '/pin': typeof PinRoute
   '/club': typeof SiteClubRoute
   '/events': typeof SiteEventsRoute
   '/gallery': typeof SiteGalleryRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/news/$slug': typeof SiteNewsSlugRoute
 }
 export interface FileRoutesByTo {
+  '/pin': typeof PinRoute
   '/club': typeof SiteClubRoute
   '/events': typeof SiteEventsRoute
   '/gallery': typeof SiteGalleryRoute
@@ -143,6 +151,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_site': typeof SiteRouteWithChildren
+  '/pin': typeof PinRoute
   '/_site/club': typeof SiteClubRoute
   '/_site/events': typeof SiteEventsRoute
   '/_site/gallery': typeof SiteGalleryRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/pin'
     | '/club'
     | '/events'
     | '/gallery'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/news/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/pin'
     | '/club'
     | '/events'
     | '/gallery'
@@ -197,6 +208,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_site'
+    | '/pin'
     | '/_site/club'
     | '/_site/events'
     | '/_site/gallery'
@@ -216,11 +228,19 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   SiteRoute: typeof SiteRouteWithChildren
+  PinRoute: typeof PinRoute
   LiveMonitorRoute: typeof LiveMonitorRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/pin': {
+      id: '/pin'
+      path: '/pin'
+      fullPath: '/pin'
+      preLoaderRoute: typeof PinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_site': {
       id: '/_site'
       path: ''
@@ -374,6 +394,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
+  PinRoute: PinRoute,
   LiveMonitorRoute: LiveMonitorRoute,
 }
 export const routeTree = rootRouteImport

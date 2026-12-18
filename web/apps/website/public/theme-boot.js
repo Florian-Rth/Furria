@@ -10,7 +10,7 @@
     root.removeAttribute(`data-${dark}`);
     root.setAttribute(`data-${scheme}`, '');
     const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeColorMeta) {
+    if (themeColorMeta && !themeColorMeta.hasAttribute('data-fixed-theme-color')) {
       themeColorMeta.setAttribute('content', scheme === dark ? '#101216' : '#F1F2F4');
     }
   } catch {}
